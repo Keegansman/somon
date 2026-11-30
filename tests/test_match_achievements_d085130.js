@@ -1,0 +1,26 @@
+'use strict';
+const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
+const source=fs.readFileSync('web/app.js','utf8'),ctx=vm.createContext({});
+vm.runInContext(source.slice(source.indexOf('  function scoreboardHighlights('),source.indexOf('  function homeMatchTeams(')),ctx);
+const row={queue_id:420,duration:1200};
+const base=()=>({participants:Array.from({length:10},(_,i)=>({team:i<5?100:200,selected:i===0,role:i===4?'UTILITY':'MIDDLE',kills:2,deaths:2,assists:2,cs:100,vision:10,gold:10000,damage:10000}))});
+const ids=(b,r=row,i=0)=>Array.from(ctx.scoreboardAchievements(b,r)[i],t=>t.id);
+let b=base();Object.assign(b.participants[0],{kills:10,deaths:0,assists:15,cs:200,damage:57943,gold:18000,vision:30,first_blood:true,multi_kill:5});
+const before=JSON.stringify(b),tags=ctx.scoreboardAchievements(b,row);
+assert.equal(JSON.stringify(b),before);assert.deepEqual(tags,ctx.scoreboardAchievements(b,row));
+for(const id of ['damage','farm','gold','vision','team-player','untouchable','hunter','first-blood','multi-kill'])assert.ok(ids(b).includes(id),id);
+assert.equal(tags[0].find(t=>t.id==='damage').label,'Máquina de Dano');assert.match(tags[0].find(t=>t.id==='damage').tooltip,/57.943/);
+b=base();Object.assign(b.participants[0],{deaths:10,cs:60,vision:5});
+for(const id of ['easy-target','low-vision','low-farm'])assert.ok(ids(b).includes(id),id);
+for(const queue_id of [450,2400,1700,9999])assert.ok(ids(b,{...row,queue_id}).every(id=>!['low-farm','low-vision','vision'].includes(id)),'not Rift '+queue_id);
+assert.ok(!ids(b,{...row,duration:899}).includes('low-farm'));assert.ok(!ids(b,{...row,duration:899}).includes('low-vision'));
+b.participants[0].role='UTILITY';assert.ok(!ids(b).includes('low-farm'));b.participants[0].role=null;assert.ok(!ids(b).includes('low-farm'));
+b=base();b.participants[0].vision=24;assert.ok(!ids(b).includes('vision'));b.participants[0].vision=25;assert.ok(ids(b).includes('vision'));
+b=base();b.participants[0].cs=150;assert.ok(ids(b).includes('farm'));b.participants[1].cs=200;assert.ok(ids(b).includes('farm'),'7.5 CS/min without max');b.participants[0].cs=149;assert.ok(!ids(b).includes('farm'));
+b=base();b.participants[0].kills=6;b.participants[0].assists=7; // team total 14, participation 13/14
+assert.ok(ids(b).includes('team-player'));b.participants[1].kills=null;assert.ok(!ids(b).includes('team-player'),'unknown team kills cannot become KP');
+b.participants[0].assists=15;assert.ok(ids(b).includes('team-player'),'known assists alone qualify');
+b=base();b.participants[0].deaths=0;assert.ok(ids(b,{...row,duration:600}).includes('untouchable'));assert.ok(!ids(b,{...row,duration:599}).includes('untouchable'));
+b=base();Object.assign(b.participants[0],{cs:null,lane_cs:null,jungle_cs:null,vision:null,kills:null,deaths:null,assists:null});assert.ok(ids(b).every(id=>!['farm','low-farm','low-vision','untouchable','hunter','team-player'].includes(id)));
+assert.equal(ctx.ownMatchAchievements(row,null).length,0);assert.equal(ctx.scoreboardAchievements(null,row).length,0);
+console.log('PASS D08.5.130: conquistas/alertas determinísticos, limites exatos, KP incompleto, suporte/rota desconhecida, Rift vs ARAM/Arena/modo desconhecido, duração e números ausentes.');

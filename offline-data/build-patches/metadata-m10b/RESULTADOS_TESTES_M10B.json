@@ -1,0 +1,28 @@
+{
+  "schema": 1,
+  "generator_self_checks": {
+    "base_hash_preserved": true,
+    "builds": 820,
+    "orientations": 3432,
+    "unique_orientation_ids": 3432,
+    "unique_items": 104,
+    "checkpoints": 23,
+    "generic_generator_phrases_reused": 0
+  },
+  "external_verifier": {
+    "command": ".\\runtime\\python.exe .work\\catalogo_m10b\\verificar_m10b.py",
+    "status": "PASS",
+    "checks": 44
+  },
+  "targeted_catalog_tests": {
+    "status": "PASS",
+    "passed": 6
+  },
+  "rb_m10a_regression_python": {
+    "status": "PASS",
+    "passed": 4
+  },
+  "rb_m10a_regression_javascript": {
+    "status": "PASS"
+  }
+}

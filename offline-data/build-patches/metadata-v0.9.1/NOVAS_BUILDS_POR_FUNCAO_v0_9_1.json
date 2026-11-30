@@ -1,0 +1,472 @@
+{
+  "schema": 1,
+  "new_combinations": 2,
+  "new_builds": 6,
+  "rows": [
+    {
+      "build_id": "talon_mid_v091_1",
+      "champion_id": 91,
+      "champion": "Talon",
+      "role": "MID",
+      "role_classification": "secundária consolidada",
+      "strategy_category": "burst",
+      "selected_core": [
+        3142,
+        6699,
+        3814
+      ],
+      "selected_core_names": [
+        "Lâmina Fantasma de Youmuu",
+        "Cicloespada Voltaica",
+        "Limiar da Noite"
+      ],
+      "rune_page": {
+        "label": "Precision: Conqueror, Triumph, Legend: Alacrity, Last Stand, then Domination: Sudden Impact, Treasure Hunter. Shards: Adaptive force, Adaptive force, Health",
+        "primary": 8000,
+        "secondary": 8100,
+        "runes": [
+          8010,
+          9111,
+          9104,
+          8299,
+          8143,
+          8135,
+          5008,
+          5008,
+          5011
+        ],
+        "names": [
+          "Conqueror",
+          "Triumph",
+          "Legend: Alacrity",
+          "Last Stand",
+          "Sudden Impact",
+          "Treasure Hunter",
+          "Adaptive force",
+          "Adaptive force",
+          "Health"
+        ],
+        "parse_status": "ok"
+      },
+      "items_source": "https://trackimo.lol/champions/talon/mid/build",
+      "runes_source": "https://trackimo.lol/champions/talon/mid/runes",
+      "patch": "26.22",
+      "date_modified": "2026-11-06T03:37:37Z",
+      "role_metrics": {
+        "role_shares_percent": {
+          "JUNGLE": 72.0,
+          "MID": 27.0,
+          "TOP": 1.0
+        },
+        "role_share_percent": 27.0,
+        "role_pick_rate_percent": 0.64,
+        "role_games": 20653,
+        "grade": "B",
+        "is_highest_role_share": false
+      },
+      "confirmation": "alta — Trackimo e fonte independente atual específica",
+      "corroborating_sources": [
+        {
+          "name": "U.GG",
+          "url": "https://u.gg/lol/champions/ad/talon/build/mid",
+          "patch": "26.22",
+          "scope": "uso da função e amostra Esmeralda+ específica de Talon/Meio"
+        }
+      ],
+      "source_scope": "página exata principal de runas e núcleo mais observado, sem alegar desempenho combinado",
+      "statistical_combination_claim": false,
+      "catalog_version": "0.9.1"
+    },
+    {
+      "build_id": "talon_mid_v091_2",
+      "champion_id": 91,
+      "champion": "Talon",
+      "role": "MID",
+      "role_classification": "secundária consolidada",
+      "strategy_category": "poke",
+      "selected_core": [
+        6697,
+        3071,
+        6333
+      ],
+      "selected_core_names": [
+        "Húbris",
+        "Cutelo Negro",
+        "Dança da Morte"
+      ],
+      "rune_page": {
+        "label": "Precision: Conqueror, Triumph, Legend: Alacrity, Last Stand, then Domination: Sudden Impact, Treasure Hunter. Shards: Adaptive force, Adaptive force, Health",
+        "primary": 8000,
+        "secondary": 8100,
+        "runes": [
+          8010,
+          9111,
+          9104,
+          8299,
+          8143,
+          8135,
+          5008,
+          5008,
+          5011
+        ],
+        "names": [
+          "Conqueror",
+          "Triumph",
+          "Legend: Alacrity",
+          "Last Stand",
+          "Sudden Impact",
+          "Treasure Hunter",
+          "Adaptive force",
+          "Adaptive force",
+          "Health"
+        ],
+        "parse_status": "ok"
+      },
+      "items_source": "https://trackimo.lol/champions/talon/mid/build",
+      "runes_source": "https://trackimo.lol/champions/talon/mid/runes",
+      "patch": "26.22",
+      "date_modified": "2026-11-06T03:37:37Z",
+      "role_metrics": {
+        "role_shares_percent": {
+          "JUNGLE": 72.0,
+          "MID": 27.0,
+          "TOP": 1.0
+        },
+        "role_share_percent": 27.0,
+        "role_pick_rate_percent": 0.64,
+        "role_games": 20653,
+        "grade": "B",
+        "is_highest_role_share": false
+      },
+      "confirmation": "alta — Trackimo e fonte independente atual específica",
+      "corroborating_sources": [
+        {
+          "name": "U.GG",
+          "url": "https://u.gg/lol/champions/ad/talon/build/mid",
+          "patch": "26.22",
+          "scope": "uso da função e amostra Esmeralda+ específica de Talon/Meio"
+        }
+      ],
+      "source_scope": "página exata principal de runas e núcleo alternativo observado; associação editorial por plano",
+      "statistical_combination_claim": false,
+      "catalog_version": "0.9.1"
+    },
+    {
+      "build_id": "talon_mid_v091_3",
+      "champion_id": 91,
+      "champion": "Talon",
+      "role": "MID",
+      "role_classification": "secundária consolidada",
+      "strategy_category": "utility",
+      "selected_core": [
+        6692,
+        3071,
+        6333
+      ],
+      "selected_core_names": [
+        "Eclipse",
+        "Cutelo Negro",
+        "Dança da Morte"
+      ],
+      "rune_page": {
+        "label": "Precision: Conqueror, Triumph, Legend: Alacrity, Last Stand, then Domination: Sudden Impact, Treasure Hunter. Shards: Adaptive force, Adaptive force, Health",
+        "primary": 8000,
+        "secondary": 8100,
+        "runes": [
+          8010,
+          9111,
+          9104,
+          8299,
+          8143,
+          8135,
+          5008,
+          5008,
+          5011
+        ],
+        "names": [
+          "Conqueror",
+          "Triumph",
+          "Legend: Alacrity",
+          "Last Stand",
+          "Sudden Impact",
+          "Treasure Hunter",
+          "Adaptive force",
+          "Adaptive force",
+          "Health"
+        ],
+        "parse_status": "ok"
+      },
+      "items_source": "https://trackimo.lol/champions/talon/mid/build",
+      "runes_source": "https://trackimo.lol/champions/talon/mid/runes",
+      "patch": "26.22",
+      "date_modified": "2026-11-06T03:37:37Z",
+      "role_metrics": {
+        "role_shares_percent": {
+          "JUNGLE": 72.0,
+          "MID": 27.0,
+          "TOP": 1.0
+        },
+        "role_share_percent": 27.0,
+        "role_pick_rate_percent": 0.64,
+        "role_games": 20653,
+        "grade": "B",
+        "is_highest_role_share": false
+      },
+      "confirmation": "alta — Trackimo e fonte independente atual específica",
+      "corroborating_sources": [
+        {
+          "name": "U.GG",
+          "url": "https://u.gg/lol/champions/ad/talon/build/mid",
+          "patch": "26.22",
+          "scope": "uso da função e amostra Esmeralda+ específica de Talon/Meio"
+        }
+      ],
+      "source_scope": "página exata principal de runas e núcleo alternativo observado; associação editorial por plano",
+      "statistical_combination_claim": false,
+      "catalog_version": "0.9.1"
+    },
+    {
+      "build_id": "swain_mid_v091_1",
+      "champion_id": 50,
+      "champion": "Swain",
+      "role": "MID",
+      "role_classification": "secundária consolidada",
+      "strategy_category": "poke",
+      "selected_core": [
+        2503,
+        3116,
+        3157
+      ],
+      "selected_core_names": [
+        "Tocha de Chamas Negras",
+        "Cetro de Cristal de Rylai",
+        "Ampulheta de Zhonya"
+      ],
+      "rune_page": {
+        "label": "Precision: Conqueror, Presence of Mind, Legend: Haste, Last Stand, then Resolve: Conditioning, Overgrowth. Shards: Ability haste, Adaptive force, Health scaling",
+        "primary": 8000,
+        "secondary": 8400,
+        "runes": [
+          8010,
+          8009,
+          9105,
+          8299,
+          8429,
+          8451,
+          5007,
+          5008,
+          5001
+        ],
+        "names": [
+          "Conqueror",
+          "Presence of Mind",
+          "Legend: Haste",
+          "Last Stand",
+          "Conditioning",
+          "Overgrowth",
+          "Ability haste",
+          "Adaptive force",
+          "Health scaling"
+        ],
+        "parse_status": "ok"
+      },
+      "items_source": "https://trackimo.lol/champions/swain/mid/build",
+      "runes_source": "https://trackimo.lol/champions/swain/mid/runes",
+      "patch": "26.22",
+      "date_modified": "2026-11-06T03:37:37Z",
+      "role_metrics": {
+        "role_shares_percent": {
+          "SUPPORT": 68.0,
+          "ADC": 11.0,
+          "MID": 11.0,
+          "TOP": 9.0
+        },
+        "role_share_percent": 11.0,
+        "role_pick_rate_percent": 0.4,
+        "role_games": 12865,
+        "grade": "B",
+        "is_highest_role_share": false
+      },
+      "confirmation": "alta — Trackimo e fonte independente atual específica",
+      "corroborating_sources": [
+        {
+          "name": "U.GG",
+          "url": "https://u.gg/lol/champions/Swain/build/mid",
+          "patch": "26.22",
+          "scope": "uso da função e amostra Esmeralda+ específica de Swain/Meio"
+        },
+        {
+          "name": "METAsrc",
+          "url": "https://www.metasrc.com/lol/champions/swain/mid/runes?region=na",
+          "patch": "26.22",
+          "scope": "comparação independente de função e runas de Swain/Meio"
+        }
+      ],
+      "source_scope": "página exata principal de runas e núcleo mais observado, sem alegar desempenho combinado",
+      "statistical_combination_claim": false,
+      "catalog_version": "0.9.1"
+    },
+    {
+      "build_id": "swain_mid_v091_2",
+      "champion_id": 50,
+      "champion": "Swain",
+      "role": "MID",
+      "role_classification": "secundária consolidada",
+      "strategy_category": "utility",
+      "selected_core": [
+        2503,
+        3116,
+        6653
+      ],
+      "selected_core_names": [
+        "Tocha de Chamas Negras",
+        "Cetro de Cristal de Rylai",
+        "Tormento de Liandry"
+      ],
+      "rune_page": {
+        "label": "Precision: Conqueror, Presence of Mind, Legend: Haste, Last Stand, then Resolve: Conditioning, Overgrowth. Shards: Ability haste, Adaptive force, Health scaling",
+        "primary": 8000,
+        "secondary": 8400,
+        "runes": [
+          8010,
+          8009,
+          9105,
+          8299,
+          8429,
+          8451,
+          5007,
+          5008,
+          5001
+        ],
+        "names": [
+          "Conqueror",
+          "Presence of Mind",
+          "Legend: Haste",
+          "Last Stand",
+          "Conditioning",
+          "Overgrowth",
+          "Ability haste",
+          "Adaptive force",
+          "Health scaling"
+        ],
+        "parse_status": "ok"
+      },
+      "items_source": "https://trackimo.lol/champions/swain/mid/build",
+      "runes_source": "https://trackimo.lol/champions/swain/mid/runes",
+      "patch": "26.22",
+      "date_modified": "2026-11-06T03:37:37Z",
+      "role_metrics": {
+        "role_shares_percent": {
+          "SUPPORT": 68.0,
+          "ADC": 11.0,
+          "MID": 11.0,
+          "TOP": 9.0
+        },
+        "role_share_percent": 11.0,
+        "role_pick_rate_percent": 0.4,
+        "role_games": 12865,
+        "grade": "B",
+        "is_highest_role_share": false
+      },
+      "confirmation": "alta — Trackimo e fonte independente atual específica",
+      "corroborating_sources": [
+        {
+          "name": "U.GG",
+          "url": "https://u.gg/lol/champions/Swain/build/mid",
+          "patch": "26.22",
+          "scope": "uso da função e amostra Esmeralda+ específica de Swain/Meio"
+        },
+        {
+          "name": "METAsrc",
+          "url": "https://www.metasrc.com/lol/champions/swain/mid/runes?region=na",
+          "patch": "26.22",
+          "scope": "comparação independente de função e runas de Swain/Meio"
+        }
+      ],
+      "source_scope": "página exata principal de runas e núcleo alternativo observado; associação editorial por plano",
+      "statistical_combination_claim": false,
+      "catalog_version": "0.9.1"
+    },
+    {
+      "build_id": "swain_mid_v091_3",
+      "champion_id": 50,
+      "champion": "Swain",
+      "role": "MID",
+      "role_classification": "secundária consolidada",
+      "strategy_category": "defense",
+      "selected_core": [
+        3116,
+        6653,
+        3157
+      ],
+      "selected_core_names": [
+        "Cetro de Cristal de Rylai",
+        "Tormento de Liandry",
+        "Ampulheta de Zhonya"
+      ],
+      "rune_page": {
+        "label": "Precision: Conqueror, Presence of Mind, Legend: Haste, Last Stand, then Resolve: Conditioning, Overgrowth. Shards: Ability haste, Adaptive force, Health scaling",
+        "primary": 8000,
+        "secondary": 8400,
+        "runes": [
+          8010,
+          8009,
+          9105,
+          8299,
+          8429,
+          8451,
+          5007,
+          5008,
+          5001
+        ],
+        "names": [
+          "Conqueror",
+          "Presence of Mind",
+          "Legend: Haste",
+          "Last Stand",
+          "Conditioning",
+          "Overgrowth",
+          "Ability haste",
+          "Adaptive force",
+          "Health scaling"
+        ],
+        "parse_status": "ok"
+      },
+      "items_source": "https://trackimo.lol/champions/swain/mid/build",
+      "runes_source": "https://trackimo.lol/champions/swain/mid/runes",
+      "patch": "26.22",
+      "date_modified": "2026-11-06T03:37:37Z",
+      "role_metrics": {
+        "role_shares_percent": {
+          "SUPPORT": 68.0,
+          "ADC": 11.0,
+          "MID": 11.0,
+          "TOP": 9.0
+        },
+        "role_share_percent": 11.0,
+        "role_pick_rate_percent": 0.4,
+        "role_games": 12865,
+        "grade": "B",
+        "is_highest_role_share": false
+      },
+      "confirmation": "alta — Trackimo e fonte independente atual específica",
+      "corroborating_sources": [
+        {
+          "name": "U.GG",
+          "url": "https://u.gg/lol/champions/Swain/build/mid",
+          "patch": "26.22",
+          "scope": "uso da função e amostra Esmeralda+ específica de Swain/Meio"
+        },
+        {
+          "name": "METAsrc",
+          "url": "https://www.metasrc.com/lol/champions/swain/mid/runes?region=na",
+          "patch": "26.22",
+          "scope": "comparação independente de função e runas de Swain/Meio"
+        }
+      ],
+      "source_scope": "página exata principal de runas e núcleo alternativo observado; associação editorial por plano",
+      "statistical_combination_claim": false,
+      "catalog_version": "0.9.1"
+    }
+  ]
+}

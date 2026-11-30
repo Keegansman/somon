@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "package_type": "situational-guidance-overlay",
+  "patch": "26.22",
+  "base_package_sha256": "712BA98C8D9A5ED40A38BFB77BA1E55ABA4E538DF6A2963631B36B5FD19441CC",
+  "guidance_file": "ORIENTACOES_SITUACIONAIS_M10B.json",
+  "guidance_sha256": "5322EBE05D1DC0FB6E4A9C21D4AAACA97FC41576F62FD676359E0B050F5F489B",
+  "evidence_file": "EVIDENCIAS_ORIENTACOES_M10B.json",
+  "evidence_sha256": "7EC6D79E4BA8B21DFAEB566BB231DC45B86FB12820E8B5008B6811B8C9AB3A57",
+  "mutation_policy": "não altera builds, runas nem listas de itens; associação somente por build_id + item_id"
+}

@@ -1,0 +1,47 @@
+# Dados de desenvolvimento e arquivos gerados
+.dev-data/
+.backups/
+.test-temp/
+.work/
+qa/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+htmlcov/
+*.log
+*.zip
+dist/
+build/
+
+# Planejamento e documentos internos de contexto
+planejamento/
+CONTEXTO_PARA_CODEX.md
+PRIMEIRO_PROMPT_CODEX.txt
+VALIDACAO.txt
+
+# Ambientes e credenciais locais
+.venv/
+venv/
+.env
+.env.*
+
+# Binários portáteis: incluídos no ZIP, fora de futuros commits
+runtime/
+
+# Editor e sistema
+.idea/
+.vscode/
+Thumbs.db
+.DS_Store
+
+active-session.json
+
+.active-session-*.tmp
+
+window-profile/
+
+webview-profile/
+desktop/*.exe
+desktop/*.dll
+desktop/licenses/

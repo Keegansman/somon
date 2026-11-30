@@ -1,0 +1,34 @@
+'use strict';
+const fs=require('node:fs'),Module=require('node:module'),path=require('node:path');
+const source=fs.readFileSync(path.join(__dirname,'test_equipment_height_d08597.cjs'),'utf8');
+const marker='  const graphGeometry=await geometry();';
+const checks=String.raw`
+  const matchesViewport=()=>{const svg=document.querySelector('.d07-equipment-time svg'),r=svg.getBoundingClientRect(),v=svg.viewBox.baseVal;return Math.abs(v.width-r.width)<.1&&Math.abs(v.height-r.height)<.1;};
+  await page.waitForFunction(matchesViewport);
+  const graph=page.locator('.d07-equipment-time svg');
+  const originalSize=await graph.boundingBox();
+  assert.equal(await graph.getAttribute('preserveAspectRatio'),null,'no anisotropic SVG scaling');
+  assert.ok(await graph.evaluate(svg=>{const m=svg.getScreenCTM();return Math.abs(m.a-1)<.001&&Math.abs(m.d-1)<.001}),'text/circles are actual pixels');
+  assert.equal(await graph.locator('.equipment-axis').first().evaluate(n=>getComputedStyle(n).fontSize),'11px');
+  await page.evaluate(()=>{d07OverviewKey='';d07TabEquipment({ally:players.ally,enemy:players.enemy},tabPanel.tab.equipment_prices,true,[[0,-2000],[300,2000],[600,-1000]],false)});
+  await page.waitForFunction(matchesViewport);
+  const strokes=graph.locator('g[clip-path] > path[fill="none"]');
+  assert.equal(await strokes.count(),2);
+  const paths=await strokes.evaluateAll(nodes=>nodes.map(n=>n.getAttribute('d')));assert.equal(paths[0],paths[1]);
+  assert.equal((paths[0].match(/C/g)||[]).length,2,'cubic segment for every interval');assert.doesNotMatch(paths[0],/L|NaN|Infinity/);
+  assert.deepEqual(await strokes.evaluateAll(nodes=>nodes.map(n=>n.getAttribute('stroke'))),['#29D3FF','#FA8C96']);
+  const coordinates=await graph.evaluate(svg=>{
+   const curves=[...svg.querySelectorAll('g path[fill="none"]')],p=curves[0],a=p.getPointAtLength(0),b=p.getPointAtLength(p.getTotalLength()),w=svg.viewBox.baseVal.width;
+   return {start:a.x,end:b.x,width:w,clip:[...svg.querySelectorAll('clipPath rect')].map(n=>({y:+n.getAttribute('y'),height:+n.getAttribute('height')})),zero:+svg.querySelector('.equipment-zero').getAttribute('y1')};
+  });
+  assert.equal(coordinates.start,40);assert.ok(Math.abs(coordinates.end-(coordinates.width-12))<.01,'curve spans usable width');
+  assert.equal(coordinates.clip[0].y+coordinates.clip[0].height,coordinates.zero);assert.equal(coordinates.clip[1].y,coordinates.zero,'seam precisely at zero');
+  assert.deepEqual(await graph.locator('text').allTextContents(),['+2k','0 g','−2k','0m','5m','10m']);
+  for(const text of await graph.locator('text').all())assert.ok(await text.evaluate(n=>{const r=n.getBoundingClientRect(),s=n.ownerSVGElement.getBoundingClientRect();return r.left>=s.left-1&&r.right<=s.right+1&&r.top>=s.top-1&&r.bottom<=s.bottom+1}),'axis labels fit SVG');
+  await page.locator('.d07-equipment-context').evaluate(n=>n.style.width='calc(100% - 24px)');await page.waitForFunction(matchesViewport);
+  assert.ok((await graph.boundingBox()).width<originalSize.width-20,'resize redraws graph in place');
+  await page.locator('.d07-equipment-context').evaluate(n=>n.style.removeProperty('width'));await page.waitForFunction(matchesViewport);
+`;
+if(!source.includes(marker))throw new Error('D97 insertion point missing');
+const test=new Module(__filename,module);test.filename=__filename;test.paths=module.paths;
+test._compile(source.replace(marker,checks+'\n'+marker).replace('PASS D08.5.97:','PASS D08.5.98: full-width responsive cubic curve, matching clips, 11px axes and stable height; D97 preserved:'),__filename);

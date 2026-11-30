@@ -1,0 +1,226 @@
+{
+  "schema": 1,
+  "revision": 1,
+  "locale": "pt-BR",
+  "updated_at": "2026-11-23",
+  "scope": "general-kit-editorial",
+  "note": "Síntese editorial do kit. Ritmo e picos são referências gerais, não estatísticas nem leitura de habilidades disponíveis.",
+  "champions": {
+    "58": {
+      "name": "Renekton", "phase": "early",
+      "threat": "W com Fúria prepara uma troca curta de muito dano.",
+      "window": "Responda após o W e a segunda passagem do E.",
+      "strength": "Trocas curtas com cura e pressão nos primeiros níveis.",
+      "weakness": "Entrar sem Fúria ou gastar o E dificulta sair da troca.",
+      "power_spike": "Níveis 3–6 e primeiro item (Early).",
+      "source_url": "https://www.leagueoflegends.com/pt-br/champions/renekton/"
+    },
+    "64": {
+      "name": "Lee Sin", "phase": "early",
+      "threat": "Q seguido de aproximação; no nível 6, R pode separar um alvo.",
+      "window": "Se errar o Q ou gastar o W para entrar, sua saída fica limitada.",
+      "strength": "Pressão cedo e mobilidade para criar vantagem localizada.",
+      "weakness": "Entrar sem acertar o Q ou sem apoio torna a troca arriscada.",
+      "power_spike": "Níveis 3–6 e primeiro item (Early).",
+      "source_url": "https://www.leagueoflegends.com/pt-br/champions/leesin/"
+    },
+    "103": {
+      "name": "Ahri", "phase": "mid",
+      "threat": "O E abre a sequência de dano e impede a resposta imediata.",
+      "window": "Quando o E errar, avance com cuidado; sem R, há menos saídas.",
+      "strength": "Mobilidade após o nível 6 e captura de alvos com Encanto.",
+      "weakness": "Errar o Encanto reduz sua pressão de eliminação.",
+      "power_spike": "Nível 6 e 1–2 itens mágicos (Mid).",
+      "source_url": "https://www.leagueoflegends.com/pt-br/champions/ahri/"
+    },
+    "202": {
+      "name": "Jhin", "phase": "mid",
+      "threat": "O quarto tiro causa dano alto; W prende alvos já marcados.",
+      "window": "A recarga após o quarto tiro abre uma brecha para responder.",
+      "strength": "Ataques de alto impacto e apoio de longa distância.",
+      "weakness": "Sem avanço próprio, depende de espaço para recarregar.",
+      "power_spike": "Primeiro item e combinação de 2 itens de dano (Mid).",
+      "source_url": "https://www.leagueoflegends.com/pt-br/champions/jhin/"
+    },
+    "89": {
+      "name": "Leona", "phase": "early",
+      "threat": "E aproxima e Q inicia uma sequência de imobilizações.",
+      "window": "Após o E errar e o W terminar, pressione sem se agrupar.",
+      "strength": "Inicia lutas cedo e prende um alvo para o time acompanhar.",
+      "weakness": "Ao entrar sem apoio, tem poucas formas de recuar.",
+      "power_spike": "Níveis 2–3; nova iniciação no nível 6 (Early).",
+      "source_url": "https://www.leagueoflegends.com/pt-br/champions/leona/"
+    },
+    "24": {
+      "name": "Jax", "phase": "late",
+      "threat": "O E evita ataques básicos e termina em atordoamento.",
+      "window": "Espere o E acabar antes de retomar ataques básicos.",
+      "strength": "Duelos prolongados com velocidade de ataque acumulada.",
+      "weakness": "Gastar Q e E juntos deixa a retirada mais difícil.",
+      "power_spike": "2–3 itens de duelo; cresce nas lutas longas (Late).",
+      "source_url": "https://www.leagueoflegends.com/pt-br/champions/jax/"
+    },
+    "234": {
+      "name": "Viego", "phase": "mid",
+      "threat": "Uma eliminação permite possessões e novas entradas na luta.",
+      "window": "Após o W errar, evite dar uma eliminação fácil para reiniciar a luta.",
+      "strength": "Transforma a primeira eliminação em uma sequência de possessões.",
+      "weakness": "Sofre para começar lutas sem alvo exposto ou apoio do time.",
+      "power_spike": "Nível 6 e 1–2 itens de ataque (Mid).",
+      "source_url": "https://www.leagueoflegends.com/pt-br/champions/viego/"
+    },
+    "238": {
+      "name": "Zed", "phase": "mid",
+      "threat": "Sombras ampliam o dano; R ameaça alvos frágeis isolados.",
+      "window": "Após gastar o W, há uma brecha antes de poder criar outra sombra.",
+      "strength": "Dano concentrado e trocas de posição para entrar e sair.",
+      "weakness": "Gastar as sombras sem causar dano reduz suas opções de fuga.",
+      "power_spike": "Nível 6 e 1–2 itens de dano físico (Mid).",
+      "source_url": "https://www.leagueoflegends.com/pt-br/champions/zed/"
+    },
+    "51": {
+      "name": "Caitlyn", "phase": "early",
+      "threat": "Alcance alto e armadilhas punem aproximações previsíveis.",
+      "window": "Depois de gastar o E, procure um ângulo longe das armadilhas.",
+      "strength": "Pressiona a rota à distância e controla espaço com armadilhas.",
+      "weakness": "Sem o E, fica mais exposta a aproximações e flancos.",
+      "power_spike": "Pressão de rota cedo; outro pico com 3 itens críticos.",
+      "source_url": "https://www.leagueoflegends.com/pt-br/champions/caitlyn/"
+    },
+    "432": {
+      "name": "Bardo", "aliases": ["Bard"], "phase": "mid",
+      "threat": "Q pode atordoar dois alvos alinhados ou um alvo junto da parede.",
+      "window": "Com o Q gasto, pressione sem seguir o portal às cegas.",
+      "strength": "Mobilidade pelo mapa e R para preparar ou interromper lutas.",
+      "weakness": "Sair da rota sem uma janela segura deixa seu parceiro exposto.",
+      "power_spike": "Nível 6 e sinos acumulados para os mipes (Mid).",
+      "source_url": "https://www.leagueoflegends.com/pt-br/champions/bard/"
+    },
+    "41": {
+      "name": "Gangplank", "phase": "late",
+      "threat": "Barris encadeados espalham dano e abrem espaço para o Q.",
+      "window": "Após destruir seus barris ou ele gastar W, procure uma troca curta.",
+      "strength": "Dano em área e pressão de longo alcance com a ultimate.",
+      "weakness": "Sem barris preparados e sem W, fica vulnerável à aproximação.",
+      "power_spike": "Barris mais ágeis no nível 13 e 2–3 itens (Late).",
+      "source_url": "https://www.leagueoflegends.com/pt-br/champions/gangplank/"
+    },
+    "48": {
+      "name": "Trundle", "phase": "early",
+      "threat": "Q favorece o duelo de ataques; o pilar pode cortar sua retirada.",
+      "window": "Saia da área do W e responda após a ultimate terminar.",
+      "strength": "Duelos de ataques básicos e pressão contra estruturas.",
+      "weakness": "Tem dificuldade para alcançar quem mantém distância.",
+      "power_spike": "Duelo cedo; nível 6 contra alvos resistentes (Early).",
+      "source_url": "https://www.leagueoflegends.com/pt-br/champions/trundle/"
+    },
+    "121": {
+      "name": "Kha'Zix", "phase": "mid",
+      "threat": "Alvos isolados recebem muito mais pressão do Q.",
+      "window": "Lute perto de aliados; após o salto, pressione sem se separar.",
+      "strength": "Elimina alvos isolados e muda a abordagem com evoluções.",
+      "weakness": "Alvos agrupados e controle de grupo dificultam suas entradas.",
+      "power_spike": "Primeira evolução no nível 6 e 1–2 itens (Mid).",
+      "source_url": "https://www.leagueoflegends.com/pt-br/champions/khazix/"
+    },
+    "11": {
+      "name": "Master Yi", "phase": "late",
+      "threat": "Ataques contínuos e novas habilidades após eliminações prolongam a luta.",
+      "window": "Guarde controle de grupo para quando ele reaparecer do Q.",
+      "strength": "Dano sustentado alto quando consegue atacar sem interrupção.",
+      "weakness": "Controle de grupo concentrado dificulta entrar e continuar atacando.",
+      "power_spike": "Nível 6 e 2–3 itens de ataque (Late).",
+      "source_url": "https://www.leagueoflegends.com/pt-br/champions/masteryi/"
+    },
+    "161": {
+      "name": "Vel'Koz", "phase": "mid",
+      "threat": "Sequências de habilidades ativam a passiva e preparam o raio da R.",
+      "window": "Após errar o E, tem menos defesa contra aproximação lateral.",
+      "strength": "Dano e desgaste à distância em corredores estreitos.",
+      "weakness": "Sem mobilidade própria, precisa manter distância e guardar o E.",
+      "power_spike": "Nível 6 e 1–2 itens mágicos (Mid).",
+      "source_url": "https://www.leagueoflegends.com/pt-br/champions/velkoz/"
+    },
+    "31": {
+      "name": "Cho'Gath", "phase": "late",
+      "threat": "Q e silêncio dificultam a resposta; R finaliza alvos próximos.",
+      "window": "Desvie do Q e troque à distância antes de ele se aproximar.",
+      "strength": "Vida crescente e controle de área para proteger a equipe.",
+      "weakness": "Pouca mobilidade para escapar de trocas longas à distância.",
+      "power_spike": "Acúmulos da R e 2–3 itens de resistência (Late).",
+      "source_url": "https://www.leagueoflegends.com/pt-br/champions/chogath/"
+    },
+    "86": {
+      "name": "Garen", "phase": "early",
+      "threat": "Q silencia, E concentra dano e R finaliza com pouca vida.",
+      "window": "Após o Q e o giro terminarem, responda mantendo distância.",
+      "strength": "Trocas simples e recuperação de vida fora de combate.",
+      "weakness": "Depende de alcançar o alvo; sofre com controle e distância.",
+      "power_spike": "Nível 6 e primeiro item (Early).",
+      "source_url": "https://www.leagueoflegends.com/pt-br/champions/garen/"
+    },
+    "777": {
+      "name": "Yone", "phase": "late",
+      "threat": "Q carregado e R conectam controle com uma entrada de E.",
+      "window": "Evite a entrada e responda após o retorno do E.",
+      "strength": "Dano contínuo e alcance de entrada com controle em área.",
+      "weakness": "Entrar sem Q preparado facilita ser controlado e punido.",
+      "power_spike": "Nível 6 e combinação de 2–3 itens de ataque (Late).",
+      "source_url": "https://www.leagueoflegends.com/pt-br/champions/yone/"
+    },
+    "54": {
+      "name": "Malphite", "phase": "mid",
+      "threat": "R inicia à distância e pune vários alvos próximos.",
+      "window": "Quando gastar a R, espalhe o time e aproveite a falta de iniciação.",
+      "strength": "Iniciação em área e resistência contra ataques físicos.",
+      "weakness": "Sem R, tem dificuldade para chegar aos alvos de trás.",
+      "power_spike": "Nível 6 e primeiros itens de resistência (Mid).",
+      "source_url": "https://www.leagueoflegends.com/pt-br/champions/malphite/"
+    },
+    "150": {
+      "name": "Gnar", "phase": "mid",
+      "threat": "Mega Gnar pode prender vários alvos contra uma parede.",
+      "window": "Após voltar a Mini Gnar, não consegue transformar de novo imediatamente.",
+      "strength": "Pressão à distância no Mini e controle em área no Mega.",
+      "weakness": "Precisa preparar a Fúria para chegar à luta na forma certa.",
+      "power_spike": "Nível 6 em Mega Gnar e 1–2 itens (Mid).",
+      "source_url": "https://www.leagueoflegends.com/pt-br/champions/gnar/"
+    },
+    "28": {
+      "name": "Evelynn", "phase": "mid",
+      "threat": "Camuflagem após o nível 6 facilita aproximações com Encanto.",
+      "window": "Após gastar a R, perde sua principal saída de uma entrada arriscada.",
+      "strength": "Captura de alvos isolados com alto dano mágico.",
+      "weakness": "Antes do nível 6, não tem a camuflagem para se aproximar.",
+      "power_spike": "Nível 6 e 1–2 itens mágicos (Mid).",
+      "source_url": "https://www.leagueoflegends.com/pt-br/champions/evelynn/"
+    },
+    "55": {
+      "name": "Katarina", "phase": "mid",
+      "threat": "Adagas e eliminações permitem saltos e sequências de dano.",
+      "window": "Afaste-se das adagas e guarde uma interrupção para a R.",
+      "strength": "Aproveita inimigos enfraquecidos para encadear eliminações.",
+      "weakness": "Entrar primeiro contra controles disponíveis é arriscado.",
+      "power_spike": "Nível 6 e 1–2 itens de dano (Mid).",
+      "source_url": "https://www.leagueoflegends.com/pt-br/champions/katarina/"
+    },
+    "201": {
+      "name": "Braum", "phase": "early",
+      "threat": "Q e ataques aliados acumulam a passiva até o atordoamento.",
+      "window": "Após gastar o E, procure um ângulo que evite o escudo.",
+      "strength": "Protege aliados e interrompe avanços com controle de grupo.",
+      "weakness": "Precisa de ataques aliados para completar a passiva rapidamente.",
+      "power_spike": "Trocas de nível 1–3 com aliado; nova proteção no 6 (Early).",
+      "source_url": "https://www.leagueoflegends.com/pt-br/champions/braum/"
+    },
+    "157": {
+      "name": "Yasuo", "phase": "late",
+      "threat": "Q carregado levanta alvos e permite a R; W bloqueia projéteis.",
+      "window": "Após gastar W e perder o Q carregado, procure uma troca curta.",
+      "strength": "Dano sustentado e mobilidade em ondas com vários alvos.",
+      "weakness": "Longe de tropas, tem menos caminhos para avançar ou recuar.",
+      "power_spike": "Nível 6 e combinação de 2 itens críticos (Late).",
+      "source_url": "https://www.leagueoflegends.com/pt-br/champions/yasuo/"
+    }
+  }
+}

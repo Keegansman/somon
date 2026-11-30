@@ -1,0 +1,13 @@
+{
+  "schema": 1,
+  "legacy_origin": "interpretações editoriais da tabela de políticas M10B eram interpoladas por campeão sem exigir correspondência entre gatilho, efeito e condição oficiais",
+  "corrected_process": [
+    "as dez famílias não aceitam fallback nem texto legado",
+    "cada interpretação exige termos oficiais de gatilho e efeito",
+    "alegações legadas conhecidas são proibidas",
+    "cada uma das 243 orientações ativas foi regenerada e reavaliada no contexto da build",
+    "as 3055 ativas restantes passaram por varredura sistemática, sem alegação de nova verificação individual",
+    "qualquer nova inconsistência mecânica bloqueia a família inteira"
+  ],
+  "semantic_scan_rule_fix": "anti-cura aceita os termos oficiais 'Wounds' e 'Grievous Wounds'"
+}

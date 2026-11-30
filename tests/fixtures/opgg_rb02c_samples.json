@@ -1,0 +1,9 @@
+{
+  "note": "Linhas públicas observadas em 02/11/2026; porcentagens são publicadas e arredondadas; não há dados pessoais. A extração automatizada não está ativada.",
+  "samples": [
+    {"champion":"Ahri","mode":"ranked","role":"MID","patch":"16.21","item_ids":[3118,4645,3157],"games":16172,"pick_rate":0.1282,"published_win_rate":0.5263},
+    {"champion":"Jinx","mode":"ranked","role":"ADC","patch":"16.21","item_ids":[2523,3085,3031],"games":85417,"pick_rate":0.4129,"published_win_rate":0.5807},
+    {"champion":"Darius","mode":"ranked","role":"TOP","patch":"16.21","item_ids":[3142,3742,6333],"games":13662,"pick_rate":0.1413,"published_win_rate":0.5887},
+    {"champion":"Ahri","mode":"ARAM na página","role":null,"patch":"16.21","item_ids":[6655,4646,4645],"games":12107,"pick_rate":0.1559,"published_win_rate":0.4984}
+  ]
+}

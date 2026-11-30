@@ -1,0 +1,1766 @@
+{
+  "schema": 1,
+  "catalog_version": "0.5.2",
+  "target_patch": "26.22",
+  "method": "página completa OP.GG 16.21, comparador público registrado e delta oficial 26.22; sem transporte de taxas",
+  "cross_source_checks": [
+    {
+      "source": "OP.GG",
+      "scope": "origem das páginas completas no snapshot local",
+      "url": "https://op.gg/lol/champions"
+    },
+    {
+      "source": "U.GG",
+      "scope": "checagem de conjuntos de runas e árvores alternativas",
+      "url": "https://u.gg/lol/champions/camille/rune-sets/"
+    },
+    {
+      "source": "METAsrc",
+      "scope": "hub de builds e mudanças no patch 26.22",
+      "url": "https://www.metasrc.com/lol"
+    },
+    {
+      "source": "Mobalytics",
+      "scope": "checagem editorial de alternativa, fragmentos e itens situacionais",
+      "url": "https://mobalytics.gg/lol/champions/darius/build"
+    }
+  ],
+  "rows": [
+    {
+      "build_id": "annie_mid_v052_3",
+      "champion": {
+        "id": 1,
+        "key": "Annie",
+        "name": "Annie"
+      },
+      "role": "MID",
+      "difference": "ajuste prático de secundárias",
+      "exact_page_origin": "https://op.gg/lol/champions/annie/build/mid",
+      "exact_page_version": "16.21",
+      "public_comparator": "https://trackimo.lol/champions/annie/mid/build",
+      "public_comparator_patch_seen": "26.22",
+      "official_patch_delta": "https://www.leagueoflegends.com/en-us/news/game-updates/league-of-legends-patch-26-22-notes/",
+      "editorial_association": true,
+      "statistical_claim": false,
+      "rune_names_from_source": [
+        "Electrocute",
+        "Cheap Shot",
+        "Grisly Mementos",
+        "Ultimate Hunter",
+        "Biscuit Delivery",
+        "Cosmic Insight",
+        "Attack Speed",
+        "Adaptive Force",
+        "Health Scaling"
+      ]
+    },
+    {
+      "build_id": "xinzhao_jungle_v052_3",
+      "champion": {
+        "id": 5,
+        "key": "XinZhao",
+        "name": "Xin Zhao"
+      },
+      "role": "JUNGLE",
+      "difference": "ajuste prático de secundárias",
+      "exact_page_origin": "https://op.gg/lol/champions/xinzhao/build/jungle",
+      "exact_page_version": "16.21",
+      "public_comparator": "https://trackimo.lol/champions/xinzhao/jungle/build",
+      "public_comparator_patch_seen": "26.21",
+      "official_patch_delta": "https://www.leagueoflegends.com/en-us/news/game-updates/league-of-legends-patch-26-22-notes/",
+      "editorial_association": true,
+      "statistical_claim": false,
+      "rune_names_from_source": [
+        "Conqueror",
+        "Triumph",
+        "Legend: Alacrity",
+        "Cut Down",
+        "Magical Footwear",
+        "Cosmic Insight",
+        "Attack Speed",
+        "Adaptive Force",
+        "Health"
+      ]
+    },
+    {
+      "build_id": "masteryi_jungle_v052_3",
+      "champion": {
+        "id": 11,
+        "key": "MasterYi",
+        "name": "Master Yi"
+      },
+      "role": "JUNGLE",
+      "difference": "ajuste prático de secundárias",
+      "exact_page_origin": "https://op.gg/lol/champions/masteryi/build/jungle",
+      "exact_page_version": "16.21",
+      "public_comparator": "https://trackimo.lol/champions/masteryi/jungle/build",
+      "public_comparator_patch_seen": "26.22",
+      "official_patch_delta": "https://www.leagueoflegends.com/en-us/news/game-updates/league-of-legends-patch-26-22-notes/",
+      "editorial_association": true,
+      "statistical_claim": false,
+      "rune_names_from_source": [
+        "Lethal Tempo",
+        "Triumph",
+        "Legend: Alacrity",
+        "Coup de Grace",
+        "Treasure Hunter",
+        "Grisly Mementos",
+        "Attack Speed",
+        "Adaptive Force",
+        "Health Scaling"
+      ]
+    },
+    {
+      "build_id": "sivir_adc_v052_3",
+      "champion": {
+        "id": 15,
+        "key": "Sivir",
+        "name": "Sivir"
+      },
+      "role": "ADC",
+      "difference": "ajuste prático de secundárias",
+      "exact_page_origin": "https://op.gg/lol/champions/sivir/build/adc",
+      "exact_page_version": "16.21",
+      "public_comparator": "https://trackimo.lol/champions/sivir/bot/build",
+      "public_comparator_patch_seen": "26.21",
+      "official_patch_delta": "https://www.leagueoflegends.com/en-us/news/game-updates/league-of-legends-patch-26-22-notes/",
+      "editorial_association": true,
+      "statistical_claim": false,
+      "rune_names_from_source": [
+        "Lethal Tempo",
+        "Presence of Mind",
+        "Legend: Bloodline",
+        "Cut Down",
+        "Cash Back",
+        "Cosmic Insight",
+        "Attack Speed",
+        "Adaptive Force",
+        "Health"
+      ]
+    },
+    {
+      "build_id": "soraka_support_v052_3",
+      "champion": {
+        "id": 16,
+        "key": "Soraka",
+        "name": "Soraka"
+      },
+      "role": "SUPPORT",
+      "difference": "ajuste prático de secundárias",
+      "exact_page_origin": "https://op.gg/lol/champions/soraka/build/support",
+      "exact_page_version": "16.21",
+      "public_comparator": "https://trackimo.lol/champions/soraka/support/build",
+      "public_comparator_patch_seen": "26.21",
+      "official_patch_delta": "https://www.leagueoflegends.com/en-us/news/game-updates/league-of-legends-patch-26-22-notes/",
+      "editorial_association": true,
+      "statistical_claim": false,
+      "rune_names_from_source": [
+        "Summon Aery",
+        "Axiom Arcanist",
+        "Transcendence",
+        "Scorch",
+        "Revitalize",
+        "Bone Plating",
+        "Ability Haste",
+        "Adaptive Force",
+        "Tenacity and Slow Resist"
+      ]
+    },
+    {
+      "build_id": "missfortune_adc_v052_3",
+      "champion": {
+        "id": 21,
+        "key": "MissFortune",
+        "name": "Miss Fortune"
+      },
+      "role": "ADC",
+      "difference": "ajuste prático de secundárias",
+      "exact_page_origin": "https://op.gg/lol/champions/missfortune/build/adc",
+      "exact_page_version": "16.21",
+      "public_comparator": "https://trackimo.lol/champions/missfortune/bot/build",
+      "public_comparator_patch_seen": "26.22",
+      "official_patch_delta": "https://www.leagueoflegends.com/en-us/news/game-updates/league-of-legends-patch-26-22-notes/",
+      "editorial_association": true,
+      "statistical_claim": false,
+      "rune_names_from_source": [
+        "First Strike",
+        "Magical Footwear",
+        "Biscuit Delivery",
+        "Cosmic Insight",
+        "Presence of Mind",
+        "Coup de Grace",
+        "Adaptive Force",
+        "Adaptive Force",
+        "Health Scaling"
+      ]
+    },
+    {
+      "build_id": "ashe_adc_v052_3",
+      "champion": {
+        "id": 22,
+        "key": "Ashe",
+        "name": "Ashe"
+      },
+      "role": "ADC",
+      "difference": "ajuste prático de secundárias",
+      "exact_page_origin": "https://op.gg/lol/champions/ashe/build/adc",
+      "exact_page_version": "16.21",
+      "public_comparator": "https://trackimo.lol/champions/ashe/bot/build",
+      "public_comparator_patch_seen": "26.22",
+      "official_patch_delta": "https://www.leagueoflegends.com/en-us/news/game-updates/league-of-legends-patch-26-22-notes/",
+      "editorial_association": true,
+      "statistical_claim": false,
+      "rune_names_from_source": [
+        "Lethal Tempo",
+        "Presence of Mind",
+        "Legend: Bloodline",
+        "Cut Down",
+        "Cash Back",
+        "Approach Velocity",
+        "Attack Speed",
+        "Adaptive Force",
+        "Health"
+      ]
+    },
+    {
+      "build_id": "jax_top_v052_3",
+      "champion": {
+        "id": 24,
+        "key": "Jax",
+        "name": "Jax"
+      },
+      "role": "TOP",
+      "difference": "runa essencial diferente",
+      "exact_page_origin": "https://op.gg/lol/champions/jax/build/top",
+      "exact_page_version": "16.21",
+      "public_comparator": "https://trackimo.lol/champions/jax/top/build",
+      "public_comparator_patch_seen": "26.21",
+      "official_patch_delta": "https://www.leagueoflegends.com/en-us/news/game-updates/league-of-legends-patch-26-22-notes/",
+      "editorial_association": true,
+      "statistical_claim": false,
+      "rune_names_from_source": [
+        "Conqueror",
+        "Triumph",
+        "Legend: Alacrity",
+        "Last Stand",
+        "Unflinching",
+        "Bone Plating",
+        "Attack Speed",
+        "Adaptive Force",
+        "Health Scaling"
+      ]
+    },
+    {
+      "build_id": "evelynn_jungle_v052_3",
+      "champion": {
+        "id": 28,
+        "key": "Evelynn",
+        "name": "Evelynn"
+      },
+      "role": "JUNGLE",
+      "difference": "ajuste prático de secundárias",
+      "exact_page_origin": "https://op.gg/lol/champions/evelynn/build/jungle",
+      "exact_page_version": "16.21",
+      "public_comparator": "https://trackimo.lol/champions/evelynn/jungle/build",
+      "public_comparator_patch_seen": "26.22",
+      "official_patch_delta": "https://www.leagueoflegends.com/en-us/news/game-updates/league-of-legends-patch-26-22-notes/",
+      "editorial_association": true,
+      "statistical_claim": false,
+      "rune_names_from_source": [
+        "Electrocute",
+        "Sudden Impact",
+        "Sixth Sense",
+        "Relentless Hunter",
+        "Coup de Grace",
+        "Triumph",
+        "Adaptive Force",
+        "Adaptive Force",
+        "Health"
+      ]
+    },
+    {
+      "build_id": "amumu_jungle_v052_3",
+      "champion": {
+        "id": 32,
+        "key": "Amumu",
+        "name": "Amumu"
+      },
+      "role": "JUNGLE",
+      "difference": "runa essencial diferente",
+      "exact_page_origin": "https://op.gg/lol/champions/amumu/build/jungle",
+      "exact_page_version": "16.21",
+      "public_comparator": "https://trackimo.lol/champions/amumu/jungle/build",
+      "public_comparator_patch_seen": "26.21",
+      "official_patch_delta": "https://www.leagueoflegends.com/en-us/news/game-updates/league-of-legends-patch-26-22-notes/",
+      "editorial_association": true,
+      "statistical_claim": false,
+      "rune_names_from_source": [
+        "Aftershock",
+        "Font of Life",
+        "Bone Plating",
+        "Unflinching",
+        "Ultimate Hunter",
+        "Cheap Shot",
+        "Adaptive Force",
+        "Adaptive Force",
+        "Health Scaling"
+      ]
+    },
+    {
+      "build_id": "janna_support_v052_3",
+      "champion": {
+        "id": 40,
+        "key": "Janna",
+        "name": "Janna"
+      },
+      "role": "SUPPORT",
+      "difference": "runa essencial diferente",
+      "exact_page_origin": "https://op.gg/lol/champions/janna/build/support",
+      "exact_page_version": "16.21",
+      "public_comparator": "https://trackimo.lol/champions/janna/support/build",
+      "public_comparator_patch_seen": "26.20",
+      "official_patch_delta": "https://www.leagueoflegends.com/en-us/news/game-updates/league-of-legends-patch-26-22-notes/",
+      "editorial_association": true,
+      "statistical_claim": false,
+      "rune_names_from_source": [
+        "Arcane Comet",
+        "Manaflow Band",
+        "Celerity",
+        "Scorch",
+        "Relentless Hunter",
+        "Taste of Blood",
+        "Adaptive Force",
+        "Adaptive Force",
+        "Health Scaling"
+      ]
+    },
+    {
+      "build_id": "veigar_mid_v052_3",
+      "champion": {
+        "id": 45,
+        "key": "Veigar",
+        "name": "Veigar"
+      },
+      "role": "MID",
+      "difference": "runa essencial diferente",
+      "exact_page_origin": "https://op.gg/lol/champions/veigar/build/mid",
+      "exact_page_version": "16.21",
+      "public_comparator": "https://trackimo.lol/champions/veigar/mid/build",
+      "public_comparator_patch_seen": "26.22",
+      "official_patch_delta": "https://www.leagueoflegends.com/en-us/news/game-updates/league-of-legends-patch-26-22-notes/",
+      "editorial_association": true,
+      "statistical_claim": false,
+      "rune_names_from_source": [
+        "Electrocute",
+        "Taste of Blood",
+        "Grisly Mementos",
+        "Treasure Hunter",
+        "Transcendence",
+        "Manaflow Band",
+        "Ability Haste",
+        "Adaptive Force",
+        "Health Scaling"
+      ]
+    },
+    {
+      "build_id": "caitlyn_adc_v052_3",
+      "champion": {
+        "id": 51,
+        "key": "Caitlyn",
+        "name": "Caitlyn"
+      },
+      "role": "ADC",
+      "difference": "runa essencial diferente",
+      "exact_page_origin": "https://op.gg/lol/champions/caitlyn/build/adc",
+      "exact_page_version": "16.21",
+      "public_comparator": "https://trackimo.lol/champions/caitlyn/bot/build",
+      "public_comparator_patch_seen": "26.22",
+      "official_patch_delta": "https://www.leagueoflegends.com/en-us/news/game-updates/league-of-legends-patch-26-22-notes/",
+      "editorial_association": true,
+      "statistical_claim": false,
+      "rune_names_from_source": [
+        "First Strike",
+        "Magical Footwear",
+        "Biscuit Delivery",
+        "Cosmic Insight",
+        "Absolute Focus",
+        "Gathering Storm",
+        "Attack Speed",
+        "Adaptive Force",
+        "Health Scaling"
+      ]
+    },
+    {
+      "build_id": "blitzcrank_support_v052_3",
+      "champion": {
+        "id": 53,
+        "key": "Blitzcrank",
+        "name": "Blitzcrank"
+      },
+      "role": "SUPPORT",
+      "difference": "runa essencial diferente",
+      "exact_page_origin": "https://op.gg/lol/champions/blitzcrank/build/support",
+      "exact_page_version": "16.21",
+      "public_comparator": "https://trackimo.lol/champions/blitzcrank/support/build",
+      "public_comparator_patch_seen": "26.20",
+      "official_patch_delta": "https://www.leagueoflegends.com/en-us/news/game-updates/league-of-legends-patch-26-22-notes/",
+      "editorial_association": true,
+      "statistical_claim": false,
+      "rune_names_from_source": [
+        "Aftershock",
+        "Demolish",
+        "Conditioning",
+        "Overgrowth",
+        "Biscuit Delivery",
+        "Cosmic Insight",
+        "Ability Haste",
+        "Health Scaling",
+        "Health Scaling"
+      ]
+    },
+    {
+      "build_id": "katarina_mid_v052_3",
+      "champion": {
+        "id": 55,
+        "key": "Katarina",
+        "name": "Katarina"
+      },
+      "role": "MID",
+      "difference": "runa essencial diferente",
+      "exact_page_origin": "https://op.gg/lol/champions/katarina/build/mid",
+      "exact_page_version": "16.21",
+      "public_comparator": "https://trackimo.lol/champions/katarina/mid/build",
+      "public_comparator_patch_seen": "26.20",
+      "official_patch_delta": "https://www.leagueoflegends.com/en-us/news/game-updates/league-of-legends-patch-26-22-notes/",
+      "editorial_association": true,
+      "statistical_claim": false,
+      "rune_names_from_source": [
+        "Dark Harvest",
+        "Sudden Impact",
+        "Grisly Mementos",
+        "Relentless Hunter",
+        "Coup de Grace",
+        "Triumph",
+        "Adaptive Force",
+        "Adaptive Force",
+        "Health Scaling"
+      ]
+    },
+    {
+      "build_id": "nocturne_jungle_v052_3",
+      "champion": {
+        "id": 56,
+        "key": "Nocturne",
+        "name": "Nocturne"
+      },
+      "role": "JUNGLE",
+      "difference": "runa essencial diferente",
+      "exact_page_origin": "https://op.gg/lol/champions/nocturne/build/jungle",
+      "exact_page_version": "16.21",
+      "public_comparator": "https://op.gg/lol/champions/nocturne/build/jungle",
+      "public_comparator_patch_seen": "26.22",
+      "official_patch_delta": "https://www.leagueoflegends.com/en-us/news/game-updates/league-of-legends-patch-26-22-notes/",
+      "editorial_association": true,
+      "statistical_claim": false,
+      "rune_names_from_source": [
+        "Lethal Tempo",
+        "Triumph",
+        "Legend: Alacrity",
+        "Last Stand",
+        "Ultimate Hunter",
+        "Grisly Mementos",
+        "Attack Speed",
+        "Adaptive Force",
+        "Health Scaling"
+      ]
+    },
+    {
+      "build_id": "renekton_top_v052_3",
+      "champion": {
+        "id": 58,
+        "key": "Renekton",
+        "name": "Renekton"
+      },
+      "role": "TOP",
+      "difference": "ajuste prático de secundárias",
+      "exact_page_origin": "https://op.gg/lol/champions/renekton/build/top",
+      "exact_page_version": "16.21",
+      "public_comparator": "https://trackimo.lol/champions/renekton/top/build",
+      "public_comparator_patch_seen": "26.21",
+      "official_patch_delta": "https://www.leagueoflegends.com/en-us/news/game-updates/league-of-legends-patch-26-22-notes/",
+      "editorial_association": true,
+      "statistical_claim": false,
+      "rune_names_from_source": [
+        "Press the Attack",
+        "Triumph",
+        "Legend: Haste",
+        "Last Stand",
+        "Ultimate Hunter",
+        "Cheap Shot",
+        "Attack Speed",
+        "Adaptive Force",
+        "Health Scaling"
+      ]
+    },
+    {
+      "build_id": "orianna_mid_v052_3",
+      "champion": {
+        "id": 61,
+        "key": "Orianna",
+        "name": "Orianna"
+      },
+      "role": "MID",
+      "difference": "runa essencial diferente",
+      "exact_page_origin": "https://op.gg/lol/champions/orianna/build/mid",
+      "exact_page_version": "16.21",
+      "public_comparator": "https://trackimo.lol/champions/orianna/mid/build",
+      "public_comparator_patch_seen": "26.21",
+      "official_patch_delta": "https://www.leagueoflegends.com/en-us/news/game-updates/league-of-legends-patch-26-22-notes/",
+      "editorial_association": true,
+      "statistical_claim": false,
+      "rune_names_from_source": [
+        "Arcane Comet",
+        "Manaflow Band",
+        "Transcendence",
+        "Scorch",
+        "Cut Down",
+        "Legend: Haste",
+        "Attack Speed",
+        "Adaptive Force",
+        "Health"
+      ]
+    },
+    {
+      "build_id": "leesin_jungle_v052_3",
+      "champion": {
+        "id": 64,
+        "key": "LeeSin",
+        "name": "Lee Sin"
+      },
+      "role": "JUNGLE",
+      "difference": "ajuste prático de secundárias",
+      "exact_page_origin": "https://op.gg/lol/champions/leesin/build/jungle",
+      "exact_page_version": "16.21",
+      "public_comparator": "https://trackimo.lol/champions/leesin/jungle/build",
+      "public_comparator_patch_seen": "26.22",
+      "official_patch_delta": "https://www.leagueoflegends.com/en-us/news/game-updates/league-of-legends-patch-26-22-notes/",
+      "editorial_association": true,
+      "statistical_claim": false,
+      "rune_names_from_source": [
+        "Conqueror",
+        "Triumph",
+        "Legend: Alacrity",
+        "Cut Down",
+        "Magical Footwear",
+        "Cosmic Insight",
+        "Attack Speed",
+        "Adaptive Force",
+        "Health"
+      ]
+    },
+    {
+      "build_id": "ezreal_adc_v052_3",
+      "champion": {
+        "id": 81,
+        "key": "Ezreal",
+        "name": "Ezreal"
+      },
+      "role": "ADC",
+      "difference": "runa essencial diferente",
+      "exact_page_origin": "https://op.gg/lol/champions/ezreal/build/adc",
+      "exact_page_version": "16.21",
+      "public_comparator": "https://trackimo.lol/champions/ezreal/bot/build",
+      "public_comparator_patch_seen": "26.22",
+      "official_patch_delta": "https://www.leagueoflegends.com/en-us/news/game-updates/league-of-legends-patch-26-22-notes/",
+      "editorial_association": true,
+      "statistical_claim": false,
+      "rune_names_from_source": [
+        "Conqueror",
+        "Presence of Mind",
+        "Legend: Bloodline",
+        "Coup de Grace",
+        "Magical Footwear",
+        "Biscuit Delivery",
+        "Attack Speed",
+        "Adaptive Force",
+        "Health Scaling"
+      ]
+    },
+    {
+      "build_id": "mordekaiser_top_v052_2",
+      "champion": {
+        "id": 82,
+        "key": "Mordekaiser",
+        "name": "Mordekaiser"
+      },
+      "role": "TOP",
+      "difference": "ajuste prático de secundárias",
+      "exact_page_origin": "https://op.gg/lol/champions/mordekaiser/build/top",
+      "exact_page_version": "16.21",
+      "public_comparator": "https://op.gg/lol/champions/mordekaiser/build/top",
+      "public_comparator_patch_seen": "26.22",
+      "official_patch_delta": "https://www.leagueoflegends.com/en-us/news/game-updates/league-of-legends-patch-26-22-notes/",
+      "editorial_association": true,
+      "statistical_claim": false,
+      "rune_names_from_source": [
+        "Conqueror",
+        "Triumph",
+        "Legend: Haste",
+        "Last Stand",
+        "Transcendence",
+        "Gathering Storm",
+        "Ability Haste",
+        "Adaptive Force",
+        "Health Scaling"
+      ]
+    },
+    {
+      "build_id": "mordekaiser_top_v052_3",
+      "champion": {
+        "id": 82,
+        "key": "Mordekaiser",
+        "name": "Mordekaiser"
+      },
+      "role": "TOP",
+      "difference": "ajuste prático de secundárias",
+      "exact_page_origin": "https://op.gg/lol/champions/mordekaiser/build/top",
+      "exact_page_version": "16.21",
+      "public_comparator": "https://op.gg/lol/champions/mordekaiser/build/top",
+      "public_comparator_patch_seen": "26.22",
+      "official_patch_delta": "https://www.leagueoflegends.com/en-us/news/game-updates/league-of-legends-patch-26-22-notes/",
+      "editorial_association": true,
+      "statistical_claim": false,
+      "rune_names_from_source": [
+        "Conqueror",
+        "Triumph",
+        "Legend: Haste",
+        "Last Stand",
+        "Transcendence",
+        "Gathering Storm",
+        "Attack Speed",
+        "Adaptive Force",
+        "Health Scaling"
+      ]
+    },
+    {
+      "build_id": "akali_mid_v052_3",
+      "champion": {
+        "id": 84,
+        "key": "Akali",
+        "name": "Akali"
+      },
+      "role": "MID",
+      "difference": "ajuste prático de secundárias",
+      "exact_page_origin": "https://op.gg/lol/champions/akali/build/mid",
+      "exact_page_version": "16.21",
+      "public_comparator": "https://op.gg/lol/champions/akali/build/mid",
+      "public_comparator_patch_seen": "26.22",
+      "official_patch_delta": "https://www.leagueoflegends.com/en-us/news/game-updates/league-of-legends-patch-26-22-notes/",
+      "editorial_association": true,
+      "statistical_claim": false,
+      "rune_names_from_source": [
+        "Electrocute",
+        "Sudden Impact",
+        "Grisly Mementos",
+        "Ultimate Hunter",
+        "Scorch",
+        "Nimbus Cloak",
+        "Adaptive Force",
+        "Adaptive Force",
+        "Health Scaling"
+      ]
+    },
+    {
+      "build_id": "akali_top_v052_3",
+      "champion": {
+        "id": 84,
+        "key": "Akali",
+        "name": "Akali"
+      },
+      "role": "TOP",
+      "difference": "ajuste prático de secundárias",
+      "exact_page_origin": "https://op.gg/lol/champions/akali/build/top",
+      "exact_page_version": "16.21",
+      "public_comparator": "https://op.gg/lol/champions/akali/build/top",
+      "public_comparator_patch_seen": "26.22",
+      "official_patch_delta": "https://www.leagueoflegends.com/en-us/news/game-updates/league-of-legends-patch-26-22-notes/",
+      "editorial_association": true,
+      "statistical_claim": false,
+      "rune_names_from_source": [
+        "Electrocute",
+        "Sudden Impact",
+        "Grisly Mementos",
+        "Ultimate Hunter",
+        "Scorch",
+        "Nimbus Cloak",
+        "Adaptive Force",
+        "Adaptive Force",
+        "Health Scaling"
+      ]
+    },
+    {
+      "build_id": "garen_top_v052_3",
+      "champion": {
+        "id": 86,
+        "key": "Garen",
+        "name": "Garen"
+      },
+      "role": "TOP",
+      "difference": "ajuste prático de secundárias",
+      "exact_page_origin": "https://op.gg/lol/champions/garen/build/top",
+      "exact_page_version": "16.21",
+      "public_comparator": "https://trackimo.lol/champions/garen/top/build",
+      "public_comparator_patch_seen": "26.22",
+      "official_patch_delta": "https://www.leagueoflegends.com/en-us/news/game-updates/league-of-legends-patch-26-22-notes/",
+      "editorial_association": true,
+      "statistical_claim": false,
+      "rune_names_from_source": [
+        "Conqueror",
+        "Triumph",
+        "Legend: Haste",
+        "Last Stand",
+        "Conditioning",
+        "Overgrowth",
+        "Adaptive Force",
+        "Adaptive Force",
+        "Health Scaling"
+      ]
+    },
+    {
+      "build_id": "leona_support_v052_3",
+      "champion": {
+        "id": 89,
+        "key": "Leona",
+        "name": "Leona"
+      },
+      "role": "SUPPORT",
+      "difference": "runa essencial diferente",
+      "exact_page_origin": "https://op.gg/lol/champions/leona/build/support",
+      "exact_page_version": "16.21",
+      "public_comparator": "https://trackimo.lol/champions/leona/support/build",
+      "public_comparator_patch_seen": "26.21",
+      "official_patch_delta": "https://www.leagueoflegends.com/en-us/news/game-updates/league-of-legends-patch-26-22-notes/",
+      "editorial_association": true,
+      "statistical_claim": false,
+      "rune_names_from_source": [
+        "Glacial Augment",
+        "Hextech Flashtraption",
+        "Biscuit Delivery",
+        "Cosmic Insight",
+        "Unflinching",
+        "Bone Plating",
+        "Ability Haste",
+        "Health Scaling",
+        "Health Scaling"
+      ]
+    },
+    {
+      "build_id": "malzahar_mid_v052_3",
+      "champion": {
+        "id": 90,
+        "key": "Malzahar",
+        "name": "Malzahar"
+      },
+      "role": "MID",
+      "difference": "runa essencial diferente",
+      "exact_page_origin": "https://op.gg/lol/champions/malzahar/build/mid",
+      "exact_page_version": "16.21",
+      "public_comparator": "https://trackimo.lol/champions/malzahar/mid/build",
+      "public_comparator_patch_seen": "26.20",
+      "official_patch_delta": "https://www.leagueoflegends.com/en-us/news/game-updates/league-of-legends-patch-26-22-notes/",
+      "editorial_association": true,
+      "statistical_claim": false,
+      "rune_names_from_source": [
+        "Arcane Comet",
+        "Manaflow Band",
+        "Transcendence",
+        "Gathering Storm",
+        "Magical Footwear",
+        "Cosmic Insight",
+        "Adaptive Force",
+        "Adaptive Force",
+        "Health Scaling"
+      ]
+    },
+    {
+      "build_id": "lux_mid_v052_3",
+      "champion": {
+        "id": 99,
+        "key": "Lux",
+        "name": "Lux"
+      },
+      "role": "MID",
+      "difference": "ajuste prático de secundárias",
+      "exact_page_origin": "https://op.gg/lol/champions/lux/build/mid",
+      "exact_page_version": "16.21",
+      "public_comparator": "https://trackimo.lol/champions/lux/mid/build",
+      "public_comparator_patch_seen": "26.20",
+      "official_patch_delta": "https://www.leagueoflegends.com/en-us/news/game-updates/league-of-legends-patch-26-22-notes/",
+      "editorial_association": true,
+      "statistical_claim": false,
+      "rune_names_from_source": [
+        "Arcane Comet",
+        "Manaflow Band",
+        "Transcendence",
+        "Scorch",
+        "Presence of Mind",
+        "Coup de Grace",
+        "Adaptive Force",
+        "Adaptive Force",
+        "Health Scaling"
+      ]
+    },
+    {
+      "build_id": "ahri_mid_v052_3",
+      "champion": {
+        "id": 103,
+        "key": "Ahri",
+        "name": "Ahri"
+      },
+      "role": "MID",
+      "difference": "ajuste prático de secundárias",
+      "exact_page_origin": "https://op.gg/lol/champions/ahri/build/mid",
+      "exact_page_version": "16.21",
+      "public_comparator": "https://op.gg/lol/champions/ahri/build/mid",
+      "public_comparator_patch_seen": "26.22",
+      "official_patch_delta": "https://www.leagueoflegends.com/en-us/news/game-updates/league-of-legends-patch-26-22-notes/",
+      "editorial_association": true,
+      "statistical_claim": false,
+      "rune_names_from_source": [
+        "Deathfire Touch",
+        "Manaflow Band",
+        "Transcendence",
+        "Scorch",
+        "Overgrowth",
+        "Bone Plating",
+        "Attack Speed",
+        "Adaptive Force",
+        "Health Scaling"
+      ]
+    },
+    {
+      "build_id": "volibear_jungle_v052_2",
+      "champion": {
+        "id": 106,
+        "key": "Volibear",
+        "name": "Volibear"
+      },
+      "role": "JUNGLE",
+      "difference": "runa essencial diferente",
+      "exact_page_origin": "https://op.gg/lol/champions/volibear/build/jungle",
+      "exact_page_version": "16.21",
+      "public_comparator": "https://op.gg/lol/champions/volibear/build/jungle",
+      "public_comparator_patch_seen": "26.22",
+      "official_patch_delta": "https://www.leagueoflegends.com/en-us/news/game-updates/league-of-legends-patch-26-22-notes/",
+      "editorial_association": true,
+      "statistical_claim": false,
+      "rune_names_from_source": [
+        "Press the Attack",
+        "Triumph",
+        "Legend: Haste",
+        "Last Stand",
+        "Waterwalking",
+        "Celerity",
+        "Attack Speed",
+        "Adaptive Force",
+        "Health Scaling"
+      ]
+    },
+    {
+      "build_id": "volibear_jungle_v052_3",
+      "champion": {
+        "id": 106,
+        "key": "Volibear",
+        "name": "Volibear"
+      },
+      "role": "JUNGLE",
+      "difference": "ajuste prático de secundárias",
+      "exact_page_origin": "https://op.gg/lol/champions/volibear/build/jungle",
+      "exact_page_version": "16.21",
+      "public_comparator": "https://op.gg/lol/champions/volibear/build/jungle",
+      "public_comparator_patch_seen": "26.22",
+      "official_patch_delta": "https://www.leagueoflegends.com/en-us/news/game-updates/league-of-legends-patch-26-22-notes/",
+      "editorial_association": true,
+      "statistical_claim": false,
+      "rune_names_from_source": [
+        "Lethal Tempo",
+        "Triumph",
+        "Legend: Haste",
+        "Last Stand",
+        "Waterwalking",
+        "Celerity",
+        "Attack Speed",
+        "Adaptive Force",
+        "Health Scaling"
+      ]
+    },
+    {
+      "build_id": "nautilus_support_v052_3",
+      "champion": {
+        "id": 111,
+        "key": "Nautilus",
+        "name": "Nautilus"
+      },
+      "role": "SUPPORT",
+      "difference": "runa essencial diferente",
+      "exact_page_origin": "https://op.gg/lol/champions/nautilus/build/support",
+      "exact_page_version": "16.21",
+      "public_comparator": "https://trackimo.lol/champions/nautilus/support/build",
+      "public_comparator_patch_seen": "26.20",
+      "official_patch_delta": "https://www.leagueoflegends.com/en-us/news/game-updates/league-of-legends-patch-26-22-notes/",
+      "editorial_association": true,
+      "statistical_claim": false,
+      "rune_names_from_source": [
+        "Glacial Augment",
+        "Hextech Flashtraption",
+        "Biscuit Delivery",
+        "Cosmic Insight",
+        "Unflinching",
+        "Bone Plating",
+        "Attack Speed",
+        "Health Scaling",
+        "Health Scaling"
+      ]
+    },
+    {
+      "build_id": "viktor_mid_v052_3",
+      "champion": {
+        "id": 112,
+        "key": "Viktor",
+        "name": "Viktor"
+      },
+      "role": "MID",
+      "difference": "runa essencial diferente",
+      "exact_page_origin": "https://op.gg/lol/champions/viktor/build/mid",
+      "exact_page_version": "16.21",
+      "public_comparator": "https://trackimo.lol/champions/viktor/mid/build",
+      "public_comparator_patch_seen": "26.22",
+      "official_patch_delta": "https://www.leagueoflegends.com/en-us/news/game-updates/league-of-legends-patch-26-22-notes/",
+      "editorial_association": true,
+      "statistical_claim": false,
+      "rune_names_from_source": [
+        "Summon Aery",
+        "Manaflow Band",
+        "Transcendence",
+        "Scorch",
+        "Shield Bash",
+        "Bone Plating",
+        "Attack Speed",
+        "Adaptive Force",
+        "Health Scaling"
+      ]
+    },
+    {
+      "build_id": "fiora_top_v052_3",
+      "champion": {
+        "id": 114,
+        "key": "Fiora",
+        "name": "Fiora"
+      },
+      "role": "TOP",
+      "difference": "runa essencial diferente",
+      "exact_page_origin": "https://op.gg/lol/champions/fiora/build/top",
+      "exact_page_version": "16.21",
+      "public_comparator": "https://trackimo.lol/champions/fiora/top/build",
+      "public_comparator_patch_seen": "26.22",
+      "official_patch_delta": "https://www.leagueoflegends.com/en-us/news/game-updates/league-of-legends-patch-26-22-notes/",
+      "editorial_association": true,
+      "statistical_claim": false,
+      "rune_names_from_source": [
+        "Hail of Blades",
+        "Sudden Impact",
+        "Deep Ward",
+        "Treasure Hunter",
+        "Scorch",
+        "Nimbus Cloak",
+        "Adaptive Force",
+        "Adaptive Force",
+        "Health"
+      ]
+    },
+    {
+      "build_id": "lulu_support_v052_3",
+      "champion": {
+        "id": 117,
+        "key": "Lulu",
+        "name": "Lulu"
+      },
+      "role": "SUPPORT",
+      "difference": "runa essencial diferente",
+      "exact_page_origin": "https://op.gg/lol/champions/lulu/build/support",
+      "exact_page_version": "16.21",
+      "public_comparator": "https://trackimo.lol/champions/lulu/support/build",
+      "public_comparator_patch_seen": "26.21",
+      "official_patch_delta": "https://www.leagueoflegends.com/en-us/news/game-updates/league-of-legends-patch-26-22-notes/",
+      "editorial_association": true,
+      "statistical_claim": false,
+      "rune_names_from_source": [
+        "Guardian",
+        "Font of Life",
+        "Bone Plating",
+        "Revitalize",
+        "Biscuit Delivery",
+        "Cosmic Insight",
+        "Adaptive Force",
+        "Adaptive Force",
+        "Health Scaling"
+      ]
+    },
+    {
+      "build_id": "hecarim_jungle_v052_3",
+      "champion": {
+        "id": 120,
+        "key": "Hecarim",
+        "name": "Hecarim"
+      },
+      "role": "JUNGLE",
+      "difference": "ajuste prático de secundárias",
+      "exact_page_origin": "https://op.gg/lol/champions/hecarim/build/jungle",
+      "exact_page_version": "16.21",
+      "public_comparator": "https://trackimo.lol/champions/hecarim/jungle/build",
+      "public_comparator_patch_seen": "26.22",
+      "official_patch_delta": "https://www.leagueoflegends.com/en-us/news/game-updates/league-of-legends-patch-26-22-notes/",
+      "editorial_association": true,
+      "statistical_claim": false,
+      "rune_names_from_source": [
+        "Stormraider's Surge",
+        "Nimbus Cloak",
+        "Celerity",
+        "Waterwalking",
+        "Treasure Hunter",
+        "Grisly Mementos",
+        "Adaptive Force",
+        "Adaptive Force",
+        "Health Scaling"
+      ]
+    },
+    {
+      "build_id": "khazix_jungle_v052_3",
+      "champion": {
+        "id": 121,
+        "key": "Khazix",
+        "name": "Kha'Zix"
+      },
+      "role": "JUNGLE",
+      "difference": "runa essencial diferente",
+      "exact_page_origin": "https://op.gg/lol/champions/khazix/build/jungle",
+      "exact_page_version": "16.21",
+      "public_comparator": "https://trackimo.lol/champions/khazix/jungle/build",
+      "public_comparator_patch_seen": "26.22",
+      "official_patch_delta": "https://www.leagueoflegends.com/en-us/news/game-updates/league-of-legends-patch-26-22-notes/",
+      "editorial_association": true,
+      "statistical_claim": false,
+      "rune_names_from_source": [
+        "Stormraider's Surge",
+        "Nimbus Cloak",
+        "Absolute Focus",
+        "Waterwalking",
+        "Magical Footwear",
+        "Triple Tonic",
+        "Adaptive Force",
+        "Adaptive Force",
+        "Health Scaling"
+      ]
+    },
+    {
+      "build_id": "darius_top_v052_3",
+      "champion": {
+        "id": 122,
+        "key": "Darius",
+        "name": "Darius"
+      },
+      "role": "TOP",
+      "difference": "ajuste prático de secundárias",
+      "exact_page_origin": "https://op.gg/lol/champions/darius/build/top",
+      "exact_page_version": "16.21",
+      "public_comparator": "https://trackimo.lol/champions/darius/top/build",
+      "public_comparator_patch_seen": "26.21",
+      "official_patch_delta": "https://www.leagueoflegends.com/en-us/news/game-updates/league-of-legends-patch-26-22-notes/",
+      "editorial_association": true,
+      "statistical_claim": false,
+      "rune_names_from_source": [
+        "Conqueror",
+        "Triumph",
+        "Legend: Haste",
+        "Last Stand",
+        "Unflinching",
+        "Bone Plating",
+        "Attack Speed",
+        "Adaptive Force",
+        "Health Scaling"
+      ]
+    },
+    {
+      "build_id": "syndra_mid_v052_3",
+      "champion": {
+        "id": 134,
+        "key": "Syndra",
+        "name": "Syndra"
+      },
+      "role": "MID",
+      "difference": "runa essencial diferente",
+      "exact_page_origin": "https://op.gg/lol/champions/syndra/build/mid",
+      "exact_page_version": "16.21",
+      "public_comparator": "https://trackimo.lol/champions/syndra/mid/build",
+      "public_comparator_patch_seen": "26.21",
+      "official_patch_delta": "https://www.leagueoflegends.com/en-us/news/game-updates/league-of-legends-patch-26-22-notes/",
+      "editorial_association": true,
+      "statistical_claim": false,
+      "rune_names_from_source": [
+        "Electrocute",
+        "Taste of Blood",
+        "Grisly Mementos",
+        "Ultimate Hunter",
+        "Transcendence",
+        "Manaflow Band",
+        "Attack Speed",
+        "Adaptive Force",
+        "Health Scaling"
+      ]
+    },
+    {
+      "build_id": "kaisa_adc_v052_3",
+      "champion": {
+        "id": 145,
+        "key": "Kaisa",
+        "name": "Kai'Sa"
+      },
+      "role": "ADC",
+      "difference": "ajuste prático de secundárias",
+      "exact_page_origin": "https://op.gg/lol/champions/kaisa/build/adc",
+      "exact_page_version": "16.21",
+      "public_comparator": "https://trackimo.lol/champions/kaisa/bot/build",
+      "public_comparator_patch_seen": "26.22",
+      "official_patch_delta": "https://www.leagueoflegends.com/en-us/news/game-updates/league-of-legends-patch-26-22-notes/",
+      "editorial_association": true,
+      "statistical_claim": false,
+      "rune_names_from_source": [
+        "Lethal Tempo",
+        "Triumph",
+        "Legend: Bloodline",
+        "Cut Down",
+        "Cash Back",
+        "Cosmic Insight",
+        "Attack Speed",
+        "Adaptive Force",
+        "Health"
+      ]
+    },
+    {
+      "build_id": "yasuo_mid_v052_3",
+      "champion": {
+        "id": 157,
+        "key": "Yasuo",
+        "name": "Yasuo"
+      },
+      "role": "MID",
+      "difference": "runa essencial diferente",
+      "exact_page_origin": "https://op.gg/lol/champions/yasuo/build/mid",
+      "exact_page_version": "16.21",
+      "public_comparator": "https://trackimo.lol/champions/yasuo/mid/build",
+      "public_comparator_patch_seen": "26.21",
+      "official_patch_delta": "https://www.leagueoflegends.com/en-us/news/game-updates/league-of-legends-patch-26-22-notes/",
+      "editorial_association": true,
+      "statistical_claim": false,
+      "rune_names_from_source": [
+        "Grasp of the Undying",
+        "Shield Bash",
+        "Second Wind",
+        "Overgrowth",
+        "Cut Down",
+        "Legend: Alacrity",
+        "Attack Speed",
+        "Adaptive Force",
+        "Health Scaling"
+      ]
+    },
+    {
+      "build_id": "braum_support_v052_3",
+      "champion": {
+        "id": 201,
+        "key": "Braum",
+        "name": "Braum"
+      },
+      "role": "SUPPORT",
+      "difference": "runa essencial diferente",
+      "exact_page_origin": "https://op.gg/lol/champions/braum/build/support",
+      "exact_page_version": "16.21",
+      "public_comparator": "https://trackimo.lol/champions/braum/support/build",
+      "public_comparator_patch_seen": "26.20",
+      "official_patch_delta": "https://www.leagueoflegends.com/en-us/news/game-updates/league-of-legends-patch-26-22-notes/",
+      "editorial_association": true,
+      "statistical_claim": false,
+      "rune_names_from_source": [
+        "Aftershock",
+        "Font of Life",
+        "Bone Plating",
+        "Unflinching",
+        "Biscuit Delivery",
+        "Cosmic Insight",
+        "Attack Speed",
+        "Health Scaling",
+        "Health Scaling"
+      ]
+    },
+    {
+      "build_id": "jhin_adc_v052_3",
+      "champion": {
+        "id": 202,
+        "key": "Jhin",
+        "name": "Jhin"
+      },
+      "role": "ADC",
+      "difference": "runa essencial diferente",
+      "exact_page_origin": "https://op.gg/lol/champions/jhin/build/adc",
+      "exact_page_version": "16.21",
+      "public_comparator": "https://trackimo.lol/champions/jhin/bot/build",
+      "public_comparator_patch_seen": "26.21",
+      "official_patch_delta": "https://www.leagueoflegends.com/en-us/news/game-updates/league-of-legends-patch-26-22-notes/",
+      "editorial_association": true,
+      "statistical_claim": false,
+      "rune_names_from_source": [
+        "Deathfire Touch",
+        "Manaflow Band",
+        "Celerity",
+        "Gathering Storm",
+        "Jack Of All Trades",
+        "Cash Back",
+        "Adaptive Force",
+        "Adaptive Force",
+        "Health"
+      ]
+    },
+    {
+      "build_id": "jinx_adc_v052_2",
+      "champion": {
+        "id": 222,
+        "key": "Jinx",
+        "name": "Jinx"
+      },
+      "role": "ADC",
+      "difference": "ajuste prático de secundárias",
+      "exact_page_origin": "https://op.gg/lol/champions/jinx/build/adc",
+      "exact_page_version": "16.21",
+      "public_comparator": "https://op.gg/lol/champions/jinx/build/adc",
+      "public_comparator_patch_seen": "26.22",
+      "official_patch_delta": "https://www.leagueoflegends.com/en-us/news/game-updates/league-of-legends-patch-26-22-notes/",
+      "editorial_association": true,
+      "statistical_claim": false,
+      "rune_names_from_source": [
+        "Lethal Tempo",
+        "Presence of Mind",
+        "Legend: Alacrity",
+        "Cut Down",
+        "Cash Back",
+        "Cosmic Insight",
+        "Attack Speed",
+        "Adaptive Force",
+        "Health"
+      ]
+    },
+    {
+      "build_id": "jinx_adc_v052_3",
+      "champion": {
+        "id": 222,
+        "key": "Jinx",
+        "name": "Jinx"
+      },
+      "role": "ADC",
+      "difference": "ajuste prático de secundárias",
+      "exact_page_origin": "https://op.gg/lol/champions/jinx/build/adc",
+      "exact_page_version": "16.21",
+      "public_comparator": "https://op.gg/lol/champions/jinx/build/adc",
+      "public_comparator_patch_seen": "26.22",
+      "official_patch_delta": "https://www.leagueoflegends.com/en-us/news/game-updates/league-of-legends-patch-26-22-notes/",
+      "editorial_association": true,
+      "statistical_claim": false,
+      "rune_names_from_source": [
+        "Lethal Tempo",
+        "Presence of Mind",
+        "Legend: Bloodline",
+        "Cut Down",
+        "Triple Tonic",
+        "Cash Back",
+        "Attack Speed",
+        "Adaptive Force",
+        "Health"
+      ]
+    },
+    {
+      "build_id": "viego_jungle_v052_3",
+      "champion": {
+        "id": 234,
+        "key": "Viego",
+        "name": "Viego"
+      },
+      "role": "JUNGLE",
+      "difference": "ajuste prático de secundárias",
+      "exact_page_origin": "https://op.gg/lol/champions/viego/build/jungle",
+      "exact_page_version": "16.21",
+      "public_comparator": "https://trackimo.lol/champions/viego/jungle/build",
+      "public_comparator_patch_seen": "26.22",
+      "official_patch_delta": "https://www.leagueoflegends.com/en-us/news/game-updates/league-of-legends-patch-26-22-notes/",
+      "editorial_association": true,
+      "statistical_claim": false,
+      "rune_names_from_source": [
+        "Conqueror",
+        "Triumph",
+        "Legend: Alacrity",
+        "Coup de Grace",
+        "Treasure Hunter",
+        "Sudden Impact",
+        "Attack Speed",
+        "Adaptive Force",
+        "Health Scaling"
+      ]
+    },
+    {
+      "build_id": "lucian_adc_v052_3",
+      "champion": {
+        "id": 236,
+        "key": "Lucian",
+        "name": "Lucian"
+      },
+      "role": "ADC",
+      "difference": "ajuste prático de secundárias",
+      "exact_page_origin": "https://op.gg/lol/champions/lucian/build/adc",
+      "exact_page_version": "16.21",
+      "public_comparator": "https://trackimo.lol/champions/lucian/bot/build",
+      "public_comparator_patch_seen": "26.22",
+      "official_patch_delta": "https://www.leagueoflegends.com/en-us/news/game-updates/league-of-legends-patch-26-22-notes/",
+      "editorial_association": true,
+      "statistical_claim": false,
+      "rune_names_from_source": [
+        "Press the Attack",
+        "Presence of Mind",
+        "Legend: Bloodline",
+        "Cut Down",
+        "Triple Tonic",
+        "Cash Back",
+        "Attack Speed",
+        "Adaptive Force",
+        "Health"
+      ]
+    },
+    {
+      "build_id": "zed_mid_v052_3",
+      "champion": {
+        "id": 238,
+        "key": "Zed",
+        "name": "Zed"
+      },
+      "role": "MID",
+      "difference": "ajuste prático de secundárias",
+      "exact_page_origin": "https://op.gg/lol/champions/zed/build/mid",
+      "exact_page_version": "16.21",
+      "public_comparator": "https://trackimo.lol/champions/zed/mid/build",
+      "public_comparator_patch_seen": "26.20",
+      "official_patch_delta": "https://www.leagueoflegends.com/en-us/news/game-updates/league-of-legends-patch-26-22-notes/",
+      "editorial_association": true,
+      "statistical_claim": false,
+      "rune_names_from_source": [
+        "Electrocute",
+        "Sudden Impact",
+        "Grisly Mementos",
+        "Ultimate Hunter",
+        "Coup de Grace",
+        "Triumph",
+        "Adaptive Force",
+        "Adaptive Force",
+        "Health Scaling"
+      ]
+    },
+    {
+      "build_id": "vi_jungle_v052_3",
+      "champion": {
+        "id": 254,
+        "key": "Vi",
+        "name": "Vi"
+      },
+      "role": "JUNGLE",
+      "difference": "ajuste prático de secundárias",
+      "exact_page_origin": "https://op.gg/lol/champions/vi/build/jungle",
+      "exact_page_version": "16.21",
+      "public_comparator": "https://trackimo.lol/champions/vi/jungle/build",
+      "public_comparator_patch_seen": "26.22",
+      "official_patch_delta": "https://www.leagueoflegends.com/en-us/news/game-updates/league-of-legends-patch-26-22-notes/",
+      "editorial_association": true,
+      "statistical_claim": false,
+      "rune_names_from_source": [
+        "Conqueror",
+        "Triumph",
+        "Legend: Alacrity",
+        "Coup de Grace",
+        "Ultimate Hunter",
+        "Sudden Impact",
+        "Attack Speed",
+        "Adaptive Force",
+        "Health Scaling"
+      ]
+    },
+    {
+      "build_id": "aatrox_top_v052_3",
+      "champion": {
+        "id": 266,
+        "key": "Aatrox",
+        "name": "Aatrox"
+      },
+      "role": "TOP",
+      "difference": "ajuste prático de secundárias",
+      "exact_page_origin": "https://op.gg/lol/champions/aatrox/build/top",
+      "exact_page_version": "16.21",
+      "public_comparator": "https://trackimo.lol/champions/aatrox/top/build",
+      "public_comparator_patch_seen": "26.22",
+      "official_patch_delta": "https://www.leagueoflegends.com/en-us/news/game-updates/league-of-legends-patch-26-22-notes/",
+      "editorial_association": true,
+      "statistical_claim": false,
+      "rune_names_from_source": [
+        "Conqueror",
+        "Triumph",
+        "Legend: Haste",
+        "Last Stand",
+        "Second Wind",
+        "Revitalize",
+        "Adaptive Force",
+        "Adaptive Force",
+        "Health Scaling"
+      ]
+    },
+    {
+      "build_id": "nami_support_v052_3",
+      "champion": {
+        "id": 267,
+        "key": "Nami",
+        "name": "Nami"
+      },
+      "role": "SUPPORT",
+      "difference": "runa essencial diferente",
+      "exact_page_origin": "https://op.gg/lol/champions/nami/build/support",
+      "exact_page_version": "16.21",
+      "public_comparator": "https://trackimo.lol/champions/nami/support/build",
+      "public_comparator_patch_seen": "26.21",
+      "official_patch_delta": "https://www.leagueoflegends.com/en-us/news/game-updates/league-of-legends-patch-26-22-notes/",
+      "editorial_association": true,
+      "statistical_claim": false,
+      "rune_names_from_source": [
+        "Electrocute",
+        "Cheap Shot",
+        "Grisly Mementos",
+        "Relentless Hunter",
+        "Manaflow Band",
+        "Scorch",
+        "Adaptive Force",
+        "Adaptive Force",
+        "Health Scaling"
+      ]
+    },
+    {
+      "build_id": "thresh_support_v052_2",
+      "champion": {
+        "id": 412,
+        "key": "Thresh",
+        "name": "Thresh"
+      },
+      "role": "SUPPORT",
+      "difference": "runa essencial diferente",
+      "exact_page_origin": "https://op.gg/lol/champions/thresh/build/support",
+      "exact_page_version": "16.21",
+      "public_comparator": "https://op.gg/lol/champions/thresh/build/support",
+      "public_comparator_patch_seen": "26.22",
+      "official_patch_delta": "https://www.leagueoflegends.com/en-us/news/game-updates/league-of-legends-patch-26-22-notes/",
+      "editorial_association": true,
+      "statistical_claim": false,
+      "rune_names_from_source": [
+        "Glacial Augment",
+        "Hextech Flashtraption",
+        "Biscuit Delivery",
+        "Cosmic Insight",
+        "Unflinching",
+        "Bone Plating",
+        "Ability Haste",
+        "Move Speed",
+        "Health"
+      ]
+    },
+    {
+      "build_id": "thresh_support_v052_3",
+      "champion": {
+        "id": 412,
+        "key": "Thresh",
+        "name": "Thresh"
+      },
+      "role": "SUPPORT",
+      "difference": "ajuste prático de secundárias",
+      "exact_page_origin": "https://op.gg/lol/champions/thresh/build/support",
+      "exact_page_version": "16.21",
+      "public_comparator": "https://op.gg/lol/champions/thresh/build/support",
+      "public_comparator_patch_seen": "26.22",
+      "official_patch_delta": "https://www.leagueoflegends.com/en-us/news/game-updates/league-of-legends-patch-26-22-notes/",
+      "editorial_association": true,
+      "statistical_claim": false,
+      "rune_names_from_source": [
+        "Glacial Augment",
+        "Hextech Flashtraption",
+        "Biscuit Delivery",
+        "Cosmic Insight",
+        "Unflinching",
+        "Bone Plating",
+        "Adaptive Force",
+        "Adaptive Force",
+        "Health Scaling"
+      ]
+    },
+    {
+      "build_id": "rakan_support_v052_3",
+      "champion": {
+        "id": 497,
+        "key": "Rakan",
+        "name": "Rakan"
+      },
+      "role": "SUPPORT",
+      "difference": "runa essencial diferente",
+      "exact_page_origin": "https://op.gg/lol/champions/rakan/build/support",
+      "exact_page_version": "16.21",
+      "public_comparator": "https://trackimo.lol/champions/rakan/support/build",
+      "public_comparator_patch_seen": "26.21",
+      "official_patch_delta": "https://www.leagueoflegends.com/en-us/news/game-updates/league-of-legends-patch-26-22-notes/",
+      "editorial_association": true,
+      "statistical_claim": false,
+      "rune_names_from_source": [
+        "Unsealed Spellbook",
+        "Magical Footwear",
+        "Biscuit Delivery",
+        "Cosmic Insight",
+        "Ultimate Hunter",
+        "Deep Ward",
+        "Ability Haste",
+        "Move Speed",
+        "Health"
+      ]
+    },
+    {
+      "build_id": "xayah_adc_v052_3",
+      "champion": {
+        "id": 498,
+        "key": "Xayah",
+        "name": "Xayah"
+      },
+      "role": "ADC",
+      "difference": "ajuste prático de secundárias",
+      "exact_page_origin": "https://op.gg/lol/champions/xayah/build/adc",
+      "exact_page_version": "16.21",
+      "public_comparator": "https://trackimo.lol/champions/xayah/bot/build",
+      "public_comparator_patch_seen": "26.22",
+      "official_patch_delta": "https://www.leagueoflegends.com/en-us/news/game-updates/league-of-legends-patch-26-22-notes/",
+      "editorial_association": true,
+      "statistical_claim": false,
+      "rune_names_from_source": [
+        "Conqueror",
+        "Triumph",
+        "Legend: Bloodline",
+        "Cut Down",
+        "Cash Back",
+        "Cosmic Insight",
+        "Attack Speed",
+        "Adaptive Force",
+        "Health"
+      ]
+    },
+    {
+      "build_id": "ornn_top_v052_3",
+      "champion": {
+        "id": 516,
+        "key": "Ornn",
+        "name": "Ornn"
+      },
+      "role": "TOP",
+      "difference": "runa essencial diferente",
+      "exact_page_origin": "https://op.gg/lol/champions/ornn/build/top",
+      "exact_page_version": "16.21",
+      "public_comparator": "https://trackimo.lol/champions/ornn/top/build",
+      "public_comparator_patch_seen": "26.21",
+      "official_patch_delta": "https://www.leagueoflegends.com/en-us/news/game-updates/league-of-legends-patch-26-22-notes/",
+      "editorial_association": true,
+      "statistical_claim": false,
+      "rune_names_from_source": [
+        "Summon Aery",
+        "Manaflow Band",
+        "Transcendence",
+        "Scorch",
+        "Second Wind",
+        "Demolish",
+        "Attack Speed",
+        "Health Scaling",
+        "Health Scaling"
+      ]
+    },
+    {
+      "build_id": "sett_top_v052_3",
+      "champion": {
+        "id": 875,
+        "key": "Sett",
+        "name": "Sett"
+      },
+      "role": "TOP",
+      "difference": "ajuste prático de secundárias",
+      "exact_page_origin": "https://op.gg/lol/champions/sett/build/top",
+      "exact_page_version": "16.21",
+      "public_comparator": "https://trackimo.lol/champions/sett/top/build",
+      "public_comparator_patch_seen": "26.21",
+      "official_patch_delta": "https://www.leagueoflegends.com/en-us/news/game-updates/league-of-legends-patch-26-22-notes/",
+      "editorial_association": true,
+      "statistical_claim": false,
+      "rune_names_from_source": [
+        "Conqueror",
+        "Triumph",
+        "Legend: Alacrity",
+        "Last Stand",
+        "Shield Bash",
+        "Bone Plating",
+        "Attack Speed",
+        "Adaptive Force",
+        "Health"
+      ]
+    },
+    {
+      "build_id": "lillia_jungle_v052_3",
+      "champion": {
+        "id": 876,
+        "key": "Lillia",
+        "name": "Lillia"
+      },
+      "role": "JUNGLE",
+      "difference": "ajuste prático de secundárias",
+      "exact_page_origin": "https://op.gg/lol/champions/lillia/build/jungle",
+      "exact_page_version": "16.21",
+      "public_comparator": "https://trackimo.lol/champions/lillia/jungle/build",
+      "public_comparator_patch_seen": "26.21",
+      "official_patch_delta": "https://www.leagueoflegends.com/en-us/news/game-updates/league-of-legends-patch-26-22-notes/",
+      "editorial_association": true,
+      "statistical_claim": false,
+      "rune_names_from_source": [
+        "Conqueror",
+        "Triumph",
+        "Legend: Haste",
+        "Cut Down",
+        "Cash Back",
+        "Cosmic Insight",
+        "Ability Haste",
+        "Adaptive Force",
+        "Health Scaling"
+      ]
+    },
+    {
+      "build_id": "gwen_top_v052_3",
+      "champion": {
+        "id": 887,
+        "key": "Gwen",
+        "name": "Gwen"
+      },
+      "role": "TOP",
+      "difference": "runa essencial diferente",
+      "exact_page_origin": "https://op.gg/lol/champions/gwen/build/top",
+      "exact_page_version": "16.21",
+      "public_comparator": "https://trackimo.lol/champions/gwen/top/build",
+      "public_comparator_patch_seen": "26.21",
+      "official_patch_delta": "https://www.leagueoflegends.com/en-us/news/game-updates/league-of-legends-patch-26-22-notes/",
+      "editorial_association": true,
+      "statistical_claim": false,
+      "rune_names_from_source": [
+        "First Strike",
+        "Cash Back",
+        "Biscuit Delivery",
+        "Jack Of All Trades",
+        "Absolute Focus",
+        "Gathering Storm",
+        "Attack Speed",
+        "Adaptive Force",
+        "Health Scaling"
+      ]
+    },
+    {
+      "build_id": "smolder_adc_v052_2",
+      "champion": {
+        "id": 901,
+        "key": "Smolder",
+        "name": "Smolder"
+      },
+      "role": "ADC",
+      "difference": "ajuste prático de secundárias",
+      "exact_page_origin": "https://op.gg/lol/champions/smolder/build/adc",
+      "exact_page_version": "16.21",
+      "public_comparator": "https://trackimo.lol/champions/smolder/bot/build",
+      "public_comparator_patch_seen": "26.20",
+      "official_patch_delta": "https://www.leagueoflegends.com/en-us/news/game-updates/league-of-legends-patch-26-22-notes/",
+      "editorial_association": true,
+      "statistical_claim": false,
+      "rune_names_from_source": [
+        "Deathfire Touch",
+        "Nimbus Cloak",
+        "Celerity",
+        "Gathering Storm",
+        "Cash Back",
+        "Cosmic Insight",
+        "Adaptive Force",
+        "Move Speed",
+        "Health Scaling"
+      ]
+    },
+    {
+      "build_id": "smolder_adc_v052_3",
+      "champion": {
+        "id": 901,
+        "key": "Smolder",
+        "name": "Smolder"
+      },
+      "role": "ADC",
+      "difference": "ajuste prático de secundárias",
+      "exact_page_origin": "https://op.gg/lol/champions/smolder/build/adc",
+      "exact_page_version": "16.21",
+      "public_comparator": "https://trackimo.lol/champions/smolder/bot/build",
+      "public_comparator_patch_seen": "26.20",
+      "official_patch_delta": "https://www.leagueoflegends.com/en-us/news/game-updates/league-of-legends-patch-26-22-notes/",
+      "editorial_association": true,
+      "statistical_claim": false,
+      "rune_names_from_source": [
+        "Deathfire Touch",
+        "Nimbus Cloak",
+        "Celerity",
+        "Gathering Storm",
+        "Magical Footwear",
+        "Cosmic Insight",
+        "Adaptive Force",
+        "Move Speed",
+        "Health Scaling"
+      ]
+    },
+    {
+      "build_id": "milio_support_v052_3",
+      "champion": {
+        "id": 902,
+        "key": "Milio",
+        "name": "Milio"
+      },
+      "role": "SUPPORT",
+      "difference": "runa essencial diferente",
+      "exact_page_origin": "https://op.gg/lol/champions/milio/build/support",
+      "exact_page_version": "16.21",
+      "public_comparator": "https://trackimo.lol/champions/milio/support/build",
+      "public_comparator_patch_seen": "26.20",
+      "official_patch_delta": "https://www.leagueoflegends.com/en-us/news/game-updates/league-of-legends-patch-26-22-notes/",
+      "editorial_association": true,
+      "statistical_claim": false,
+      "rune_names_from_source": [
+        "Guardian",
+        "Font of Life",
+        "Bone Plating",
+        "Revitalize",
+        "Biscuit Delivery",
+        "Cosmic Insight",
+        "Adaptive Force",
+        "Adaptive Force",
+        "Health Scaling"
+      ]
+    }
+  ]
+}

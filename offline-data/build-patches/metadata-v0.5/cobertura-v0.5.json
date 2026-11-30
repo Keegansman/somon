@@ -1,0 +1,29 @@
+{
+  "schema": 1,
+  "catalog_version": "0.5",
+  "patch": "26.22",
+  "total_reference_champions": 173,
+  "total_reference_combinations": 280,
+  "covered_champions": 57,
+  "covered_combinations": 58,
+  "pending_champions": 116,
+  "pending_combinations": 222,
+  "total_builds": 111,
+  "inherited_v04_builds": 12,
+  "new_builds": 99,
+  "new_champions": 50,
+  "new_combinations": 50,
+  "source_patch_audit": {
+    "26.22": 20,
+    "26.21": 19,
+    "26.20": 11
+  },
+  "review_priority_combinations": 13,
+  "checkpoints": [
+    "checkpoint_01_top_10_campeoes.json",
+    "checkpoint_02_jungle_10_campeoes.json",
+    "checkpoint_03_mid_10_campeoes.json",
+    "checkpoint_04_adc_10_campeoes.json",
+    "checkpoint_05_support_10_campeoes.json"
+  ]
+}

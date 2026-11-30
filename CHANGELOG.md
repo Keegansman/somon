@@ -1,0 +1,78 @@
+# Changelog
+
+As mudanças do Setup Coach Local são registradas aqui. Notas, colocações e recomendações locais não são avaliações oficiais da Riot.
+
+## [1.1.0] — 2026-11-28
+
+- Draft Inteligente com Power Picks, sugestões de pick e ban, tier por rota, scouting na seleção e preparação rápida com escolha da página de runas.
+- Scouting dos dez jogadores durante a partida, com elo, tags, premades prováveis e médias das equipes conforme os dados disponíveis.
+- Central de ARAM Normal e Caos, ajustes de campeões, cartinhas, builds principais e variantes Off-Meta com importação por JSON.
+- Guias Itens e Patch Notes, com comparação de itens, receitas clicáveis e resumo visual das mudanças do patch.
+- Mini Overlay de compras com ícones, custos e o item completo no fim da trilha. Demonstração atualizada com Draft, Scouting e prévia do overlay.
+- Tour de boas-vindas, ajuda por tela e modo inspeção no cabeçalho.
+- Instalador Windows mantém a identificação e a pasta de instalação da versão 1.0.0. Os dados pessoais continuam em `%LOCALAPPDATA%\SetupCoach`.
+
+## [1.0.0] — 2026-11-25
+
+### Dashboard & Perfil
+
+- Visão geral redesenhada com perfil, brasão, escalada por elo em Solo/Duo e Flex e taxa de vitória nas filas sem classificação.
+- Sincronização do perfil e histórico, filtros globais de fila e período e ARAM unificado, incluindo ARAM: Caos. Placares incompatíveis com a Riot API podem usar o cliente LCU e o cache local quando disponíveis.
+- Partidas recentes compactas com nota estatística local, MVP/ACE/posição e mini-retratos dos 10 jogadores quando o placar está disponível; carregamento automático e fallback honesto quando não está.
+- Pódio e explorador de campeões jogados, maestrias com progressão, companheiros frequentes e resumo do momento atual.
+
+### Durante a Partida & Draft Inteligente
+
+- Fluxo único em cinco estágios: Saguão → Na fila → Partida encontrada → Seleção → Em partida.
+- Pop-up Hextech de partida encontrada com contagem regressiva, confirmação e rota atribuída quando informadas pelo cliente.
+- Draft compacto com Raio-X dos dois times, counters/sinergias disponíveis no catálogo, histórico pessoal e preparação rápida com variantes e runas.
+- TAB dos dois times com objetivos, rotas, elos quando disponíveis, feitiços de invocador, runa essencial, KDA, farm e itens.
+- Balança de equipamentos, diferença por função, gráficos de ouro em itens e farm no tempo, build contextual e preservação da leitura final após a partida.
+- Plano de Confronto híbrido: fichas específicas e perfis locais de 173 campeões, com ameaça, janela de punição e pico de poder.
+
+### Campeões & Build Path
+
+- Catálogo local de 173 campeões com favoritos, recentes, busca e filtros por rota.
+- Ficha modular com árvore visual editável de runas, habilidades, variantes reais de build, itens principais e situacionais.
+- Trilha de Compras com componentes, receitas e preços reais do Data Dragon, sem inventar receitas ausentes.
+- Etiquetas de quando comprar e destaque de situacionais compatíveis com a composição inimiga.
+- Envio da variante ao guia de compras e substituição de página de runas escolhida pelo usuário, com backup e confirmação.
+
+### Histórico Completo
+
+- Cards compactos com notas, colocações e conquistas/alertas calculados a partir das métricas reais disponíveis.
+- Painel com Placar Geral, Gráficos e Resumo & IA; objetivos opcionais, dois times, builds, dano, ouro, farm e visão.
+- Carregamento sob demanda com mensagens de erro específicas, retentativa e apresentação agrupada dos ícones.
+- Resumo pós-partida e ações de um clique “Copiar p/ IA”, omitindo nicks e identificadores dos contextos automáticos.
+
+### Coach In-Game v2 & Notch Overlay
+
+- Cinco regras contextuais: preparação de objetivo com vantagem de equipamentos, compra pronta, marcos do adversário de rota, perfil marcante da composição inimiga e inimigo com forte sequência de abates.
+- Deduplicação, intervalo mínimo, pausa/retomada e baseline ao entrar no meio de uma partida.
+- Painel de compras com até três próximos itens, custo restante e barras de progresso de ouro.
+- Notch superior preto com curvas suaves, título por categoria, largura ajustada à mensagem, animação sem flicker e passagem de cliques.
+
+### Configurações & Primeiro Acesso
+
+- Quatro sub-abas: Conta & API, Avisos & Coach, Overlay no Jogo e Desempenho & Sistema.
+- Estúdio de Overlays compacto, ajustes avançados recolhidos e preferências sem controles duplicados.
+- Boas-vindas com detecção automática da conta pelo cliente do LoL, entrada manual e acesso à Demonstração.
+- Detector automático de patch via Data Dragon, atualização atômica do catálogo, aviso dispensável e indicação de builds editoriais baseadas em patch anterior.
+
+### Segurança & Privacidade
+
+- Armazenamento local em `%LOCALAPPDATA%\SetupCoach`, com preservação de contas, preferências e histórico nas atualizações do canal padrão.
+- Servidor em loopback com token de sessão, verificações de Host/Origin, CSP e lista permitida de arquivos estáticos.
+- TLS do cliente local validado com `certs/riotgames.pem`; chaves Riot protegidas pelo Windows.
+- Sem captura de tela, leitura de memória do jogo ou inferência de posições ocultas. Dados de Demonstração separados dos reais.
+- Sem servidor próprio de armazenamento e sem endosso, aprovação ou registro da Riot Games verificados. Consultas a Riot API, Data Dragon e outras fontes públicas continuam dependendo de rede e disponibilidade.
+
+### Distribuição
+
+- Versão do servidor, interface e instalador unificada em 1.0.0; FileVersion Windows 1.0.0.0.
+- Pacote portátil limpo com auditoria, manifesto SHA-256 e smoke de primeiro acesso em diretório temporário.
+- Instalador Windows x64 com AppId padrão preservado e bootstrapper Microsoft WebView2. O instalador do projeto não possui assinatura digital.
+
+## Histórico anterior
+
+A versão 1.0.0 consolida a evolução da base pessoal 0.22.0 e das tarefas D08.5.53–D08.5.147. Os registros históricos anteriores permanecem no repositório; não representam novos recursos ou versões de dados editoriais.

@@ -1,0 +1,24 @@
+'use strict';
+const assert = require('node:assert/strict'), fs = require('node:fs'), vm = require('node:vm');
+const source = fs.readFileSync('web/app.js', 'utf8');
+const start = source.indexOf('  $("overlay-preview-live").addEventListener');
+const end = source.indexOf('  $("overlay-layout-reset")', start);
+const buttons = {}, calls = [], statuses = [];
+const $ = id => buttons[id] ||= {disabled:false, value: id === 'overlay-monitor' ? 'secondary' : id === 'overlay-transparency' ? '30' : '65', addEventListener(type,handler){this.handler=handler;}};
+let response = {ok:true,message:'Prévia confirmada'}, failure;
+vm.runInNewContext(source.slice(start,end), {$,Number,layoutComponent:key=>({visible:true,key}),layoutStatus:(...args)=>statuses.push(args),api:async(...args)=>{calls.push(args);if(failure)throw failure;return response;}});
+(async()=>{
+ await $('overlay-preview-live').handler();
+ assert.equal(calls[0][0],'/api/overlay/preview');
+ assert.equal(calls[0][1].method,'POST');
+ const body=calls[0][1].body;
+ assert.equal(body.monitor,'secondary');assert.equal(body.transparency,30);assert.equal(body.purchase_transparency,65);
+ assert.equal(body.alerts.key,'alerts');assert.equal(body.purchase.key,'purchase');assert.equal($('overlay-preview-live').disabled,false);
+ response={ok:false,message:'Falha do worker'};await $('overlay-preview-live').handler();
+ assert.deepEqual(statuses.at(-1),['Falha do worker','error']);
+ failure=new Error('Falha de conexão');await $('overlay-preview-live').handler();
+ assert.deepEqual(statuses.at(-1),['Falha de conexão','error']);assert.equal($('overlay-preview-live').disabled,false);
+ const actionLine=source.split('\n').find(line=>line.includes('$("test-overlay-settings").addEventListener'));
+ let action;vm.runInNewContext(actionLine,{$,action:(...args)=>{action=args}});$('test-overlay-settings').handler();assert.equal(action[0],'test_overlay');
+ console.log('PASS D08.5.136: both buttons, unsaved monitor/transparency payload, worker errors and restored controls without network.');
+})().catch(error=>{console.error(error);process.exitCode=1});

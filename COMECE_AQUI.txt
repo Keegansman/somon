@@ -1,0 +1,23 @@
+SETUP COACH LOCAL — CONTINUAR NO CODEX
+Base do aplicativo: 0.2.0 | Windows 10/11 x64
+
+1. Extraia TODO o ZIP para uma pasta permanente.
+   Exemplo: C:\Projetos\Setup_Coach_Codex
+
+2. Abra essa pasta como projeto local no Codex.
+   A pasta correta tem AGENTS.md, server.py e INICIAR.bat na raiz.
+
+3. Selecione Local / Este computador para trabalhar no seu Windows.
+
+4. Abra PRIMEIRO_PROMPT_CODEX.txt e cole o texto na conversa do projeto.
+
+O resumo do trabalho anterior já está em CONTEXTO_PARA_CODEX.md.
+As instruções de desenvolvimento estão em AGENTS.md e README.md.
+
+Para usar o app agora, dê dois cliques em INICIAR.bat.
+Para ler o guia de uso, abra LEIA-ME.html no navegador.
+
+O pacote inclui o Python portátil. A voz antiga vem desligada e os avisos
+por notificação vêm ativados. A primeira tarefa sugerida ao Codex é
+confirmar no seu PC o iniciador, o banner nativo e a leitura de uma partida.
+

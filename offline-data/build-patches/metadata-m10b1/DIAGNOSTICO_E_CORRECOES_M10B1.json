@@ -1,0 +1,20 @@
+{
+  "schema": 1,
+  "previous_enabled": 569,
+  "previous_blocked": 2785,
+  "previous_pending": 78,
+  "previous_substitutions_blocked": 181,
+  "current_counts": {
+    "pendente": 134,
+    "verificada": 3298
+  },
+  "current_substitutions_approved": 146,
+  "corrected_patterns": [
+    "Pistola Laminar separada de on-hit: ativa de dano/lentidão híbrida",
+    "Flechatroz sem alegação de reposicionamento: acúmulo de crítico e velocidade de ataque",
+    "Chama Sombria separada de penetração percentual: 15 fixa e Cinderbloom abaixo de 40%",
+    "Cajado do Vazio registrado com 40% de penetração percentual",
+    "sinergia por habilidade removida quando não existe requisito mecânico direto",
+    "substituições reconstruídas por pares e trade-offs explícitos"
+  ]
+}

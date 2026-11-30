@@ -1,0 +1,6698 @@
+{
+  "patch": "16.23",
+  "retrieved_at": "2026-11-27T04:23:04.366505+00:00",
+  "source": "OP.GG",
+  "region": "global",
+  "rank": "emerald_plus",
+  "sources": {
+    "TOP": "https://op.gg/lol/champions?position=top&patch=16.23&tier=emerald_plus&region=global",
+    "JUNGLE": "https://op.gg/lol/champions?position=jungle&patch=16.23&tier=emerald_plus&region=global",
+    "MID": "https://op.gg/lol/champions?position=mid&patch=16.23&tier=emerald_plus&region=global",
+    "ADC": "https://op.gg/lol/champions?position=adc&patch=16.23&tier=emerald_plus&region=global",
+    "SUPPORT": "https://op.gg/lol/champions?position=support&patch=16.23&tier=emerald_plus&region=global"
+  },
+  "rows": [
+    {
+      "champion_id": 54,
+      "role": "TOP",
+      "source_tier": 1,
+      "rank": 1,
+      "win_rate": 51.173,
+      "pick_rate": 6.799,
+      "ban_rate": 17.704,
+      "counters": [
+        {
+          "champion_id": 13,
+          "games": 235,
+          "wins": 103
+        },
+        {
+          "champion_id": 36,
+          "games": 2412,
+          "wins": 1088
+        },
+        {
+          "champion_id": 57,
+          "games": 260,
+          "wins": 118
+        }
+      ]
+    },
+    {
+      "champion_id": 122,
+      "role": "TOP",
+      "source_tier": 1,
+      "rank": 2,
+      "win_rate": 51.12,
+      "pick_rate": 6.98,
+      "ban_rate": 14.999,
+      "counters": [
+        {
+          "champion_id": 34,
+          "games": 269,
+          "wins": 118
+        },
+        {
+          "champion_id": 893,
+          "games": 380,
+          "wins": 171
+        },
+        {
+          "champion_id": 90,
+          "games": 184,
+          "wins": 83
+        }
+      ]
+    },
+    {
+      "champion_id": 86,
+      "role": "TOP",
+      "source_tier": 1,
+      "rank": 3,
+      "win_rate": 51.048,
+      "pick_rate": 6.597,
+      "ban_rate": 4.46,
+      "counters": [
+        {
+          "champion_id": 57,
+          "games": 219,
+          "wins": 97
+        },
+        {
+          "champion_id": 127,
+          "games": 206,
+          "wins": 92
+        },
+        {
+          "champion_id": 164,
+          "games": 3139,
+          "wins": 1405
+        }
+      ]
+    },
+    {
+      "champion_id": 164,
+      "role": "TOP",
+      "source_tier": 1,
+      "rank": 4,
+      "win_rate": 51.076,
+      "pick_rate": 4.742,
+      "ban_rate": 1.776,
+      "counters": [
+        {
+          "champion_id": 57,
+          "games": 196,
+          "wins": 82
+        },
+        {
+          "champion_id": 240,
+          "games": 587,
+          "wins": 271
+        },
+        {
+          "champion_id": 122,
+          "games": 2456,
+          "wins": 1145
+        }
+      ]
+    },
+    {
+      "champion_id": 516,
+      "role": "TOP",
+      "source_tier": 1,
+      "rank": 5,
+      "win_rate": 51.394,
+      "pick_rate": 3.869,
+      "ban_rate": 0.549,
+      "counters": [
+        {
+          "champion_id": 27,
+          "games": 599,
+          "wins": 254
+        },
+        {
+          "champion_id": 78,
+          "games": 352,
+          "wins": 162
+        },
+        {
+          "champion_id": 10,
+          "games": 899,
+          "wins": 421
+        }
+      ]
+    },
+    {
+      "champion_id": 41,
+      "role": "TOP",
+      "source_tier": 1,
+      "rank": 6,
+      "win_rate": 50.794,
+      "pick_rate": 4.827,
+      "ban_rate": 9.251,
+      "counters": [
+        {
+          "champion_id": 223,
+          "games": 566,
+          "wins": 259
+        },
+        {
+          "champion_id": 10,
+          "games": 963,
+          "wins": 444
+        },
+        {
+          "champion_id": 34,
+          "games": 215,
+          "wins": 100
+        }
+      ]
+    },
+    {
+      "champion_id": 10,
+      "role": "TOP",
+      "source_tier": 1,
+      "rank": 7,
+      "win_rate": 51.977,
+      "pick_rate": 2.772,
+      "ban_rate": 1.827,
+      "counters": [
+        {
+          "champion_id": 893,
+          "games": 106,
+          "wins": 45
+        },
+        {
+          "champion_id": 50,
+          "games": 97,
+          "wins": 44
+        },
+        {
+          "champion_id": 54,
+          "games": 1059,
+          "wins": 486
+        }
+      ]
+    },
+    {
+      "champion_id": 875,
+      "role": "TOP",
+      "source_tier": 1,
+      "rank": 8,
+      "win_rate": 50.519,
+      "pick_rate": 5.398,
+      "ban_rate": 2.643,
+      "counters": [
+        {
+          "champion_id": 13,
+          "games": 132,
+          "wins": 58
+        },
+        {
+          "champion_id": 54,
+          "games": 1952,
+          "wins": 902
+        },
+        {
+          "champion_id": 19,
+          "games": 506,
+          "wins": 235
+        }
+      ]
+    },
+    {
+      "champion_id": 98,
+      "role": "TOP",
+      "source_tier": 2,
+      "rank": 9,
+      "win_rate": 51.297,
+      "pick_rate": 3.336,
+      "ban_rate": 0.696,
+      "counters": [
+        {
+          "champion_id": 92,
+          "games": 583,
+          "wins": 268
+        },
+        {
+          "champion_id": 893,
+          "games": 146,
+          "wins": 68
+        },
+        {
+          "champion_id": 420,
+          "games": 650,
+          "wins": 303
+        }
+      ]
+    },
+    {
+      "champion_id": 266,
+      "role": "TOP",
+      "source_tier": 2,
+      "rank": 10,
+      "win_rate": 49.938,
+      "pick_rate": 6.26,
+      "ban_rate": 6.905,
+      "counters": [
+        {
+          "champion_id": 90,
+          "games": 135,
+          "wins": 61
+        },
+        {
+          "champion_id": 78,
+          "games": 403,
+          "wins": 183
+        },
+        {
+          "champion_id": 27,
+          "games": 871,
+          "wins": 404
+        }
+      ]
+    },
+    {
+      "champion_id": 82,
+      "role": "TOP",
+      "source_tier": 2,
+      "rank": 11,
+      "win_rate": 50.388,
+      "pick_rate": 5.014,
+      "ban_rate": 7.879,
+      "counters": [
+        {
+          "champion_id": 133,
+          "games": 162,
+          "wins": 71
+        },
+        {
+          "champion_id": 67,
+          "games": 547,
+          "wins": 245
+        },
+        {
+          "champion_id": 893,
+          "games": 180,
+          "wins": 82
+        }
+      ]
+    },
+    {
+      "champion_id": 39,
+      "role": "TOP",
+      "source_tier": 2,
+      "rank": 12,
+      "win_rate": 50.458,
+      "pick_rate": 4.506,
+      "ban_rate": 13.886,
+      "counters": [
+        {
+          "champion_id": 62,
+          "games": 270,
+          "wins": 113
+        },
+        {
+          "champion_id": 78,
+          "games": 360,
+          "wins": 155
+        },
+        {
+          "champion_id": 75,
+          "games": 697,
+          "wins": 307
+        }
+      ]
+    },
+    {
+      "champion_id": 58,
+      "role": "TOP",
+      "source_tier": 2,
+      "rank": 13,
+      "win_rate": 49.828,
+      "pick_rate": 6.338,
+      "ban_rate": 4.669,
+      "counters": [
+        {
+          "champion_id": 34,
+          "games": 236,
+          "wins": 96
+        },
+        {
+          "champion_id": 50,
+          "games": 236,
+          "wins": 102
+        },
+        {
+          "champion_id": 10,
+          "games": 926,
+          "wins": 404
+        }
+      ]
+    },
+    {
+      "champion_id": 114,
+      "role": "TOP",
+      "source_tier": 2,
+      "rank": 14,
+      "win_rate": 50.647,
+      "pick_rate": 4.173,
+      "ban_rate": 6.212,
+      "counters": [
+        {
+          "champion_id": 127,
+          "games": 128,
+          "wins": 52
+        },
+        {
+          "champion_id": 78,
+          "games": 335,
+          "wins": 144
+        },
+        {
+          "champion_id": 13,
+          "games": 137,
+          "wins": 59
+        }
+      ]
+    },
+    {
+      "champion_id": 777,
+      "role": "TOP",
+      "source_tier": 2,
+      "rank": 15,
+      "win_rate": 49.171,
+      "pick_rate": 7.175,
+      "ban_rate": 13.297,
+      "counters": [
+        {
+          "champion_id": 164,
+          "games": 2162,
+          "wins": 982
+        },
+        {
+          "champion_id": 114,
+          "games": 1920,
+          "wins": 879
+        },
+        {
+          "champion_id": 24,
+          "games": 4271,
+          "wins": 1958
+        }
+      ]
+    },
+    {
+      "champion_id": 904,
+      "role": "TOP",
+      "source_tier": 2,
+      "rank": 16,
+      "win_rate": 50.836,
+      "pick_rate": 3.508,
+      "ban_rate": 1.309,
+      "counters": [
+        {
+          "champion_id": 127,
+          "games": 102,
+          "wins": 42
+        },
+        {
+          "champion_id": 74,
+          "games": 171,
+          "wins": 72
+        },
+        {
+          "champion_id": 17,
+          "games": 860,
+          "wins": 374
+        }
+      ]
+    },
+    {
+      "champion_id": 27,
+      "role": "TOP",
+      "source_tier": 2,
+      "rank": 17,
+      "win_rate": 51.715,
+      "pick_rate": 2.192,
+      "ban_rate": 0.709,
+      "counters": [
+        {
+          "champion_id": 127,
+          "games": 65,
+          "wins": 29
+        },
+        {
+          "champion_id": 114,
+          "games": 642,
+          "wins": 288
+        },
+        {
+          "champion_id": 13,
+          "games": 79,
+          "wins": 36
+        }
+      ]
+    },
+    {
+      "champion_id": 14,
+      "role": "TOP",
+      "source_tier": 2,
+      "rank": 18,
+      "win_rate": 50.572,
+      "pick_rate": 3.737,
+      "ban_rate": 0.768,
+      "counters": [
+        {
+          "champion_id": 893,
+          "games": 158,
+          "wins": 68
+        },
+        {
+          "champion_id": 92,
+          "games": 508,
+          "wins": 223
+        },
+        {
+          "champion_id": 133,
+          "games": 226,
+          "wins": 103
+        }
+      ]
+    },
+    {
+      "champion_id": 24,
+      "role": "TOP",
+      "source_tier": 2,
+      "rank": 19,
+      "win_rate": 49.09,
+      "pick_rate": 6.784,
+      "ban_rate": 10.157,
+      "counters": [
+        {
+          "champion_id": 127,
+          "games": 214,
+          "wins": 92
+        },
+        {
+          "champion_id": 420,
+          "games": 1094,
+          "wins": 474
+        },
+        {
+          "champion_id": 27,
+          "games": 888,
+          "wins": 385
+        }
+      ]
+    },
+    {
+      "champion_id": 17,
+      "role": "TOP",
+      "source_tier": 3,
+      "rank": 20,
+      "win_rate": 50.287,
+      "pick_rate": 3.557,
+      "ban_rate": 6.506,
+      "counters": [
+        {
+          "champion_id": 57,
+          "games": 116,
+          "wins": 50
+        },
+        {
+          "champion_id": 14,
+          "games": 1240,
+          "wins": 542
+        },
+        {
+          "champion_id": 516,
+          "games": 802,
+          "wins": 363
+        }
+      ]
+    },
+    {
+      "champion_id": 80,
+      "role": "TOP",
+      "source_tier": 3,
+      "rank": 21,
+      "win_rate": 50.263,
+      "pick_rate": 3.475,
+      "ban_rate": 3.39,
+      "counters": [
+        {
+          "champion_id": 50,
+          "games": 120,
+          "wins": 52
+        },
+        {
+          "champion_id": 90,
+          "games": 90,
+          "wins": 41
+        },
+        {
+          "champion_id": 54,
+          "games": 1687,
+          "wins": 776
+        }
+      ]
+    },
+    {
+      "champion_id": 2,
+      "role": "TOP",
+      "source_tier": 3,
+      "rank": 22,
+      "win_rate": 50.325,
+      "pick_rate": 3.464,
+      "ban_rate": 4.053,
+      "counters": [
+        {
+          "champion_id": 240,
+          "games": 723,
+          "wins": 329
+        },
+        {
+          "champion_id": 8,
+          "games": 160,
+          "wins": 73
+        },
+        {
+          "champion_id": 875,
+          "games": 1192,
+          "wins": 552
+        }
+      ]
+    },
+    {
+      "champion_id": 240,
+      "role": "TOP",
+      "source_tier": 3,
+      "rank": 23,
+      "win_rate": 51.692,
+      "pick_rate": 1.743,
+      "ban_rate": 0.962,
+      "counters": [
+        {
+          "champion_id": 57,
+          "games": 59,
+          "wins": 26
+        },
+        {
+          "champion_id": 114,
+          "games": 503,
+          "wins": 226
+        },
+        {
+          "champion_id": 34,
+          "games": 65,
+          "wins": 30
+        }
+      ]
+    },
+    {
+      "champion_id": 36,
+      "role": "TOP",
+      "source_tier": 3,
+      "rank": 24,
+      "win_rate": 50.168,
+      "pick_rate": 3.483,
+      "ban_rate": 2.431,
+      "counters": [
+        {
+          "champion_id": 62,
+          "games": 147,
+          "wins": 59
+        },
+        {
+          "champion_id": 893,
+          "games": 132,
+          "wins": 54
+        },
+        {
+          "champion_id": 887,
+          "games": 1383,
+          "wins": 595
+        }
+      ]
+    },
+    {
+      "champion_id": 31,
+      "role": "TOP",
+      "source_tier": 3,
+      "rank": 25,
+      "win_rate": 50.386,
+      "pick_rate": 2.887,
+      "ban_rate": 7.298,
+      "counters": [
+        {
+          "champion_id": 516,
+          "games": 820,
+          "wins": 329
+        },
+        {
+          "champion_id": 34,
+          "games": 116,
+          "wins": 48
+        },
+        {
+          "champion_id": 50,
+          "games": 112,
+          "wins": 50
+        }
+      ]
+    },
+    {
+      "champion_id": 75,
+      "role": "TOP",
+      "source_tier": 3,
+      "rank": 26,
+      "win_rate": 50.28,
+      "pick_rate": 3.082,
+      "ban_rate": 7.564,
+      "counters": [
+        {
+          "champion_id": 240,
+          "games": 248,
+          "wins": 109
+        },
+        {
+          "champion_id": 893,
+          "games": 118,
+          "wins": 54
+        },
+        {
+          "champion_id": 266,
+          "games": 1186,
+          "wins": 548
+        }
+      ]
+    },
+    {
+      "champion_id": 23,
+      "role": "TOP",
+      "source_tier": 3,
+      "rank": 27,
+      "win_rate": 50.555,
+      "pick_rate": 2.742,
+      "ban_rate": 2.62,
+      "counters": [
+        {
+          "champion_id": 133,
+          "games": 152,
+          "wins": 54
+        },
+        {
+          "champion_id": 50,
+          "games": 82,
+          "wins": 36
+        },
+        {
+          "champion_id": 90,
+          "games": 53,
+          "wins": 24
+        }
+      ]
+    },
+    {
+      "champion_id": 84,
+      "role": "TOP",
+      "source_tier": 3,
+      "rank": 28,
+      "win_rate": 49.514,
+      "pick_rate": 3.635,
+      "ban_rate": 18.703,
+      "counters": [
+        {
+          "champion_id": 57,
+          "games": 148,
+          "wins": 65
+        },
+        {
+          "champion_id": 14,
+          "games": 1014,
+          "wins": 446
+        },
+        {
+          "champion_id": 420,
+          "games": 386,
+          "wins": 171
+        }
+      ]
+    },
+    {
+      "champion_id": 6,
+      "role": "TOP",
+      "source_tier": 3,
+      "rank": 29,
+      "win_rate": 50.929,
+      "pick_rate": 2.155,
+      "ban_rate": 0.754,
+      "counters": [
+        {
+          "champion_id": 420,
+          "games": 385,
+          "wins": 170
+        },
+        {
+          "champion_id": 10,
+          "games": 522,
+          "wins": 234
+        },
+        {
+          "champion_id": 2,
+          "games": 706,
+          "wins": 318
+        }
+      ]
+    },
+    {
+      "champion_id": 19,
+      "role": "TOP",
+      "source_tier": 3,
+      "rank": 30,
+      "win_rate": 51.721,
+      "pick_rate": 1.371,
+      "ban_rate": 1.523,
+      "counters": [
+        {
+          "champion_id": 50,
+          "games": 48,
+          "wins": 19
+        },
+        {
+          "champion_id": 17,
+          "games": 249,
+          "wins": 111
+        },
+        {
+          "champion_id": 150,
+          "games": 348,
+          "wins": 156
+        }
+      ]
+    },
+    {
+      "champion_id": 887,
+      "role": "TOP",
+      "source_tier": 3,
+      "rank": 31,
+      "win_rate": 50.042,
+      "pick_rate": 3.088,
+      "ban_rate": 3.503,
+      "counters": [
+        {
+          "champion_id": 74,
+          "games": 172,
+          "wins": 75
+        },
+        {
+          "champion_id": 19,
+          "games": 408,
+          "wins": 180
+        },
+        {
+          "champion_id": 23,
+          "games": 716,
+          "wins": 318
+        }
+      ]
+    },
+    {
+      "champion_id": 150,
+      "role": "TOP",
+      "source_tier": 3,
+      "rank": 32,
+      "win_rate": 49.151,
+      "pick_rate": 4.629,
+      "ban_rate": 1.594,
+      "counters": [
+        {
+          "champion_id": 74,
+          "games": 275,
+          "wins": 116
+        },
+        {
+          "champion_id": 54,
+          "games": 2814,
+          "wins": 1232
+        },
+        {
+          "champion_id": 90,
+          "games": 124,
+          "wins": 56
+        }
+      ]
+    },
+    {
+      "champion_id": 420,
+      "role": "TOP",
+      "source_tier": 3,
+      "rank": 33,
+      "win_rate": 50.335,
+      "pick_rate": 2.49,
+      "ban_rate": 5.564,
+      "counters": [
+        {
+          "champion_id": 34,
+          "games": 88,
+          "wins": 28
+        },
+        {
+          "champion_id": 127,
+          "games": 49,
+          "wins": 21
+        },
+        {
+          "champion_id": 17,
+          "games": 463,
+          "wins": 201
+        }
+      ]
+    },
+    {
+      "champion_id": 92,
+      "role": "TOP",
+      "source_tier": 4,
+      "rank": 34,
+      "win_rate": 49.778,
+      "pick_rate": 2.617,
+      "ban_rate": 1.505,
+      "counters": [
+        {
+          "champion_id": 62,
+          "games": 193,
+          "wins": 83
+        },
+        {
+          "champion_id": 34,
+          "games": 81,
+          "wins": 35
+        },
+        {
+          "champion_id": 90,
+          "games": 54,
+          "wins": 24
+        }
+      ]
+    },
+    {
+      "champion_id": 78,
+      "role": "TOP",
+      "source_tier": 4,
+      "rank": 35,
+      "win_rate": 51.32,
+      "pick_rate": 1.066,
+      "ban_rate": 3.335,
+      "counters": [
+        {
+          "champion_id": 10,
+          "games": 182,
+          "wins": 73
+        },
+        {
+          "champion_id": 85,
+          "games": 148,
+          "wins": 64
+        },
+        {
+          "champion_id": 420,
+          "games": 158,
+          "wins": 71
+        }
+      ]
+    },
+    {
+      "champion_id": 79,
+      "role": "TOP",
+      "source_tier": 4,
+      "rank": 36,
+      "win_rate": 49.634,
+      "pick_rate": 2.458,
+      "ban_rate": 0.791,
+      "counters": [
+        {
+          "champion_id": 133,
+          "games": 139,
+          "wins": 56
+        },
+        {
+          "champion_id": 57,
+          "games": 81,
+          "wins": 33
+        },
+        {
+          "champion_id": 78,
+          "games": 157,
+          "wins": 66
+        }
+      ]
+    },
+    {
+      "champion_id": 106,
+      "role": "TOP",
+      "source_tier": 4,
+      "rank": 37,
+      "win_rate": 48.79,
+      "pick_rate": 3.676,
+      "ban_rate": 1.86,
+      "counters": [
+        {
+          "champion_id": 50,
+          "games": 128,
+          "wins": 48
+        },
+        {
+          "champion_id": 34,
+          "games": 116,
+          "wins": 46
+        },
+        {
+          "champion_id": 127,
+          "games": 118,
+          "wins": 48
+        }
+      ]
+    },
+    {
+      "champion_id": 799,
+      "role": "TOP",
+      "source_tier": 4,
+      "rank": 38,
+      "win_rate": 48.421,
+      "pick_rate": 4.317,
+      "ban_rate": 4.891,
+      "counters": [
+        {
+          "champion_id": 19,
+          "games": 624,
+          "wins": 267
+        },
+        {
+          "champion_id": 164,
+          "games": 2012,
+          "wins": 868
+        },
+        {
+          "champion_id": 133,
+          "games": 197,
+          "wins": 85
+        }
+      ]
+    },
+    {
+      "champion_id": 126,
+      "role": "TOP",
+      "source_tier": 4,
+      "rank": 39,
+      "win_rate": 47.704,
+      "pick_rate": 5.556,
+      "ban_rate": 8.453,
+      "counters": [
+        {
+          "champion_id": 62,
+          "games": 501,
+          "wins": 209
+        },
+        {
+          "champion_id": 133,
+          "games": 489,
+          "wins": 205
+        },
+        {
+          "champion_id": 36,
+          "games": 1395,
+          "wins": 608
+        }
+      ]
+    },
+    {
+      "champion_id": 85,
+      "role": "TOP",
+      "source_tier": 4,
+      "rank": 40,
+      "win_rate": 49.911,
+      "pick_rate": 1.94,
+      "ban_rate": 1.354,
+      "counters": [
+        {
+          "champion_id": 50,
+          "games": 86,
+          "wins": 34
+        },
+        {
+          "champion_id": 39,
+          "games": 663,
+          "wins": 279
+        },
+        {
+          "champion_id": 83,
+          "games": 438,
+          "wins": 190
+        }
+      ]
+    },
+    {
+      "champion_id": 157,
+      "role": "TOP",
+      "source_tier": 4,
+      "rank": 41,
+      "win_rate": 48.318,
+      "pick_rate": 3.061,
+      "ban_rate": 25.213,
+      "counters": [
+        {
+          "champion_id": 62,
+          "games": 146,
+          "wins": 57
+        },
+        {
+          "champion_id": 122,
+          "games": 1252,
+          "wins": 506
+        },
+        {
+          "champion_id": 27,
+          "games": 342,
+          "wins": 143
+        }
+      ]
+    },
+    {
+      "champion_id": 133,
+      "role": "TOP",
+      "source_tier": 4,
+      "rank": 42,
+      "win_rate": 51.235,
+      "pick_rate": 0.953,
+      "ban_rate": 0.809,
+      "counters": [
+        {
+          "champion_id": 57,
+          "games": 32,
+          "wins": 12
+        },
+        {
+          "champion_id": 240,
+          "games": 80,
+          "wins": 34
+        },
+        {
+          "champion_id": 78,
+          "games": 48,
+          "wins": 21
+        }
+      ]
+    },
+    {
+      "champion_id": 127,
+      "role": "TOP",
+      "source_tier": 4,
+      "rank": 43,
+      "win_rate": 52.136,
+      "pick_rate": 0.535,
+      "ban_rate": 4.054,
+      "counters": [
+        {
+          "champion_id": 8,
+          "games": 48,
+          "wins": 16
+        },
+        {
+          "champion_id": 23,
+          "games": 78,
+          "wins": 30
+        },
+        {
+          "champion_id": 223,
+          "games": 55,
+          "wins": 23
+        }
+      ]
+    },
+    {
+      "champion_id": 223,
+      "role": "TOP",
+      "source_tier": 4,
+      "rank": 44,
+      "win_rate": 49.845,
+      "pick_rate": 1.693,
+      "ban_rate": 2.064,
+      "counters": [
+        {
+          "champion_id": 893,
+          "games": 56,
+          "wins": 22
+        },
+        {
+          "champion_id": 74,
+          "games": 90,
+          "wins": 36
+        },
+        {
+          "champion_id": 98,
+          "games": 449,
+          "wins": 191
+        }
+      ]
+    },
+    {
+      "champion_id": 83,
+      "role": "TOP",
+      "source_tier": 4,
+      "rank": 45,
+      "win_rate": 48.807,
+      "pick_rate": 2.786,
+      "ban_rate": 5.556,
+      "counters": [
+        {
+          "champion_id": 127,
+          "games": 91,
+          "wins": 33
+        },
+        {
+          "champion_id": 57,
+          "games": 116,
+          "wins": 48
+        },
+        {
+          "champion_id": 19,
+          "games": 297,
+          "wins": 126
+        }
+      ]
+    },
+    {
+      "champion_id": 34,
+      "role": "TOP",
+      "source_tier": 4,
+      "rank": 46,
+      "win_rate": 51.569,
+      "pick_rate": 0.687,
+      "ban_rate": 2.21,
+      "counters": [
+        {
+          "champion_id": 78,
+          "games": 37,
+          "wins": 14
+        },
+        {
+          "champion_id": 62,
+          "games": 30,
+          "wins": 12
+        },
+        {
+          "champion_id": 39,
+          "games": 239,
+          "wins": 102
+        }
+      ]
+    },
+    {
+      "champion_id": 62,
+      "role": "TOP",
+      "source_tier": 4,
+      "rank": 47,
+      "win_rate": 50.669,
+      "pick_rate": 0.922,
+      "ban_rate": 5.975,
+      "counters": [
+        {
+          "champion_id": 19,
+          "games": 62,
+          "wins": 22
+        },
+        {
+          "champion_id": 223,
+          "games": 91,
+          "wins": 34
+        },
+        {
+          "champion_id": 8,
+          "games": 59,
+          "wins": 25
+        }
+      ]
+    },
+    {
+      "champion_id": 517,
+      "role": "TOP",
+      "source_tier": 4,
+      "rank": 48,
+      "win_rate": 49.585,
+      "pick_rate": 1.195,
+      "ban_rate": 16.519,
+      "counters": [
+        {
+          "champion_id": 27,
+          "games": 107,
+          "wins": 38
+        },
+        {
+          "champion_id": 74,
+          "games": 42,
+          "wins": 15
+        },
+        {
+          "champion_id": 114,
+          "games": 143,
+          "wins": 55
+        }
+      ]
+    },
+    {
+      "champion_id": 8,
+      "role": "TOP",
+      "source_tier": 4,
+      "rank": 49,
+      "win_rate": 49.829,
+      "pick_rate": 1.193,
+      "ban_rate": 6.372,
+      "counters": [
+        {
+          "champion_id": 34,
+          "games": 72,
+          "wins": 26
+        },
+        {
+          "champion_id": 75,
+          "games": 356,
+          "wins": 140
+        },
+        {
+          "champion_id": 517,
+          "games": 100,
+          "wins": 43
+        }
+      ]
+    },
+    {
+      "champion_id": 897,
+      "role": "TOP",
+      "source_tier": 5,
+      "rank": 50,
+      "win_rate": 47.017,
+      "pick_rate": 4.578,
+      "ban_rate": 2.984,
+      "counters": [
+        {
+          "champion_id": 27,
+          "games": 657,
+          "wins": 263
+        },
+        {
+          "champion_id": 10,
+          "games": 1212,
+          "wins": 494
+        },
+        {
+          "champion_id": 74,
+          "games": 280,
+          "wins": 116
+        }
+      ]
+    },
+    {
+      "champion_id": 893,
+      "role": "TOP",
+      "source_tier": 5,
+      "rank": 51,
+      "win_rate": 50.662,
+      "pick_rate": 0.694,
+      "ban_rate": 1.309,
+      "counters": [
+        {
+          "champion_id": 19,
+          "games": 60,
+          "wins": 21
+        },
+        {
+          "champion_id": 114,
+          "games": 165,
+          "wins": 66
+        },
+        {
+          "champion_id": 39,
+          "games": 226,
+          "wins": 94
+        }
+      ]
+    },
+    {
+      "champion_id": 74,
+      "role": "TOP",
+      "source_tier": 5,
+      "rank": 52,
+      "win_rate": 49.571,
+      "pick_rate": 1.127,
+      "ban_rate": 2.053,
+      "counters": [
+        {
+          "champion_id": 893,
+          "games": 89,
+          "wins": 27
+        },
+        {
+          "champion_id": 127,
+          "games": 32,
+          "wins": 12
+        },
+        {
+          "champion_id": 90,
+          "games": 101,
+          "wins": 41
+        }
+      ]
+    },
+    {
+      "champion_id": 50,
+      "role": "TOP",
+      "source_tier": 5,
+      "rank": 53,
+      "win_rate": 50.521,
+      "pick_rate": 0.615,
+      "ban_rate": 2.123,
+      "counters": [
+        {
+          "champion_id": 133,
+          "games": 33,
+          "wins": 12
+        },
+        {
+          "champion_id": 157,
+          "games": 134,
+          "wins": 52
+        },
+        {
+          "champion_id": 887,
+          "games": 119,
+          "wins": 49
+        }
+      ]
+    },
+    {
+      "champion_id": 48,
+      "role": "TOP",
+      "source_tier": 5,
+      "rank": 54,
+      "win_rate": 48.594,
+      "pick_rate": 1.641,
+      "ban_rate": 0.454,
+      "counters": [
+        {
+          "champion_id": 34,
+          "games": 58,
+          "wins": 20
+        },
+        {
+          "champion_id": 50,
+          "games": 49,
+          "wins": 17
+        },
+        {
+          "champion_id": 62,
+          "games": 90,
+          "wins": 39
+        }
+      ]
+    },
+    {
+      "champion_id": 57,
+      "role": "TOP",
+      "source_tier": 5,
+      "rank": 55,
+      "win_rate": 50.18,
+      "pick_rate": 0.58,
+      "ban_rate": 0.182,
+      "counters": [
+        {
+          "champion_id": 420,
+          "games": 102,
+          "wins": 39
+        },
+        {
+          "champion_id": 8,
+          "games": 41,
+          "wins": 16
+        },
+        {
+          "champion_id": 82,
+          "games": 182,
+          "wins": 74
+        }
+      ]
+    },
+    {
+      "champion_id": 67,
+      "role": "TOP",
+      "source_tier": 5,
+      "rank": 56,
+      "win_rate": 47.426,
+      "pick_rate": 1.693,
+      "ban_rate": 3.617,
+      "counters": [
+        {
+          "champion_id": 34,
+          "games": 52,
+          "wins": 18
+        },
+        {
+          "champion_id": 90,
+          "games": 54,
+          "wins": 19
+        },
+        {
+          "champion_id": 74,
+          "games": 65,
+          "wins": 23
+        }
+      ]
+    },
+    {
+      "champion_id": 68,
+      "role": "TOP",
+      "source_tier": 5,
+      "rank": 57,
+      "win_rate": 47.347,
+      "pick_rate": 1.589,
+      "ban_rate": 0.561,
+      "counters": [
+        {
+          "champion_id": 50,
+          "games": 65,
+          "wins": 23
+        },
+        {
+          "champion_id": 893,
+          "games": 98,
+          "wins": 39
+        },
+        {
+          "champion_id": 133,
+          "games": 71,
+          "wins": 29
+        }
+      ]
+    },
+    {
+      "champion_id": 90,
+      "role": "TOP",
+      "source_tier": 5,
+      "rank": 58,
+      "win_rate": 49.237,
+      "pick_rate": 0.501,
+      "ban_rate": 7.905,
+      "counters": [
+        {
+          "champion_id": 2,
+          "games": 104,
+          "wins": 38
+        },
+        {
+          "champion_id": 36,
+          "games": 99,
+          "wins": 37
+        },
+        {
+          "champion_id": 68,
+          "games": 37,
+          "wins": 14
+        }
+      ]
+    },
+    {
+      "champion_id": 13,
+      "role": "TOP",
+      "source_tier": 5,
+      "rank": 59,
+      "win_rate": 49.296,
+      "pick_rate": 0.52,
+      "ban_rate": 0.291,
+      "counters": [
+        {
+          "champion_id": 223,
+          "games": 34,
+          "wins": 10
+        },
+        {
+          "champion_id": 39,
+          "games": 175,
+          "wins": 63
+        },
+        {
+          "champion_id": 19,
+          "games": 39,
+          "wins": 15
+        }
+      ]
+    },
+    {
+      "champion_id": 62,
+      "role": "JUNGLE",
+      "source_tier": 1,
+      "rank": 1,
+      "win_rate": 51.747,
+      "pick_rate": 6.988,
+      "ban_rate": 6.219,
+      "counters": [
+        {
+          "champion_id": 14,
+          "games": 408,
+          "wins": 175
+        },
+        {
+          "champion_id": 427,
+          "games": 382,
+          "wins": 169
+        },
+        {
+          "champion_id": 163,
+          "games": 1481,
+          "wins": 686
+        }
+      ]
+    },
+    {
+      "champion_id": 31,
+      "role": "JUNGLE",
+      "source_tier": 1,
+      "rank": 2,
+      "win_rate": 51.674,
+      "pick_rate": 5.009,
+      "ban_rate": 7.324,
+      "counters": [
+        {
+          "champion_id": 887,
+          "games": 511,
+          "wins": 227
+        },
+        {
+          "champion_id": 876,
+          "games": 1930,
+          "wins": 869
+        },
+        {
+          "champion_id": 904,
+          "games": 386,
+          "wins": 181
+        }
+      ]
+    },
+    {
+      "champion_id": 876,
+      "role": "JUNGLE",
+      "source_tier": 1,
+      "rank": 3,
+      "win_rate": 51.828,
+      "pick_rate": 4.798,
+      "ban_rate": 5.561,
+      "counters": [
+        {
+          "champion_id": 799,
+          "games": 291,
+          "wins": 132
+        },
+        {
+          "champion_id": 57,
+          "games": 219,
+          "wins": 101
+        },
+        {
+          "champion_id": 107,
+          "games": 1061,
+          "wins": 506
+        }
+      ]
+    },
+    {
+      "champion_id": 234,
+      "role": "JUNGLE",
+      "source_tier": 1,
+      "rank": 4,
+      "win_rate": 50.123,
+      "pick_rate": 8.222,
+      "ban_rate": 6.377,
+      "counters": [
+        {
+          "champion_id": 427,
+          "games": 512,
+          "wins": 230
+        },
+        {
+          "champion_id": 76,
+          "games": 1322,
+          "wins": 603
+        },
+        {
+          "champion_id": 266,
+          "games": 601,
+          "wins": 275
+        }
+      ]
+    },
+    {
+      "champion_id": 59,
+      "role": "JUNGLE",
+      "source_tier": 1,
+      "rank": 5,
+      "win_rate": 50.229,
+      "pick_rate": 7.821,
+      "ban_rate": 1.982,
+      "counters": [
+        {
+          "champion_id": 904,
+          "games": 715,
+          "wins": 324
+        },
+        {
+          "champion_id": 887,
+          "games": 561,
+          "wins": 258
+        },
+        {
+          "champion_id": 106,
+          "games": 375,
+          "wins": 174
+        }
+      ]
+    },
+    {
+      "champion_id": 233,
+      "role": "JUNGLE",
+      "source_tier": 1,
+      "rank": 6,
+      "win_rate": 51.624,
+      "pick_rate": 3.964,
+      "ban_rate": 8.075,
+      "counters": [
+        {
+          "champion_id": 143,
+          "games": 541,
+          "wins": 244
+        },
+        {
+          "champion_id": 80,
+          "games": 236,
+          "wins": 109
+        },
+        {
+          "champion_id": 30,
+          "games": 315,
+          "wins": 146
+        }
+      ]
+    },
+    {
+      "champion_id": 64,
+      "role": "JUNGLE",
+      "source_tier": 1,
+      "rank": 7,
+      "win_rate": 48.489,
+      "pick_rate": 13.096,
+      "ban_rate": 15.749,
+      "counters": [
+        {
+          "champion_id": 904,
+          "games": 1287,
+          "wins": 572
+        },
+        {
+          "champion_id": 36,
+          "games": 614,
+          "wins": 274
+        },
+        {
+          "champion_id": 54,
+          "games": 543,
+          "wins": 244
+        }
+      ]
+    },
+    {
+      "champion_id": 102,
+      "role": "JUNGLE",
+      "source_tier": 1,
+      "rank": 8,
+      "win_rate": 51.424,
+      "pick_rate": 3.759,
+      "ban_rate": 4.203,
+      "counters": [
+        {
+          "champion_id": 517,
+          "games": 1596,
+          "wins": 687
+        },
+        {
+          "champion_id": 427,
+          "games": 282,
+          "wins": 126
+        },
+        {
+          "champion_id": 105,
+          "games": 122,
+          "wins": 55
+        }
+      ]
+    },
+    {
+      "champion_id": 141,
+      "role": "JUNGLE",
+      "source_tier": 2,
+      "rank": 9,
+      "win_rate": 49.937,
+      "pick_rate": 6.258,
+      "ban_rate": 5.21,
+      "counters": [
+        {
+          "champion_id": 33,
+          "games": 513,
+          "wins": 225
+        },
+        {
+          "champion_id": 106,
+          "games": 368,
+          "wins": 166
+        },
+        {
+          "champion_id": 9,
+          "games": 797,
+          "wins": 366
+        }
+      ]
+    },
+    {
+      "champion_id": 245,
+      "role": "JUNGLE",
+      "source_tier": 2,
+      "rank": 10,
+      "win_rate": 50.626,
+      "pick_rate": 4.396,
+      "ban_rate": 4.432,
+      "counters": [
+        {
+          "champion_id": 122,
+          "games": 293,
+          "wins": 132
+        },
+        {
+          "champion_id": 203,
+          "games": 718,
+          "wins": 329
+        },
+        {
+          "champion_id": 35,
+          "games": 1280,
+          "wins": 601
+        }
+      ]
+    },
+    {
+      "champion_id": 91,
+      "role": "JUNGLE",
+      "source_tier": 2,
+      "rank": 11,
+      "win_rate": 50.211,
+      "pick_rate": 5.12,
+      "ban_rate": 8.996,
+      "counters": [
+        {
+          "champion_id": 904,
+          "games": 400,
+          "wins": 174
+        },
+        {
+          "champion_id": 48,
+          "games": 152,
+          "wins": 68
+        },
+        {
+          "champion_id": 57,
+          "games": 183,
+          "wins": 82
+        }
+      ]
+    },
+    {
+      "champion_id": 950,
+      "role": "JUNGLE",
+      "source_tier": 2,
+      "rank": 12,
+      "win_rate": 50.255,
+      "pick_rate": 4.951,
+      "ban_rate": 11.661,
+      "counters": [
+        {
+          "champion_id": 14,
+          "games": 226,
+          "wins": 89
+        },
+        {
+          "champion_id": 143,
+          "games": 738,
+          "wins": 322
+        },
+        {
+          "champion_id": 120,
+          "games": 1908,
+          "wins": 847
+        }
+      ]
+    },
+    {
+      "champion_id": 35,
+      "role": "JUNGLE",
+      "source_tier": 2,
+      "rank": 13,
+      "win_rate": 50.392,
+      "pick_rate": 4.206,
+      "ban_rate": 17.823,
+      "counters": [
+        {
+          "champion_id": 266,
+          "games": 304,
+          "wins": 138
+        },
+        {
+          "champion_id": 30,
+          "games": 438,
+          "wins": 199
+        },
+        {
+          "champion_id": 20,
+          "games": 614,
+          "wins": 279
+        }
+      ]
+    },
+    {
+      "champion_id": 104,
+      "role": "JUNGLE",
+      "source_tier": 2,
+      "rank": 14,
+      "win_rate": 49.317,
+      "pick_rate": 7.397,
+      "ban_rate": 8.404,
+      "counters": [
+        {
+          "champion_id": 427,
+          "games": 427,
+          "wins": 183
+        },
+        {
+          "champion_id": 72,
+          "games": 524,
+          "wins": 228
+        },
+        {
+          "champion_id": 9,
+          "games": 784,
+          "wins": 353
+        }
+      ]
+    },
+    {
+      "champion_id": 60,
+      "role": "JUNGLE",
+      "source_tier": 2,
+      "rank": 15,
+      "win_rate": 51.391,
+      "pick_rate": 2.901,
+      "ban_rate": 2.053,
+      "counters": [
+        {
+          "champion_id": 14,
+          "games": 178,
+          "wins": 70
+        },
+        {
+          "champion_id": 113,
+          "games": 436,
+          "wins": 200
+        },
+        {
+          "champion_id": 143,
+          "games": 397,
+          "wins": 185
+        }
+      ]
+    },
+    {
+      "champion_id": 517,
+      "role": "JUNGLE",
+      "source_tier": 2,
+      "rank": 16,
+      "win_rate": 49.325,
+      "pick_rate": 5.95,
+      "ban_rate": 16.906,
+      "counters": [
+        {
+          "champion_id": 427,
+          "games": 332,
+          "wins": 134
+        },
+        {
+          "champion_id": 887,
+          "games": 390,
+          "wins": 170
+        },
+        {
+          "champion_id": 60,
+          "games": 1012,
+          "wins": 447
+        }
+      ]
+    },
+    {
+      "champion_id": 143,
+      "role": "JUNGLE",
+      "source_tier": 2,
+      "rank": 17,
+      "win_rate": 51.93,
+      "pick_rate": 2.027,
+      "ban_rate": 5.081,
+      "counters": [
+        {
+          "champion_id": 33,
+          "games": 148,
+          "wins": 61
+        },
+        {
+          "champion_id": 106,
+          "games": 86,
+          "wins": 36
+        },
+        {
+          "champion_id": 113,
+          "games": 234,
+          "wins": 102
+        }
+      ]
+    },
+    {
+      "champion_id": 19,
+      "role": "JUNGLE",
+      "source_tier": 2,
+      "rank": 18,
+      "win_rate": 51.382,
+      "pick_rate": 2.714,
+      "ban_rate": 1.553,
+      "counters": [
+        {
+          "champion_id": 57,
+          "games": 82,
+          "wins": 33
+        },
+        {
+          "champion_id": 427,
+          "games": 138,
+          "wins": 60
+        },
+        {
+          "champion_id": 80,
+          "games": 147,
+          "wins": 64
+        }
+      ]
+    },
+    {
+      "champion_id": 11,
+      "role": "JUNGLE",
+      "source_tier": 2,
+      "rank": 19,
+      "win_rate": 49.813,
+      "pick_rate": 5.137,
+      "ban_rate": 14.811,
+      "counters": [
+        {
+          "champion_id": 62,
+          "games": 2332,
+          "wins": 1028
+        },
+        {
+          "champion_id": 28,
+          "games": 1031,
+          "wins": 467
+        },
+        {
+          "champion_id": 421,
+          "games": 485,
+          "wins": 220
+        }
+      ]
+    },
+    {
+      "champion_id": 120,
+      "role": "JUNGLE",
+      "source_tier": 2,
+      "rank": 20,
+      "win_rate": 49.833,
+      "pick_rate": 5.094,
+      "ban_rate": 8.553,
+      "counters": [
+        {
+          "champion_id": 57,
+          "games": 206,
+          "wins": 88
+        },
+        {
+          "champion_id": 427,
+          "games": 415,
+          "wins": 182
+        },
+        {
+          "champion_id": 48,
+          "games": 303,
+          "wins": 136
+        }
+      ]
+    },
+    {
+      "champion_id": 200,
+      "role": "JUNGLE",
+      "source_tier": 2,
+      "rank": 21,
+      "win_rate": 51.293,
+      "pick_rate": 2.635,
+      "ban_rate": 4.102,
+      "counters": [
+        {
+          "champion_id": 421,
+          "games": 273,
+          "wins": 117
+        },
+        {
+          "champion_id": 203,
+          "games": 491,
+          "wins": 223
+        },
+        {
+          "champion_id": 122,
+          "games": 271,
+          "wins": 124
+        }
+      ]
+    },
+    {
+      "champion_id": 121,
+      "role": "JUNGLE",
+      "source_tier": 2,
+      "rank": 22,
+      "win_rate": 49.476,
+      "pick_rate": 5.736,
+      "ban_rate": 3.734,
+      "counters": [
+        {
+          "champion_id": 79,
+          "games": 261,
+          "wins": 110
+        },
+        {
+          "champion_id": 950,
+          "games": 2411,
+          "wins": 1076
+        },
+        {
+          "champion_id": 72,
+          "games": 388,
+          "wins": 176
+        }
+      ]
+    },
+    {
+      "champion_id": 154,
+      "role": "JUNGLE",
+      "source_tier": 3,
+      "rank": 23,
+      "win_rate": 51.143,
+      "pick_rate": 2.494,
+      "ban_rate": 1.108,
+      "counters": [
+        {
+          "champion_id": 876,
+          "games": 1107,
+          "wins": 479
+        },
+        {
+          "champion_id": 57,
+          "games": 90,
+          "wins": 39
+        },
+        {
+          "champion_id": 421,
+          "games": 235,
+          "wins": 104
+        }
+      ]
+    },
+    {
+      "champion_id": 904,
+      "role": "JUNGLE",
+      "source_tier": 3,
+      "rank": 24,
+      "win_rate": 52.378,
+      "pick_rate": 1.345,
+      "ban_rate": 1.26,
+      "counters": [
+        {
+          "champion_id": 79,
+          "games": 70,
+          "wins": 26
+        },
+        {
+          "champion_id": 60,
+          "games": 243,
+          "wins": 98
+        },
+        {
+          "champion_id": 143,
+          "games": 155,
+          "wins": 65
+        }
+      ]
+    },
+    {
+      "champion_id": 254,
+      "role": "JUNGLE",
+      "source_tier": 3,
+      "rank": 25,
+      "win_rate": 49.247,
+      "pick_rate": 5.623,
+      "ban_rate": 2.01,
+      "counters": [
+        {
+          "champion_id": 106,
+          "games": 311,
+          "wins": 133
+        },
+        {
+          "champion_id": 105,
+          "games": 243,
+          "wins": 107
+        },
+        {
+          "champion_id": 60,
+          "games": 975,
+          "wins": 434
+        }
+      ]
+    },
+    {
+      "champion_id": 113,
+      "role": "JUNGLE",
+      "source_tier": 3,
+      "rank": 26,
+      "win_rate": 51.224,
+      "pick_rate": 2.22,
+      "ban_rate": 0.274,
+      "counters": [
+        {
+          "champion_id": 57,
+          "games": 74,
+          "wins": 26
+        },
+        {
+          "champion_id": 876,
+          "games": 959,
+          "wins": 405
+        },
+        {
+          "champion_id": 33,
+          "games": 124,
+          "wins": 54
+        }
+      ]
+    },
+    {
+      "champion_id": 163,
+      "role": "JUNGLE",
+      "source_tier": 3,
+      "rank": 27,
+      "win_rate": 50.286,
+      "pick_rate": 2.995,
+      "ban_rate": 1.931,
+      "counters": [
+        {
+          "champion_id": 427,
+          "games": 168,
+          "wins": 76
+        },
+        {
+          "champion_id": 33,
+          "games": 192,
+          "wins": 87
+        },
+        {
+          "champion_id": 233,
+          "games": 655,
+          "wins": 297
+        }
+      ]
+    },
+    {
+      "champion_id": 28,
+      "role": "JUNGLE",
+      "source_tier": 3,
+      "rank": 28,
+      "win_rate": 50.307,
+      "pick_rate": 2.975,
+      "ban_rate": 2.544,
+      "counters": [
+        {
+          "champion_id": 421,
+          "games": 364,
+          "wins": 153
+        },
+        {
+          "champion_id": 427,
+          "games": 171,
+          "wins": 73
+        },
+        {
+          "champion_id": 14,
+          "games": 198,
+          "wins": 85
+        }
+      ]
+    },
+    {
+      "champion_id": 14,
+      "role": "JUNGLE",
+      "source_tier": 3,
+      "rank": 29,
+      "win_rate": 52.68,
+      "pick_rate": 0.941,
+      "ban_rate": 0.717,
+      "counters": [
+        {
+          "champion_id": 33,
+          "games": 56,
+          "wins": 24
+        },
+        {
+          "champion_id": 143,
+          "games": 107,
+          "wins": 46
+        },
+        {
+          "champion_id": 876,
+          "games": 360,
+          "wins": 157
+        }
+      ]
+    },
+    {
+      "champion_id": 421,
+      "role": "JUNGLE",
+      "source_tier": 3,
+      "rank": 30,
+      "win_rate": 51.853,
+      "pick_rate": 1.425,
+      "ban_rate": 0.595,
+      "counters": [
+        {
+          "champion_id": 106,
+          "games": 65,
+          "wins": 27
+        },
+        {
+          "champion_id": 72,
+          "games": 130,
+          "wins": 57
+        },
+        {
+          "champion_id": 266,
+          "games": 115,
+          "wins": 51
+        }
+      ]
+    },
+    {
+      "champion_id": 9,
+      "role": "JUNGLE",
+      "source_tier": 3,
+      "rank": 31,
+      "win_rate": 51.233,
+      "pick_rate": 1.821,
+      "ban_rate": 1.092,
+      "counters": [
+        {
+          "champion_id": 904,
+          "games": 145,
+          "wins": 64
+        },
+        {
+          "champion_id": 31,
+          "games": 596,
+          "wins": 264
+        },
+        {
+          "champion_id": 122,
+          "games": 143,
+          "wins": 64
+        }
+      ]
+    },
+    {
+      "champion_id": 203,
+      "role": "JUNGLE",
+      "source_tier": 3,
+      "rank": 32,
+      "win_rate": 50.49,
+      "pick_rate": 2.573,
+      "ban_rate": 1.836,
+      "counters": [
+        {
+          "champion_id": 60,
+          "games": 504,
+          "wins": 219
+        },
+        {
+          "champion_id": 113,
+          "games": 319,
+          "wins": 139
+        },
+        {
+          "champion_id": 105,
+          "games": 112,
+          "wins": 51
+        }
+      ]
+    },
+    {
+      "champion_id": 76,
+      "role": "JUNGLE",
+      "source_tier": 3,
+      "rank": 33,
+      "win_rate": 50.423,
+      "pick_rate": 2.527,
+      "ban_rate": 2.287,
+      "counters": [
+        {
+          "champion_id": 33,
+          "games": 134,
+          "wins": 52
+        },
+        {
+          "champion_id": 14,
+          "games": 93,
+          "wins": 38
+        },
+        {
+          "champion_id": 143,
+          "games": 488,
+          "wins": 204
+        }
+      ]
+    },
+    {
+      "champion_id": 5,
+      "role": "JUNGLE",
+      "source_tier": 3,
+      "rank": 34,
+      "win_rate": 50.238,
+      "pick_rate": 2.77,
+      "ban_rate": 0.594,
+      "counters": [
+        {
+          "champion_id": 887,
+          "games": 196,
+          "wins": 82
+        },
+        {
+          "champion_id": 106,
+          "games": 142,
+          "wins": 61
+        },
+        {
+          "champion_id": 72,
+          "games": 201,
+          "wins": 88
+        }
+      ]
+    },
+    {
+      "champion_id": 33,
+      "role": "JUNGLE",
+      "source_tier": 3,
+      "rank": 35,
+      "win_rate": 51.752,
+      "pick_rate": 1.315,
+      "ban_rate": 3.282,
+      "counters": [
+        {
+          "champion_id": 57,
+          "games": 42,
+          "wins": 16
+        },
+        {
+          "champion_id": 9,
+          "games": 141,
+          "wins": 63
+        },
+        {
+          "champion_id": 904,
+          "games": 108,
+          "wins": 49
+        }
+      ]
+    },
+    {
+      "champion_id": 131,
+      "role": "JUNGLE",
+      "source_tier": 3,
+      "rank": 36,
+      "win_rate": 49.744,
+      "pick_rate": 3.223,
+      "ban_rate": 3.338,
+      "counters": [
+        {
+          "champion_id": 14,
+          "games": 208,
+          "wins": 90
+        },
+        {
+          "champion_id": 106,
+          "games": 214,
+          "wins": 93
+        },
+        {
+          "champion_id": 904,
+          "games": 313,
+          "wins": 138
+        }
+      ]
+    },
+    {
+      "champion_id": 20,
+      "role": "JUNGLE",
+      "source_tier": 3,
+      "rank": 37,
+      "win_rate": 50.795,
+      "pick_rate": 2.038,
+      "ban_rate": 0.552,
+      "counters": [
+        {
+          "champion_id": 133,
+          "games": 125,
+          "wins": 53
+        },
+        {
+          "champion_id": 57,
+          "games": 79,
+          "wins": 35
+        },
+        {
+          "champion_id": 131,
+          "games": 514,
+          "wins": 228
+        }
+      ]
+    },
+    {
+      "champion_id": 122,
+      "role": "JUNGLE",
+      "source_tier": 3,
+      "rank": 38,
+      "win_rate": 51.626,
+      "pick_rate": 1.13,
+      "ban_rate": 14.732,
+      "counters": [
+        {
+          "champion_id": 72,
+          "games": 74,
+          "wins": 30
+        },
+        {
+          "champion_id": 24,
+          "games": 46,
+          "wins": 20
+        },
+        {
+          "champion_id": 33,
+          "games": 63,
+          "wins": 28
+        }
+      ]
+    },
+    {
+      "champion_id": 427,
+      "role": "JUNGLE",
+      "source_tier": 3,
+      "rank": 39,
+      "win_rate": 52.184,
+      "pick_rate": 0.987,
+      "ban_rate": 0.313,
+      "counters": [
+        {
+          "champion_id": 122,
+          "games": 75,
+          "wins": 32
+        },
+        {
+          "champion_id": 143,
+          "games": 181,
+          "wins": 80
+        },
+        {
+          "champion_id": 950,
+          "games": 302,
+          "wins": 137
+        }
+      ]
+    },
+    {
+      "champion_id": 56,
+      "role": "JUNGLE",
+      "source_tier": 3,
+      "rank": 40,
+      "win_rate": 48.979,
+      "pick_rate": 4.213,
+      "ban_rate": 8.419,
+      "counters": [
+        {
+          "champion_id": 57,
+          "games": 116,
+          "wins": 45
+        },
+        {
+          "champion_id": 14,
+          "games": 243,
+          "wins": 100
+        },
+        {
+          "champion_id": 19,
+          "games": 771,
+          "wins": 337
+        }
+      ]
+    },
+    {
+      "champion_id": 32,
+      "role": "JUNGLE",
+      "source_tier": 4,
+      "rank": 41,
+      "win_rate": 50.514,
+      "pick_rate": 1.835,
+      "ban_rate": 0.937,
+      "counters": [
+        {
+          "champion_id": 887,
+          "games": 157,
+          "wins": 68
+        },
+        {
+          "champion_id": 9,
+          "games": 210,
+          "wins": 91
+        },
+        {
+          "champion_id": 60,
+          "games": 286,
+          "wins": 125
+        }
+      ]
+    },
+    {
+      "champion_id": 36,
+      "role": "JUNGLE",
+      "source_tier": 4,
+      "rank": 42,
+      "win_rate": 51.238,
+      "pick_rate": 1.166,
+      "ban_rate": 2.366,
+      "counters": [
+        {
+          "champion_id": 48,
+          "games": 96,
+          "wins": 39
+        },
+        {
+          "champion_id": 421,
+          "games": 110,
+          "wins": 47
+        },
+        {
+          "champion_id": 80,
+          "games": 70,
+          "wins": 30
+        }
+      ]
+    },
+    {
+      "champion_id": 77,
+      "role": "JUNGLE",
+      "source_tier": 4,
+      "rank": 43,
+      "win_rate": 50.343,
+      "pick_rate": 1.725,
+      "ban_rate": 0.955,
+      "counters": [
+        {
+          "champion_id": 105,
+          "games": 52,
+          "wins": 23
+        },
+        {
+          "champion_id": 60,
+          "games": 335,
+          "wins": 152
+        },
+        {
+          "champion_id": 57,
+          "games": 59,
+          "wins": 27
+        }
+      ]
+    },
+    {
+      "champion_id": 887,
+      "role": "JUNGLE",
+      "source_tier": 4,
+      "rank": 44,
+      "win_rate": 51.222,
+      "pick_rate": 1.063,
+      "ban_rate": 3.451,
+      "counters": [
+        {
+          "champion_id": 79,
+          "games": 53,
+          "wins": 20
+        },
+        {
+          "champion_id": 266,
+          "games": 69,
+          "wins": 29
+        },
+        {
+          "champion_id": 60,
+          "games": 183,
+          "wins": 77
+        }
+      ]
+    },
+    {
+      "champion_id": 107,
+      "role": "JUNGLE",
+      "source_tier": 4,
+      "rank": 45,
+      "win_rate": 48.159,
+      "pick_rate": 3.862,
+      "ban_rate": 7.815,
+      "counters": [
+        {
+          "champion_id": 105,
+          "games": 130,
+          "wins": 51
+        },
+        {
+          "champion_id": 19,
+          "games": 697,
+          "wins": 291
+        },
+        {
+          "champion_id": 24,
+          "games": 224,
+          "wins": 94
+        }
+      ]
+    },
+    {
+      "champion_id": 266,
+      "role": "JUNGLE",
+      "source_tier": 4,
+      "rank": 46,
+      "win_rate": 50.922,
+      "pick_rate": 0.964,
+      "ban_rate": 6.658,
+      "counters": [
+        {
+          "champion_id": 427,
+          "games": 51,
+          "wins": 21
+        },
+        {
+          "champion_id": 122,
+          "games": 70,
+          "wins": 29
+        },
+        {
+          "champion_id": 57,
+          "games": 44,
+          "wins": 19
+        }
+      ]
+    },
+    {
+      "champion_id": 72,
+      "role": "JUNGLE",
+      "source_tier": 4,
+      "rank": 47,
+      "win_rate": 50.514,
+      "pick_rate": 1.193,
+      "ban_rate": 0.283,
+      "counters": [
+        {
+          "champion_id": 427,
+          "games": 81,
+          "wins": 31
+        },
+        {
+          "champion_id": 48,
+          "games": 141,
+          "wins": 61
+        },
+        {
+          "champion_id": 266,
+          "games": 89,
+          "wins": 39
+        }
+      ]
+    },
+    {
+      "champion_id": 246,
+      "role": "JUNGLE",
+      "source_tier": 4,
+      "rank": 48,
+      "win_rate": 46.42,
+      "pick_rate": 5.72,
+      "ban_rate": 14.831,
+      "counters": [
+        {
+          "champion_id": 57,
+          "games": 211,
+          "wins": 80
+        },
+        {
+          "champion_id": 54,
+          "games": 257,
+          "wins": 101
+        },
+        {
+          "champion_id": 31,
+          "games": 1703,
+          "wins": 707
+        }
+      ]
+    },
+    {
+      "champion_id": 79,
+      "role": "JUNGLE",
+      "source_tier": 4,
+      "rank": 49,
+      "win_rate": 50.851,
+      "pick_rate": 0.785,
+      "ban_rate": 0.754,
+      "counters": [
+        {
+          "champion_id": 24,
+          "games": 33,
+          "wins": 10
+        },
+        {
+          "champion_id": 32,
+          "games": 78,
+          "wins": 30
+        },
+        {
+          "champion_id": 105,
+          "games": 44,
+          "wins": 17
+        }
+      ]
+    },
+    {
+      "champion_id": 57,
+      "role": "JUNGLE",
+      "source_tier": 5,
+      "rank": 50,
+      "win_rate": 51.079,
+      "pick_rate": 0.557,
+      "ban_rate": 0.185,
+      "counters": [
+        {
+          "champion_id": 200,
+          "games": 95,
+          "wins": 39
+        },
+        {
+          "champion_id": 36,
+          "games": 47,
+          "wins": 20
+        },
+        {
+          "champion_id": 106,
+          "games": 42,
+          "wins": 18
+        }
+      ]
+    },
+    {
+      "champion_id": 105,
+      "role": "JUNGLE",
+      "source_tier": 5,
+      "rank": 51,
+      "win_rate": 50.525,
+      "pick_rate": 0.653,
+      "ban_rate": 6.545,
+      "counters": [
+        {
+          "champion_id": 32,
+          "games": 60,
+          "wins": 23
+        },
+        {
+          "champion_id": 76,
+          "games": 111,
+          "wins": 43
+        },
+        {
+          "champion_id": 904,
+          "games": 49,
+          "wins": 19
+        }
+      ]
+    },
+    {
+      "champion_id": 106,
+      "role": "JUNGLE",
+      "source_tier": 5,
+      "rank": 52,
+      "win_rate": 49.869,
+      "pick_rate": 0.912,
+      "ban_rate": 1.797,
+      "counters": [
+        {
+          "champion_id": 24,
+          "games": 61,
+          "wins": 24
+        },
+        {
+          "champion_id": 805,
+          "games": 37,
+          "wins": 16
+        },
+        {
+          "champion_id": 62,
+          "games": 373,
+          "wins": 164
+        }
+      ]
+    },
+    {
+      "champion_id": 48,
+      "role": "JUNGLE",
+      "source_tier": 5,
+      "rank": 53,
+      "win_rate": 50.277,
+      "pick_rate": 0.73,
+      "ban_rate": 0.436,
+      "counters": [
+        {
+          "champion_id": 421,
+          "games": 47,
+          "wins": 19
+        },
+        {
+          "champion_id": 5,
+          "games": 192,
+          "wins": 80
+        },
+        {
+          "champion_id": 254,
+          "games": 211,
+          "wins": 90
+        }
+      ]
+    },
+    {
+      "champion_id": 238,
+      "role": "JUNGLE",
+      "source_tier": 5,
+      "rank": 54,
+      "win_rate": 46.823,
+      "pick_rate": 2.658,
+      "ban_rate": 25.126,
+      "counters": [
+        {
+          "champion_id": 48,
+          "games": 72,
+          "wins": 25
+        },
+        {
+          "champion_id": 57,
+          "games": 81,
+          "wins": 30
+        },
+        {
+          "champion_id": 122,
+          "games": 162,
+          "wins": 62
+        }
+      ]
+    },
+    {
+      "champion_id": 24,
+      "role": "JUNGLE",
+      "source_tier": 5,
+      "rank": 55,
+      "win_rate": 49.477,
+      "pick_rate": 0.807,
+      "ban_rate": 9.87,
+      "counters": [
+        {
+          "champion_id": 143,
+          "games": 63,
+          "wins": 25
+        },
+        {
+          "champion_id": 876,
+          "games": 203,
+          "wins": 82
+        },
+        {
+          "champion_id": 133,
+          "games": 32,
+          "wins": 13
+        }
+      ]
+    },
+    {
+      "champion_id": 30,
+      "role": "JUNGLE",
+      "source_tier": 5,
+      "rank": 56,
+      "win_rate": 48.431,
+      "pick_rate": 1.398,
+      "ban_rate": 0.951,
+      "counters": [
+        {
+          "champion_id": 57,
+          "games": 38,
+          "wins": 13
+        },
+        {
+          "champion_id": 48,
+          "games": 41,
+          "wins": 16
+        },
+        {
+          "champion_id": 200,
+          "games": 246,
+          "wins": 101
+        }
+      ]
+    },
+    {
+      "champion_id": 133,
+      "role": "JUNGLE",
+      "source_tier": 5,
+      "rank": 57,
+      "win_rate": 49.204,
+      "pick_rate": 0.862,
+      "ban_rate": 0.802,
+      "counters": [
+        {
+          "champion_id": 105,
+          "games": 33,
+          "wins": 10
+        },
+        {
+          "champion_id": 904,
+          "games": 74,
+          "wins": 28
+        },
+        {
+          "champion_id": 113,
+          "games": 114,
+          "wins": 44
+        }
+      ]
+    },
+    {
+      "champion_id": 126,
+      "role": "JUNGLE",
+      "source_tier": 5,
+      "rank": 58,
+      "win_rate": 45.367,
+      "pick_rate": 4.331,
+      "ban_rate": 8.441,
+      "counters": [
+        {
+          "champion_id": 36,
+          "games": 252,
+          "wins": 91
+        },
+        {
+          "champion_id": 133,
+          "games": 216,
+          "wins": 83
+        },
+        {
+          "champion_id": 427,
+          "games": 287,
+          "wins": 111
+        }
+      ]
+    },
+    {
+      "champion_id": 80,
+      "role": "JUNGLE",
+      "source_tier": 5,
+      "rank": 59,
+      "win_rate": 48.227,
+      "pick_rate": 1.001,
+      "ban_rate": 3.295,
+      "counters": [
+        {
+          "champion_id": 24,
+          "games": 39,
+          "wins": 14
+        },
+        {
+          "champion_id": 106,
+          "games": 51,
+          "wins": 20
+        },
+        {
+          "champion_id": 105,
+          "games": 38,
+          "wins": 15
+        }
+      ]
+    },
+    {
+      "champion_id": 54,
+      "role": "JUNGLE",
+      "source_tier": 5,
+      "rank": 60,
+      "win_rate": 48.36,
+      "pick_rate": 0.702,
+      "ban_rate": 16.912,
+      "counters": [
+        {
+          "champion_id": 421,
+          "games": 49,
+          "wins": 18
+        },
+        {
+          "champion_id": 72,
+          "games": 35,
+          "wins": 13
+        },
+        {
+          "champion_id": 31,
+          "games": 209,
+          "wins": 79
+        }
+      ]
+    },
+    {
+      "champion_id": 799,
+      "role": "JUNGLE",
+      "source_tier": 5,
+      "rank": 61,
+      "win_rate": 46.664,
+      "pick_rate": 0.801,
+      "ban_rate": 4.708,
+      "counters": [
+        {
+          "champion_id": 30,
+          "games": 82,
+          "wins": 31
+        },
+        {
+          "champion_id": 887,
+          "games": 70,
+          "wins": 27
+        },
+        {
+          "champion_id": 32,
+          "games": 79,
+          "wins": 31
+        }
+      ]
+    },
+    {
+      "champion_id": 805,
+      "role": "JUNGLE",
+      "source_tier": 5,
+      "rank": 62,
+      "win_rate": 45.218,
+      "pick_rate": 0.808,
+      "ban_rate": 24.719,
+      "counters": [
+        {
+          "champion_id": 799,
+          "games": 36,
+          "wins": 11
+        },
+        {
+          "champion_id": 904,
+          "games": 51,
+          "wins": 16
+        },
+        {
+          "champion_id": 33,
+          "games": 59,
+          "wins": 19
+        }
+      ]
+    },
+    {
+      "champion_id": 103,
+      "role": "MID",
+      "source_tier": 1,
+      "rank": 1,
+      "win_rate": 51.268,
+      "pick_rate": 11.373,
+      "ban_rate": 4.146,
+      "counters": [
+        {
+          "champion_id": 1,
+          "games": 3384,
+          "wins": 1608
+        },
+        {
+          "champion_id": 950,
+          "games": 618,
+          "wins": 294
+        },
+        {
+          "champion_id": 800,
+          "games": 2508,
+          "wins": 1209
+        }
+      ]
+    },
+    {
+      "champion_id": 245,
+      "role": "MID",
+      "source_tier": 1,
+      "rank": 2,
+      "win_rate": 52.355,
+      "pick_rate": 5.339,
+      "ban_rate": 4.432,
+      "counters": [
+        {
+          "champion_id": 14,
+          "games": 172,
+          "wins": 78
+        },
+        {
+          "champion_id": 92,
+          "games": 226,
+          "wins": 104
+        },
+        {
+          "champion_id": 91,
+          "games": 608,
+          "wins": 293
+        }
+      ]
+    },
+    {
+      "champion_id": 55,
+      "role": "MID",
+      "source_tier": 1,
+      "rank": 3,
+      "win_rate": 51.071,
+      "pick_rate": 6.086,
+      "ban_rate": 12.93,
+      "counters": [
+        {
+          "champion_id": 10,
+          "games": 239,
+          "wins": 101
+        },
+        {
+          "champion_id": 8,
+          "games": 1905,
+          "wins": 856
+        },
+        {
+          "champion_id": 92,
+          "games": 321,
+          "wins": 149
+        }
+      ]
+    },
+    {
+      "champion_id": 4,
+      "role": "MID",
+      "source_tier": 1,
+      "rank": 4,
+      "win_rate": 50.638,
+      "pick_rate": 7.242,
+      "ban_rate": 2.426,
+      "counters": [
+        {
+          "champion_id": 50,
+          "games": 324,
+          "wins": 146
+        },
+        {
+          "champion_id": 92,
+          "games": 195,
+          "wins": 88
+        },
+        {
+          "champion_id": 893,
+          "games": 1240,
+          "wins": 581
+        }
+      ]
+    },
+    {
+      "champion_id": 1,
+      "role": "MID",
+      "source_tier": 1,
+      "rank": 5,
+      "win_rate": 52.432,
+      "pick_rate": 3.009,
+      "ban_rate": 0.839,
+      "counters": [
+        {
+          "champion_id": 14,
+          "games": 97,
+          "wins": 44
+        },
+        {
+          "champion_id": 131,
+          "games": 623,
+          "wins": 288
+        },
+        {
+          "champion_id": 50,
+          "games": 124,
+          "wins": 58
+        }
+      ]
+    },
+    {
+      "champion_id": 105,
+      "role": "MID",
+      "source_tier": 2,
+      "rank": 6,
+      "win_rate": 51.115,
+      "pick_rate": 4.607,
+      "ban_rate": 7.051,
+      "counters": [
+        {
+          "champion_id": 14,
+          "games": 220,
+          "wins": 89
+        },
+        {
+          "champion_id": 92,
+          "games": 177,
+          "wins": 82
+        },
+        {
+          "champion_id": 131,
+          "games": 1219,
+          "wins": 571
+        }
+      ]
+    },
+    {
+      "champion_id": 127,
+      "role": "MID",
+      "source_tier": 2,
+      "rank": 7,
+      "win_rate": 50.777,
+      "pick_rate": 5.37,
+      "ban_rate": 4.357,
+      "counters": [
+        {
+          "champion_id": 34,
+          "games": 690,
+          "wins": 323
+        },
+        {
+          "champion_id": 45,
+          "games": 1033,
+          "wins": 490
+        },
+        {
+          "champion_id": 1,
+          "games": 858,
+          "wins": 407
+        }
+      ]
+    },
+    {
+      "champion_id": 101,
+      "role": "MID",
+      "source_tier": 2,
+      "rank": 8,
+      "win_rate": 51.275,
+      "pick_rate": 4.006,
+      "ban_rate": 7.693,
+      "counters": [
+        {
+          "champion_id": 166,
+          "games": 467,
+          "wins": 208
+        },
+        {
+          "champion_id": 950,
+          "games": 241,
+          "wins": 110
+        },
+        {
+          "champion_id": 105,
+          "games": 1288,
+          "wins": 588
+        }
+      ]
+    },
+    {
+      "champion_id": 8,
+      "role": "MID",
+      "source_tier": 2,
+      "rank": 9,
+      "win_rate": 51.32,
+      "pick_rate": 4.017,
+      "ban_rate": 6.467,
+      "counters": [
+        {
+          "champion_id": 90,
+          "games": 1634,
+          "wins": 714
+        },
+        {
+          "champion_id": 1,
+          "games": 768,
+          "wins": 350
+        },
+        {
+          "champion_id": 92,
+          "games": 166,
+          "wins": 76
+        }
+      ]
+    },
+    {
+      "champion_id": 238,
+      "role": "MID",
+      "source_tier": 2,
+      "rank": 10,
+      "win_rate": 49.386,
+      "pick_rate": 7.711,
+      "ban_rate": 25.373,
+      "counters": [
+        {
+          "champion_id": 92,
+          "games": 332,
+          "wins": 136
+        },
+        {
+          "champion_id": 101,
+          "games": 1872,
+          "wins": 832
+        },
+        {
+          "champion_id": 54,
+          "games": 1569,
+          "wins": 707
+        }
+      ]
+    },
+    {
+      "champion_id": 157,
+      "role": "MID",
+      "source_tier": 2,
+      "rank": 11,
+      "win_rate": 49.349,
+      "pick_rate": 7.568,
+      "ban_rate": 25.317,
+      "counters": [
+        {
+          "champion_id": 92,
+          "games": 488,
+          "wins": 188
+        },
+        {
+          "champion_id": 1,
+          "games": 1981,
+          "wins": 868
+        },
+        {
+          "champion_id": 8,
+          "games": 2590,
+          "wins": 1145
+        }
+      ]
+    },
+    {
+      "champion_id": 777,
+      "role": "MID",
+      "source_tier": 2,
+      "rank": 12,
+      "win_rate": 49.745,
+      "pick_rate": 6.921,
+      "ban_rate": 13.293,
+      "counters": [
+        {
+          "champion_id": 1,
+          "games": 1320,
+          "wins": 572
+        },
+        {
+          "champion_id": 711,
+          "games": 1216,
+          "wins": 528
+        },
+        {
+          "champion_id": 8,
+          "games": 1803,
+          "wins": 803
+        }
+      ]
+    },
+    {
+      "champion_id": 3,
+      "role": "MID",
+      "source_tier": 2,
+      "rank": 13,
+      "win_rate": 50.694,
+      "pick_rate": 4.85,
+      "ban_rate": 2.635,
+      "counters": [
+        {
+          "champion_id": 45,
+          "games": 779,
+          "wins": 343
+        },
+        {
+          "champion_id": 103,
+          "games": 3309,
+          "wins": 1490
+        },
+        {
+          "champion_id": 115,
+          "games": 171,
+          "wins": 77
+        }
+      ]
+    },
+    {
+      "champion_id": 711,
+      "role": "MID",
+      "source_tier": 2,
+      "rank": 14,
+      "win_rate": 51.881,
+      "pick_rate": 2.658,
+      "ban_rate": 3.917,
+      "counters": [
+        {
+          "champion_id": 63,
+          "games": 75,
+          "wins": 31
+        },
+        {
+          "champion_id": 50,
+          "games": 108,
+          "wins": 48
+        },
+        {
+          "champion_id": 115,
+          "games": 75,
+          "wins": 34
+        }
+      ]
+    },
+    {
+      "champion_id": 112,
+      "role": "MID",
+      "source_tier": 2,
+      "rank": 15,
+      "win_rate": 49.288,
+      "pick_rate": 7.909,
+      "ban_rate": 8.536,
+      "counters": [
+        {
+          "champion_id": 63,
+          "games": 263,
+          "wins": 114
+        },
+        {
+          "champion_id": 91,
+          "games": 876,
+          "wins": 397
+        },
+        {
+          "champion_id": 105,
+          "games": 1891,
+          "wins": 858
+        }
+      ]
+    },
+    {
+      "champion_id": 99,
+      "role": "MID",
+      "source_tier": 2,
+      "rank": 16,
+      "win_rate": 50.809,
+      "pick_rate": 3.822,
+      "ban_rate": 3.883,
+      "counters": [
+        {
+          "champion_id": 54,
+          "games": 103,
+          "wins": 43
+        },
+        {
+          "champion_id": 92,
+          "games": 121,
+          "wins": 53
+        },
+        {
+          "champion_id": 14,
+          "games": 127,
+          "wins": 56
+        }
+      ]
+    },
+    {
+      "champion_id": 910,
+      "role": "MID",
+      "source_tier": 3,
+      "rank": 17,
+      "win_rate": 50.835,
+      "pick_rate": 3.618,
+      "ban_rate": 2.268,
+      "counters": [
+        {
+          "champion_id": 245,
+          "games": 1251,
+          "wins": 571
+        },
+        {
+          "champion_id": 55,
+          "games": 1214,
+          "wins": 560
+        },
+        {
+          "champion_id": 893,
+          "games": 662,
+          "wins": 308
+        }
+      ]
+    },
+    {
+      "champion_id": 84,
+      "role": "MID",
+      "source_tier": 3,
+      "rank": 18,
+      "win_rate": 48.793,
+      "pick_rate": 7.661,
+      "ban_rate": 18.745,
+      "counters": [
+        {
+          "champion_id": 92,
+          "games": 295,
+          "wins": 125
+        },
+        {
+          "champion_id": 711,
+          "games": 1703,
+          "wins": 733
+        },
+        {
+          "champion_id": 45,
+          "games": 1295,
+          "wins": 560
+        }
+      ]
+    },
+    {
+      "champion_id": 7,
+      "role": "MID",
+      "source_tier": 3,
+      "rank": 19,
+      "win_rate": 49.773,
+      "pick_rate": 4.875,
+      "ban_rate": 18.456,
+      "counters": [
+        {
+          "champion_id": 711,
+          "games": 1991,
+          "wins": 848
+        },
+        {
+          "champion_id": 90,
+          "games": 1712,
+          "wins": 745
+        },
+        {
+          "champion_id": 14,
+          "games": 242,
+          "wins": 106
+        }
+      ]
+    },
+    {
+      "champion_id": 131,
+      "role": "MID",
+      "source_tier": 3,
+      "rank": 20,
+      "win_rate": 50.742,
+      "pick_rate": 3.284,
+      "ban_rate": 3.336,
+      "counters": [
+        {
+          "champion_id": 14,
+          "games": 122,
+          "wins": 53
+        },
+        {
+          "champion_id": 136,
+          "games": 329,
+          "wins": 146
+        },
+        {
+          "champion_id": 711,
+          "games": 506,
+          "wins": 230
+        }
+      ]
+    },
+    {
+      "champion_id": 90,
+      "role": "MID",
+      "source_tier": 3,
+      "rank": 21,
+      "win_rate": 49.856,
+      "pick_rate": 4.557,
+      "ban_rate": 8.568,
+      "counters": [
+        {
+          "champion_id": 50,
+          "games": 205,
+          "wins": 86
+        },
+        {
+          "champion_id": 10,
+          "games": 154,
+          "wins": 65
+        },
+        {
+          "champion_id": 14,
+          "games": 467,
+          "wins": 198
+        }
+      ]
+    },
+    {
+      "champion_id": 134,
+      "role": "MID",
+      "source_tier": 3,
+      "rank": 22,
+      "win_rate": 48.679,
+      "pick_rate": 7.671,
+      "ban_rate": 7.731,
+      "counters": [
+        {
+          "champion_id": 92,
+          "games": 250,
+          "wins": 103
+        },
+        {
+          "champion_id": 55,
+          "games": 2939,
+          "wins": 1268
+        },
+        {
+          "champion_id": 105,
+          "games": 2972,
+          "wins": 1327
+        }
+      ]
+    },
+    {
+      "champion_id": 142,
+      "role": "MID",
+      "source_tier": 3,
+      "rank": 23,
+      "win_rate": 50.692,
+      "pick_rate": 3.085,
+      "ban_rate": 3.943,
+      "counters": [
+        {
+          "champion_id": 38,
+          "games": 787,
+          "wins": 357
+        },
+        {
+          "champion_id": 55,
+          "games": 1241,
+          "wins": 566
+        },
+        {
+          "champion_id": 950,
+          "games": 267,
+          "wins": 125
+        }
+      ]
+    },
+    {
+      "champion_id": 893,
+      "role": "MID",
+      "source_tier": 3,
+      "rank": 24,
+      "win_rate": 51.072,
+      "pick_rate": 2.614,
+      "ban_rate": 1.378,
+      "counters": [
+        {
+          "champion_id": 50,
+          "games": 126,
+          "wins": 51
+        },
+        {
+          "champion_id": 55,
+          "games": 902,
+          "wins": 400
+        },
+        {
+          "champion_id": 711,
+          "games": 425,
+          "wins": 196
+        }
+      ]
+    },
+    {
+      "champion_id": 517,
+      "role": "MID",
+      "source_tier": 3,
+      "rank": 25,
+      "win_rate": 48.525,
+      "pick_rate": 6.45,
+      "ban_rate": 16.9,
+      "counters": [
+        {
+          "champion_id": 950,
+          "games": 345,
+          "wins": 139
+        },
+        {
+          "champion_id": 92,
+          "games": 229,
+          "wins": 98
+        },
+        {
+          "champion_id": 711,
+          "games": 1172,
+          "wins": 509
+        }
+      ]
+    },
+    {
+      "champion_id": 805,
+      "role": "MID",
+      "source_tier": 3,
+      "rank": 26,
+      "win_rate": 48.895,
+      "pick_rate": 5.45,
+      "ban_rate": 26.122,
+      "counters": [
+        {
+          "champion_id": 245,
+          "games": 1942,
+          "wins": 856
+        },
+        {
+          "champion_id": 55,
+          "games": 2232,
+          "wins": 985
+        },
+        {
+          "champion_id": 10,
+          "games": 237,
+          "wins": 105
+        }
+      ]
+    },
+    {
+      "champion_id": 45,
+      "role": "MID",
+      "source_tier": 3,
+      "rank": 27,
+      "win_rate": 50.375,
+      "pick_rate": 3.123,
+      "ban_rate": 0.91,
+      "counters": [
+        {
+          "champion_id": 14,
+          "games": 102,
+          "wins": 42
+        },
+        {
+          "champion_id": 101,
+          "games": 940,
+          "wins": 416
+        },
+        {
+          "champion_id": 115,
+          "games": 149,
+          "wins": 68
+        }
+      ]
+    },
+    {
+      "champion_id": 38,
+      "role": "MID",
+      "source_tier": 3,
+      "rank": 28,
+      "win_rate": 50.07,
+      "pick_rate": 3.524,
+      "ban_rate": 2.898,
+      "counters": [
+        {
+          "champion_id": 92,
+          "games": 189,
+          "wins": 80
+        },
+        {
+          "champion_id": 80,
+          "games": 439,
+          "wins": 194
+        },
+        {
+          "champion_id": 238,
+          "games": 1092,
+          "wins": 490
+        }
+      ]
+    },
+    {
+      "champion_id": 91,
+      "role": "MID",
+      "source_tier": 4,
+      "rank": 29,
+      "win_rate": 50.681,
+      "pick_rate": 1.744,
+      "ban_rate": 8.916,
+      "counters": [
+        {
+          "champion_id": 115,
+          "games": 51,
+          "wins": 22
+        },
+        {
+          "champion_id": 161,
+          "games": 102,
+          "wins": 45
+        },
+        {
+          "champion_id": 18,
+          "games": 47,
+          "wins": 21
+        }
+      ]
+    },
+    {
+      "champion_id": 161,
+      "role": "MID",
+      "source_tier": 4,
+      "rank": 30,
+      "win_rate": 51.43,
+      "pick_rate": 1.265,
+      "ban_rate": 2.449,
+      "counters": [
+        {
+          "champion_id": 142,
+          "games": 258,
+          "wins": 101
+        },
+        {
+          "champion_id": 105,
+          "games": 356,
+          "wins": 143
+        },
+        {
+          "champion_id": 115,
+          "games": 62,
+          "wins": 26
+        }
+      ]
+    },
+    {
+      "champion_id": 166,
+      "role": "MID",
+      "source_tier": 4,
+      "rank": 31,
+      "win_rate": 50.18,
+      "pick_rate": 2.281,
+      "ban_rate": 2.173,
+      "counters": [
+        {
+          "champion_id": 10,
+          "games": 95,
+          "wins": 35
+        },
+        {
+          "champion_id": 157,
+          "games": 817,
+          "wins": 337
+        },
+        {
+          "champion_id": 131,
+          "games": 611,
+          "wins": 262
+        }
+      ]
+    },
+    {
+      "champion_id": 136,
+      "role": "MID",
+      "source_tier": 4,
+      "rank": 32,
+      "win_rate": 50.734,
+      "pick_rate": 1.752,
+      "ban_rate": 0.625,
+      "counters": [
+        {
+          "champion_id": 105,
+          "games": 531,
+          "wins": 219
+        },
+        {
+          "champion_id": 777,
+          "games": 786,
+          "wins": 325
+        },
+        {
+          "champion_id": 950,
+          "games": 83,
+          "wins": 36
+        }
+      ]
+    },
+    {
+      "champion_id": 163,
+      "role": "MID",
+      "source_tier": 4,
+      "rank": 33,
+      "win_rate": 49.587,
+      "pick_rate": 2.598,
+      "ban_rate": 1.929,
+      "counters": [
+        {
+          "champion_id": 54,
+          "games": 63,
+          "wins": 24
+        },
+        {
+          "champion_id": 14,
+          "games": 100,
+          "wins": 42
+        },
+        {
+          "champion_id": 55,
+          "games": 779,
+          "wins": 330
+        }
+      ]
+    },
+    {
+      "champion_id": 34,
+      "role": "MID",
+      "source_tier": 4,
+      "rank": 34,
+      "win_rate": 49.856,
+      "pick_rate": 2.097,
+      "ban_rate": 2.322,
+      "counters": [
+        {
+          "champion_id": 115,
+          "games": 97,
+          "wins": 38
+        },
+        {
+          "champion_id": 10,
+          "games": 81,
+          "wins": 32
+        },
+        {
+          "champion_id": 18,
+          "games": 88,
+          "wins": 40
+        }
+      ]
+    },
+    {
+      "champion_id": 39,
+      "role": "MID",
+      "source_tier": 4,
+      "rank": 35,
+      "win_rate": 48.773,
+      "pick_rate": 2.501,
+      "ban_rate": 13.85,
+      "counters": [
+        {
+          "champion_id": 54,
+          "games": 228,
+          "wins": 85
+        },
+        {
+          "champion_id": 161,
+          "games": 163,
+          "wins": 61
+        },
+        {
+          "champion_id": 80,
+          "games": 158,
+          "wins": 63
+        }
+      ]
+    },
+    {
+      "champion_id": 92,
+      "role": "MID",
+      "source_tier": 4,
+      "rank": 36,
+      "win_rate": 52.156,
+      "pick_rate": 0.565,
+      "ban_rate": 1.447,
+      "counters": [
+        {
+          "champion_id": 711,
+          "games": 90,
+          "wins": 29
+        },
+        {
+          "champion_id": 80,
+          "games": 35,
+          "wins": 12
+        },
+        {
+          "champion_id": 69,
+          "games": 57,
+          "wins": 22
+        }
+      ]
+    },
+    {
+      "champion_id": 61,
+      "role": "MID",
+      "source_tier": 4,
+      "rank": 37,
+      "win_rate": 47.559,
+      "pick_rate": 4.803,
+      "ban_rate": 0.703,
+      "counters": [
+        {
+          "champion_id": 92,
+          "games": 153,
+          "wins": 65
+        },
+        {
+          "champion_id": 245,
+          "games": 1633,
+          "wins": 696
+        },
+        {
+          "champion_id": 63,
+          "games": 180,
+          "wins": 78
+        }
+      ]
+    },
+    {
+      "champion_id": 800,
+      "role": "MID",
+      "source_tier": 4,
+      "rank": 38,
+      "win_rate": 49.512,
+      "pick_rate": 1.874,
+      "ban_rate": 5.15,
+      "counters": [
+        {
+          "champion_id": 80,
+          "games": 72,
+          "wins": 25
+        },
+        {
+          "champion_id": 101,
+          "games": 617,
+          "wins": 269
+        },
+        {
+          "champion_id": 157,
+          "games": 737,
+          "wins": 326
+        }
+      ]
+    },
+    {
+      "champion_id": 246,
+      "role": "MID",
+      "source_tier": 4,
+      "rank": 39,
+      "win_rate": 48.559,
+      "pick_rate": 2.084,
+      "ban_rate": 14.751,
+      "counters": [
+        {
+          "champion_id": 63,
+          "games": 67,
+          "wins": 27
+        },
+        {
+          "champion_id": 54,
+          "games": 162,
+          "wins": 70
+        },
+        {
+          "champion_id": 92,
+          "games": 80,
+          "wins": 35
+        }
+      ]
+    },
+    {
+      "champion_id": 50,
+      "role": "MID",
+      "source_tier": 4,
+      "rank": 40,
+      "win_rate": 51.161,
+      "pick_rate": 0.701,
+      "ban_rate": 2.128,
+      "counters": [
+        {
+          "champion_id": 13,
+          "games": 84,
+          "wins": 31
+        },
+        {
+          "champion_id": 142,
+          "games": 133,
+          "wins": 55
+        },
+        {
+          "champion_id": 55,
+          "games": 220,
+          "wins": 93
+        }
+      ]
+    },
+    {
+      "champion_id": 80,
+      "role": "MID",
+      "source_tier": 4,
+      "rank": 41,
+      "win_rate": 50.529,
+      "pick_rate": 0.876,
+      "ban_rate": 3.279,
+      "counters": [
+        {
+          "champion_id": 910,
+          "games": 142,
+          "wins": 54
+        },
+        {
+          "champion_id": 34,
+          "games": 76,
+          "wins": 30
+        },
+        {
+          "champion_id": 142,
+          "games": 94,
+          "wins": 38
+        }
+      ]
+    },
+    {
+      "champion_id": 268,
+      "role": "MID",
+      "source_tier": 4,
+      "rank": 42,
+      "win_rate": 48.118,
+      "pick_rate": 2.817,
+      "ban_rate": 0.53,
+      "counters": [
+        {
+          "champion_id": 14,
+          "games": 112,
+          "wins": 47
+        },
+        {
+          "champion_id": 101,
+          "games": 949,
+          "wins": 416
+        },
+        {
+          "champion_id": 245,
+          "games": 1071,
+          "wins": 472
+        }
+      ]
+    },
+    {
+      "champion_id": 10,
+      "role": "MID",
+      "source_tier": 4,
+      "rank": 43,
+      "win_rate": 51.577,
+      "pick_rate": 0.547,
+      "ban_rate": 1.714,
+      "counters": [
+        {
+          "champion_id": 161,
+          "games": 54,
+          "wins": 19
+        },
+        {
+          "champion_id": 69,
+          "games": 54,
+          "wins": 20
+        },
+        {
+          "champion_id": 91,
+          "games": 55,
+          "wins": 22
+        }
+      ]
+    },
+    {
+      "champion_id": 950,
+      "role": "MID",
+      "source_tier": 4,
+      "rank": 44,
+      "win_rate": 50.035,
+      "pick_rate": 0.866,
+      "ban_rate": 11.43,
+      "counters": [
+        {
+          "champion_id": 10,
+          "games": 34,
+          "wins": 9
+        },
+        {
+          "champion_id": 92,
+          "games": 32,
+          "wins": 9
+        },
+        {
+          "champion_id": 777,
+          "games": 365,
+          "wins": 151
+        }
+      ]
+    },
+    {
+      "champion_id": 14,
+      "role": "MID",
+      "source_tier": 4,
+      "rank": 45,
+      "win_rate": 50.694,
+      "pick_rate": 0.654,
+      "ban_rate": 0.731,
+      "counters": [
+        {
+          "champion_id": 80,
+          "games": 34,
+          "wins": 9
+        },
+        {
+          "champion_id": 50,
+          "games": 38,
+          "wins": 15
+        },
+        {
+          "champion_id": 777,
+          "games": 231,
+          "wins": 95
+        }
+      ]
+    },
+    {
+      "champion_id": 115,
+      "role": "MID",
+      "source_tier": 4,
+      "rank": 46,
+      "win_rate": 50.512,
+      "pick_rate": 0.666,
+      "ban_rate": 0.738,
+      "counters": [
+        {
+          "champion_id": 50,
+          "games": 31,
+          "wins": 13
+        },
+        {
+          "champion_id": 131,
+          "games": 141,
+          "wins": 61
+        },
+        {
+          "champion_id": 8,
+          "games": 136,
+          "wins": 59
+        }
+      ]
+    },
+    {
+      "champion_id": 54,
+      "role": "MID",
+      "source_tier": 4,
+      "rank": 47,
+      "win_rate": 49.991,
+      "pick_rate": 0.677,
+      "ban_rate": 17.054,
+      "counters": [
+        {
+          "champion_id": 161,
+          "games": 37,
+          "wins": 12
+        },
+        {
+          "champion_id": 8,
+          "games": 112,
+          "wins": 38
+        },
+        {
+          "champion_id": 805,
+          "games": 141,
+          "wins": 55
+        }
+      ]
+    },
+    {
+      "champion_id": 69,
+      "role": "MID",
+      "source_tier": 5,
+      "rank": 48,
+      "win_rate": 47.44,
+      "pick_rate": 1.413,
+      "ban_rate": 1.303,
+      "counters": [
+        {
+          "champion_id": 115,
+          "games": 49,
+          "wins": 19
+        },
+        {
+          "champion_id": 45,
+          "games": 280,
+          "wins": 116
+        },
+        {
+          "champion_id": 950,
+          "games": 69,
+          "wins": 29
+        }
+      ]
+    },
+    {
+      "champion_id": 13,
+      "role": "MID",
+      "source_tier": 5,
+      "rank": 49,
+      "win_rate": 46.83,
+      "pick_rate": 1.754,
+      "ban_rate": 0.311,
+      "counters": [
+        {
+          "champion_id": 18,
+          "games": 63,
+          "wins": 20
+        },
+        {
+          "champion_id": 161,
+          "games": 147,
+          "wins": 57
+        },
+        {
+          "champion_id": 950,
+          "games": 81,
+          "wins": 34
+        }
+      ]
+    },
+    {
+      "champion_id": 63,
+      "role": "MID",
+      "source_tier": 5,
+      "rank": 50,
+      "win_rate": 49.301,
+      "pick_rate": 0.528,
+      "ban_rate": 2.368,
+      "counters": [
+        {
+          "champion_id": 166,
+          "games": 80,
+          "wins": 29
+        },
+        {
+          "champion_id": 163,
+          "games": 79,
+          "wins": 31
+        },
+        {
+          "champion_id": 91,
+          "games": 48,
+          "wins": 19
+        }
+      ]
+    },
+    {
+      "champion_id": 18,
+      "role": "MID",
+      "source_tier": 5,
+      "rank": 51,
+      "win_rate": 47.579,
+      "pick_rate": 0.579,
+      "ban_rate": 3.711,
+      "counters": [
+        {
+          "champion_id": 711,
+          "games": 82,
+          "wins": 29
+        },
+        {
+          "champion_id": 1,
+          "games": 94,
+          "wins": 34
+        },
+        {
+          "champion_id": 136,
+          "games": 69,
+          "wins": 25
+        }
+      ]
+    },
+    {
+      "champion_id": 81,
+      "role": "MID",
+      "source_tier": 5,
+      "rank": 52,
+      "win_rate": 42.93,
+      "pick_rate": 1.939,
+      "ban_rate": 7.164,
+      "counters": [
+        {
+          "champion_id": 101,
+          "games": 530,
+          "wins": 189
+        },
+        {
+          "champion_id": 115,
+          "games": 90,
+          "wins": 33
+        },
+        {
+          "champion_id": 90,
+          "games": 529,
+          "wins": 197
+        }
+      ]
+    },
+    {
+      "champion_id": 901,
+      "role": "MID",
+      "source_tier": 5,
+      "rank": 53,
+      "win_rate": 45.037,
+      "pick_rate": 0.509,
+      "ban_rate": 1.697,
+      "counters": [
+        {
+          "champion_id": 161,
+          "games": 37,
+          "wins": 10
+        },
+        {
+          "champion_id": 166,
+          "games": 48,
+          "wins": 13
+        },
+        {
+          "champion_id": 131,
+          "games": 55,
+          "wins": 18
+        }
+      ]
+    },
+    {
+      "champion_id": 498,
+      "role": "ADC",
+      "source_tier": 1,
+      "rank": 1,
+      "win_rate": 51.426,
+      "pick_rate": 9.167,
+      "ban_rate": 5.026,
+      "counters": [
+        {
+          "champion_id": 50,
+          "games": 626,
+          "wins": 278
+        },
+        {
+          "champion_id": 800,
+          "games": 481,
+          "wins": 216
+        },
+        {
+          "champion_id": 161,
+          "games": 492,
+          "wins": 222
+        }
+      ]
+    },
+    {
+      "champion_id": 202,
+      "role": "ADC",
+      "source_tier": 1,
+      "rank": 2,
+      "win_rate": 50.1,
+      "pick_rate": 19.59,
+      "ban_rate": 3.348,
+      "counters": [
+        {
+          "champion_id": 136,
+          "games": 827,
+          "wins": 362
+        },
+        {
+          "champion_id": 55,
+          "games": 946,
+          "wins": 428
+        },
+        {
+          "champion_id": 30,
+          "games": 725,
+          "wins": 330
+        }
+      ]
+    },
+    {
+      "champion_id": 145,
+      "role": "ADC",
+      "source_tier": 1,
+      "rank": 3,
+      "win_rate": 49.633,
+      "pick_rate": 21.702,
+      "ban_rate": 5.357,
+      "counters": [
+        {
+          "champion_id": 30,
+          "games": 821,
+          "wins": 344
+        },
+        {
+          "champion_id": 50,
+          "games": 1514,
+          "wins": 661
+        },
+        {
+          "champion_id": 895,
+          "games": 1442,
+          "wins": 645
+        }
+      ]
+    },
+    {
+      "champion_id": 222,
+      "role": "ADC",
+      "source_tier": 1,
+      "rank": 4,
+      "win_rate": 50.901,
+      "pick_rate": 9.674,
+      "ban_rate": 3.804,
+      "counters": [
+        {
+          "champion_id": 161,
+          "games": 546,
+          "wins": 235
+        },
+        {
+          "champion_id": 50,
+          "games": 555,
+          "wins": 254
+        },
+        {
+          "champion_id": 55,
+          "games": 441,
+          "wins": 203
+        }
+      ]
+    },
+    {
+      "champion_id": 161,
+      "role": "ADC",
+      "source_tier": 1,
+      "rank": 5,
+      "win_rate": 54.361,
+      "pick_rate": 0.974,
+      "ban_rate": 2.407,
+      "counters": [
+        {
+          "champion_id": 50,
+          "games": 83,
+          "wins": 28
+        },
+        {
+          "champion_id": 55,
+          "games": 62,
+          "wins": 28
+        },
+        {
+          "champion_id": 134,
+          "games": 96,
+          "wins": 45
+        }
+      ]
+    },
+    {
+      "champion_id": 21,
+      "role": "ADC",
+      "source_tier": 2,
+      "rank": 6,
+      "win_rate": 50.812,
+      "pick_rate": 7.388,
+      "ban_rate": 1.404,
+      "counters": [
+        {
+          "champion_id": 30,
+          "games": 219,
+          "wins": 86
+        },
+        {
+          "champion_id": 55,
+          "games": 380,
+          "wins": 169
+        },
+        {
+          "champion_id": 910,
+          "games": 361,
+          "wins": 164
+        }
+      ]
+    },
+    {
+      "champion_id": 96,
+      "role": "ADC",
+      "source_tier": 2,
+      "rank": 7,
+      "win_rate": 52.547,
+      "pick_rate": 2.344,
+      "ban_rate": 0.822,
+      "counters": [
+        {
+          "champion_id": 910,
+          "games": 137,
+          "wins": 58
+        },
+        {
+          "champion_id": 45,
+          "games": 130,
+          "wins": 56
+        },
+        {
+          "champion_id": 161,
+          "games": 146,
+          "wins": 65
+        }
+      ]
+    },
+    {
+      "champion_id": 29,
+      "role": "ADC",
+      "source_tier": 2,
+      "rank": 8,
+      "win_rate": 51.256,
+      "pick_rate": 4.959,
+      "ban_rate": 7.927,
+      "counters": [
+        {
+          "champion_id": 101,
+          "games": 157,
+          "wins": 68
+        },
+        {
+          "champion_id": 895,
+          "games": 496,
+          "wins": 223
+        },
+        {
+          "champion_id": 161,
+          "games": 303,
+          "wins": 139
+        }
+      ]
+    },
+    {
+      "champion_id": 901,
+      "role": "ADC",
+      "source_tier": 2,
+      "rank": 9,
+      "win_rate": 51.056,
+      "pick_rate": 5.575,
+      "ban_rate": 1.836,
+      "counters": [
+        {
+          "champion_id": 161,
+          "games": 321,
+          "wins": 140
+        },
+        {
+          "champion_id": 800,
+          "games": 310,
+          "wins": 142
+        },
+        {
+          "champion_id": 136,
+          "games": 266,
+          "wins": 123
+        }
+      ]
+    },
+    {
+      "champion_id": 221,
+      "role": "ADC",
+      "source_tier": 2,
+      "rank": 10,
+      "win_rate": 51.207,
+      "pick_rate": 4.674,
+      "ban_rate": 1.094,
+      "counters": [
+        {
+          "champion_id": 161,
+          "games": 327,
+          "wins": 134
+        },
+        {
+          "champion_id": 45,
+          "games": 234,
+          "wins": 96
+        },
+        {
+          "champion_id": 55,
+          "games": 212,
+          "wins": 95
+        }
+      ]
+    },
+    {
+      "champion_id": 804,
+      "role": "ADC",
+      "source_tier": 2,
+      "rank": 11,
+      "win_rate": 49.559,
+      "pick_rate": 10.705,
+      "ban_rate": 5.802,
+      "counters": [
+        {
+          "champion_id": 101,
+          "games": 314,
+          "wins": 129
+        },
+        {
+          "champion_id": 136,
+          "games": 473,
+          "wins": 197
+        },
+        {
+          "champion_id": 910,
+          "games": 581,
+          "wins": 249
+        }
+      ]
+    },
+    {
+      "champion_id": 30,
+      "role": "ADC",
+      "source_tier": 3,
+      "rank": 12,
+      "win_rate": 54.125,
+      "pick_rate": 0.588,
+      "ban_rate": 0.867,
+      "counters": [
+        {
+          "champion_id": 134,
+          "games": 54,
+          "wins": 22
+        },
+        {
+          "champion_id": 136,
+          "games": 44,
+          "wins": 20
+        },
+        {
+          "champion_id": 96,
+          "games": 85,
+          "wins": 39
+        }
+      ]
+    },
+    {
+      "champion_id": 50,
+      "role": "ADC",
+      "source_tier": 3,
+      "rank": 13,
+      "win_rate": 53.153,
+      "pick_rate": 1.045,
+      "ban_rate": 2.153,
+      "counters": [
+        {
+          "champion_id": 45,
+          "games": 68,
+          "wins": 28
+        },
+        {
+          "champion_id": 910,
+          "games": 73,
+          "wins": 31
+        },
+        {
+          "champion_id": 30,
+          "games": 55,
+          "wins": 25
+        }
+      ]
+    },
+    {
+      "champion_id": 910,
+      "role": "ADC",
+      "source_tier": 3,
+      "rank": 14,
+      "win_rate": 53.426,
+      "pick_rate": 0.858,
+      "ban_rate": 2.173,
+      "counters": [
+        {
+          "champion_id": 157,
+          "games": 144,
+          "wins": 53
+        },
+        {
+          "champion_id": 30,
+          "games": 49,
+          "wins": 20
+        },
+        {
+          "champion_id": 101,
+          "games": 74,
+          "wins": 31
+        }
+      ]
+    },
+    {
+      "champion_id": 42,
+      "role": "ADC",
+      "source_tier": 3,
+      "rank": 15,
+      "win_rate": 50.469,
+      "pick_rate": 5.75,
+      "ban_rate": 1.166,
+      "counters": [
+        {
+          "champion_id": 161,
+          "games": 343,
+          "wins": 149
+        },
+        {
+          "champion_id": 910,
+          "games": 331,
+          "wins": 148
+        },
+        {
+          "champion_id": 136,
+          "games": 240,
+          "wins": 112
+        }
+      ]
+    },
+    {
+      "champion_id": 15,
+      "role": "ADC",
+      "source_tier": 3,
+      "rank": 16,
+      "win_rate": 50.629,
+      "pick_rate": 4.495,
+      "ban_rate": 1.867,
+      "counters": [
+        {
+          "champion_id": 136,
+          "games": 198,
+          "wins": 84
+        },
+        {
+          "champion_id": 112,
+          "games": 387,
+          "wins": 166
+        },
+        {
+          "champion_id": 96,
+          "games": 572,
+          "wins": 246
+        }
+      ]
+    },
+    {
+      "champion_id": 157,
+      "role": "ADC",
+      "source_tier": 3,
+      "rank": 17,
+      "win_rate": 51.265,
+      "pick_rate": 1.87,
+      "ban_rate": 25.088,
+      "counters": [
+        {
+          "champion_id": 50,
+          "games": 179,
+          "wins": 72
+        },
+        {
+          "champion_id": 30,
+          "games": 72,
+          "wins": 31
+        },
+        {
+          "champion_id": 161,
+          "games": 163,
+          "wins": 73
+        }
+      ]
+    },
+    {
+      "champion_id": 115,
+      "role": "ADC",
+      "source_tier": 3,
+      "rank": 18,
+      "win_rate": 51.432,
+      "pick_rate": 2.29,
+      "ban_rate": 0.788,
+      "counters": [
+        {
+          "champion_id": 161,
+          "games": 200,
+          "wins": 82
+        },
+        {
+          "champion_id": 895,
+          "games": 133,
+          "wins": 58
+        },
+        {
+          "champion_id": 55,
+          "games": 127,
+          "wins": 60
+        }
+      ]
+    },
+    {
+      "champion_id": 45,
+      "role": "ADC",
+      "source_tier": 3,
+      "rank": 19,
+      "win_rate": 52.771,
+      "pick_rate": 0.949,
+      "ban_rate": 0.877,
+      "counters": [
+        {
+          "champion_id": 161,
+          "games": 74,
+          "wins": 32
+        },
+        {
+          "champion_id": 136,
+          "games": 77,
+          "wins": 34
+        },
+        {
+          "champion_id": 157,
+          "games": 162,
+          "wins": 72
+        }
+      ]
+    },
+    {
+      "champion_id": 136,
+      "role": "ADC",
+      "source_tier": 3,
+      "rank": 20,
+      "win_rate": 53.332,
+      "pick_rate": 0.643,
+      "ban_rate": 0.594,
+      "counters": [
+        {
+          "champion_id": 55,
+          "games": 55,
+          "wins": 17
+        },
+        {
+          "champion_id": 50,
+          "games": 44,
+          "wins": 19
+        },
+        {
+          "champion_id": 18,
+          "games": 235,
+          "wins": 103
+        }
+      ]
+    },
+    {
+      "champion_id": 523,
+      "role": "ADC",
+      "source_tier": 3,
+      "rank": 21,
+      "win_rate": 49.838,
+      "pick_rate": 5.742,
+      "ban_rate": 2.723,
+      "counters": [
+        {
+          "champion_id": 30,
+          "games": 194,
+          "wins": 71
+        },
+        {
+          "champion_id": 136,
+          "games": 240,
+          "wins": 91
+        },
+        {
+          "champion_id": 161,
+          "games": 338,
+          "wins": 141
+        }
+      ]
+    },
+    {
+      "champion_id": 22,
+      "role": "ADC",
+      "source_tier": 3,
+      "rank": 22,
+      "win_rate": 49.795,
+      "pick_rate": 5.848,
+      "ban_rate": 1.66,
+      "counters": [
+        {
+          "champion_id": 136,
+          "games": 190,
+          "wins": 73
+        },
+        {
+          "champion_id": 161,
+          "games": 295,
+          "wins": 121
+        },
+        {
+          "champion_id": 157,
+          "games": 600,
+          "wins": 252
+        }
+      ]
+    },
+    {
+      "champion_id": 55,
+      "role": "ADC",
+      "source_tier": 3,
+      "rank": 23,
+      "win_rate": 52.589,
+      "pick_rate": 0.819,
+      "ban_rate": 12.359,
+      "counters": [
+        {
+          "champion_id": 30,
+          "games": 42,
+          "wins": 17
+        },
+        {
+          "champion_id": 134,
+          "games": 69,
+          "wins": 30
+        },
+        {
+          "champion_id": 895,
+          "games": 66,
+          "wins": 29
+        }
+      ]
+    },
+    {
+      "champion_id": 18,
+      "role": "ADC",
+      "source_tier": 3,
+      "rank": 24,
+      "win_rate": 49.867,
+      "pick_rate": 5.131,
+      "ban_rate": 3.941,
+      "counters": [
+        {
+          "champion_id": 45,
+          "games": 255,
+          "wins": 98
+        },
+        {
+          "champion_id": 30,
+          "games": 181,
+          "wins": 79
+        },
+        {
+          "champion_id": 157,
+          "games": 571,
+          "wins": 251
+        }
+      ]
+    },
+    {
+      "champion_id": 112,
+      "role": "ADC",
+      "source_tier": 3,
+      "rank": 25,
+      "win_rate": 51.972,
+      "pick_rate": 1.229,
+      "ban_rate": 8.449,
+      "counters": [
+        {
+          "champion_id": 161,
+          "games": 99,
+          "wins": 42
+        },
+        {
+          "champion_id": 429,
+          "games": 258,
+          "wins": 112
+        },
+        {
+          "champion_id": 96,
+          "games": 174,
+          "wins": 76
+        }
+      ]
+    },
+    {
+      "champion_id": 51,
+      "role": "ADC",
+      "source_tier": 3,
+      "rank": 26,
+      "win_rate": 48.369,
+      "pick_rate": 10.851,
+      "ban_rate": 19.251,
+      "counters": [
+        {
+          "champion_id": 161,
+          "games": 625,
+          "wins": 253
+        },
+        {
+          "champion_id": 910,
+          "games": 562,
+          "wins": 244
+        },
+        {
+          "champion_id": 112,
+          "games": 811,
+          "wins": 358
+        }
+      ]
+    },
+    {
+      "champion_id": 236,
+      "role": "ADC",
+      "source_tier": 3,
+      "rank": 27,
+      "win_rate": 49.019,
+      "pick_rate": 7.839,
+      "ban_rate": 2.219,
+      "counters": [
+        {
+          "champion_id": 910,
+          "games": 389,
+          "wins": 167
+        },
+        {
+          "champion_id": 96,
+          "games": 1174,
+          "wins": 509
+        },
+        {
+          "champion_id": 161,
+          "games": 445,
+          "wins": 193
+        }
+      ]
+    },
+    {
+      "champion_id": 119,
+      "role": "ADC",
+      "source_tier": 4,
+      "rank": 28,
+      "win_rate": 49.873,
+      "pick_rate": 3.729,
+      "ban_rate": 15.186,
+      "counters": [
+        {
+          "champion_id": 800,
+          "games": 338,
+          "wins": 135
+        },
+        {
+          "champion_id": 910,
+          "games": 253,
+          "wins": 105
+        },
+        {
+          "champion_id": 50,
+          "games": 287,
+          "wins": 120
+        }
+      ]
+    },
+    {
+      "champion_id": 895,
+      "role": "ADC",
+      "source_tier": 4,
+      "rank": 29,
+      "win_rate": 52.157,
+      "pick_rate": 0.949,
+      "ban_rate": 1.717,
+      "counters": [
+        {
+          "champion_id": 112,
+          "games": 84,
+          "wins": 36
+        },
+        {
+          "champion_id": 161,
+          "games": 67,
+          "wins": 30
+        },
+        {
+          "champion_id": 498,
+          "games": 536,
+          "wins": 240
+        }
+      ]
+    },
+    {
+      "champion_id": 81,
+      "role": "ADC",
+      "source_tier": 4,
+      "rank": 30,
+      "win_rate": 46.9,
+      "pick_rate": 19.475,
+      "ban_rate": 7.354,
+      "counters": [
+        {
+          "champion_id": 50,
+          "games": 1293,
+          "wins": 550
+        },
+        {
+          "champion_id": 30,
+          "games": 783,
+          "wins": 337
+        },
+        {
+          "champion_id": 161,
+          "games": 1405,
+          "wins": 612
+        }
+      ]
+    },
+    {
+      "champion_id": 360,
+      "role": "ADC",
+      "source_tier": 4,
+      "rank": 31,
+      "win_rate": 50.02,
+      "pick_rate": 3.473,
+      "ban_rate": 5.147,
+      "counters": [
+        {
+          "champion_id": 30,
+          "games": 115,
+          "wins": 45
+        },
+        {
+          "champion_id": 134,
+          "games": 118,
+          "wins": 50
+        },
+        {
+          "champion_id": 161,
+          "games": 218,
+          "wins": 94
+        }
+      ]
+    },
+    {
+      "champion_id": 67,
+      "role": "ADC",
+      "source_tier": 5,
+      "rank": 32,
+      "win_rate": 49.384,
+      "pick_rate": 3.568,
+      "ban_rate": 3.653,
+      "counters": [
+        {
+          "champion_id": 910,
+          "games": 164,
+          "wins": 68
+        },
+        {
+          "champion_id": 45,
+          "games": 214,
+          "wins": 94
+        },
+        {
+          "champion_id": 901,
+          "games": 1474,
+          "wins": 663
+        }
+      ]
+    },
+    {
+      "champion_id": 429,
+      "role": "ADC",
+      "source_tier": 5,
+      "rank": 33,
+      "win_rate": 49.312,
+      "pick_rate": 3.8,
+      "ban_rate": 2.454,
+      "counters": [
+        {
+          "champion_id": 50,
+          "games": 262,
+          "wins": 114
+        },
+        {
+          "champion_id": 136,
+          "games": 154,
+          "wins": 67
+        },
+        {
+          "champion_id": 910,
+          "games": 187,
+          "wins": 83
+        }
+      ]
+    },
+    {
+      "champion_id": 800,
+      "role": "ADC",
+      "source_tier": 5,
+      "rank": 34,
+      "win_rate": 51.401,
+      "pick_rate": 0.954,
+      "ban_rate": 5.0,
+      "counters": [
+        {
+          "champion_id": 895,
+          "games": 55,
+          "wins": 21
+        },
+        {
+          "champion_id": 45,
+          "games": 86,
+          "wins": 34
+        },
+        {
+          "champion_id": 30,
+          "games": 61,
+          "wins": 25
+        }
+      ]
+    },
+    {
+      "champion_id": 110,
+      "role": "ADC",
+      "source_tier": 5,
+      "rank": 35,
+      "win_rate": 49.54,
+      "pick_rate": 3.071,
+      "ban_rate": 0.73,
+      "counters": [
+        {
+          "champion_id": 101,
+          "games": 103,
+          "wins": 40
+        },
+        {
+          "champion_id": 161,
+          "games": 169,
+          "wins": 67
+        },
+        {
+          "champion_id": 136,
+          "games": 131,
+          "wins": 56
+        }
+      ]
+    },
+    {
+      "champion_id": 101,
+      "role": "ADC",
+      "source_tier": 5,
+      "rank": 36,
+      "win_rate": 51.303,
+      "pick_rate": 0.599,
+      "ban_rate": 7.365,
+      "counters": [
+        {
+          "champion_id": 30,
+          "games": 34,
+          "wins": 11
+        },
+        {
+          "champion_id": 50,
+          "games": 41,
+          "wins": 15
+        },
+        {
+          "champion_id": 895,
+          "games": 30,
+          "wins": 11
+        }
+      ]
+    },
+    {
+      "champion_id": 134,
+      "role": "ADC",
+      "source_tier": 5,
+      "rank": 37,
+      "win_rate": 50.153,
+      "pick_rate": 0.71,
+      "ban_rate": 7.485,
+      "counters": [
+        {
+          "champion_id": 895,
+          "games": 55,
+          "wins": 21
+        },
+        {
+          "champion_id": 50,
+          "games": 66,
+          "wins": 27
+        },
+        {
+          "champion_id": 136,
+          "games": 54,
+          "wins": 23
+        }
+      ]
+    },
+    {
+      "champion_id": 412,
+      "role": "SUPPORT",
+      "source_tier": 1,
+      "rank": 1,
+      "win_rate": 50.922,
+      "pick_rate": 13.075,
+      "ban_rate": 11.794,
+      "counters": [
+        {
+          "champion_id": 12,
+          "games": 6774,
+          "wins": 3269
+        },
+        {
+          "champion_id": 161,
+          "games": 2780,
+          "wins": 1344
+        },
+        {
+          "champion_id": 497,
+          "games": 4481,
+          "wins": 2177
+        }
+      ]
+    },
+    {
+      "champion_id": 89,
+      "role": "SUPPORT",
+      "source_tier": 1,
+      "rank": 2,
+      "win_rate": 51.456,
+      "pick_rate": 8.251,
+      "ban_rate": 10.316,
+      "counters": [
+        {
+          "champion_id": 44,
+          "games": 813,
+          "wins": 364
+        },
+        {
+          "champion_id": 98,
+          "games": 417,
+          "wins": 195
+        },
+        {
+          "champion_id": 3,
+          "games": 705,
+          "wins": 337
+        }
+      ]
+    },
+    {
+      "champion_id": 267,
+      "role": "SUPPORT",
+      "source_tier": 1,
+      "rank": 3,
+      "win_rate": 51.144,
+      "pick_rate": 10.179,
+      "ban_rate": 1.25,
+      "counters": [
+        {
+          "champion_id": 32,
+          "games": 440,
+          "wins": 207
+        },
+        {
+          "champion_id": 44,
+          "games": 686,
+          "wins": 327
+        },
+        {
+          "champion_id": 53,
+          "games": 4773,
+          "wins": 2291
+        }
+      ]
+    },
+    {
+      "champion_id": 12,
+      "role": "SUPPORT",
+      "source_tier": 1,
+      "rank": 4,
+      "win_rate": 51.458,
+      "pick_rate": 6.952,
+      "ban_rate": 2.929,
+      "counters": [
+        {
+          "champion_id": 910,
+          "games": 253,
+          "wins": 102
+        },
+        {
+          "champion_id": 32,
+          "games": 384,
+          "wins": 179
+        },
+        {
+          "champion_id": 3,
+          "games": 711,
+          "wins": 336
+        }
+      ]
+    },
+    {
+      "champion_id": 53,
+      "role": "SUPPORT",
+      "source_tier": 1,
+      "rank": 5,
+      "win_rate": 51.11,
+      "pick_rate": 7.68,
+      "ban_rate": 16.477,
+      "counters": [
+        {
+          "champion_id": 497,
+          "games": 2360,
+          "wins": 1098
+        },
+        {
+          "champion_id": 201,
+          "games": 2970,
+          "wins": 1387
+        },
+        {
+          "champion_id": 89,
+          "games": 4608,
+          "wins": 2155
+        }
+      ]
+    },
+    {
+      "champion_id": 235,
+      "role": "SUPPORT",
+      "source_tier": 2,
+      "rank": 6,
+      "win_rate": 51.452,
+      "pick_rate": 5.796,
+      "ban_rate": 1.352,
+      "counters": [
+        {
+          "champion_id": 910,
+          "games": 211,
+          "wins": 92
+        },
+        {
+          "champion_id": 40,
+          "games": 1752,
+          "wins": 849
+        },
+        {
+          "champion_id": 161,
+          "games": 1178,
+          "wins": 574
+        }
+      ]
+    },
+    {
+      "champion_id": 201,
+      "role": "SUPPORT",
+      "source_tier": 2,
+      "rank": 7,
+      "win_rate": 51.541,
+      "pick_rate": 4.888,
+      "ban_rate": 6.137,
+      "counters": [
+        {
+          "champion_id": 910,
+          "games": 144,
+          "wins": 65
+        },
+        {
+          "champion_id": 26,
+          "games": 727,
+          "wins": 335
+        },
+        {
+          "champion_id": 37,
+          "games": 1044,
+          "wins": 486
+        }
+      ]
+    },
+    {
+      "champion_id": 117,
+      "role": "SUPPORT",
+      "source_tier": 2,
+      "rank": 8,
+      "win_rate": 49.689,
+      "pick_rate": 12.11,
+      "ban_rate": 16.442,
+      "counters": [
+        {
+          "champion_id": 32,
+          "games": 581,
+          "wins": 249
+        },
+        {
+          "champion_id": 57,
+          "games": 1306,
+          "wins": 594
+        },
+        {
+          "champion_id": 235,
+          "games": 5050,
+          "wins": 2381
+        }
+      ]
+    },
+    {
+      "champion_id": 37,
+      "role": "SUPPORT",
+      "source_tier": 2,
+      "rank": 9,
+      "win_rate": 51.747,
+      "pick_rate": 4.431,
+      "ban_rate": 0.267,
+      "counters": [
+        {
+          "champion_id": 60,
+          "games": 202,
+          "wins": 93
+        },
+        {
+          "champion_id": 223,
+          "games": 476,
+          "wins": 227
+        },
+        {
+          "champion_id": 3,
+          "games": 290,
+          "wins": 139
+        }
+      ]
+    },
+    {
+      "champion_id": 526,
+      "role": "SUPPORT",
+      "source_tier": 2,
+      "rank": 10,
+      "win_rate": 51.771,
+      "pick_rate": 3.871,
+      "ban_rate": 1.39,
+      "counters": [
+        {
+          "champion_id": 888,
+          "games": 597,
+          "wins": 286
+        },
+        {
+          "champion_id": 235,
+          "games": 1268,
+          "wins": 612
+        },
+        {
+          "champion_id": 26,
+          "games": 663,
+          "wins": 322
+        }
+      ]
+    },
+    {
+      "champion_id": 147,
+      "role": "SUPPORT",
+      "source_tier": 2,
+      "rank": 11,
+      "win_rate": 50.59,
+      "pick_rate": 6.925,
+      "ban_rate": 4.767,
+      "counters": [
+        {
+          "champion_id": 44,
+          "games": 370,
+          "wins": 173
+        },
+        {
+          "champion_id": 37,
+          "games": 2347,
+          "wins": 1105
+        },
+        {
+          "champion_id": 142,
+          "games": 425,
+          "wins": 201
+        }
+      ]
+    },
+    {
+      "champion_id": 497,
+      "role": "SUPPORT",
+      "source_tier": 2,
+      "rank": 12,
+      "win_rate": 51.191,
+      "pick_rate": 4.934,
+      "ban_rate": 0.427,
+      "counters": [
+        {
+          "champion_id": 161,
+          "games": 901,
+          "wins": 418
+        },
+        {
+          "champion_id": 78,
+          "games": 1107,
+          "wins": 516
+        },
+        {
+          "champion_id": 235,
+          "games": 1713,
+          "wins": 803
+        }
+      ]
+    },
+    {
+      "champion_id": 111,
+      "role": "SUPPORT",
+      "source_tier": 2,
+      "rank": 13,
+      "win_rate": 49.393,
+      "pick_rate": 11.022,
+      "ban_rate": 16.957,
+      "counters": [
+        {
+          "champion_id": 44,
+          "games": 1006,
+          "wins": 433
+        },
+        {
+          "champion_id": 526,
+          "games": 4160,
+          "wins": 1819
+        },
+        {
+          "champion_id": 888,
+          "games": 1484,
+          "wins": 659
+        }
+      ]
+    },
+    {
+      "champion_id": 40,
+      "role": "SUPPORT",
+      "source_tier": 2,
+      "rank": 14,
+      "win_rate": 51.147,
+      "pick_rate": 4.171,
+      "ban_rate": 1.076,
+      "counters": [
+        {
+          "champion_id": 142,
+          "games": 254,
+          "wins": 117
+        },
+        {
+          "champion_id": 60,
+          "games": 198,
+          "wins": 95
+        },
+        {
+          "champion_id": 3,
+          "games": 306,
+          "wins": 147
+        }
+      ]
+    },
+    {
+      "champion_id": 16,
+      "role": "SUPPORT",
+      "source_tier": 2,
+      "rank": 15,
+      "win_rate": 51.012,
+      "pick_rate": 4.36,
+      "ban_rate": 2.12,
+      "counters": [
+        {
+          "champion_id": 57,
+          "games": 470,
+          "wins": 221
+        },
+        {
+          "champion_id": 235,
+          "games": 1920,
+          "wins": 914
+        },
+        {
+          "champion_id": 7,
+          "games": 168,
+          "wins": 80
+        }
+      ]
+    },
+    {
+      "champion_id": 26,
+      "role": "SUPPORT",
+      "source_tier": 2,
+      "rank": 16,
+      "win_rate": 51.697,
+      "pick_rate": 2.898,
+      "ban_rate": 1.826,
+      "counters": [
+        {
+          "champion_id": 37,
+          "games": 1133,
+          "wins": 524
+        },
+        {
+          "champion_id": 267,
+          "games": 2297,
+          "wins": 1103
+        },
+        {
+          "champion_id": 60,
+          "games": 182,
+          "wins": 88
+        }
+      ]
+    },
+    {
+      "champion_id": 902,
+      "role": "SUPPORT",
+      "source_tier": 2,
+      "rank": 17,
+      "win_rate": 50.294,
+      "pick_rate": 5.888,
+      "ban_rate": 4.107,
+      "counters": [
+        {
+          "champion_id": 223,
+          "games": 607,
+          "wins": 276
+        },
+        {
+          "champion_id": 53,
+          "games": 2913,
+          "wins": 1349
+        },
+        {
+          "champion_id": 44,
+          "games": 368,
+          "wins": 172
+        }
+      ]
+    },
+    {
+      "champion_id": 161,
+      "role": "SUPPORT",
+      "source_tier": 2,
+      "rank": 18,
+      "win_rate": 50.754,
+      "pick_rate": 3.271,
+      "ban_rate": 2.5,
+      "counters": [
+        {
+          "champion_id": 98,
+          "games": 114,
+          "wins": 52
+        },
+        {
+          "champion_id": 53,
+          "games": 1812,
+          "wins": 841
+        },
+        {
+          "champion_id": 164,
+          "games": 281,
+          "wins": 131
+        }
+      ]
+    },
+    {
+      "champion_id": 555,
+      "role": "SUPPORT",
+      "source_tier": 3,
+      "rank": 19,
+      "win_rate": 49.397,
+      "pick_rate": 5.612,
+      "ban_rate": 24.709,
+      "counters": [
+        {
+          "champion_id": 78,
+          "games": 959,
+          "wins": 430
+        },
+        {
+          "champion_id": 60,
+          "games": 422,
+          "wins": 190
+        },
+        {
+          "champion_id": 888,
+          "games": 743,
+          "wins": 340
+        }
+      ]
+    },
+    {
+      "champion_id": 44,
+      "role": "SUPPORT",
+      "source_tier": 3,
+      "rank": 20,
+      "win_rate": 52.298,
+      "pick_rate": 1.11,
+      "ban_rate": 0.207,
+      "counters": [
+        {
+          "champion_id": 60,
+          "games": 51,
+          "wins": 17
+        },
+        {
+          "champion_id": 98,
+          "games": 52,
+          "wins": 21
+        },
+        {
+          "champion_id": 910,
+          "games": 33,
+          "wins": 14
+        }
+      ]
+    },
+    {
+      "champion_id": 99,
+      "role": "SUPPORT",
+      "source_tier": 3,
+      "rank": 21,
+      "win_rate": 49.042,
+      "pick_rate": 6.068,
+      "ban_rate": 3.889,
+      "counters": [
+        {
+          "champion_id": 60,
+          "games": 254,
+          "wins": 108
+        },
+        {
+          "champion_id": 910,
+          "games": 290,
+          "wins": 129
+        },
+        {
+          "champion_id": 57,
+          "games": 536,
+          "wins": 241
+        }
+      ]
+    },
+    {
+      "champion_id": 43,
+      "role": "SUPPORT",
+      "source_tier": 3,
+      "rank": 22,
+      "win_rate": 48.478,
+      "pick_rate": 8.183,
+      "ban_rate": 3.497,
+      "counters": [
+        {
+          "champion_id": 32,
+          "games": 306,
+          "wins": 130
+        },
+        {
+          "champion_id": 44,
+          "games": 434,
+          "wins": 187
+        },
+        {
+          "champion_id": 57,
+          "games": 913,
+          "wins": 401
+        }
+      ]
+    },
+    {
+      "champion_id": 25,
+      "role": "SUPPORT",
+      "source_tier": 3,
+      "rank": 23,
+      "win_rate": 49.651,
+      "pick_rate": 3.914,
+      "ban_rate": 17.003,
+      "counters": [
+        {
+          "champion_id": 3,
+          "games": 227,
+          "wins": 99
+        },
+        {
+          "champion_id": 98,
+          "games": 132,
+          "wins": 59
+        },
+        {
+          "champion_id": 37,
+          "games": 773,
+          "wins": 349
+        }
+      ]
+    },
+    {
+      "champion_id": 143,
+      "role": "SUPPORT",
+      "source_tier": 3,
+      "rank": 24,
+      "win_rate": 50.372,
+      "pick_rate": 2.685,
+      "ban_rate": 5.106,
+      "counters": [
+        {
+          "champion_id": 12,
+          "games": 913,
+          "wins": 419
+        },
+        {
+          "champion_id": 7,
+          "games": 100,
+          "wins": 46
+        },
+        {
+          "champion_id": 44,
+          "games": 195,
+          "wins": 90
+        }
+      ]
+    },
+    {
+      "champion_id": 432,
+      "role": "SUPPORT",
+      "source_tier": 3,
+      "rank": 25,
+      "win_rate": 49.423,
+      "pick_rate": 4.596,
+      "ban_rate": 1.832,
+      "counters": [
+        {
+          "champion_id": 910,
+          "games": 187,
+          "wins": 85
+        },
+        {
+          "champion_id": 32,
+          "games": 178,
+          "wins": 82
+        },
+        {
+          "champion_id": 57,
+          "games": 527,
+          "wins": 247
+        }
+      ]
+    },
+    {
+      "champion_id": 57,
+      "role": "SUPPORT",
+      "source_tier": 3,
+      "rank": 26,
+      "win_rate": 51.09,
+      "pick_rate": 1.797,
+      "ban_rate": 0.198,
+      "counters": [
+        {
+          "champion_id": 44,
+          "games": 116,
+          "wins": 49
+        },
+        {
+          "champion_id": 26,
+          "games": 303,
+          "wins": 129
+        },
+        {
+          "champion_id": 888,
+          "games": 233,
+          "wins": 101
+        }
+      ]
+    },
+    {
+      "champion_id": 3,
+      "role": "SUPPORT",
+      "source_tier": 3,
+      "rank": 27,
+      "win_rate": 51.587,
+      "pick_rate": 1.246,
+      "ban_rate": 2.541,
+      "counters": [
+        {
+          "champion_id": 555,
+          "games": 377,
+          "wins": 172
+        },
+        {
+          "champion_id": 26,
+          "games": 197,
+          "wins": 90
+        },
+        {
+          "champion_id": 235,
+          "games": 369,
+          "wins": 169
+        }
+      ]
+    },
+    {
+      "champion_id": 78,
+      "role": "SUPPORT",
+      "source_tier": 3,
+      "rank": 28,
+      "win_rate": 50.754,
+      "pick_rate": 1.801,
+      "ban_rate": 3.367,
+      "counters": [
+        {
+          "champion_id": 142,
+          "games": 56,
+          "wins": 22
+        },
+        {
+          "champion_id": 16,
+          "games": 328,
+          "wins": 140
+        },
+        {
+          "champion_id": 37,
+          "games": 280,
+          "wins": 125
+        }
+      ]
+    },
+    {
+      "champion_id": 350,
+      "role": "SUPPORT",
+      "source_tier": 3,
+      "rank": 29,
+      "win_rate": 48.078,
+      "pick_rate": 5.578,
+      "ban_rate": 8.753,
+      "counters": [
+        {
+          "champion_id": 89,
+          "games": 3280,
+          "wins": 1397
+        },
+        {
+          "champion_id": 32,
+          "games": 269,
+          "wins": 115
+        },
+        {
+          "champion_id": 78,
+          "games": 584,
+          "wins": 256
+        }
+      ]
+    },
+    {
+      "champion_id": 888,
+      "role": "SUPPORT",
+      "source_tier": 3,
+      "rank": 30,
+      "win_rate": 50.038,
+      "pick_rate": 2.023,
+      "ban_rate": 0.507,
+      "counters": [
+        {
+          "champion_id": 26,
+          "games": 447,
+          "wins": 194
+        },
+        {
+          "champion_id": 44,
+          "games": 183,
+          "wins": 80
+        },
+        {
+          "champion_id": 40,
+          "games": 599,
+          "wins": 275
+        }
+      ]
+    },
+    {
+      "champion_id": 32,
+      "role": "SUPPORT",
+      "source_tier": 3,
+      "rank": 31,
+      "win_rate": 51.824,
+      "pick_rate": 0.671,
+      "ban_rate": 0.886,
+      "counters": [
+        {
+          "champion_id": 44,
+          "games": 38,
+          "wins": 16
+        },
+        {
+          "champion_id": 518,
+          "games": 87,
+          "wins": 38
+        },
+        {
+          "champion_id": 63,
+          "games": 68,
+          "wins": 30
+        }
+      ]
+    },
+    {
+      "champion_id": 223,
+      "role": "SUPPORT",
+      "source_tier": 3,
+      "rank": 32,
+      "win_rate": 49.503,
+      "pick_rate": 2.097,
+      "ban_rate": 2.074,
+      "counters": [
+        {
+          "champion_id": 60,
+          "games": 93,
+          "wins": 40
+        },
+        {
+          "champion_id": 497,
+          "games": 615,
+          "wins": 269
+        },
+        {
+          "champion_id": 16,
+          "games": 469,
+          "wins": 206
+        }
+      ]
+    },
+    {
+      "champion_id": 63,
+      "role": "SUPPORT",
+      "source_tier": 3,
+      "rank": 33,
+      "win_rate": 49.553,
+      "pick_rate": 2.032,
+      "ban_rate": 2.465,
+      "counters": [
+        {
+          "champion_id": 57,
+          "games": 209,
+          "wins": 88
+        },
+        {
+          "champion_id": 910,
+          "games": 74,
+          "wins": 32
+        },
+        {
+          "champion_id": 101,
+          "games": 448,
+          "wins": 196
+        }
+      ]
+    },
+    {
+      "champion_id": 101,
+      "role": "SUPPORT",
+      "source_tier": 4,
+      "rank": 34,
+      "win_rate": 48.468,
+      "pick_rate": 2.731,
+      "ban_rate": 7.685,
+      "counters": [
+        {
+          "champion_id": 44,
+          "games": 88,
+          "wins": 34
+        },
+        {
+          "champion_id": 26,
+          "games": 436,
+          "wins": 184
+        },
+        {
+          "champion_id": 32,
+          "games": 103,
+          "wins": 44
+        }
+      ]
+    },
+    {
+      "champion_id": 518,
+      "role": "SUPPORT",
+      "source_tier": 4,
+      "rank": 35,
+      "win_rate": 48.757,
+      "pick_rate": 2.281,
+      "ban_rate": 0.884,
+      "counters": [
+        {
+          "champion_id": 98,
+          "games": 85,
+          "wins": 33
+        },
+        {
+          "champion_id": 44,
+          "games": 113,
+          "wins": 44
+        },
+        {
+          "champion_id": 7,
+          "games": 106,
+          "wins": 45
+        }
+      ]
+    },
+    {
+      "champion_id": 80,
+      "role": "SUPPORT",
+      "source_tier": 4,
+      "rank": 36,
+      "win_rate": 47.83,
+      "pick_rate": 3.338,
+      "ban_rate": 3.39,
+      "counters": [
+        {
+          "champion_id": 3,
+          "games": 312,
+          "wins": 124
+        },
+        {
+          "champion_id": 57,
+          "games": 434,
+          "wins": 173
+        },
+        {
+          "champion_id": 78,
+          "games": 590,
+          "wins": 245
+        }
+      ]
+    },
+    {
+      "champion_id": 50,
+      "role": "SUPPORT",
+      "source_tier": 4,
+      "rank": 37,
+      "win_rate": 47.914,
+      "pick_rate": 2.85,
+      "ban_rate": 2.236,
+      "counters": [
+        {
+          "champion_id": 44,
+          "games": 175,
+          "wins": 71
+        },
+        {
+          "champion_id": 143,
+          "games": 511,
+          "wins": 208
+        },
+        {
+          "champion_id": 910,
+          "games": 105,
+          "wins": 43
+        }
+      ]
+    },
+    {
+      "champion_id": 60,
+      "role": "SUPPORT",
+      "source_tier": 4,
+      "rank": 38,
+      "win_rate": 50.289,
+      "pick_rate": 0.751,
+      "ban_rate": 1.962,
+      "counters": [
+        {
+          "champion_id": 57,
+          "games": 85,
+          "wins": 35
+        },
+        {
+          "champion_id": 32,
+          "games": 31,
+          "wins": 13
+        },
+        {
+          "champion_id": 89,
+          "games": 430,
+          "wins": 184
+        }
+      ]
+    },
+    {
+      "champion_id": 910,
+      "role": "SUPPORT",
+      "source_tier": 4,
+      "rank": 39,
+      "win_rate": 50.09,
+      "pick_rate": 0.619,
+      "ban_rate": 2.153,
+      "counters": [
+        {
+          "champion_id": 223,
+          "games": 74,
+          "wins": 28
+        },
+        {
+          "champion_id": 78,
+          "games": 55,
+          "wins": 22
+        },
+        {
+          "champion_id": 25,
+          "games": 140,
+          "wins": 57
+        }
+      ]
+    },
+    {
+      "champion_id": 98,
+      "role": "SUPPORT",
+      "source_tier": 5,
+      "rank": 40,
+      "win_rate": 48.955,
+      "pick_rate": 0.647,
+      "ban_rate": 0.651,
+      "counters": [
+        {
+          "champion_id": 3,
+          "games": 55,
+          "wins": 20
+        },
+        {
+          "champion_id": 26,
+          "games": 113,
+          "wins": 44
+        },
+        {
+          "champion_id": 235,
+          "games": 215,
+          "wins": 84
+        }
+      ]
+    },
+    {
+      "champion_id": 517,
+      "role": "SUPPORT",
+      "source_tier": 5,
+      "rank": 41,
+      "win_rate": 47.4,
+      "pick_rate": 1.197,
+      "ban_rate": 16.334,
+      "counters": [
+        {
+          "champion_id": 78,
+          "games": 164,
+          "wins": 59
+        },
+        {
+          "champion_id": 60,
+          "games": 58,
+          "wins": 21
+        },
+        {
+          "champion_id": 142,
+          "games": 71,
+          "wins": 26
+        }
+      ]
+    },
+    {
+      "champion_id": 142,
+      "role": "SUPPORT",
+      "source_tier": 5,
+      "rank": 42,
+      "win_rate": 47.937,
+      "pick_rate": 0.963,
+      "ban_rate": 3.83,
+      "counters": [
+        {
+          "champion_id": 143,
+          "games": 140,
+          "wins": 57
+        },
+        {
+          "champion_id": 37,
+          "games": 241,
+          "wins": 101
+        },
+        {
+          "champion_id": 497,
+          "games": 299,
+          "wins": 126
+        }
+      ]
+    },
+    {
+      "champion_id": 7,
+      "role": "SUPPORT",
+      "source_tier": 5,
+      "rank": 43,
+      "win_rate": 48.044,
+      "pick_rate": 0.738,
+      "ban_rate": 17.492,
+      "counters": [
+        {
+          "champion_id": 3,
+          "games": 70,
+          "wins": 25
+        },
+        {
+          "champion_id": 60,
+          "games": 39,
+          "wins": 14
+        },
+        {
+          "champion_id": 78,
+          "games": 113,
+          "wins": 41
+        }
+      ]
+    },
+    {
+      "champion_id": 35,
+      "role": "SUPPORT",
+      "source_tier": 5,
+      "rank": 44,
+      "win_rate": 47.039,
+      "pick_rate": 1.085,
+      "ban_rate": 17.419,
+      "counters": [
+        {
+          "champion_id": 3,
+          "games": 96,
+          "wins": 37
+        },
+        {
+          "champion_id": 98,
+          "games": 51,
+          "wins": 20
+        },
+        {
+          "champion_id": 526,
+          "games": 235,
+          "wins": 94
+        }
+      ]
+    },
+    {
+      "champion_id": 164,
+      "role": "SUPPORT",
+      "source_tier": 5,
+      "rank": 45,
+      "win_rate": 46.476,
+      "pick_rate": 1.285,
+      "ban_rate": 1.733,
+      "counters": [
+        {
+          "champion_id": 32,
+          "games": 67,
+          "wins": 23
+        },
+        {
+          "champion_id": 3,
+          "games": 129,
+          "wins": 45
+        },
+        {
+          "champion_id": 35,
+          "games": 79,
+          "wins": 29
+        }
+      ]
+    },
+    {
+      "champion_id": 22,
+      "role": "SUPPORT",
+      "source_tier": 5,
+      "rank": 46,
+      "win_rate": 44.958,
+      "pick_rate": 0.807,
+      "ban_rate": 1.581,
+      "counters": [
+        {
+          "champion_id": 3,
+          "games": 53,
+          "wins": 17
+        },
+        {
+          "champion_id": 12,
+          "games": 225,
+          "wins": 86
+        },
+        {
+          "champion_id": 37,
+          "games": 174,
+          "wins": 67
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,4427 @@
+{
+  "schema": 1,
+  "catalog_version": "0.6",
+  "target_patch": "26.22",
+  "researched_champions": 50,
+  "new_combinations": 50,
+  "new_builds": 151,
+  "method": "páginas exatas do snapshot OP.GG 16.21 cruzadas com comparador de campeão 26.22 e notas oficiais; sem transportar taxas",
+  "current_sources_consulted": [
+    {
+      "source": "Riot Games",
+      "patch": "26.22",
+      "url": "https://www.leagueoflegends.com/en-us/news/game-updates/league-of-legends-patch-26-22-notes/"
+    },
+    {
+      "source": "METAsrc",
+      "patch": "26.22",
+      "url": "https://www.metasrc.com/lol"
+    },
+    {
+      "source": "U.GG Kayle",
+      "patch": "26.22",
+      "url": "https://u.gg/lol/champions/kayle/build/top"
+    },
+    {
+      "source": "Trackimo Kayle",
+      "patch": "26.22",
+      "url": "https://trackimo.lol/champions/kayle/top/build"
+    },
+    {
+      "source": "Trackimo Graves",
+      "patch": "26.22",
+      "url": "https://trackimo.lol/champions/graves/jungle/build"
+    },
+    {
+      "source": "U.GG Varus",
+      "patch": "26.22",
+      "url": "https://u.gg/lol/champions/varus/runes-table"
+    },
+    {
+      "source": "METAsrc Varus",
+      "patch": "26.22",
+      "url": "https://www.metasrc.com/lol/champions/varus/build"
+    }
+  ],
+  "rows": [
+    {
+      "build_id": "kayle_top_v06_1",
+      "champion": {
+        "id": 10,
+        "key": "Kayle",
+        "name": "Kayle"
+      },
+      "role": "TOP",
+      "classification": "estratégia principal",
+      "exact_page_source": "https://op.gg/lol/champions/kayle/build/top",
+      "exact_page_patch": "16.21",
+      "current_comparator": "https://www.metasrc.com/lol/champions/kayle/build",
+      "current_comparator_patch": "26.22",
+      "current_comparator_scope": "campeão/função e patch; não confirma isoladamente a associação completa",
+      "rune_names_from_exact_source": [
+        "Press the Attack",
+        "Absorb Life",
+        "Legend: Alacrity",
+        "Last Stand",
+        "Celerity",
+        "Gathering Storm",
+        "Attack Speed",
+        "Adaptive Force",
+        "Health Scaling"
+      ],
+      "official_delta": "https://www.leagueoflegends.com/en-us/news/game-updates/league-of-legends-patch-26-22-notes/",
+      "editorial_association": true,
+      "statistical_claim": false
+    },
+    {
+      "build_id": "kayle_top_v06_2",
+      "champion": {
+        "id": 10,
+        "key": "Kayle",
+        "name": "Kayle"
+      },
+      "role": "TOP",
+      "classification": "estratégia real — runa essencial diferente",
+      "exact_page_source": "https://op.gg/lol/champions/kayle/build/top",
+      "exact_page_patch": "16.21",
+      "current_comparator": "https://www.metasrc.com/lol/champions/kayle/build",
+      "current_comparator_patch": "26.22",
+      "current_comparator_scope": "campeão/função e patch; não confirma isoladamente a associação completa",
+      "rune_names_from_exact_source": [
+        "Lethal Tempo",
+        "Absorb Life",
+        "Legend: Alacrity",
+        "Last Stand",
+        "Celerity",
+        "Gathering Storm",
+        "Attack Speed",
+        "Adaptive Force",
+        "Health Scaling"
+      ],
+      "official_delta": "https://www.leagueoflegends.com/en-us/news/game-updates/league-of-legends-patch-26-22-notes/",
+      "editorial_association": true,
+      "statistical_claim": false
+    },
+    {
+      "build_id": "kayle_top_v06_3",
+      "champion": {
+        "id": 10,
+        "key": "Kayle",
+        "name": "Kayle"
+      },
+      "role": "TOP",
+      "classification": "estratégia real — runa essencial diferente",
+      "exact_page_source": "https://op.gg/lol/champions/kayle/build/top",
+      "exact_page_patch": "16.21",
+      "current_comparator": "https://www.metasrc.com/lol/champions/kayle/build",
+      "current_comparator_patch": "26.22",
+      "current_comparator_scope": "campeão/função e patch; não confirma isoladamente a associação completa",
+      "rune_names_from_exact_source": [
+        "Fleet Footwork",
+        "Absorb Life",
+        "Legend: Alacrity",
+        "Last Stand",
+        "Celerity",
+        "Gathering Storm",
+        "Attack Speed",
+        "Adaptive Force",
+        "Health Scaling"
+      ],
+      "official_delta": "https://www.leagueoflegends.com/en-us/news/game-updates/league-of-legends-patch-26-22-notes/",
+      "editorial_association": true,
+      "statistical_claim": false
+    },
+    {
+      "build_id": "jayce_top_v06_1",
+      "champion": {
+        "id": 126,
+        "key": "Jayce",
+        "name": "Jayce"
+      },
+      "role": "TOP",
+      "classification": "estratégia principal",
+      "exact_page_source": "https://op.gg/lol/champions/jayce/build/top",
+      "exact_page_patch": "16.21",
+      "current_comparator": "https://www.metasrc.com/lol/champions/jayce/build",
+      "current_comparator_patch": "26.22",
+      "current_comparator_scope": "campeão/função e patch; não confirma isoladamente a associação completa",
+      "rune_names_from_exact_source": [
+        "Stormraider's Surge",
+        "Manaflow Band",
+        "Absolute Focus",
+        "Gathering Storm",
+        "Magical Footwear",
+        "Biscuit Delivery",
+        "Adaptive Force",
+        "Adaptive Force",
+        "Health Scaling"
+      ],
+      "official_delta": "https://www.leagueoflegends.com/en-us/news/game-updates/league-of-legends-patch-26-22-notes/",
+      "editorial_association": true,
+      "statistical_claim": false
+    },
+    {
+      "build_id": "jayce_top_v06_2",
+      "champion": {
+        "id": 126,
+        "key": "Jayce",
+        "name": "Jayce"
+      },
+      "role": "TOP",
+      "classification": "estratégia real — runa essencial diferente",
+      "exact_page_source": "https://op.gg/lol/champions/jayce/build/top",
+      "exact_page_patch": "16.21",
+      "current_comparator": "https://www.metasrc.com/lol/champions/jayce/build",
+      "current_comparator_patch": "26.22",
+      "current_comparator_scope": "campeão/função e patch; não confirma isoladamente a associação completa",
+      "rune_names_from_exact_source": [
+        "Conqueror",
+        "Presence of Mind",
+        "Legend: Alacrity",
+        "Last Stand",
+        "Magical Footwear",
+        "Biscuit Delivery",
+        "Adaptive Force",
+        "Adaptive Force",
+        "Health Scaling"
+      ],
+      "official_delta": "https://www.leagueoflegends.com/en-us/news/game-updates/league-of-legends-patch-26-22-notes/",
+      "editorial_association": true,
+      "statistical_claim": false
+    },
+    {
+      "build_id": "jayce_top_v06_3",
+      "champion": {
+        "id": 126,
+        "key": "Jayce",
+        "name": "Jayce"
+      },
+      "role": "TOP",
+      "classification": "estratégia real — runa essencial diferente",
+      "exact_page_source": "https://op.gg/lol/champions/jayce/build/top",
+      "exact_page_patch": "16.21",
+      "current_comparator": "https://www.metasrc.com/lol/champions/jayce/build",
+      "current_comparator_patch": "26.22",
+      "current_comparator_scope": "campeão/função e patch; não confirma isoladamente a associação completa",
+      "rune_names_from_exact_source": [
+        "Grasp of the Undying",
+        "Demolish",
+        "Second Wind",
+        "Overgrowth",
+        "Magical Footwear",
+        "Biscuit Delivery",
+        "Adaptive Force",
+        "Adaptive Force",
+        "Health Scaling"
+      ],
+      "official_delta": "https://www.leagueoflegends.com/en-us/news/game-updates/league-of-legends-patch-26-22-notes/",
+      "editorial_association": true,
+      "statistical_claim": false
+    },
+    {
+      "build_id": "sion_top_v06_1",
+      "champion": {
+        "id": 14,
+        "key": "Sion",
+        "name": "Sion"
+      },
+      "role": "TOP",
+      "classification": "estratégia principal",
+      "exact_page_source": "https://op.gg/lol/champions/sion/build/top",
+      "exact_page_patch": "16.21",
+      "current_comparator": "https://www.metasrc.com/lol/champions/sion/build",
+      "current_comparator_patch": "26.22",
+      "current_comparator_scope": "campeão/função e patch; não confirma isoladamente a associação completa",
+      "rune_names_from_exact_source": [
+        "Grasp of the Undying",
+        "Demolish",
+        "Conditioning",
+        "Overgrowth",
+        "Cash Back",
+        "Approach Velocity",
+        "Attack Speed",
+        "Adaptive Force",
+        "Health Scaling"
+      ],
+      "official_delta": "https://www.leagueoflegends.com/en-us/news/game-updates/league-of-legends-patch-26-22-notes/",
+      "editorial_association": true,
+      "statistical_claim": false
+    },
+    {
+      "build_id": "sion_top_v06_2",
+      "champion": {
+        "id": 14,
+        "key": "Sion",
+        "name": "Sion"
+      },
+      "role": "TOP",
+      "classification": "estratégia real — runa essencial diferente",
+      "exact_page_source": "https://op.gg/lol/champions/sion/build/top",
+      "exact_page_patch": "16.21",
+      "current_comparator": "https://www.metasrc.com/lol/champions/sion/build",
+      "current_comparator_patch": "26.22",
+      "current_comparator_scope": "campeão/função e patch; não confirma isoladamente a associação completa",
+      "rune_names_from_exact_source": [
+        "Stormraider's Surge",
+        "Manaflow Band",
+        "Absolute Focus",
+        "Gathering Storm",
+        "Conditioning",
+        "Demolish",
+        "Attack Speed",
+        "Adaptive Force",
+        "Health Scaling"
+      ],
+      "official_delta": "https://www.leagueoflegends.com/en-us/news/game-updates/league-of-legends-patch-26-22-notes/",
+      "editorial_association": true,
+      "statistical_claim": false
+    },
+    {
+      "build_id": "sion_top_v06_3",
+      "champion": {
+        "id": 14,
+        "key": "Sion",
+        "name": "Sion"
+      },
+      "role": "TOP",
+      "classification": "variação contextual fundamentada",
+      "exact_page_source": "https://op.gg/lol/champions/sion/build/top",
+      "exact_page_patch": "16.21",
+      "current_comparator": "https://www.metasrc.com/lol/champions/sion/build",
+      "current_comparator_patch": "26.22",
+      "current_comparator_scope": "campeão/função e patch; não confirma isoladamente a associação completa",
+      "rune_names_from_exact_source": [
+        "Grasp of the Undying",
+        "Demolish",
+        "Conditioning",
+        "Overgrowth",
+        "Legend: Haste",
+        "Triumph",
+        "Attack Speed",
+        "Adaptive Force",
+        "Health Scaling"
+      ],
+      "official_delta": "https://www.leagueoflegends.com/en-us/news/game-updates/league-of-legends-patch-26-22-notes/",
+      "editorial_association": true,
+      "statistical_claim": false
+    },
+    {
+      "build_id": "gnar_top_v06_1",
+      "champion": {
+        "id": 150,
+        "key": "Gnar",
+        "name": "Gnar"
+      },
+      "role": "TOP",
+      "classification": "estratégia principal",
+      "exact_page_source": "https://op.gg/lol/champions/gnar/build/top",
+      "exact_page_patch": "16.21",
+      "current_comparator": "https://www.metasrc.com/lol/champions/gnar/build",
+      "current_comparator_patch": "26.22",
+      "current_comparator_scope": "campeão/função e patch; não confirma isoladamente a associação completa",
+      "rune_names_from_exact_source": [
+        "Fleet Footwork",
+        "Triumph",
+        "Legend: Alacrity",
+        "Last Stand",
+        "Overgrowth",
+        "Bone Plating",
+        "Attack Speed",
+        "Adaptive Force",
+        "Health Scaling"
+      ],
+      "official_delta": "https://www.leagueoflegends.com/en-us/news/game-updates/league-of-legends-patch-26-22-notes/",
+      "editorial_association": true,
+      "statistical_claim": false
+    },
+    {
+      "build_id": "gnar_top_v06_2",
+      "champion": {
+        "id": 150,
+        "key": "Gnar",
+        "name": "Gnar"
+      },
+      "role": "TOP",
+      "classification": "estratégia real — runa essencial diferente",
+      "exact_page_source": "https://op.gg/lol/champions/gnar/build/top",
+      "exact_page_patch": "16.21",
+      "current_comparator": "https://www.metasrc.com/lol/champions/gnar/build",
+      "current_comparator_patch": "26.22",
+      "current_comparator_scope": "campeão/função e patch; não confirma isoladamente a associação completa",
+      "rune_names_from_exact_source": [
+        "Grasp of the Undying",
+        "Demolish",
+        "Bone Plating",
+        "Overgrowth",
+        "Legend: Alacrity",
+        "Triumph",
+        "Attack Speed",
+        "Adaptive Force",
+        "Health Scaling"
+      ],
+      "official_delta": "https://www.leagueoflegends.com/en-us/news/game-updates/league-of-legends-patch-26-22-notes/",
+      "editorial_association": true,
+      "statistical_claim": false
+    },
+    {
+      "build_id": "gnar_top_v06_3",
+      "champion": {
+        "id": 150,
+        "key": "Gnar",
+        "name": "Gnar"
+      },
+      "role": "TOP",
+      "classification": "estratégia real — runa essencial diferente",
+      "exact_page_source": "https://op.gg/lol/champions/gnar/build/top",
+      "exact_page_patch": "16.21",
+      "current_comparator": "https://www.metasrc.com/lol/champions/gnar/build",
+      "current_comparator_patch": "26.22",
+      "current_comparator_scope": "campeão/função e patch; não confirma isoladamente a associação completa",
+      "rune_names_from_exact_source": [
+        "Lethal Tempo",
+        "Triumph",
+        "Legend: Alacrity",
+        "Last Stand",
+        "Overgrowth",
+        "Bone Plating",
+        "Attack Speed",
+        "Adaptive Force",
+        "Health Scaling"
+      ],
+      "official_delta": "https://www.leagueoflegends.com/en-us/news/game-updates/league-of-legends-patch-26-22-notes/",
+      "editorial_association": true,
+      "statistical_claim": false
+    },
+    {
+      "build_id": "teemo_top_v06_1",
+      "champion": {
+        "id": 17,
+        "key": "Teemo",
+        "name": "Teemo"
+      },
+      "role": "TOP",
+      "classification": "estratégia principal",
+      "exact_page_source": "https://op.gg/lol/champions/teemo/build/top",
+      "exact_page_patch": "16.21",
+      "current_comparator": "https://www.metasrc.com/lol/champions/teemo/build",
+      "current_comparator_patch": "26.22",
+      "current_comparator_scope": "campeão/função e patch; não confirma isoladamente a associação completa",
+      "rune_names_from_exact_source": [
+        "Press the Attack",
+        "Triumph",
+        "Legend: Alacrity",
+        "Last Stand",
+        "Overgrowth",
+        "Bone Plating",
+        "Attack Speed",
+        "Adaptive Force",
+        "Health Scaling"
+      ],
+      "official_delta": "https://www.leagueoflegends.com/en-us/news/game-updates/league-of-legends-patch-26-22-notes/",
+      "editorial_association": true,
+      "statistical_claim": false
+    },
+    {
+      "build_id": "teemo_top_v06_2",
+      "champion": {
+        "id": 17,
+        "key": "Teemo",
+        "name": "Teemo"
+      },
+      "role": "TOP",
+      "classification": "estratégia real — runa essencial diferente",
+      "exact_page_source": "https://op.gg/lol/champions/teemo/build/top",
+      "exact_page_patch": "16.21",
+      "current_comparator": "https://www.metasrc.com/lol/champions/teemo/build",
+      "current_comparator_patch": "26.22",
+      "current_comparator_scope": "campeão/função e patch; não confirma isoladamente a associação completa",
+      "rune_names_from_exact_source": [
+        "Grasp of the Undying",
+        "Demolish",
+        "Bone Plating",
+        "Overgrowth",
+        "Ultimate Hunter",
+        "Cheap Shot",
+        "Attack Speed",
+        "Adaptive Force",
+        "Health Scaling"
+      ],
+      "official_delta": "https://www.leagueoflegends.com/en-us/news/game-updates/league-of-legends-patch-26-22-notes/",
+      "editorial_association": true,
+      "statistical_claim": false
+    },
+    {
+      "build_id": "teemo_top_v06_3",
+      "champion": {
+        "id": 17,
+        "key": "Teemo",
+        "name": "Teemo"
+      },
+      "role": "TOP",
+      "classification": "variação contextual fundamentada",
+      "exact_page_source": "https://op.gg/lol/champions/teemo/build/top",
+      "exact_page_patch": "16.21",
+      "current_comparator": "https://www.metasrc.com/lol/champions/teemo/build",
+      "current_comparator_patch": "26.22",
+      "current_comparator_scope": "campeão/função e patch; não confirma isoladamente a associação completa",
+      "rune_names_from_exact_source": [
+        "Press the Attack",
+        "Triumph",
+        "Legend: Alacrity",
+        "Coup de Grace",
+        "Manaflow Band",
+        "Gathering Storm",
+        "Attack Speed",
+        "Adaptive Force",
+        "Health Scaling"
+      ],
+      "official_delta": "https://www.leagueoflegends.com/en-us/news/game-updates/league-of-legends-patch-26-22-notes/",
+      "editorial_association": true,
+      "statistical_claim": false
+    },
+    {
+      "build_id": "tryndamere_top_v06_1",
+      "champion": {
+        "id": 23,
+        "key": "Tryndamere",
+        "name": "Tryndamere"
+      },
+      "role": "TOP",
+      "classification": "estratégia principal",
+      "exact_page_source": "https://op.gg/lol/champions/tryndamere/build/top",
+      "exact_page_patch": "16.21",
+      "current_comparator": "https://www.metasrc.com/lol/champions/tryndamere/build",
+      "current_comparator_patch": "26.22",
+      "current_comparator_scope": "campeão/função e patch; não confirma isoladamente a associação completa",
+      "rune_names_from_exact_source": [
+        "Hail of Blades",
+        "Sudden Impact",
+        "Grisly Mementos",
+        "Treasure Hunter",
+        "Last Stand",
+        "Legend: Alacrity",
+        "Adaptive Force",
+        "Adaptive Force",
+        "Health"
+      ],
+      "official_delta": "https://www.leagueoflegends.com/en-us/news/game-updates/league-of-legends-patch-26-22-notes/",
+      "editorial_association": true,
+      "statistical_claim": false
+    },
+    {
+      "build_id": "tryndamere_top_v06_2",
+      "champion": {
+        "id": 23,
+        "key": "Tryndamere",
+        "name": "Tryndamere"
+      },
+      "role": "TOP",
+      "classification": "estratégia real — runa essencial diferente",
+      "exact_page_source": "https://op.gg/lol/champions/tryndamere/build/top",
+      "exact_page_patch": "16.21",
+      "current_comparator": "https://www.metasrc.com/lol/champions/tryndamere/build",
+      "current_comparator_patch": "26.22",
+      "current_comparator_scope": "campeão/função e patch; não confirma isoladamente a associação completa",
+      "rune_names_from_exact_source": [
+        "Lethal Tempo",
+        "Triumph",
+        "Legend: Alacrity",
+        "Last Stand",
+        "Second Wind",
+        "Demolish",
+        "Attack Speed",
+        "Adaptive Force",
+        "Health"
+      ],
+      "official_delta": "https://www.leagueoflegends.com/en-us/news/game-updates/league-of-legends-patch-26-22-notes/",
+      "editorial_association": true,
+      "statistical_claim": false
+    },
+    {
+      "build_id": "tryndamere_top_v06_3",
+      "champion": {
+        "id": 23,
+        "key": "Tryndamere",
+        "name": "Tryndamere"
+      },
+      "role": "TOP",
+      "classification": "estratégia real — runa essencial diferente",
+      "exact_page_source": "https://op.gg/lol/champions/tryndamere/build/top",
+      "exact_page_patch": "16.21",
+      "current_comparator": "https://www.metasrc.com/lol/champions/tryndamere/build",
+      "current_comparator_patch": "26.22",
+      "current_comparator_scope": "campeão/função e patch; não confirma isoladamente a associação completa",
+      "rune_names_from_exact_source": [
+        "Grasp of the Undying",
+        "Demolish",
+        "Second Wind",
+        "Revitalize",
+        "Last Stand",
+        "Legend: Alacrity",
+        "Attack Speed",
+        "Adaptive Force",
+        "Health"
+      ],
+      "official_delta": "https://www.leagueoflegends.com/en-us/news/game-updates/league-of-legends-patch-26-22-notes/",
+      "editorial_association": true,
+      "statistical_claim": false
+    },
+    {
+      "build_id": "irelia_top_v06_1",
+      "champion": {
+        "id": 39,
+        "key": "Irelia",
+        "name": "Irelia"
+      },
+      "role": "TOP",
+      "classification": "estratégia principal",
+      "exact_page_source": "https://op.gg/lol/champions/irelia/build/top",
+      "exact_page_patch": "16.21",
+      "current_comparator": "https://www.metasrc.com/lol/champions/irelia/build",
+      "current_comparator_patch": "26.22",
+      "current_comparator_scope": "campeão/função e patch; não confirma isoladamente a associação completa",
+      "rune_names_from_exact_source": [
+        "Conqueror",
+        "Triumph",
+        "Legend: Alacrity",
+        "Last Stand",
+        "Triple Tonic",
+        "Jack Of All Trades",
+        "Attack Speed",
+        "Adaptive Force",
+        "Health"
+      ],
+      "official_delta": "https://www.leagueoflegends.com/en-us/news/game-updates/league-of-legends-patch-26-22-notes/",
+      "editorial_association": true,
+      "statistical_claim": false
+    },
+    {
+      "build_id": "irelia_top_v06_2",
+      "champion": {
+        "id": 39,
+        "key": "Irelia",
+        "name": "Irelia"
+      },
+      "role": "TOP",
+      "classification": "variação contextual fundamentada",
+      "exact_page_source": "https://op.gg/lol/champions/irelia/build/top",
+      "exact_page_patch": "16.21",
+      "current_comparator": "https://www.metasrc.com/lol/champions/irelia/build",
+      "current_comparator_patch": "26.22",
+      "current_comparator_scope": "campeão/função e patch; não confirma isoladamente a associação completa",
+      "rune_names_from_exact_source": [
+        "Conqueror",
+        "Triumph",
+        "Legend: Alacrity",
+        "Last Stand",
+        "Unflinching",
+        "Bone Plating",
+        "Attack Speed",
+        "Adaptive Force",
+        "Health Scaling"
+      ],
+      "official_delta": "https://www.leagueoflegends.com/en-us/news/game-updates/league-of-legends-patch-26-22-notes/",
+      "editorial_association": true,
+      "statistical_claim": false
+    },
+    {
+      "build_id": "irelia_top_v06_3",
+      "champion": {
+        "id": 39,
+        "key": "Irelia",
+        "name": "Irelia"
+      },
+      "role": "TOP",
+      "classification": "variação contextual fundamentada",
+      "exact_page_source": "https://op.gg/lol/champions/irelia/build/top",
+      "exact_page_patch": "16.21",
+      "current_comparator": "https://www.metasrc.com/lol/champions/irelia/build",
+      "current_comparator_patch": "26.22",
+      "current_comparator_scope": "campeão/função e patch; não confirma isoladamente a associação completa",
+      "rune_names_from_exact_source": [
+        "Conqueror",
+        "Triumph",
+        "Legend: Alacrity",
+        "Last Stand",
+        "Triple Tonic",
+        "Cosmic Insight",
+        "Attack Speed",
+        "Adaptive Force",
+        "Health"
+      ],
+      "official_delta": "https://www.leagueoflegends.com/en-us/news/game-updates/league-of-legends-patch-26-22-notes/",
+      "editorial_association": true,
+      "statistical_claim": false
+    },
+    {
+      "build_id": "gangplank_top_v06_1",
+      "champion": {
+        "id": 41,
+        "key": "Gangplank",
+        "name": "Gangplank"
+      },
+      "role": "TOP",
+      "classification": "estratégia principal",
+      "exact_page_source": "https://op.gg/lol/champions/gangplank/build/top",
+      "exact_page_patch": "16.21",
+      "current_comparator": "https://www.metasrc.com/lol/champions/gangplank/build",
+      "current_comparator_patch": "26.22",
+      "current_comparator_scope": "campeão/função e patch; não confirma isoladamente a associação completa",
+      "rune_names_from_exact_source": [
+        "Deathfire Touch",
+        "Nimbus Cloak",
+        "Transcendence",
+        "Scorch",
+        "Cut Down",
+        "Legend: Haste",
+        "Adaptive Force",
+        "Adaptive Force",
+        "Health"
+      ],
+      "official_delta": "https://www.leagueoflegends.com/en-us/news/game-updates/league-of-legends-patch-26-22-notes/",
+      "editorial_association": true,
+      "statistical_claim": false
+    },
+    {
+      "build_id": "gangplank_top_v06_2",
+      "champion": {
+        "id": 41,
+        "key": "Gangplank",
+        "name": "Gangplank"
+      },
+      "role": "TOP",
+      "classification": "estratégia real — runa essencial diferente",
+      "exact_page_source": "https://op.gg/lol/champions/gangplank/build/top",
+      "exact_page_patch": "16.21",
+      "current_comparator": "https://www.metasrc.com/lol/champions/gangplank/build",
+      "current_comparator_patch": "26.22",
+      "current_comparator_scope": "campeão/função e patch; não confirma isoladamente a associação completa",
+      "rune_names_from_exact_source": [
+        "First Strike",
+        "Cash Back",
+        "Triple Tonic",
+        "Cosmic Insight",
+        "Cut Down",
+        "Legend: Haste",
+        "Adaptive Force",
+        "Adaptive Force",
+        "Health"
+      ],
+      "official_delta": "https://www.leagueoflegends.com/en-us/news/game-updates/league-of-legends-patch-26-22-notes/",
+      "editorial_association": true,
+      "statistical_claim": false
+    },
+    {
+      "build_id": "gangplank_top_v06_3",
+      "champion": {
+        "id": 41,
+        "key": "Gangplank",
+        "name": "Gangplank"
+      },
+      "role": "TOP",
+      "classification": "estratégia real — runa essencial diferente",
+      "exact_page_source": "https://op.gg/lol/champions/gangplank/build/top",
+      "exact_page_patch": "16.21",
+      "current_comparator": "https://www.metasrc.com/lol/champions/gangplank/build",
+      "current_comparator_patch": "26.22",
+      "current_comparator_scope": "campeão/função e patch; não confirma isoladamente a associação completa",
+      "rune_names_from_exact_source": [
+        "Stormraider's Surge",
+        "Nimbus Cloak",
+        "Transcendence",
+        "Scorch",
+        "Cut Down",
+        "Legend: Alacrity",
+        "Adaptive Force",
+        "Adaptive Force",
+        "Health"
+      ],
+      "official_delta": "https://www.leagueoflegends.com/en-us/news/game-updates/league-of-legends-patch-26-22-notes/",
+      "editorial_association": true,
+      "statistical_claim": false
+    },
+    {
+      "build_id": "malphite_top_v06_1",
+      "champion": {
+        "id": 54,
+        "key": "Malphite",
+        "name": "Malphite"
+      },
+      "role": "TOP",
+      "classification": "estratégia principal",
+      "exact_page_source": "https://op.gg/lol/champions/malphite/build/top",
+      "exact_page_patch": "16.21",
+      "current_comparator": "https://www.metasrc.com/lol/champions/malphite/build",
+      "current_comparator_patch": "26.22",
+      "current_comparator_scope": "campeão/função e patch; não confirma isoladamente a associação completa",
+      "rune_names_from_exact_source": [
+        "Arcane Comet",
+        "Manaflow Band",
+        "Transcendence",
+        "Scorch",
+        "Second Wind",
+        "Overgrowth",
+        "Attack Speed",
+        "Health Scaling",
+        "Health Scaling"
+      ],
+      "official_delta": "https://www.leagueoflegends.com/en-us/news/game-updates/league-of-legends-patch-26-22-notes/",
+      "editorial_association": true,
+      "statistical_claim": false
+    },
+    {
+      "build_id": "malphite_top_v06_2",
+      "champion": {
+        "id": 54,
+        "key": "Malphite",
+        "name": "Malphite"
+      },
+      "role": "TOP",
+      "classification": "estratégia real — runa essencial diferente",
+      "exact_page_source": "https://op.gg/lol/champions/malphite/build/top",
+      "exact_page_patch": "16.21",
+      "current_comparator": "https://www.metasrc.com/lol/champions/malphite/build",
+      "current_comparator_patch": "26.22",
+      "current_comparator_scope": "campeão/função e patch; não confirma isoladamente a associação completa",
+      "rune_names_from_exact_source": [
+        "Grasp of the Undying",
+        "Shield Bash",
+        "Conditioning",
+        "Overgrowth",
+        "Transcendence",
+        "Manaflow Band",
+        "Attack Speed",
+        "Health Scaling",
+        "Health Scaling"
+      ],
+      "official_delta": "https://www.leagueoflegends.com/en-us/news/game-updates/league-of-legends-patch-26-22-notes/",
+      "editorial_association": true,
+      "statistical_claim": false
+    },
+    {
+      "build_id": "malphite_top_v06_3",
+      "champion": {
+        "id": 54,
+        "key": "Malphite",
+        "name": "Malphite"
+      },
+      "role": "TOP",
+      "classification": "variação contextual fundamentada",
+      "exact_page_source": "https://op.gg/lol/champions/malphite/build/top",
+      "exact_page_patch": "16.21",
+      "current_comparator": "https://www.metasrc.com/lol/champions/malphite/build",
+      "current_comparator_patch": "26.22",
+      "current_comparator_scope": "campeão/função e patch; não confirma isoladamente a associação completa",
+      "rune_names_from_exact_source": [
+        "Arcane Comet",
+        "Manaflow Band",
+        "Transcendence",
+        "Scorch",
+        "Biscuit Delivery",
+        "Cosmic Insight",
+        "Adaptive Force",
+        "Adaptive Force",
+        "Health Scaling"
+      ],
+      "official_delta": "https://www.leagueoflegends.com/en-us/news/game-updates/league-of-legends-patch-26-22-notes/",
+      "editorial_association": true,
+      "statistical_claim": false
+    },
+    {
+      "build_id": "shen_top_v06_1",
+      "champion": {
+        "id": 98,
+        "key": "Shen",
+        "name": "Shen"
+      },
+      "role": "TOP",
+      "classification": "estratégia principal",
+      "exact_page_source": "https://op.gg/lol/champions/shen/build/top",
+      "exact_page_patch": "16.21",
+      "current_comparator": "https://www.metasrc.com/lol/champions/shen/build",
+      "current_comparator_patch": "26.22",
+      "current_comparator_scope": "campeão/função e patch; não confirma isoladamente a associação completa",
+      "rune_names_from_exact_source": [
+        "Grasp of the Undying",
+        "Shield Bash",
+        "Second Wind",
+        "Overgrowth",
+        "Biscuit Delivery",
+        "Approach Velocity",
+        "Attack Speed",
+        "Health Scaling",
+        "Health Scaling"
+      ],
+      "official_delta": "https://www.leagueoflegends.com/en-us/news/game-updates/league-of-legends-patch-26-22-notes/",
+      "editorial_association": true,
+      "statistical_claim": false
+    },
+    {
+      "build_id": "shen_top_v06_2",
+      "champion": {
+        "id": 98,
+        "key": "Shen",
+        "name": "Shen"
+      },
+      "role": "TOP",
+      "classification": "variação contextual fundamentada",
+      "exact_page_source": "https://op.gg/lol/champions/shen/build/top",
+      "exact_page_patch": "16.21",
+      "current_comparator": "https://www.metasrc.com/lol/champions/shen/build",
+      "current_comparator_patch": "26.22",
+      "current_comparator_scope": "campeão/função e patch; não confirma isoladamente a associação completa",
+      "rune_names_from_exact_source": [
+        "Grasp of the Undying",
+        "Shield Bash",
+        "Second Wind",
+        "Revitalize",
+        "Ultimate Hunter",
+        "Cheap Shot",
+        "Attack Speed",
+        "Adaptive Force",
+        "Health Scaling"
+      ],
+      "official_delta": "https://www.leagueoflegends.com/en-us/news/game-updates/league-of-legends-patch-26-22-notes/",
+      "editorial_association": true,
+      "statistical_claim": false
+    },
+    {
+      "build_id": "shen_top_v06_3",
+      "champion": {
+        "id": 98,
+        "key": "Shen",
+        "name": "Shen"
+      },
+      "role": "TOP",
+      "classification": "variação contextual fundamentada",
+      "exact_page_source": "https://op.gg/lol/champions/shen/build/top",
+      "exact_page_patch": "16.21",
+      "current_comparator": "https://www.metasrc.com/lol/champions/shen/build",
+      "current_comparator_patch": "26.22",
+      "current_comparator_scope": "campeão/função e patch; não confirma isoladamente a associação completa",
+      "rune_names_from_exact_source": [
+        "Grasp of the Undying",
+        "Shield Bash",
+        "Second Wind",
+        "Overgrowth",
+        "Biscuit Delivery",
+        "Approach Velocity",
+        "Attack Speed",
+        "Health Scaling",
+        "Health"
+      ],
+      "official_delta": "https://www.leagueoflegends.com/en-us/news/game-updates/league-of-legends-patch-26-22-notes/",
+      "editorial_association": true,
+      "statistical_claim": false
+    },
+    {
+      "build_id": "graves_jungle_v06_1",
+      "champion": {
+        "id": 104,
+        "key": "Graves",
+        "name": "Graves"
+      },
+      "role": "JUNGLE",
+      "classification": "estratégia principal",
+      "exact_page_source": "https://op.gg/lol/champions/graves/build/jungle",
+      "exact_page_patch": "16.21",
+      "current_comparator": "https://www.metasrc.com/lol/champions/graves/build",
+      "current_comparator_patch": "26.22",
+      "current_comparator_scope": "campeão/função e patch; não confirma isoladamente a associação completa",
+      "rune_names_from_exact_source": [
+        "Dark Harvest",
+        "Sudden Impact",
+        "Grisly Mementos",
+        "Treasure Hunter",
+        "Legend: Alacrity",
+        "Triumph",
+        "Attack Speed",
+        "Adaptive Force",
+        "Health Scaling"
+      ],
+      "official_delta": "https://www.leagueoflegends.com/en-us/news/game-updates/league-of-legends-patch-26-22-notes/",
+      "editorial_association": true,
+      "statistical_claim": false
+    },
+    {
+      "build_id": "graves_jungle_v06_2",
+      "champion": {
+        "id": 104,
+        "key": "Graves",
+        "name": "Graves"
+      },
+      "role": "JUNGLE",
+      "classification": "estratégia real — runa essencial diferente",
+      "exact_page_source": "https://op.gg/lol/champions/graves/build/jungle",
+      "exact_page_patch": "16.21",
+      "current_comparator": "https://www.metasrc.com/lol/champions/graves/build",
+      "current_comparator_patch": "26.22",
+      "current_comparator_scope": "campeão/função e patch; não confirma isoladamente a associação completa",
+      "rune_names_from_exact_source": [
+        "Fleet Footwork",
+        "Triumph",
+        "Legend: Alacrity",
+        "Coup de Grace",
+        "Magical Footwear",
+        "Cosmic Insight",
+        "Attack Speed",
+        "Adaptive Force",
+        "Health Scaling"
+      ],
+      "official_delta": "https://www.leagueoflegends.com/en-us/news/game-updates/league-of-legends-patch-26-22-notes/",
+      "editorial_association": true,
+      "statistical_claim": false
+    },
+    {
+      "build_id": "graves_jungle_v06_3",
+      "champion": {
+        "id": 104,
+        "key": "Graves",
+        "name": "Graves"
+      },
+      "role": "JUNGLE",
+      "classification": "variação contextual fundamentada",
+      "exact_page_source": "https://op.gg/lol/champions/graves/build/jungle",
+      "exact_page_patch": "16.21",
+      "current_comparator": "https://www.metasrc.com/lol/champions/graves/build",
+      "current_comparator_patch": "26.22",
+      "current_comparator_scope": "campeão/função e patch; não confirma isoladamente a associação completa",
+      "rune_names_from_exact_source": [
+        "Fleet Footwork",
+        "Triumph",
+        "Legend: Alacrity",
+        "Coup de Grace",
+        "Treasure Hunter",
+        "Sixth Sense",
+        "Attack Speed",
+        "Adaptive Force",
+        "Health Scaling"
+      ],
+      "official_delta": "https://www.leagueoflegends.com/en-us/news/game-updates/league-of-legends-patch-26-22-notes/",
+      "editorial_association": true,
+      "statistical_claim": false
+    },
+    {
+      "build_id": "rengar_jungle_v06_1",
+      "champion": {
+        "id": 107,
+        "key": "Rengar",
+        "name": "Rengar"
+      },
+      "role": "JUNGLE",
+      "classification": "estratégia principal",
+      "exact_page_source": "https://op.gg/lol/champions/rengar/build/jungle",
+      "exact_page_patch": "16.21",
+      "current_comparator": "https://www.metasrc.com/lol/champions/rengar/build",
+      "current_comparator_patch": "26.22",
+      "current_comparator_scope": "campeão/função e patch; não confirma isoladamente a associação completa",
+      "rune_names_from_exact_source": [
+        "Fleet Footwork",
+        "Triumph",
+        "Legend: Alacrity",
+        "Cut Down",
+        "Ultimate Hunter",
+        "Sudden Impact",
+        "Attack Speed",
+        "Adaptive Force",
+        "Health Scaling"
+      ],
+      "official_delta": "https://www.leagueoflegends.com/en-us/news/game-updates/league-of-legends-patch-26-22-notes/",
+      "editorial_association": true,
+      "statistical_claim": false
+    },
+    {
+      "build_id": "rengar_jungle_v06_2",
+      "champion": {
+        "id": 107,
+        "key": "Rengar",
+        "name": "Rengar"
+      },
+      "role": "JUNGLE",
+      "classification": "estratégia real — runa essencial diferente",
+      "exact_page_source": "https://op.gg/lol/champions/rengar/build/jungle",
+      "exact_page_patch": "16.21",
+      "current_comparator": "https://www.metasrc.com/lol/champions/rengar/build",
+      "current_comparator_patch": "26.22",
+      "current_comparator_scope": "campeão/função e patch; não confirma isoladamente a associação completa",
+      "rune_names_from_exact_source": [
+        "Electrocute",
+        "Sudden Impact",
+        "Grisly Mementos",
+        "Relentless Hunter",
+        "Cut Down",
+        "Legend: Alacrity",
+        "Attack Speed",
+        "Adaptive Force",
+        "Health Scaling"
+      ],
+      "official_delta": "https://www.leagueoflegends.com/en-us/news/game-updates/league-of-legends-patch-26-22-notes/",
+      "editorial_association": true,
+      "statistical_claim": false
+    },
+    {
+      "build_id": "rengar_jungle_v06_3",
+      "champion": {
+        "id": 107,
+        "key": "Rengar",
+        "name": "Rengar"
+      },
+      "role": "JUNGLE",
+      "classification": "estratégia real — runa essencial diferente",
+      "exact_page_source": "https://op.gg/lol/champions/rengar/build/jungle",
+      "exact_page_patch": "16.21",
+      "current_comparator": "https://www.metasrc.com/lol/champions/rengar/build",
+      "current_comparator_patch": "26.22",
+      "current_comparator_scope": "campeão/função e patch; não confirma isoladamente a associação completa",
+      "rune_names_from_exact_source": [
+        "Conqueror",
+        "Triumph",
+        "Legend: Alacrity",
+        "Coup de Grace",
+        "Ultimate Hunter",
+        "Sudden Impact",
+        "Attack Speed",
+        "Adaptive Force",
+        "Health Scaling"
+      ],
+      "official_delta": "https://www.leagueoflegends.com/en-us/news/game-updates/league-of-legends-patch-26-22-notes/",
+      "editorial_association": true,
+      "statistical_claim": false
+    },
+    {
+      "build_id": "rengar_jungle_v06_4",
+      "champion": {
+        "id": 107,
+        "key": "Rengar",
+        "name": "Rengar"
+      },
+      "role": "JUNGLE",
+      "classification": "estratégia real — runa essencial diferente",
+      "exact_page_source": "https://op.gg/lol/champions/rengar/build/jungle",
+      "exact_page_patch": "16.21",
+      "current_comparator": "https://www.metasrc.com/lol/champions/rengar/build",
+      "current_comparator_patch": "26.22",
+      "current_comparator_scope": "campeão/função e patch; não confirma isoladamente a associação completa",
+      "rune_names_from_exact_source": [
+        "First Strike",
+        "Cash Back",
+        "Triple Tonic",
+        "Cosmic Insight",
+        "Ultimate Hunter",
+        "Sudden Impact",
+        "Attack Speed",
+        "Adaptive Force",
+        "Health Scaling"
+      ],
+      "official_delta": "https://www.leagueoflegends.com/en-us/news/game-updates/league-of-legends-patch-26-22-notes/",
+      "editorial_association": true,
+      "statistical_claim": false
+    },
+    {
+      "build_id": "sejuani_jungle_v06_1",
+      "champion": {
+        "id": 113,
+        "key": "Sejuani",
+        "name": "Sejuani"
+      },
+      "role": "JUNGLE",
+      "classification": "estratégia principal",
+      "exact_page_source": "https://op.gg/lol/champions/sejuani/build/jungle",
+      "exact_page_patch": "16.21",
+      "current_comparator": "https://www.metasrc.com/lol/champions/sejuani/build",
+      "current_comparator_patch": "26.22",
+      "current_comparator_scope": "campeão/função e patch; não confirma isoladamente a associação completa",
+      "rune_names_from_exact_source": [
+        "Aftershock",
+        "Font of Life",
+        "Conditioning",
+        "Overgrowth",
+        "Legend: Alacrity",
+        "Triumph",
+        "Attack Speed",
+        "Health Scaling",
+        "Health Scaling"
+      ],
+      "official_delta": "https://www.leagueoflegends.com/en-us/news/game-updates/league-of-legends-patch-26-22-notes/",
+      "editorial_association": true,
+      "statistical_claim": false
+    },
+    {
+      "build_id": "sejuani_jungle_v06_2",
+      "champion": {
+        "id": 113,
+        "key": "Sejuani",
+        "name": "Sejuani"
+      },
+      "role": "JUNGLE",
+      "classification": "estratégia real — runa essencial diferente",
+      "exact_page_source": "https://op.gg/lol/champions/sejuani/build/jungle",
+      "exact_page_patch": "16.21",
+      "current_comparator": "https://www.metasrc.com/lol/champions/sejuani/build",
+      "current_comparator_patch": "26.22",
+      "current_comparator_scope": "campeão/função e patch; não confirma isoladamente a associação completa",
+      "rune_names_from_exact_source": [
+        "Stormraider's Surge",
+        "Nimbus Cloak",
+        "Celerity",
+        "Waterwalking",
+        "Legend: Alacrity",
+        "Triumph",
+        "Attack Speed",
+        "Adaptive Force",
+        "Health Scaling"
+      ],
+      "official_delta": "https://www.leagueoflegends.com/en-us/news/game-updates/league-of-legends-patch-26-22-notes/",
+      "editorial_association": true,
+      "statistical_claim": false
+    },
+    {
+      "build_id": "sejuani_jungle_v06_3",
+      "champion": {
+        "id": 113,
+        "key": "Sejuani",
+        "name": "Sejuani"
+      },
+      "role": "JUNGLE",
+      "classification": "variação contextual fundamentada",
+      "exact_page_source": "https://op.gg/lol/champions/sejuani/build/jungle",
+      "exact_page_patch": "16.21",
+      "current_comparator": "https://www.metasrc.com/lol/champions/sejuani/build",
+      "current_comparator_patch": "26.22",
+      "current_comparator_scope": "campeão/função e patch; não confirma isoladamente a associação completa",
+      "rune_names_from_exact_source": [
+        "Aftershock",
+        "Font of Life",
+        "Conditioning",
+        "Overgrowth",
+        "Ultimate Hunter",
+        "Cheap Shot",
+        "Attack Speed",
+        "Adaptive Force",
+        "Health Scaling"
+      ],
+      "official_delta": "https://www.leagueoflegends.com/en-us/news/game-updates/league-of-legends-patch-26-22-notes/",
+      "editorial_association": true,
+      "statistical_claim": false
+    },
+    {
+      "build_id": "diana_jungle_v06_1",
+      "champion": {
+        "id": 131,
+        "key": "Diana",
+        "name": "Diana"
+      },
+      "role": "JUNGLE",
+      "classification": "estratégia principal",
+      "exact_page_source": "https://op.gg/lol/champions/diana/build/jungle",
+      "exact_page_patch": "16.21",
+      "current_comparator": "https://www.metasrc.com/lol/champions/diana/build",
+      "current_comparator_patch": "26.22",
+      "current_comparator_scope": "campeão/função e patch; não confirma isoladamente a associação completa",
+      "rune_names_from_exact_source": [
+        "Conqueror",
+        "Triumph",
+        "Legend: Alacrity",
+        "Coup de Grace",
+        "Magical Footwear",
+        "Cosmic Insight",
+        "Attack Speed",
+        "Adaptive Force",
+        "Health Scaling"
+      ],
+      "official_delta": "https://www.leagueoflegends.com/en-us/news/game-updates/league-of-legends-patch-26-22-notes/",
+      "editorial_association": true,
+      "statistical_claim": false
+    },
+    {
+      "build_id": "diana_jungle_v06_2",
+      "champion": {
+        "id": 131,
+        "key": "Diana",
+        "name": "Diana"
+      },
+      "role": "JUNGLE",
+      "classification": "estratégia real — runa essencial diferente",
+      "exact_page_source": "https://op.gg/lol/champions/diana/build/jungle",
+      "exact_page_patch": "16.21",
+      "current_comparator": "https://www.metasrc.com/lol/champions/diana/build",
+      "current_comparator_patch": "26.22",
+      "current_comparator_scope": "campeão/função e patch; não confirma isoladamente a associação completa",
+      "rune_names_from_exact_source": [
+        "Electrocute",
+        "Sudden Impact",
+        "Grisly Mementos",
+        "Treasure Hunter",
+        "Manaflow Band",
+        "Scorch",
+        "Adaptive Force",
+        "Adaptive Force",
+        "Health Scaling"
+      ],
+      "official_delta": "https://www.leagueoflegends.com/en-us/news/game-updates/league-of-legends-patch-26-22-notes/",
+      "editorial_association": true,
+      "statistical_claim": false
+    },
+    {
+      "build_id": "diana_jungle_v06_3",
+      "champion": {
+        "id": 131,
+        "key": "Diana",
+        "name": "Diana"
+      },
+      "role": "JUNGLE",
+      "classification": "variação contextual fundamentada",
+      "exact_page_source": "https://op.gg/lol/champions/diana/build/jungle",
+      "exact_page_patch": "16.21",
+      "current_comparator": "https://www.metasrc.com/lol/champions/diana/build",
+      "current_comparator_patch": "26.22",
+      "current_comparator_scope": "campeão/função e patch; não confirma isoladamente a associação completa",
+      "rune_names_from_exact_source": [
+        "Conqueror",
+        "Triumph",
+        "Legend: Alacrity",
+        "Coup de Grace",
+        "Treasure Hunter",
+        "Sudden Impact",
+        "Attack Speed",
+        "Adaptive Force",
+        "Health Scaling"
+      ],
+      "official_delta": "https://www.leagueoflegends.com/en-us/news/game-updates/league-of-legends-patch-26-22-notes/",
+      "editorial_association": true,
+      "statistical_claim": false
+    },
+    {
+      "build_id": "kayn_jungle_v06_1",
+      "champion": {
+        "id": 141,
+        "key": "Kayn",
+        "name": "Kayn"
+      },
+      "role": "JUNGLE",
+      "classification": "estratégia principal",
+      "exact_page_source": "https://op.gg/lol/champions/kayn/build/jungle",
+      "exact_page_patch": "16.21",
+      "current_comparator": "https://www.metasrc.com/lol/champions/kayn/build",
+      "current_comparator_patch": "26.22",
+      "current_comparator_scope": "campeão/função e patch; não confirma isoladamente a associação completa",
+      "rune_names_from_exact_source": [
+        "Dark Harvest",
+        "Sudden Impact",
+        "Grisly Mementos",
+        "Treasure Hunter",
+        "Magical Footwear",
+        "Cosmic Insight",
+        "Adaptive Force",
+        "Adaptive Force",
+        "Health Scaling"
+      ],
+      "official_delta": "https://www.leagueoflegends.com/en-us/news/game-updates/league-of-legends-patch-26-22-notes/",
+      "editorial_association": true,
+      "statistical_claim": false
+    },
+    {
+      "build_id": "kayn_jungle_v06_2",
+      "champion": {
+        "id": 141,
+        "key": "Kayn",
+        "name": "Kayn"
+      },
+      "role": "JUNGLE",
+      "classification": "estratégia real — runa essencial diferente",
+      "exact_page_source": "https://op.gg/lol/champions/kayn/build/jungle",
+      "exact_page_patch": "16.21",
+      "current_comparator": "https://www.metasrc.com/lol/champions/kayn/build",
+      "current_comparator_patch": "26.22",
+      "current_comparator_scope": "campeão/função e patch; não confirma isoladamente a associação completa",
+      "rune_names_from_exact_source": [
+        "Conqueror",
+        "Triumph",
+        "Legend: Haste",
+        "Last Stand",
+        "Transcendence",
+        "Axiom Arcanist",
+        "Adaptive Force",
+        "Adaptive Force",
+        "Health Scaling"
+      ],
+      "official_delta": "https://www.leagueoflegends.com/en-us/news/game-updates/league-of-legends-patch-26-22-notes/",
+      "editorial_association": true,
+      "statistical_claim": false
+    },
+    {
+      "build_id": "kayn_jungle_v06_3",
+      "champion": {
+        "id": 141,
+        "key": "Kayn",
+        "name": "Kayn"
+      },
+      "role": "JUNGLE",
+      "classification": "estratégia real — runa essencial diferente",
+      "exact_page_source": "https://op.gg/lol/champions/kayn/build/jungle",
+      "exact_page_patch": "16.21",
+      "current_comparator": "https://www.metasrc.com/lol/champions/kayn/build",
+      "current_comparator_patch": "26.22",
+      "current_comparator_scope": "campeão/função e patch; não confirma isoladamente a associação completa",
+      "rune_names_from_exact_source": [
+        "Stormraider's Surge",
+        "Axiom Arcanist",
+        "Celerity",
+        "Gathering Storm",
+        "Treasure Hunter",
+        "Sudden Impact",
+        "Adaptive Force",
+        "Adaptive Force",
+        "Health Scaling"
+      ],
+      "official_delta": "https://www.leagueoflegends.com/en-us/news/game-updates/league-of-legends-patch-26-22-notes/",
+      "editorial_association": true,
+      "statistical_claim": false
+    },
+    {
+      "build_id": "warwick_jungle_v06_1",
+      "champion": {
+        "id": 19,
+        "key": "Warwick",
+        "name": "Warwick"
+      },
+      "role": "JUNGLE",
+      "classification": "estratégia principal",
+      "exact_page_source": "https://op.gg/lol/champions/warwick/build/jungle",
+      "exact_page_patch": "16.21",
+      "current_comparator": "https://www.metasrc.com/lol/champions/warwick/build",
+      "current_comparator_patch": "26.22",
+      "current_comparator_scope": "campeão/função e patch; não confirma isoladamente a associação completa",
+      "rune_names_from_exact_source": [
+        "Lethal Tempo",
+        "Triumph",
+        "Legend: Alacrity",
+        "Last Stand",
+        "Waterwalking",
+        "Celerity",
+        "Attack Speed",
+        "Adaptive Force",
+        "Health Scaling"
+      ],
+      "official_delta": "https://www.leagueoflegends.com/en-us/news/game-updates/league-of-legends-patch-26-22-notes/",
+      "editorial_association": true,
+      "statistical_claim": false
+    },
+    {
+      "build_id": "warwick_jungle_v06_2",
+      "champion": {
+        "id": 19,
+        "key": "Warwick",
+        "name": "Warwick"
+      },
+      "role": "JUNGLE",
+      "classification": "estratégia real — runa essencial diferente",
+      "exact_page_source": "https://op.gg/lol/champions/warwick/build/jungle",
+      "exact_page_patch": "16.21",
+      "current_comparator": "https://www.metasrc.com/lol/champions/warwick/build",
+      "current_comparator_patch": "26.22",
+      "current_comparator_scope": "campeão/função e patch; não confirma isoladamente a associação completa",
+      "rune_names_from_exact_source": [
+        "Press the Attack",
+        "Triumph",
+        "Legend: Alacrity",
+        "Last Stand",
+        "Relentless Hunter",
+        "Grisly Mementos",
+        "Attack Speed",
+        "Adaptive Force",
+        "Health Scaling"
+      ],
+      "official_delta": "https://www.leagueoflegends.com/en-us/news/game-updates/league-of-legends-patch-26-22-notes/",
+      "editorial_association": true,
+      "statistical_claim": false
+    },
+    {
+      "build_id": "warwick_jungle_v06_3",
+      "champion": {
+        "id": 19,
+        "key": "Warwick",
+        "name": "Warwick"
+      },
+      "role": "JUNGLE",
+      "classification": "variação contextual fundamentada",
+      "exact_page_source": "https://op.gg/lol/champions/warwick/build/jungle",
+      "exact_page_patch": "16.21",
+      "current_comparator": "https://www.metasrc.com/lol/champions/warwick/build",
+      "current_comparator_patch": "26.22",
+      "current_comparator_scope": "campeão/função e patch; não confirma isoladamente a associação completa",
+      "rune_names_from_exact_source": [
+        "Press the Attack",
+        "Triumph",
+        "Legend: Alacrity",
+        "Last Stand",
+        "Waterwalking",
+        "Celerity",
+        "Attack Speed",
+        "Adaptive Force",
+        "Health Scaling"
+      ],
+      "official_delta": "https://www.leagueoflegends.com/en-us/news/game-updates/league-of-legends-patch-26-22-notes/",
+      "editorial_association": true,
+      "statistical_claim": false
+    },
+    {
+      "build_id": "nunu_jungle_v06_1",
+      "champion": {
+        "id": 20,
+        "key": "Nunu",
+        "name": "Nunu e Willump"
+      },
+      "role": "JUNGLE",
+      "classification": "estratégia principal",
+      "exact_page_source": "https://op.gg/lol/champions/nunu/build/jungle",
+      "exact_page_patch": "16.21",
+      "current_comparator": "https://www.metasrc.com/lol/champions/nunu/build",
+      "current_comparator_patch": "26.22",
+      "current_comparator_scope": "campeão/função e patch; não confirma isoladamente a associação completa",
+      "rune_names_from_exact_source": [
+        "Dark Harvest",
+        "Cheap Shot",
+        "Grisly Mementos",
+        "Relentless Hunter",
+        "Waterwalking",
+        "Celerity",
+        "Adaptive Force",
+        "Adaptive Force",
+        "Health Scaling"
+      ],
+      "official_delta": "https://www.leagueoflegends.com/en-us/news/game-updates/league-of-legends-patch-26-22-notes/",
+      "editorial_association": true,
+      "statistical_claim": false
+    },
+    {
+      "build_id": "nunu_jungle_v06_2",
+      "champion": {
+        "id": 20,
+        "key": "Nunu",
+        "name": "Nunu e Willump"
+      },
+      "role": "JUNGLE",
+      "classification": "estratégia real — runa essencial diferente",
+      "exact_page_source": "https://op.gg/lol/champions/nunu/build/jungle",
+      "exact_page_patch": "16.21",
+      "current_comparator": "https://www.metasrc.com/lol/champions/nunu/build",
+      "current_comparator_patch": "26.22",
+      "current_comparator_scope": "campeão/função e patch; não confirma isoladamente a associação completa",
+      "rune_names_from_exact_source": [
+        "Stormraider's Surge",
+        "Nimbus Cloak",
+        "Celerity",
+        "Waterwalking",
+        "Legend: Haste",
+        "Triumph",
+        "Attack Speed",
+        "Adaptive Force",
+        "Health Scaling"
+      ],
+      "official_delta": "https://www.leagueoflegends.com/en-us/news/game-updates/league-of-legends-patch-26-22-notes/",
+      "editorial_association": true,
+      "statistical_claim": false
+    },
+    {
+      "build_id": "nunu_jungle_v06_3",
+      "champion": {
+        "id": 20,
+        "key": "Nunu",
+        "name": "Nunu e Willump"
+      },
+      "role": "JUNGLE",
+      "classification": "variação contextual fundamentada",
+      "exact_page_source": "https://op.gg/lol/champions/nunu/build/jungle",
+      "exact_page_patch": "16.21",
+      "current_comparator": "https://www.metasrc.com/lol/champions/nunu/build",
+      "current_comparator_patch": "26.22",
+      "current_comparator_scope": "campeão/função e patch; não confirma isoladamente a associação completa",
+      "rune_names_from_exact_source": [
+        "Stormraider's Surge",
+        "Nimbus Cloak",
+        "Celerity",
+        "Waterwalking",
+        "Relentless Hunter",
+        "Cheap Shot",
+        "Attack Speed",
+        "Adaptive Force",
+        "Health Scaling"
+      ],
+      "official_delta": "https://www.leagueoflegends.com/en-us/news/game-updates/league-of-legends-patch-26-22-notes/",
+      "editorial_association": true,
+      "statistical_claim": false
+    },
+    {
+      "build_id": "belveth_jungle_v06_1",
+      "champion": {
+        "id": 200,
+        "key": "Belveth",
+        "name": "Bel'Veth"
+      },
+      "role": "JUNGLE",
+      "classification": "estratégia principal",
+      "exact_page_source": "https://op.gg/lol/champions/belveth/build/jungle",
+      "exact_page_patch": "16.21",
+      "current_comparator": "https://www.metasrc.com/lol/champions/belveth/build",
+      "current_comparator_patch": "26.22",
+      "current_comparator_scope": "campeão/função e patch; não confirma isoladamente a associação completa",
+      "rune_names_from_exact_source": [
+        "Lethal Tempo",
+        "Triumph",
+        "Legend: Alacrity",
+        "Coup de Grace",
+        "Triple Tonic",
+        "Cash Back",
+        "Adaptive Force",
+        "Adaptive Force",
+        "Health Scaling"
+      ],
+      "official_delta": "https://www.leagueoflegends.com/en-us/news/game-updates/league-of-legends-patch-26-22-notes/",
+      "editorial_association": true,
+      "statistical_claim": false
+    },
+    {
+      "build_id": "belveth_jungle_v06_2",
+      "champion": {
+        "id": 200,
+        "key": "Belveth",
+        "name": "Bel'Veth"
+      },
+      "role": "JUNGLE",
+      "classification": "estratégia real — runa essencial diferente",
+      "exact_page_source": "https://op.gg/lol/champions/belveth/build/jungle",
+      "exact_page_patch": "16.21",
+      "current_comparator": "https://www.metasrc.com/lol/champions/belveth/build",
+      "current_comparator_patch": "26.22",
+      "current_comparator_scope": "campeão/função e patch; não confirma isoladamente a associação completa",
+      "rune_names_from_exact_source": [
+        "Press the Attack",
+        "Triumph",
+        "Legend: Alacrity",
+        "Coup de Grace",
+        "Triple Tonic",
+        "Cash Back",
+        "Adaptive Force",
+        "Adaptive Force",
+        "Health Scaling"
+      ],
+      "official_delta": "https://www.leagueoflegends.com/en-us/news/game-updates/league-of-legends-patch-26-22-notes/",
+      "editorial_association": true,
+      "statistical_claim": false
+    },
+    {
+      "build_id": "belveth_jungle_v06_3",
+      "champion": {
+        "id": 200,
+        "key": "Belveth",
+        "name": "Bel'Veth"
+      },
+      "role": "JUNGLE",
+      "classification": "estratégia real — runa essencial diferente",
+      "exact_page_source": "https://op.gg/lol/champions/belveth/build/jungle",
+      "exact_page_patch": "16.21",
+      "current_comparator": "https://www.metasrc.com/lol/champions/belveth/build",
+      "current_comparator_patch": "26.22",
+      "current_comparator_scope": "campeão/função e patch; não confirma isoladamente a associação completa",
+      "rune_names_from_exact_source": [
+        "Conqueror",
+        "Triumph",
+        "Legend: Alacrity",
+        "Coup de Grace",
+        "Magical Footwear",
+        "Cosmic Insight",
+        "Adaptive Force",
+        "Adaptive Force",
+        "Health Scaling"
+      ],
+      "official_delta": "https://www.leagueoflegends.com/en-us/news/game-updates/league-of-legends-patch-26-22-notes/",
+      "editorial_association": true,
+      "statistical_claim": false
+    },
+    {
+      "build_id": "kindred_jungle_v06_1",
+      "champion": {
+        "id": 203,
+        "key": "Kindred",
+        "name": "Kindred"
+      },
+      "role": "JUNGLE",
+      "classification": "estratégia principal",
+      "exact_page_source": "https://op.gg/lol/champions/kindred/build/jungle",
+      "exact_page_patch": "16.21",
+      "current_comparator": "https://www.metasrc.com/lol/champions/kindred/build",
+      "current_comparator_patch": "26.22",
+      "current_comparator_scope": "campeão/função e patch; não confirma isoladamente a associação completa",
+      "rune_names_from_exact_source": [
+        "Press the Attack",
+        "Triumph",
+        "Legend: Alacrity",
+        "Coup de Grace",
+        "Treasure Hunter",
+        "Sudden Impact",
+        "Attack Speed",
+        "Adaptive Force",
+        "Health Scaling"
+      ],
+      "official_delta": "https://www.leagueoflegends.com/en-us/news/game-updates/league-of-legends-patch-26-22-notes/",
+      "editorial_association": true,
+      "statistical_claim": false
+    },
+    {
+      "build_id": "kindred_jungle_v06_2",
+      "champion": {
+        "id": 203,
+        "key": "Kindred",
+        "name": "Kindred"
+      },
+      "role": "JUNGLE",
+      "classification": "estratégia real — runa essencial diferente",
+      "exact_page_source": "https://op.gg/lol/champions/kindred/build/jungle",
+      "exact_page_patch": "16.21",
+      "current_comparator": "https://www.metasrc.com/lol/champions/kindred/build",
+      "current_comparator_patch": "26.22",
+      "current_comparator_scope": "campeão/função e patch; não confirma isoladamente a associação completa",
+      "rune_names_from_exact_source": [
+        "Conqueror",
+        "Triumph",
+        "Legend: Alacrity",
+        "Coup de Grace",
+        "Treasure Hunter",
+        "Sudden Impact",
+        "Attack Speed",
+        "Adaptive Force",
+        "Health Scaling"
+      ],
+      "official_delta": "https://www.leagueoflegends.com/en-us/news/game-updates/league-of-legends-patch-26-22-notes/",
+      "editorial_association": true,
+      "statistical_claim": false
+    },
+    {
+      "build_id": "kindred_jungle_v06_3",
+      "champion": {
+        "id": 203,
+        "key": "Kindred",
+        "name": "Kindred"
+      },
+      "role": "JUNGLE",
+      "classification": "variação contextual fundamentada",
+      "exact_page_source": "https://op.gg/lol/champions/kindred/build/jungle",
+      "exact_page_patch": "16.21",
+      "current_comparator": "https://www.metasrc.com/lol/champions/kindred/build",
+      "current_comparator_patch": "26.22",
+      "current_comparator_scope": "campeão/função e patch; não confirma isoladamente a associação completa",
+      "rune_names_from_exact_source": [
+        "Press the Attack",
+        "Triumph",
+        "Legend: Alacrity",
+        "Coup de Grace",
+        "Magical Footwear",
+        "Cosmic Insight",
+        "Attack Speed",
+        "Adaptive Force",
+        "Health Scaling"
+      ],
+      "official_delta": "https://www.leagueoflegends.com/en-us/news/game-updates/league-of-legends-patch-26-22-notes/",
+      "editorial_association": true,
+      "statistical_claim": false
+    },
+    {
+      "build_id": "jarvaniv_jungle_v06_1",
+      "champion": {
+        "id": 59,
+        "key": "JarvanIV",
+        "name": "Jarvan IV"
+      },
+      "role": "JUNGLE",
+      "classification": "estratégia principal",
+      "exact_page_source": "https://op.gg/lol/champions/jarvaniv/build/jungle",
+      "exact_page_patch": "16.21",
+      "current_comparator": "https://www.metasrc.com/lol/champions/jarvaniv/build",
+      "current_comparator_patch": "26.22",
+      "current_comparator_scope": "campeão/função e patch; não confirma isoladamente a associação completa",
+      "rune_names_from_exact_source": [
+        "Conqueror",
+        "Triumph",
+        "Legend: Alacrity",
+        "Coup de Grace",
+        "Magical Footwear",
+        "Cosmic Insight",
+        "Attack Speed",
+        "Adaptive Force",
+        "Health Scaling"
+      ],
+      "official_delta": "https://www.leagueoflegends.com/en-us/news/game-updates/league-of-legends-patch-26-22-notes/",
+      "editorial_association": true,
+      "statistical_claim": false
+    },
+    {
+      "build_id": "jarvaniv_jungle_v06_2",
+      "champion": {
+        "id": 59,
+        "key": "JarvanIV",
+        "name": "Jarvan IV"
+      },
+      "role": "JUNGLE",
+      "classification": "variação contextual fundamentada",
+      "exact_page_source": "https://op.gg/lol/champions/jarvaniv/build/jungle",
+      "exact_page_patch": "16.21",
+      "current_comparator": "https://www.metasrc.com/lol/champions/jarvaniv/build",
+      "current_comparator_patch": "26.22",
+      "current_comparator_scope": "campeão/função e patch; não confirma isoladamente a associação completa",
+      "rune_names_from_exact_source": [
+        "Conqueror",
+        "Triumph",
+        "Legend: Alacrity",
+        "Coup de Grace",
+        "Relentless Hunter",
+        "Sudden Impact",
+        "Attack Speed",
+        "Adaptive Force",
+        "Health Scaling"
+      ],
+      "official_delta": "https://www.leagueoflegends.com/en-us/news/game-updates/league-of-legends-patch-26-22-notes/",
+      "editorial_association": true,
+      "statistical_claim": false
+    },
+    {
+      "build_id": "jarvaniv_jungle_v06_3",
+      "champion": {
+        "id": 59,
+        "key": "JarvanIV",
+        "name": "Jarvan IV"
+      },
+      "role": "JUNGLE",
+      "classification": "variação contextual fundamentada",
+      "exact_page_source": "https://op.gg/lol/champions/jarvaniv/build/jungle",
+      "exact_page_patch": "16.21",
+      "current_comparator": "https://www.metasrc.com/lol/champions/jarvaniv/build",
+      "current_comparator_patch": "26.22",
+      "current_comparator_scope": "campeão/função e patch; não confirma isoladamente a associação completa",
+      "rune_names_from_exact_source": [
+        "Conqueror",
+        "Triumph",
+        "Legend: Alacrity",
+        "Cut Down",
+        "Magical Footwear",
+        "Cosmic Insight",
+        "Attack Speed",
+        "Adaptive Force",
+        "Health Scaling"
+      ],
+      "official_delta": "https://www.leagueoflegends.com/en-us/news/game-updates/league-of-legends-patch-26-22-notes/",
+      "editorial_association": true,
+      "statistical_claim": false
+    },
+    {
+      "build_id": "xerath_mid_v06_1",
+      "champion": {
+        "id": 101,
+        "key": "Xerath",
+        "name": "Xerath"
+      },
+      "role": "MID",
+      "classification": "estratégia principal",
+      "exact_page_source": "https://op.gg/lol/champions/xerath/build/mid",
+      "exact_page_patch": "16.21",
+      "current_comparator": "https://www.metasrc.com/lol/champions/xerath/build",
+      "current_comparator_patch": "26.22",
+      "current_comparator_scope": "campeão/função e patch; não confirma isoladamente a associação completa",
+      "rune_names_from_exact_source": [
+        "Arcane Comet",
+        "Manaflow Band",
+        "Transcendence",
+        "Scorch",
+        "Presence of Mind",
+        "Coup de Grace",
+        "Adaptive Force",
+        "Adaptive Force",
+        "Health Scaling"
+      ],
+      "official_delta": "https://www.leagueoflegends.com/en-us/news/game-updates/league-of-legends-patch-26-22-notes/",
+      "editorial_association": true,
+      "statistical_claim": false
+    },
+    {
+      "build_id": "xerath_mid_v06_2",
+      "champion": {
+        "id": 101,
+        "key": "Xerath",
+        "name": "Xerath"
+      },
+      "role": "MID",
+      "classification": "estratégia real — runa essencial diferente",
+      "exact_page_source": "https://op.gg/lol/champions/xerath/build/mid",
+      "exact_page_patch": "16.21",
+      "current_comparator": "https://www.metasrc.com/lol/champions/xerath/build",
+      "current_comparator_patch": "26.22",
+      "current_comparator_scope": "campeão/função e patch; não confirma isoladamente a associação completa",
+      "rune_names_from_exact_source": [
+        "First Strike",
+        "Magical Footwear",
+        "Biscuit Delivery",
+        "Cosmic Insight",
+        "Manaflow Band",
+        "Scorch",
+        "Adaptive Force",
+        "Adaptive Force",
+        "Health Scaling"
+      ],
+      "official_delta": "https://www.leagueoflegends.com/en-us/news/game-updates/league-of-legends-patch-26-22-notes/",
+      "editorial_association": true,
+      "statistical_claim": false
+    },
+    {
+      "build_id": "xerath_mid_v06_3",
+      "champion": {
+        "id": 101,
+        "key": "Xerath",
+        "name": "Xerath"
+      },
+      "role": "MID",
+      "classification": "variação contextual fundamentada",
+      "exact_page_source": "https://op.gg/lol/champions/xerath/build/mid",
+      "exact_page_patch": "16.21",
+      "current_comparator": "https://www.metasrc.com/lol/champions/xerath/build",
+      "current_comparator_patch": "26.22",
+      "current_comparator_scope": "campeão/função e patch; não confirma isoladamente a associação completa",
+      "rune_names_from_exact_source": [
+        "Arcane Comet",
+        "Manaflow Band",
+        "Transcendence",
+        "Scorch",
+        "Biscuit Delivery",
+        "Cosmic Insight",
+        "Adaptive Force",
+        "Adaptive Force",
+        "Health Scaling"
+      ],
+      "official_delta": "https://www.leagueoflegends.com/en-us/news/game-updates/league-of-legends-patch-26-22-notes/",
+      "editorial_association": true,
+      "statistical_claim": false
+    },
+    {
+      "build_id": "fizz_mid_v06_1",
+      "champion": {
+        "id": 105,
+        "key": "Fizz",
+        "name": "Fizz"
+      },
+      "role": "MID",
+      "classification": "estratégia principal",
+      "exact_page_source": "https://op.gg/lol/champions/fizz/build/mid",
+      "exact_page_patch": "16.21",
+      "current_comparator": "https://www.metasrc.com/lol/champions/fizz/build",
+      "current_comparator_patch": "26.22",
+      "current_comparator_scope": "campeão/função e patch; não confirma isoladamente a associação completa",
+      "rune_names_from_exact_source": [
+        "Electrocute",
+        "Sudden Impact",
+        "Grisly Mementos",
+        "Treasure Hunter",
+        "Transcendence",
+        "Scorch",
+        "Adaptive Force",
+        "Adaptive Force",
+        "Health Scaling"
+      ],
+      "official_delta": "https://www.leagueoflegends.com/en-us/news/game-updates/league-of-legends-patch-26-22-notes/",
+      "editorial_association": true,
+      "statistical_claim": false
+    },
+    {
+      "build_id": "fizz_mid_v06_2",
+      "champion": {
+        "id": 105,
+        "key": "Fizz",
+        "name": "Fizz"
+      },
+      "role": "MID",
+      "classification": "estratégia real — runa essencial diferente",
+      "exact_page_source": "https://op.gg/lol/champions/fizz/build/mid",
+      "exact_page_patch": "16.21",
+      "current_comparator": "https://www.metasrc.com/lol/champions/fizz/build",
+      "current_comparator_patch": "26.22",
+      "current_comparator_scope": "campeão/função e patch; não confirma isoladamente a associação completa",
+      "rune_names_from_exact_source": [
+        "Dark Harvest",
+        "Sudden Impact",
+        "Grisly Mementos",
+        "Treasure Hunter",
+        "Coup de Grace",
+        "Triumph",
+        "Adaptive Force",
+        "Adaptive Force",
+        "Health Scaling"
+      ],
+      "official_delta": "https://www.leagueoflegends.com/en-us/news/game-updates/league-of-legends-patch-26-22-notes/",
+      "editorial_association": true,
+      "statistical_claim": false
+    },
+    {
+      "build_id": "fizz_mid_v06_3",
+      "champion": {
+        "id": 105,
+        "key": "Fizz",
+        "name": "Fizz"
+      },
+      "role": "MID",
+      "classification": "variação contextual fundamentada",
+      "exact_page_source": "https://op.gg/lol/champions/fizz/build/mid",
+      "exact_page_patch": "16.21",
+      "current_comparator": "https://www.metasrc.com/lol/champions/fizz/build",
+      "current_comparator_patch": "26.22",
+      "current_comparator_scope": "campeão/função e patch; não confirma isoladamente a associação completa",
+      "rune_names_from_exact_source": [
+        "Electrocute",
+        "Sudden Impact",
+        "Grisly Mementos",
+        "Treasure Hunter",
+        "Coup de Grace",
+        "Triumph",
+        "Adaptive Force",
+        "Adaptive Force",
+        "Health Scaling"
+      ],
+      "official_delta": "https://www.leagueoflegends.com/en-us/news/game-updates/league-of-legends-patch-26-22-notes/",
+      "editorial_association": true,
+      "statistical_claim": false
+    },
+    {
+      "build_id": "ziggs_mid_v06_1",
+      "champion": {
+        "id": 115,
+        "key": "Ziggs",
+        "name": "Ziggs"
+      },
+      "role": "MID",
+      "classification": "estratégia principal",
+      "exact_page_source": "https://op.gg/lol/champions/ziggs/build/mid",
+      "exact_page_patch": "16.21",
+      "current_comparator": "https://www.metasrc.com/lol/champions/ziggs/build",
+      "current_comparator_patch": "26.22",
+      "current_comparator_scope": "campeão/função e patch; não confirma isoladamente a associação completa",
+      "rune_names_from_exact_source": [
+        "Arcane Comet",
+        "Manaflow Band",
+        "Transcendence",
+        "Scorch",
+        "Presence of Mind",
+        "Coup de Grace",
+        "Adaptive Force",
+        "Adaptive Force",
+        "Health Scaling"
+      ],
+      "official_delta": "https://www.leagueoflegends.com/en-us/news/game-updates/league-of-legends-patch-26-22-notes/",
+      "editorial_association": true,
+      "statistical_claim": false
+    },
+    {
+      "build_id": "ziggs_mid_v06_2",
+      "champion": {
+        "id": 115,
+        "key": "Ziggs",
+        "name": "Ziggs"
+      },
+      "role": "MID",
+      "classification": "estratégia real — runa essencial diferente",
+      "exact_page_source": "https://op.gg/lol/champions/ziggs/build/mid",
+      "exact_page_patch": "16.21",
+      "current_comparator": "https://www.metasrc.com/lol/champions/ziggs/build",
+      "current_comparator_patch": "26.22",
+      "current_comparator_scope": "campeão/função e patch; não confirma isoladamente a associação completa",
+      "rune_names_from_exact_source": [
+        "First Strike",
+        "Magical Footwear",
+        "Biscuit Delivery",
+        "Cosmic Insight",
+        "Manaflow Band",
+        "Scorch",
+        "Adaptive Force",
+        "Adaptive Force",
+        "Health Scaling"
+      ],
+      "official_delta": "https://www.leagueoflegends.com/en-us/news/game-updates/league-of-legends-patch-26-22-notes/",
+      "editorial_association": true,
+      "statistical_claim": false
+    },
+    {
+      "build_id": "ziggs_mid_v06_3",
+      "champion": {
+        "id": 115,
+        "key": "Ziggs",
+        "name": "Ziggs"
+      },
+      "role": "MID",
+      "classification": "variação contextual fundamentada",
+      "exact_page_source": "https://op.gg/lol/champions/ziggs/build/mid",
+      "exact_page_patch": "16.21",
+      "current_comparator": "https://www.metasrc.com/lol/champions/ziggs/build",
+      "current_comparator_patch": "26.22",
+      "current_comparator_scope": "campeão/função e patch; não confirma isoladamente a associação completa",
+      "rune_names_from_exact_source": [
+        "Arcane Comet",
+        "Manaflow Band",
+        "Transcendence",
+        "Scorch",
+        "Magical Footwear",
+        "Biscuit Delivery",
+        "Adaptive Force",
+        "Adaptive Force",
+        "Health Scaling"
+      ],
+      "official_delta": "https://www.leagueoflegends.com/en-us/news/game-updates/league-of-legends-patch-26-22-notes/",
+      "editorial_association": true,
+      "statistical_claim": false
+    },
+    {
+      "build_id": "lissandra_mid_v06_1",
+      "champion": {
+        "id": 127,
+        "key": "Lissandra",
+        "name": "Lissandra"
+      },
+      "role": "MID",
+      "classification": "estratégia principal",
+      "exact_page_source": "https://op.gg/lol/champions/lissandra/build/mid",
+      "exact_page_patch": "16.21",
+      "current_comparator": "https://www.metasrc.com/lol/champions/lissandra/build",
+      "current_comparator_patch": "26.22",
+      "current_comparator_scope": "campeão/função e patch; não confirma isoladamente a associação completa",
+      "rune_names_from_exact_source": [
+        "Electrocute",
+        "Cheap Shot",
+        "Grisly Mementos",
+        "Ultimate Hunter",
+        "Transcendence",
+        "Manaflow Band",
+        "Adaptive Force",
+        "Adaptive Force",
+        "Health Scaling"
+      ],
+      "official_delta": "https://www.leagueoflegends.com/en-us/news/game-updates/league-of-legends-patch-26-22-notes/",
+      "editorial_association": true,
+      "statistical_claim": false
+    },
+    {
+      "build_id": "lissandra_mid_v06_2",
+      "champion": {
+        "id": 127,
+        "key": "Lissandra",
+        "name": "Lissandra"
+      },
+      "role": "MID",
+      "classification": "estratégia real — runa essencial diferente",
+      "exact_page_source": "https://op.gg/lol/champions/lissandra/build/mid",
+      "exact_page_patch": "16.21",
+      "current_comparator": "https://www.metasrc.com/lol/champions/lissandra/build",
+      "current_comparator_patch": "26.22",
+      "current_comparator_scope": "campeão/função e patch; não confirma isoladamente a associação completa",
+      "rune_names_from_exact_source": [
+        "Arcane Comet",
+        "Manaflow Band",
+        "Transcendence",
+        "Scorch",
+        "Ultimate Hunter",
+        "Cheap Shot",
+        "Adaptive Force",
+        "Adaptive Force",
+        "Health Scaling"
+      ],
+      "official_delta": "https://www.leagueoflegends.com/en-us/news/game-updates/league-of-legends-patch-26-22-notes/",
+      "editorial_association": true,
+      "statistical_claim": false
+    },
+    {
+      "build_id": "lissandra_mid_v06_3",
+      "champion": {
+        "id": 127,
+        "key": "Lissandra",
+        "name": "Lissandra"
+      },
+      "role": "MID",
+      "classification": "variação contextual fundamentada",
+      "exact_page_source": "https://op.gg/lol/champions/lissandra/build/mid",
+      "exact_page_patch": "16.21",
+      "current_comparator": "https://www.metasrc.com/lol/champions/lissandra/build",
+      "current_comparator_patch": "26.22",
+      "current_comparator_scope": "campeão/função e patch; não confirma isoladamente a associação completa",
+      "rune_names_from_exact_source": [
+        "Electrocute",
+        "Cheap Shot",
+        "Grisly Mementos",
+        "Ultimate Hunter",
+        "Biscuit Delivery",
+        "Cosmic Insight",
+        "Adaptive Force",
+        "Adaptive Force",
+        "Health Scaling"
+      ],
+      "official_delta": "https://www.leagueoflegends.com/en-us/news/game-updates/league-of-legends-patch-26-22-notes/",
+      "editorial_association": true,
+      "statistical_claim": false
+    },
+    {
+      "build_id": "ryze_mid_v06_1",
+      "champion": {
+        "id": 13,
+        "key": "Ryze",
+        "name": "Ryze"
+      },
+      "role": "MID",
+      "classification": "estratégia principal",
+      "exact_page_source": "https://op.gg/lol/champions/ryze/build/mid",
+      "exact_page_patch": "16.21",
+      "current_comparator": "https://www.metasrc.com/lol/champions/ryze/build",
+      "current_comparator_patch": "26.22",
+      "current_comparator_scope": "campeão/função e patch; não confirma isoladamente a associação completa",
+      "rune_names_from_exact_source": [
+        "Stormraider's Surge",
+        "Manaflow Band",
+        "Transcendence",
+        "Gathering Storm",
+        "Overgrowth",
+        "Bone Plating",
+        "Attack Speed",
+        "Adaptive Force",
+        "Health Scaling"
+      ],
+      "official_delta": "https://www.leagueoflegends.com/en-us/news/game-updates/league-of-legends-patch-26-22-notes/",
+      "editorial_association": true,
+      "statistical_claim": false
+    },
+    {
+      "build_id": "ryze_mid_v06_2",
+      "champion": {
+        "id": 13,
+        "key": "Ryze",
+        "name": "Ryze"
+      },
+      "role": "MID",
+      "classification": "estratégia real — runa essencial diferente",
+      "exact_page_source": "https://op.gg/lol/champions/ryze/build/mid",
+      "exact_page_patch": "16.21",
+      "current_comparator": "https://www.metasrc.com/lol/champions/ryze/build",
+      "current_comparator_patch": "26.22",
+      "current_comparator_scope": "campeão/função e patch; não confirma isoladamente a associação completa",
+      "rune_names_from_exact_source": [
+        "Deathfire Touch",
+        "Manaflow Band",
+        "Celerity",
+        "Scorch",
+        "Overgrowth",
+        "Bone Plating",
+        "Attack Speed",
+        "Move Speed",
+        "Health"
+      ],
+      "official_delta": "https://www.leagueoflegends.com/en-us/news/game-updates/league-of-legends-patch-26-22-notes/",
+      "editorial_association": true,
+      "statistical_claim": false
+    },
+    {
+      "build_id": "ryze_mid_v06_3",
+      "champion": {
+        "id": 13,
+        "key": "Ryze",
+        "name": "Ryze"
+      },
+      "role": "MID",
+      "classification": "variação contextual fundamentada",
+      "exact_page_source": "https://op.gg/lol/champions/ryze/build/mid",
+      "exact_page_patch": "16.21",
+      "current_comparator": "https://www.metasrc.com/lol/champions/ryze/build",
+      "current_comparator_patch": "26.22",
+      "current_comparator_scope": "campeão/função e patch; não confirma isoladamente a associação completa",
+      "rune_names_from_exact_source": [
+        "Stormraider's Surge",
+        "Manaflow Band",
+        "Transcendence",
+        "Waterwalking",
+        "Biscuit Delivery",
+        "Cosmic Insight",
+        "Attack Speed",
+        "Adaptive Force",
+        "Health Scaling"
+      ],
+      "official_delta": "https://www.leagueoflegends.com/en-us/news/game-updates/league-of-legends-patch-26-22-notes/",
+      "editorial_association": true,
+      "statistical_claim": false
+    },
+    {
+      "build_id": "aurelionsol_mid_v06_1",
+      "champion": {
+        "id": 136,
+        "key": "AurelionSol",
+        "name": "Aurelion Sol"
+      },
+      "role": "MID",
+      "classification": "estratégia principal",
+      "exact_page_source": "https://op.gg/lol/champions/aurelionsol/build/mid",
+      "exact_page_patch": "16.21",
+      "current_comparator": "https://www.metasrc.com/lol/champions/aurelionsol/build",
+      "current_comparator_patch": "26.22",
+      "current_comparator_scope": "campeão/função e patch; não confirma isoladamente a associação completa",
+      "rune_names_from_exact_source": [
+        "Deathfire Touch",
+        "Manaflow Band",
+        "Absolute Focus",
+        "Scorch",
+        "Overgrowth",
+        "Bone Plating",
+        "Adaptive Force",
+        "Adaptive Force",
+        "Health Scaling"
+      ],
+      "official_delta": "https://www.leagueoflegends.com/en-us/news/game-updates/league-of-legends-patch-26-22-notes/",
+      "editorial_association": true,
+      "statistical_claim": false
+    },
+    {
+      "build_id": "aurelionsol_mid_v06_2",
+      "champion": {
+        "id": 136,
+        "key": "AurelionSol",
+        "name": "Aurelion Sol"
+      },
+      "role": "MID",
+      "classification": "estratégia real — runa essencial diferente",
+      "exact_page_source": "https://op.gg/lol/champions/aurelionsol/build/mid",
+      "exact_page_patch": "16.21",
+      "current_comparator": "https://www.metasrc.com/lol/champions/aurelionsol/build",
+      "current_comparator_patch": "26.22",
+      "current_comparator_scope": "campeão/função e patch; não confirma isoladamente a associação completa",
+      "rune_names_from_exact_source": [
+        "Arcane Comet",
+        "Manaflow Band",
+        "Absolute Focus",
+        "Scorch",
+        "Overgrowth",
+        "Bone Plating",
+        "Adaptive Force",
+        "Adaptive Force",
+        "Health Scaling"
+      ],
+      "official_delta": "https://www.leagueoflegends.com/en-us/news/game-updates/league-of-legends-patch-26-22-notes/",
+      "editorial_association": true,
+      "statistical_claim": false
+    },
+    {
+      "build_id": "aurelionsol_mid_v06_3",
+      "champion": {
+        "id": 136,
+        "key": "AurelionSol",
+        "name": "Aurelion Sol"
+      },
+      "role": "MID",
+      "classification": "variação contextual fundamentada",
+      "exact_page_source": "https://op.gg/lol/champions/aurelionsol/build/mid",
+      "exact_page_patch": "16.21",
+      "current_comparator": "https://www.metasrc.com/lol/champions/aurelionsol/build",
+      "current_comparator_patch": "26.22",
+      "current_comparator_scope": "campeão/função e patch; não confirma isoladamente a associação completa",
+      "rune_names_from_exact_source": [
+        "Deathfire Touch",
+        "Manaflow Band",
+        "Absolute Focus",
+        "Scorch",
+        "Presence of Mind",
+        "Cut Down",
+        "Adaptive Force",
+        "Adaptive Force",
+        "Health Scaling"
+      ],
+      "official_delta": "https://www.leagueoflegends.com/en-us/news/game-updates/league-of-legends-patch-26-22-notes/",
+      "editorial_association": true,
+      "statistical_claim": false
+    },
+    {
+      "build_id": "zoe_mid_v06_1",
+      "champion": {
+        "id": 142,
+        "key": "Zoe",
+        "name": "Zoe"
+      },
+      "role": "MID",
+      "classification": "estratégia principal",
+      "exact_page_source": "https://op.gg/lol/champions/zoe/build/mid",
+      "exact_page_patch": "16.21",
+      "current_comparator": "https://www.metasrc.com/lol/champions/zoe/build",
+      "current_comparator_patch": "26.22",
+      "current_comparator_scope": "campeão/função e patch; não confirma isoladamente a associação completa",
+      "rune_names_from_exact_source": [
+        "Electrocute",
+        "Sudden Impact",
+        "Grisly Mementos",
+        "Relentless Hunter",
+        "Transcendence",
+        "Nimbus Cloak",
+        "Attack Speed",
+        "Adaptive Force",
+        "Health Scaling"
+      ],
+      "official_delta": "https://www.leagueoflegends.com/en-us/news/game-updates/league-of-legends-patch-26-22-notes/",
+      "editorial_association": true,
+      "statistical_claim": false
+    },
+    {
+      "build_id": "zoe_mid_v06_2",
+      "champion": {
+        "id": 142,
+        "key": "Zoe",
+        "name": "Zoe"
+      },
+      "role": "MID",
+      "classification": "estratégia real — runa essencial diferente",
+      "exact_page_source": "https://op.gg/lol/champions/zoe/build/mid",
+      "exact_page_patch": "16.21",
+      "current_comparator": "https://www.metasrc.com/lol/champions/zoe/build",
+      "current_comparator_patch": "26.22",
+      "current_comparator_scope": "campeão/função e patch; não confirma isoladamente a associação completa",
+      "rune_names_from_exact_source": [
+        "Dark Harvest",
+        "Sudden Impact",
+        "Grisly Mementos",
+        "Relentless Hunter",
+        "Transcendence",
+        "Nimbus Cloak",
+        "Attack Speed",
+        "Adaptive Force",
+        "Health Scaling"
+      ],
+      "official_delta": "https://www.leagueoflegends.com/en-us/news/game-updates/league-of-legends-patch-26-22-notes/",
+      "editorial_association": true,
+      "statistical_claim": false
+    },
+    {
+      "build_id": "zoe_mid_v06_3",
+      "champion": {
+        "id": 142,
+        "key": "Zoe",
+        "name": "Zoe"
+      },
+      "role": "MID",
+      "classification": "variação contextual fundamentada",
+      "exact_page_source": "https://op.gg/lol/champions/zoe/build/mid",
+      "exact_page_patch": "16.21",
+      "current_comparator": "https://www.metasrc.com/lol/champions/zoe/build",
+      "current_comparator_patch": "26.22",
+      "current_comparator_scope": "campeão/função e patch; não confirma isoladamente a associação completa",
+      "rune_names_from_exact_source": [
+        "Electrocute",
+        "Taste of Blood",
+        "Grisly Mementos",
+        "Relentless Hunter",
+        "Cut Down",
+        "Legend: Haste",
+        "Attack Speed",
+        "Adaptive Force",
+        "Health"
+      ],
+      "official_delta": "https://www.leagueoflegends.com/en-us/news/game-updates/league-of-legends-patch-26-22-notes/",
+      "editorial_association": true,
+      "statistical_claim": false
+    },
+    {
+      "build_id": "akshan_mid_v06_1",
+      "champion": {
+        "id": 166,
+        "key": "Akshan",
+        "name": "Akshan"
+      },
+      "role": "MID",
+      "classification": "estratégia principal",
+      "exact_page_source": "https://op.gg/lol/champions/akshan/build/mid",
+      "exact_page_patch": "16.21",
+      "current_comparator": "https://www.metasrc.com/lol/champions/akshan/build",
+      "current_comparator_patch": "26.22",
+      "current_comparator_scope": "campeão/função e patch; não confirma isoladamente a associação completa",
+      "rune_names_from_exact_source": [
+        "Press the Attack",
+        "Presence of Mind",
+        "Legend: Alacrity",
+        "Cut Down",
+        "Absolute Focus",
+        "Gathering Storm",
+        "Attack Speed",
+        "Adaptive Force",
+        "Health"
+      ],
+      "official_delta": "https://www.leagueoflegends.com/en-us/news/game-updates/league-of-legends-patch-26-22-notes/",
+      "editorial_association": true,
+      "statistical_claim": false
+    },
+    {
+      "build_id": "akshan_mid_v06_2",
+      "champion": {
+        "id": 166,
+        "key": "Akshan",
+        "name": "Akshan"
+      },
+      "role": "MID",
+      "classification": "estratégia real — runa essencial diferente",
+      "exact_page_source": "https://op.gg/lol/champions/akshan/build/mid",
+      "exact_page_patch": "16.21",
+      "current_comparator": "https://www.metasrc.com/lol/champions/akshan/build",
+      "current_comparator_patch": "26.22",
+      "current_comparator_scope": "campeão/função e patch; não confirma isoladamente a associação completa",
+      "rune_names_from_exact_source": [
+        "Electrocute",
+        "Sudden Impact",
+        "Deep Ward",
+        "Relentless Hunter",
+        "Presence of Mind",
+        "Coup de Grace",
+        "Attack Speed",
+        "Adaptive Force",
+        "Health"
+      ],
+      "official_delta": "https://www.leagueoflegends.com/en-us/news/game-updates/league-of-legends-patch-26-22-notes/",
+      "editorial_association": true,
+      "statistical_claim": false
+    },
+    {
+      "build_id": "akshan_mid_v06_3",
+      "champion": {
+        "id": 166,
+        "key": "Akshan",
+        "name": "Akshan"
+      },
+      "role": "MID",
+      "classification": "variação contextual fundamentada",
+      "exact_page_source": "https://op.gg/lol/champions/akshan/build/mid",
+      "exact_page_patch": "16.21",
+      "current_comparator": "https://www.metasrc.com/lol/champions/akshan/build",
+      "current_comparator_patch": "26.22",
+      "current_comparator_scope": "campeão/função e patch; não confirma isoladamente a associação completa",
+      "rune_names_from_exact_source": [
+        "Press the Attack",
+        "Presence of Mind",
+        "Legend: Alacrity",
+        "Coup de Grace",
+        "Overgrowth",
+        "Bone Plating",
+        "Attack Speed",
+        "Adaptive Force",
+        "Health Scaling"
+      ],
+      "official_delta": "https://www.leagueoflegends.com/en-us/news/game-updates/league-of-legends-patch-26-22-notes/",
+      "editorial_association": true,
+      "statistical_claim": false
+    },
+    {
+      "build_id": "azir_mid_v06_1",
+      "champion": {
+        "id": 268,
+        "key": "Azir",
+        "name": "Azir"
+      },
+      "role": "MID",
+      "classification": "estratégia principal",
+      "exact_page_source": "https://op.gg/lol/champions/azir/build/mid",
+      "exact_page_patch": "16.21",
+      "current_comparator": "https://www.metasrc.com/lol/champions/azir/build",
+      "current_comparator_patch": "26.22",
+      "current_comparator_scope": "campeão/função e patch; não confirma isoladamente a associação completa",
+      "rune_names_from_exact_source": [
+        "Press the Attack",
+        "Presence of Mind",
+        "Legend: Alacrity",
+        "Cut Down",
+        "Overgrowth",
+        "Bone Plating",
+        "Attack Speed",
+        "Adaptive Force",
+        "Health Scaling"
+      ],
+      "official_delta": "https://www.leagueoflegends.com/en-us/news/game-updates/league-of-legends-patch-26-22-notes/",
+      "editorial_association": true,
+      "statistical_claim": false
+    },
+    {
+      "build_id": "azir_mid_v06_2",
+      "champion": {
+        "id": 268,
+        "key": "Azir",
+        "name": "Azir"
+      },
+      "role": "MID",
+      "classification": "estratégia real — runa essencial diferente",
+      "exact_page_source": "https://op.gg/lol/champions/azir/build/mid",
+      "exact_page_patch": "16.21",
+      "current_comparator": "https://www.metasrc.com/lol/champions/azir/build",
+      "current_comparator_patch": "26.22",
+      "current_comparator_scope": "campeão/função e patch; não confirma isoladamente a associação completa",
+      "rune_names_from_exact_source": [
+        "Lethal Tempo",
+        "Presence of Mind",
+        "Legend: Alacrity",
+        "Cut Down",
+        "Manaflow Band",
+        "Gathering Storm",
+        "Attack Speed",
+        "Adaptive Force",
+        "Health Scaling"
+      ],
+      "official_delta": "https://www.leagueoflegends.com/en-us/news/game-updates/league-of-legends-patch-26-22-notes/",
+      "editorial_association": true,
+      "statistical_claim": false
+    },
+    {
+      "build_id": "azir_mid_v06_3",
+      "champion": {
+        "id": 268,
+        "key": "Azir",
+        "name": "Azir"
+      },
+      "role": "MID",
+      "classification": "variação contextual fundamentada",
+      "exact_page_source": "https://op.gg/lol/champions/azir/build/mid",
+      "exact_page_patch": "16.21",
+      "current_comparator": "https://www.metasrc.com/lol/champions/azir/build",
+      "current_comparator_patch": "26.22",
+      "current_comparator_scope": "campeão/função e patch; não confirma isoladamente a associação completa",
+      "rune_names_from_exact_source": [
+        "Lethal Tempo",
+        "Presence of Mind",
+        "Legend: Alacrity",
+        "Cut Down",
+        "Overgrowth",
+        "Bone Plating",
+        "Attack Speed",
+        "Adaptive Force",
+        "Health Scaling"
+      ],
+      "official_delta": "https://www.leagueoflegends.com/en-us/news/game-updates/league-of-legends-patch-26-22-notes/",
+      "editorial_association": true,
+      "statistical_claim": false
+    },
+    {
+      "build_id": "kassadin_mid_v06_1",
+      "champion": {
+        "id": 38,
+        "key": "Kassadin",
+        "name": "Kassadin"
+      },
+      "role": "MID",
+      "classification": "estratégia principal",
+      "exact_page_source": "https://op.gg/lol/champions/kassadin/build/mid",
+      "exact_page_patch": "16.21",
+      "current_comparator": "https://www.metasrc.com/lol/champions/kassadin/build",
+      "current_comparator_patch": "26.22",
+      "current_comparator_scope": "campeão/função e patch; não confirma isoladamente a associação completa",
+      "rune_names_from_exact_source": [
+        "First Strike",
+        "Cash Back",
+        "Triple Tonic",
+        "Cosmic Insight",
+        "Ultimate Hunter",
+        "Sudden Impact",
+        "Adaptive Force",
+        "Health Scaling",
+        "Health Scaling"
+      ],
+      "official_delta": "https://www.leagueoflegends.com/en-us/news/game-updates/league-of-legends-patch-26-22-notes/",
+      "editorial_association": true,
+      "statistical_claim": false
+    },
+    {
+      "build_id": "kassadin_mid_v06_2",
+      "champion": {
+        "id": 38,
+        "key": "Kassadin",
+        "name": "Kassadin"
+      },
+      "role": "MID",
+      "classification": "estratégia real — runa essencial diferente",
+      "exact_page_source": "https://op.gg/lol/champions/kassadin/build/mid",
+      "exact_page_patch": "16.21",
+      "current_comparator": "https://www.metasrc.com/lol/champions/kassadin/build",
+      "current_comparator_patch": "26.22",
+      "current_comparator_scope": "campeão/função e patch; não confirma isoladamente a associação completa",
+      "rune_names_from_exact_source": [
+        "Electrocute",
+        "Sudden Impact",
+        "Grisly Mementos",
+        "Ultimate Hunter",
+        "Presence of Mind",
+        "Last Stand",
+        "Adaptive Force",
+        "Health Scaling",
+        "Health Scaling"
+      ],
+      "official_delta": "https://www.leagueoflegends.com/en-us/news/game-updates/league-of-legends-patch-26-22-notes/",
+      "editorial_association": true,
+      "statistical_claim": false
+    },
+    {
+      "build_id": "kassadin_mid_v06_3",
+      "champion": {
+        "id": 38,
+        "key": "Kassadin",
+        "name": "Kassadin"
+      },
+      "role": "MID",
+      "classification": "estratégia real — runa essencial diferente",
+      "exact_page_source": "https://op.gg/lol/champions/kassadin/build/mid",
+      "exact_page_patch": "16.21",
+      "current_comparator": "https://www.metasrc.com/lol/champions/kassadin/build",
+      "current_comparator_patch": "26.22",
+      "current_comparator_scope": "campeão/função e patch; não confirma isoladamente a associação completa",
+      "rune_names_from_exact_source": [
+        "Deathfire Touch",
+        "Manaflow Band",
+        "Transcendence",
+        "Scorch",
+        "Ultimate Hunter",
+        "Sudden Impact",
+        "Adaptive Force",
+        "Health Scaling",
+        "Health Scaling"
+      ],
+      "official_delta": "https://www.leagueoflegends.com/en-us/news/game-updates/league-of-legends-patch-26-22-notes/",
+      "editorial_association": true,
+      "statistical_claim": false
+    },
+    {
+      "build_id": "varus_adc_v06_1",
+      "champion": {
+        "id": 110,
+        "key": "Varus",
+        "name": "Varus"
+      },
+      "role": "ADC",
+      "classification": "estratégia principal",
+      "exact_page_source": "https://op.gg/lol/champions/varus/build/adc",
+      "exact_page_patch": "16.21",
+      "current_comparator": "https://www.metasrc.com/lol/champions/varus/build",
+      "current_comparator_patch": "26.22",
+      "current_comparator_scope": "campeão/função e patch; não confirma isoladamente a associação completa",
+      "rune_names_from_exact_source": [
+        "Lethal Tempo",
+        "Absorb Life",
+        "Legend: Alacrity",
+        "Cut Down",
+        "Biscuit Delivery",
+        "Cosmic Insight",
+        "Attack Speed",
+        "Adaptive Force",
+        "Health"
+      ],
+      "official_delta": "https://www.leagueoflegends.com/en-us/news/game-updates/league-of-legends-patch-26-22-notes/",
+      "editorial_association": true,
+      "statistical_claim": false
+    },
+    {
+      "build_id": "varus_adc_v06_2",
+      "champion": {
+        "id": 110,
+        "key": "Varus",
+        "name": "Varus"
+      },
+      "role": "ADC",
+      "classification": "estratégia real — runa essencial diferente",
+      "exact_page_source": "https://op.gg/lol/champions/varus/build/adc",
+      "exact_page_patch": "16.21",
+      "current_comparator": "https://www.metasrc.com/lol/champions/varus/build",
+      "current_comparator_patch": "26.22",
+      "current_comparator_scope": "campeão/função e patch; não confirma isoladamente a associação completa",
+      "rune_names_from_exact_source": [
+        "Press the Attack",
+        "Triumph",
+        "Legend: Alacrity",
+        "Coup de Grace",
+        "Treasure Hunter",
+        "Taste of Blood",
+        "Attack Speed",
+        "Adaptive Force",
+        "Health Scaling"
+      ],
+      "official_delta": "https://www.leagueoflegends.com/en-us/news/game-updates/league-of-legends-patch-26-22-notes/",
+      "editorial_association": true,
+      "statistical_claim": false
+    },
+    {
+      "build_id": "varus_adc_v06_3",
+      "champion": {
+        "id": 110,
+        "key": "Varus",
+        "name": "Varus"
+      },
+      "role": "ADC",
+      "classification": "estratégia real — runa essencial diferente",
+      "exact_page_source": "https://op.gg/lol/champions/varus/build/adc",
+      "exact_page_patch": "16.21",
+      "current_comparator": "https://www.metasrc.com/lol/champions/varus/build",
+      "current_comparator_patch": "26.22",
+      "current_comparator_scope": "campeão/função e patch; não confirma isoladamente a associação completa",
+      "rune_names_from_exact_source": [
+        "Arcane Comet",
+        "Manaflow Band",
+        "Transcendence",
+        "Scorch",
+        "Triple Tonic",
+        "Cash Back",
+        "Attack Speed",
+        "Adaptive Force",
+        "Health"
+      ],
+      "official_delta": "https://www.leagueoflegends.com/en-us/news/game-updates/league-of-legends-patch-26-22-notes/",
+      "editorial_association": true,
+      "statistical_claim": false
+    },
+    {
+      "build_id": "draven_adc_v06_1",
+      "champion": {
+        "id": 119,
+        "key": "Draven",
+        "name": "Draven"
+      },
+      "role": "ADC",
+      "classification": "estratégia principal",
+      "exact_page_source": "https://op.gg/lol/champions/draven/build/adc",
+      "exact_page_patch": "16.21",
+      "current_comparator": "https://www.metasrc.com/lol/champions/draven/build",
+      "current_comparator_patch": "26.22",
+      "current_comparator_scope": "campeão/função e patch; não confirma isoladamente a associação completa",
+      "rune_names_from_exact_source": [
+        "Lethal Tempo",
+        "Presence of Mind",
+        "Legend: Alacrity",
+        "Cut Down",
+        "Triple Tonic",
+        "Cash Back",
+        "Attack Speed",
+        "Adaptive Force",
+        "Health"
+      ],
+      "official_delta": "https://www.leagueoflegends.com/en-us/news/game-updates/league-of-legends-patch-26-22-notes/",
+      "editorial_association": true,
+      "statistical_claim": false
+    },
+    {
+      "build_id": "draven_adc_v06_2",
+      "champion": {
+        "id": 119,
+        "key": "Draven",
+        "name": "Draven"
+      },
+      "role": "ADC",
+      "classification": "estratégia real — runa essencial diferente",
+      "exact_page_source": "https://op.gg/lol/champions/draven/build/adc",
+      "exact_page_patch": "16.21",
+      "current_comparator": "https://www.metasrc.com/lol/champions/draven/build",
+      "current_comparator_patch": "26.22",
+      "current_comparator_scope": "campeão/função e patch; não confirma isoladamente a associação completa",
+      "rune_names_from_exact_source": [
+        "Press the Attack",
+        "Presence of Mind",
+        "Legend: Alacrity",
+        "Last Stand",
+        "Absolute Focus",
+        "Gathering Storm",
+        "Attack Speed",
+        "Adaptive Force",
+        "Health"
+      ],
+      "official_delta": "https://www.leagueoflegends.com/en-us/news/game-updates/league-of-legends-patch-26-22-notes/",
+      "editorial_association": true,
+      "statistical_claim": false
+    },
+    {
+      "build_id": "draven_adc_v06_3",
+      "champion": {
+        "id": 119,
+        "key": "Draven",
+        "name": "Draven"
+      },
+      "role": "ADC",
+      "classification": "variação contextual fundamentada",
+      "exact_page_source": "https://op.gg/lol/champions/draven/build/adc",
+      "exact_page_patch": "16.21",
+      "current_comparator": "https://www.metasrc.com/lol/champions/draven/build",
+      "current_comparator_patch": "26.22",
+      "current_comparator_scope": "campeão/função e patch; não confirma isoladamente a associação completa",
+      "rune_names_from_exact_source": [
+        "Lethal Tempo",
+        "Presence of Mind",
+        "Legend: Alacrity",
+        "Last Stand",
+        "Absolute Focus",
+        "Gathering Storm",
+        "Attack Speed",
+        "Adaptive Force",
+        "Health"
+      ],
+      "official_delta": "https://www.leagueoflegends.com/en-us/news/game-updates/league-of-legends-patch-26-22-notes/",
+      "editorial_association": true,
+      "statistical_claim": false
+    },
+    {
+      "build_id": "tristana_adc_v06_1",
+      "champion": {
+        "id": 18,
+        "key": "Tristana",
+        "name": "Tristana"
+      },
+      "role": "ADC",
+      "classification": "estratégia principal",
+      "exact_page_source": "https://op.gg/lol/champions/tristana/build/adc",
+      "exact_page_patch": "16.21",
+      "current_comparator": "https://www.metasrc.com/lol/champions/tristana/build",
+      "current_comparator_patch": "26.22",
+      "current_comparator_scope": "campeão/função e patch; não confirma isoladamente a associação completa",
+      "rune_names_from_exact_source": [
+        "Lethal Tempo",
+        "Triumph",
+        "Legend: Alacrity",
+        "Coup de Grace",
+        "Treasure Hunter",
+        "Taste of Blood",
+        "Attack Speed",
+        "Adaptive Force",
+        "Health Scaling"
+      ],
+      "official_delta": "https://www.leagueoflegends.com/en-us/news/game-updates/league-of-legends-patch-26-22-notes/",
+      "editorial_association": true,
+      "statistical_claim": false
+    },
+    {
+      "build_id": "tristana_adc_v06_2",
+      "champion": {
+        "id": 18,
+        "key": "Tristana",
+        "name": "Tristana"
+      },
+      "role": "ADC",
+      "classification": "variação contextual fundamentada",
+      "exact_page_source": "https://op.gg/lol/champions/tristana/build/adc",
+      "exact_page_patch": "16.21",
+      "current_comparator": "https://www.metasrc.com/lol/champions/tristana/build",
+      "current_comparator_patch": "26.22",
+      "current_comparator_scope": "campeão/função e patch; não confirma isoladamente a associação completa",
+      "rune_names_from_exact_source": [
+        "Lethal Tempo",
+        "Triumph",
+        "Legend: Bloodline",
+        "Cut Down",
+        "Triple Tonic",
+        "Cash Back",
+        "Attack Speed",
+        "Adaptive Force",
+        "Health"
+      ],
+      "official_delta": "https://www.leagueoflegends.com/en-us/news/game-updates/league-of-legends-patch-26-22-notes/",
+      "editorial_association": true,
+      "statistical_claim": false
+    },
+    {
+      "build_id": "tristana_adc_v06_3",
+      "champion": {
+        "id": 18,
+        "key": "Tristana",
+        "name": "Tristana"
+      },
+      "role": "ADC",
+      "classification": "variação contextual fundamentada",
+      "exact_page_source": "https://op.gg/lol/champions/tristana/build/adc",
+      "exact_page_patch": "16.21",
+      "current_comparator": "https://www.metasrc.com/lol/champions/tristana/build",
+      "current_comparator_patch": "26.22",
+      "current_comparator_scope": "campeão/função e patch; não confirma isoladamente a associação completa",
+      "rune_names_from_exact_source": [
+        "Lethal Tempo",
+        "Triumph",
+        "Legend: Alacrity",
+        "Cut Down",
+        "Magical Footwear",
+        "Biscuit Delivery",
+        "Attack Speed",
+        "Adaptive Force",
+        "Health"
+      ],
+      "official_delta": "https://www.leagueoflegends.com/en-us/news/game-updates/league-of-legends-patch-26-22-notes/",
+      "editorial_association": true,
+      "statistical_claim": false
+    },
+    {
+      "build_id": "zeri_adc_v06_1",
+      "champion": {
+        "id": 221,
+        "key": "Zeri",
+        "name": "Zeri"
+      },
+      "role": "ADC",
+      "classification": "estratégia principal",
+      "exact_page_source": "https://op.gg/lol/champions/zeri/build/adc",
+      "exact_page_patch": "16.21",
+      "current_comparator": "https://www.metasrc.com/lol/champions/zeri/build",
+      "current_comparator_patch": "26.22",
+      "current_comparator_scope": "campeão/função e patch; não confirma isoladamente a associação completa",
+      "rune_names_from_exact_source": [
+        "Lethal Tempo",
+        "Triumph",
+        "Legend: Bloodline",
+        "Cut Down",
+        "Triple Tonic",
+        "Cash Back",
+        "Attack Speed",
+        "Adaptive Force",
+        "Health"
+      ],
+      "official_delta": "https://www.leagueoflegends.com/en-us/news/game-updates/league-of-legends-patch-26-22-notes/",
+      "editorial_association": true,
+      "statistical_claim": false
+    },
+    {
+      "build_id": "zeri_adc_v06_2",
+      "champion": {
+        "id": 221,
+        "key": "Zeri",
+        "name": "Zeri"
+      },
+      "role": "ADC",
+      "classification": "variação contextual fundamentada",
+      "exact_page_source": "https://op.gg/lol/champions/zeri/build/adc",
+      "exact_page_patch": "16.21",
+      "current_comparator": "https://www.metasrc.com/lol/champions/zeri/build",
+      "current_comparator_patch": "26.22",
+      "current_comparator_scope": "campeão/função e patch; não confirma isoladamente a associação completa",
+      "rune_names_from_exact_source": [
+        "Lethal Tempo",
+        "Triumph",
+        "Legend: Alacrity",
+        "Last Stand",
+        "Conditioning",
+        "Overgrowth",
+        "Attack Speed",
+        "Adaptive Force",
+        "Health Scaling"
+      ],
+      "official_delta": "https://www.leagueoflegends.com/en-us/news/game-updates/league-of-legends-patch-26-22-notes/",
+      "editorial_association": true,
+      "statistical_claim": false
+    },
+    {
+      "build_id": "zeri_adc_v06_3",
+      "champion": {
+        "id": 221,
+        "key": "Zeri",
+        "name": "Zeri"
+      },
+      "role": "ADC",
+      "classification": "variação contextual fundamentada",
+      "exact_page_source": "https://op.gg/lol/champions/zeri/build/adc",
+      "exact_page_patch": "16.21",
+      "current_comparator": "https://www.metasrc.com/lol/champions/zeri/build",
+      "current_comparator_patch": "26.22",
+      "current_comparator_scope": "campeão/função e patch; não confirma isoladamente a associação completa",
+      "rune_names_from_exact_source": [
+        "Lethal Tempo",
+        "Triumph",
+        "Legend: Alacrity",
+        "Cut Down",
+        "Triple Tonic",
+        "Cash Back",
+        "Attack Speed",
+        "Adaptive Force",
+        "Health"
+      ],
+      "official_delta": "https://www.leagueoflegends.com/en-us/news/game-updates/league-of-legends-patch-26-22-notes/",
+      "editorial_association": true,
+      "statistical_claim": false
+    },
+    {
+      "build_id": "twitch_adc_v06_1",
+      "champion": {
+        "id": 29,
+        "key": "Twitch",
+        "name": "Twitch"
+      },
+      "role": "ADC",
+      "classification": "estratégia principal",
+      "exact_page_source": "https://op.gg/lol/champions/twitch/build/adc",
+      "exact_page_patch": "16.21",
+      "current_comparator": "https://www.metasrc.com/lol/champions/twitch/build",
+      "current_comparator_patch": "26.22",
+      "current_comparator_scope": "campeão/função e patch; não confirma isoladamente a associação completa",
+      "rune_names_from_exact_source": [
+        "Lethal Tempo",
+        "Triumph",
+        "Legend: Alacrity",
+        "Cut Down",
+        "Axiom Arcanist",
+        "Gathering Storm",
+        "Attack Speed",
+        "Adaptive Force",
+        "Health"
+      ],
+      "official_delta": "https://www.leagueoflegends.com/en-us/news/game-updates/league-of-legends-patch-26-22-notes/",
+      "editorial_association": true,
+      "statistical_claim": false
+    },
+    {
+      "build_id": "twitch_adc_v06_2",
+      "champion": {
+        "id": 29,
+        "key": "Twitch",
+        "name": "Twitch"
+      },
+      "role": "ADC",
+      "classification": "estratégia real — runa essencial diferente",
+      "exact_page_source": "https://op.gg/lol/champions/twitch/build/adc",
+      "exact_page_patch": "16.21",
+      "current_comparator": "https://www.metasrc.com/lol/champions/twitch/build",
+      "current_comparator_patch": "26.22",
+      "current_comparator_scope": "campeão/função e patch; não confirma isoladamente a associação completa",
+      "rune_names_from_exact_source": [
+        "Press the Attack",
+        "Triumph",
+        "Legend: Alacrity",
+        "Cut Down",
+        "Axiom Arcanist",
+        "Gathering Storm",
+        "Attack Speed",
+        "Adaptive Force",
+        "Health"
+      ],
+      "official_delta": "https://www.leagueoflegends.com/en-us/news/game-updates/league-of-legends-patch-26-22-notes/",
+      "editorial_association": true,
+      "statistical_claim": false
+    },
+    {
+      "build_id": "twitch_adc_v06_3",
+      "champion": {
+        "id": 29,
+        "key": "Twitch",
+        "name": "Twitch"
+      },
+      "role": "ADC",
+      "classification": "variação contextual fundamentada",
+      "exact_page_source": "https://op.gg/lol/champions/twitch/build/adc",
+      "exact_page_patch": "16.21",
+      "current_comparator": "https://www.metasrc.com/lol/champions/twitch/build",
+      "current_comparator_patch": "26.22",
+      "current_comparator_scope": "campeão/função e patch; não confirma isoladamente a associação completa",
+      "rune_names_from_exact_source": [
+        "Lethal Tempo",
+        "Triumph",
+        "Legend: Alacrity",
+        "Coup de Grace",
+        "Treasure Hunter",
+        "Sudden Impact",
+        "Attack Speed",
+        "Adaptive Force",
+        "Health"
+      ],
+      "official_delta": "https://www.leagueoflegends.com/en-us/news/game-updates/league-of-legends-patch-26-22-notes/",
+      "editorial_association": true,
+      "statistical_claim": false
+    },
+    {
+      "build_id": "samira_adc_v06_1",
+      "champion": {
+        "id": 360,
+        "key": "Samira",
+        "name": "Samira"
+      },
+      "role": "ADC",
+      "classification": "estratégia principal",
+      "exact_page_source": "https://op.gg/lol/champions/samira/build/adc",
+      "exact_page_patch": "16.21",
+      "current_comparator": "https://www.metasrc.com/lol/champions/samira/build",
+      "current_comparator_patch": "26.22",
+      "current_comparator_scope": "campeão/função e patch; não confirma isoladamente a associação completa",
+      "rune_names_from_exact_source": [
+        "Conqueror",
+        "Triumph",
+        "Legend: Bloodline",
+        "Last Stand",
+        "Treasure Hunter",
+        "Taste of Blood",
+        "Attack Speed",
+        "Adaptive Force",
+        "Health Scaling"
+      ],
+      "official_delta": "https://www.leagueoflegends.com/en-us/news/game-updates/league-of-legends-patch-26-22-notes/",
+      "editorial_association": true,
+      "statistical_claim": false
+    },
+    {
+      "build_id": "samira_adc_v06_2",
+      "champion": {
+        "id": 360,
+        "key": "Samira",
+        "name": "Samira"
+      },
+      "role": "ADC",
+      "classification": "variação contextual fundamentada",
+      "exact_page_source": "https://op.gg/lol/champions/samira/build/adc",
+      "exact_page_patch": "16.21",
+      "current_comparator": "https://www.metasrc.com/lol/champions/samira/build",
+      "current_comparator_patch": "26.22",
+      "current_comparator_scope": "campeão/função e patch; não confirma isoladamente a associação completa",
+      "rune_names_from_exact_source": [
+        "Conqueror",
+        "Triumph",
+        "Legend: Bloodline",
+        "Last Stand",
+        "Revitalize",
+        "Bone Plating",
+        "Attack Speed",
+        "Adaptive Force",
+        "Health Scaling"
+      ],
+      "official_delta": "https://www.leagueoflegends.com/en-us/news/game-updates/league-of-legends-patch-26-22-notes/",
+      "editorial_association": true,
+      "statistical_claim": false
+    },
+    {
+      "build_id": "samira_adc_v06_3",
+      "champion": {
+        "id": 360,
+        "key": "Samira",
+        "name": "Samira"
+      },
+      "role": "ADC",
+      "classification": "variação contextual fundamentada",
+      "exact_page_source": "https://op.gg/lol/champions/samira/build/adc",
+      "exact_page_patch": "16.21",
+      "current_comparator": "https://www.metasrc.com/lol/champions/samira/build",
+      "current_comparator_patch": "26.22",
+      "current_comparator_scope": "campeão/função e patch; não confirma isoladamente a associação completa",
+      "rune_names_from_exact_source": [
+        "Conqueror",
+        "Triumph",
+        "Legend: Bloodline",
+        "Last Stand",
+        "Cash Back",
+        "Cosmic Insight",
+        "Attack Speed",
+        "Adaptive Force",
+        "Health"
+      ],
+      "official_delta": "https://www.leagueoflegends.com/en-us/news/game-updates/league-of-legends-patch-26-22-notes/",
+      "editorial_association": true,
+      "statistical_claim": false
+    },
+    {
+      "build_id": "corki_adc_v06_1",
+      "champion": {
+        "id": 42,
+        "key": "Corki",
+        "name": "Corki"
+      },
+      "role": "ADC",
+      "classification": "estratégia principal",
+      "exact_page_source": "https://op.gg/lol/champions/corki/build/adc",
+      "exact_page_patch": "16.21",
+      "current_comparator": "https://www.metasrc.com/lol/champions/corki/build",
+      "current_comparator_patch": "26.22",
+      "current_comparator_scope": "campeão/função e patch; não confirma isoladamente a associação completa",
+      "rune_names_from_exact_source": [
+        "Conqueror",
+        "Presence of Mind",
+        "Legend: Alacrity",
+        "Cut Down",
+        "Triple Tonic",
+        "Cash Back",
+        "Attack Speed",
+        "Adaptive Force",
+        "Health"
+      ],
+      "official_delta": "https://www.leagueoflegends.com/en-us/news/game-updates/league-of-legends-patch-26-22-notes/",
+      "editorial_association": true,
+      "statistical_claim": false
+    },
+    {
+      "build_id": "corki_adc_v06_2",
+      "champion": {
+        "id": 42,
+        "key": "Corki",
+        "name": "Corki"
+      },
+      "role": "ADC",
+      "classification": "estratégia real — runa essencial diferente",
+      "exact_page_source": "https://op.gg/lol/champions/corki/build/adc",
+      "exact_page_patch": "16.21",
+      "current_comparator": "https://www.metasrc.com/lol/champions/corki/build",
+      "current_comparator_patch": "26.22",
+      "current_comparator_scope": "campeão/função e patch; não confirma isoladamente a associação completa",
+      "rune_names_from_exact_source": [
+        "Hail of Blades",
+        "Sudden Impact",
+        "Grisly Mementos",
+        "Treasure Hunter",
+        "Presence of Mind",
+        "Coup de Grace",
+        "Attack Speed",
+        "Adaptive Force",
+        "Health"
+      ],
+      "official_delta": "https://www.leagueoflegends.com/en-us/news/game-updates/league-of-legends-patch-26-22-notes/",
+      "editorial_association": true,
+      "statistical_claim": false
+    },
+    {
+      "build_id": "corki_adc_v06_3",
+      "champion": {
+        "id": 42,
+        "key": "Corki",
+        "name": "Corki"
+      },
+      "role": "ADC",
+      "classification": "variação contextual fundamentada",
+      "exact_page_source": "https://op.gg/lol/champions/corki/build/adc",
+      "exact_page_patch": "16.21",
+      "current_comparator": "https://www.metasrc.com/lol/champions/corki/build",
+      "current_comparator_patch": "26.22",
+      "current_comparator_scope": "campeão/função e patch; não confirma isoladamente a associação completa",
+      "rune_names_from_exact_source": [
+        "Conqueror",
+        "Presence of Mind",
+        "Legend: Alacrity",
+        "Cut Down",
+        "Cash Back",
+        "Cosmic Insight",
+        "Attack Speed",
+        "Adaptive Force",
+        "Health"
+      ],
+      "official_delta": "https://www.leagueoflegends.com/en-us/news/game-updates/league-of-legends-patch-26-22-notes/",
+      "editorial_association": true,
+      "statistical_claim": false
+    },
+    {
+      "build_id": "kalista_adc_v06_1",
+      "champion": {
+        "id": 429,
+        "key": "Kalista",
+        "name": "Kalista"
+      },
+      "role": "ADC",
+      "classification": "estratégia principal",
+      "exact_page_source": "https://op.gg/lol/champions/kalista/build/adc",
+      "exact_page_patch": "16.21",
+      "current_comparator": "https://www.metasrc.com/lol/champions/kalista/build",
+      "current_comparator_patch": "26.22",
+      "current_comparator_scope": "campeão/função e patch; não confirma isoladamente a associação completa",
+      "rune_names_from_exact_source": [
+        "Lethal Tempo",
+        "Triumph",
+        "Legend: Alacrity",
+        "Last Stand",
+        "Treasure Hunter",
+        "Sudden Impact",
+        "Attack Speed",
+        "Adaptive Force",
+        "Health"
+      ],
+      "official_delta": "https://www.leagueoflegends.com/en-us/news/game-updates/league-of-legends-patch-26-22-notes/",
+      "editorial_association": true,
+      "statistical_claim": false
+    },
+    {
+      "build_id": "kalista_adc_v06_2",
+      "champion": {
+        "id": 429,
+        "key": "Kalista",
+        "name": "Kalista"
+      },
+      "role": "ADC",
+      "classification": "variação contextual fundamentada",
+      "exact_page_source": "https://op.gg/lol/champions/kalista/build/adc",
+      "exact_page_patch": "16.21",
+      "current_comparator": "https://www.metasrc.com/lol/champions/kalista/build",
+      "current_comparator_patch": "26.22",
+      "current_comparator_scope": "campeão/função e patch; não confirma isoladamente a associação completa",
+      "rune_names_from_exact_source": [
+        "Lethal Tempo",
+        "Triumph",
+        "Legend: Alacrity",
+        "Last Stand",
+        "Overgrowth",
+        "Bone Plating",
+        "Attack Speed",
+        "Adaptive Force",
+        "Health"
+      ],
+      "official_delta": "https://www.leagueoflegends.com/en-us/news/game-updates/league-of-legends-patch-26-22-notes/",
+      "editorial_association": true,
+      "statistical_claim": false
+    },
+    {
+      "build_id": "kalista_adc_v06_3",
+      "champion": {
+        "id": 429,
+        "key": "Kalista",
+        "name": "Kalista"
+      },
+      "role": "ADC",
+      "classification": "variação contextual fundamentada",
+      "exact_page_source": "https://op.gg/lol/champions/kalista/build/adc",
+      "exact_page_patch": "16.21",
+      "current_comparator": "https://www.metasrc.com/lol/champions/kalista/build",
+      "current_comparator_patch": "26.22",
+      "current_comparator_scope": "campeão/função e patch; não confirma isoladamente a associação completa",
+      "rune_names_from_exact_source": [
+        "Lethal Tempo",
+        "Triumph",
+        "Legend: Alacrity",
+        "Cut Down",
+        "Triple Tonic",
+        "Cash Back",
+        "Attack Speed",
+        "Adaptive Force",
+        "Health"
+      ],
+      "official_delta": "https://www.leagueoflegends.com/en-us/news/game-updates/league-of-legends-patch-26-22-notes/",
+      "editorial_association": true,
+      "statistical_claim": false
+    },
+    {
+      "build_id": "aphelios_adc_v06_1",
+      "champion": {
+        "id": 523,
+        "key": "Aphelios",
+        "name": "Aphelios"
+      },
+      "role": "ADC",
+      "classification": "estratégia principal",
+      "exact_page_source": "https://op.gg/lol/champions/aphelios/build/adc",
+      "exact_page_patch": "16.21",
+      "current_comparator": "https://www.metasrc.com/lol/champions/aphelios/build",
+      "current_comparator_patch": "26.22",
+      "current_comparator_scope": "campeão/função e patch; não confirma isoladamente a associação completa",
+      "rune_names_from_exact_source": [
+        "Press the Attack",
+        "Triumph",
+        "Legend: Bloodline",
+        "Cut Down",
+        "Triple Tonic",
+        "Cash Back",
+        "Attack Speed",
+        "Adaptive Force",
+        "Health"
+      ],
+      "official_delta": "https://www.leagueoflegends.com/en-us/news/game-updates/league-of-legends-patch-26-22-notes/",
+      "editorial_association": true,
+      "statistical_claim": false
+    },
+    {
+      "build_id": "aphelios_adc_v06_2",
+      "champion": {
+        "id": 523,
+        "key": "Aphelios",
+        "name": "Aphelios"
+      },
+      "role": "ADC",
+      "classification": "estratégia real — runa essencial diferente",
+      "exact_page_source": "https://op.gg/lol/champions/aphelios/build/adc",
+      "exact_page_patch": "16.21",
+      "current_comparator": "https://www.metasrc.com/lol/champions/aphelios/build",
+      "current_comparator_patch": "26.22",
+      "current_comparator_scope": "campeão/função e patch; não confirma isoladamente a associação completa",
+      "rune_names_from_exact_source": [
+        "Lethal Tempo",
+        "Absorb Life",
+        "Legend: Bloodline",
+        "Cut Down",
+        "Absolute Focus",
+        "Gathering Storm",
+        "Attack Speed",
+        "Adaptive Force",
+        "Health Scaling"
+      ],
+      "official_delta": "https://www.leagueoflegends.com/en-us/news/game-updates/league-of-legends-patch-26-22-notes/",
+      "editorial_association": true,
+      "statistical_claim": false
+    },
+    {
+      "build_id": "aphelios_adc_v06_3",
+      "champion": {
+        "id": 523,
+        "key": "Aphelios",
+        "name": "Aphelios"
+      },
+      "role": "ADC",
+      "classification": "estratégia real — runa essencial diferente",
+      "exact_page_source": "https://op.gg/lol/champions/aphelios/build/adc",
+      "exact_page_patch": "16.21",
+      "current_comparator": "https://www.metasrc.com/lol/champions/aphelios/build",
+      "current_comparator_patch": "26.22",
+      "current_comparator_scope": "campeão/função e patch; não confirma isoladamente a associação completa",
+      "rune_names_from_exact_source": [
+        "Conqueror",
+        "Triumph",
+        "Legend: Bloodline",
+        "Cut Down",
+        "Cash Back",
+        "Cosmic Insight",
+        "Adaptive Force",
+        "Adaptive Force",
+        "Health"
+      ],
+      "official_delta": "https://www.leagueoflegends.com/en-us/news/game-updates/league-of-legends-patch-26-22-notes/",
+      "editorial_association": true,
+      "statistical_claim": false
+    },
+    {
+      "build_id": "vayne_adc_v06_1",
+      "champion": {
+        "id": 67,
+        "key": "Vayne",
+        "name": "Vayne"
+      },
+      "role": "ADC",
+      "classification": "estratégia principal",
+      "exact_page_source": "https://op.gg/lol/champions/vayne/build/adc",
+      "exact_page_patch": "16.21",
+      "current_comparator": "https://www.metasrc.com/lol/champions/vayne/build",
+      "current_comparator_patch": "26.22",
+      "current_comparator_scope": "campeão/função e patch; não confirma isoladamente a associação completa",
+      "rune_names_from_exact_source": [
+        "Lethal Tempo",
+        "Triumph",
+        "Legend: Alacrity",
+        "Coup de Grace",
+        "Conditioning",
+        "Overgrowth",
+        "Attack Speed",
+        "Adaptive Force",
+        "Health Scaling"
+      ],
+      "official_delta": "https://www.leagueoflegends.com/en-us/news/game-updates/league-of-legends-patch-26-22-notes/",
+      "editorial_association": true,
+      "statistical_claim": false
+    },
+    {
+      "build_id": "vayne_adc_v06_2",
+      "champion": {
+        "id": 67,
+        "key": "Vayne",
+        "name": "Vayne"
+      },
+      "role": "ADC",
+      "classification": "estratégia real — runa essencial diferente",
+      "exact_page_source": "https://op.gg/lol/champions/vayne/build/adc",
+      "exact_page_patch": "16.21",
+      "current_comparator": "https://www.metasrc.com/lol/champions/vayne/build",
+      "current_comparator_patch": "26.22",
+      "current_comparator_scope": "campeão/função e patch; não confirma isoladamente a associação completa",
+      "rune_names_from_exact_source": [
+        "Press the Attack",
+        "Triumph",
+        "Legend: Alacrity",
+        "Coup de Grace",
+        "Treasure Hunter",
+        "Taste of Blood",
+        "Attack Speed",
+        "Adaptive Force",
+        "Health Scaling"
+      ],
+      "official_delta": "https://www.leagueoflegends.com/en-us/news/game-updates/league-of-legends-patch-26-22-notes/",
+      "editorial_association": true,
+      "statistical_claim": false
+    },
+    {
+      "build_id": "vayne_adc_v06_3",
+      "champion": {
+        "id": 67,
+        "key": "Vayne",
+        "name": "Vayne"
+      },
+      "role": "ADC",
+      "classification": "variação contextual fundamentada",
+      "exact_page_source": "https://op.gg/lol/champions/vayne/build/adc",
+      "exact_page_patch": "16.21",
+      "current_comparator": "https://www.metasrc.com/lol/champions/vayne/build",
+      "current_comparator_patch": "26.22",
+      "current_comparator_scope": "campeão/função e patch; não confirma isoladamente a associação completa",
+      "rune_names_from_exact_source": [
+        "Press the Attack",
+        "Triumph",
+        "Legend: Alacrity",
+        "Coup de Grace",
+        "Conditioning",
+        "Overgrowth",
+        "Attack Speed",
+        "Adaptive Force",
+        "Health Scaling"
+      ],
+      "official_delta": "https://www.leagueoflegends.com/en-us/news/game-updates/league-of-legends-patch-26-22-notes/",
+      "editorial_association": true,
+      "statistical_claim": false
+    },
+    {
+      "build_id": "alistar_support_v06_1",
+      "champion": {
+        "id": 12,
+        "key": "Alistar",
+        "name": "Alistar"
+      },
+      "role": "SUPPORT",
+      "classification": "estratégia principal",
+      "exact_page_source": "https://op.gg/lol/champions/alistar/build/support",
+      "exact_page_patch": "16.21",
+      "current_comparator": "https://www.metasrc.com/lol/champions/alistar/build",
+      "current_comparator_patch": "26.22",
+      "current_comparator_scope": "campeão/função e patch; não confirma isoladamente a associação completa",
+      "rune_names_from_exact_source": [
+        "Aftershock",
+        "Font of Life",
+        "Bone Plating",
+        "Unflinching",
+        "Hextech Flashtraption",
+        "Cosmic Insight",
+        "Ability Haste",
+        "Health Scaling",
+        "Health Scaling"
+      ],
+      "official_delta": "https://www.leagueoflegends.com/en-us/news/game-updates/league-of-legends-patch-26-22-notes/",
+      "editorial_association": true,
+      "statistical_claim": false
+    },
+    {
+      "build_id": "alistar_support_v06_2",
+      "champion": {
+        "id": 12,
+        "key": "Alistar",
+        "name": "Alistar"
+      },
+      "role": "SUPPORT",
+      "classification": "estratégia real — runa essencial diferente",
+      "exact_page_source": "https://op.gg/lol/champions/alistar/build/support",
+      "exact_page_patch": "16.21",
+      "current_comparator": "https://www.metasrc.com/lol/champions/alistar/build",
+      "current_comparator_patch": "26.22",
+      "current_comparator_scope": "campeão/função e patch; não confirma isoladamente a associação completa",
+      "rune_names_from_exact_source": [
+        "Unsealed Spellbook",
+        "Hextech Flashtraption",
+        "Biscuit Delivery",
+        "Cosmic Insight",
+        "Celerity",
+        "Nimbus Cloak",
+        "Ability Haste",
+        "Move Speed",
+        "Health"
+      ],
+      "official_delta": "https://www.leagueoflegends.com/en-us/news/game-updates/league-of-legends-patch-26-22-notes/",
+      "editorial_association": true,
+      "statistical_claim": false
+    },
+    {
+      "build_id": "alistar_support_v06_3",
+      "champion": {
+        "id": 12,
+        "key": "Alistar",
+        "name": "Alistar"
+      },
+      "role": "SUPPORT",
+      "classification": "estratégia real — runa essencial diferente",
+      "exact_page_source": "https://op.gg/lol/champions/alistar/build/support",
+      "exact_page_patch": "16.21",
+      "current_comparator": "https://www.metasrc.com/lol/champions/alistar/build",
+      "current_comparator_patch": "26.22",
+      "current_comparator_scope": "campeão/função e patch; não confirma isoladamente a associação completa",
+      "rune_names_from_exact_source": [
+        "Glacial Augment",
+        "Hextech Flashtraption",
+        "Biscuit Delivery",
+        "Cosmic Insight",
+        "Unflinching",
+        "Bone Plating",
+        "Ability Haste",
+        "Health Scaling",
+        "Health Scaling"
+      ],
+      "official_delta": "https://www.leagueoflegends.com/en-us/news/game-updates/league-of-legends-patch-26-22-notes/",
+      "editorial_association": true,
+      "statistical_claim": false
+    },
+    {
+      "build_id": "zyra_support_v06_1",
+      "champion": {
+        "id": 143,
+        "key": "Zyra",
+        "name": "Zyra"
+      },
+      "role": "SUPPORT",
+      "classification": "estratégia principal",
+      "exact_page_source": "https://op.gg/lol/champions/zyra/build/support",
+      "exact_page_patch": "16.21",
+      "current_comparator": "https://www.metasrc.com/lol/champions/zyra/build",
+      "current_comparator_patch": "26.22",
+      "current_comparator_scope": "campeão/função e patch; não confirma isoladamente a associação completa",
+      "rune_names_from_exact_source": [
+        "Arcane Comet",
+        "Manaflow Band",
+        "Transcendence",
+        "Scorch",
+        "Relentless Hunter",
+        "Taste of Blood",
+        "Adaptive Force",
+        "Adaptive Force",
+        "Health Scaling"
+      ],
+      "official_delta": "https://www.leagueoflegends.com/en-us/news/game-updates/league-of-legends-patch-26-22-notes/",
+      "editorial_association": true,
+      "statistical_claim": false
+    },
+    {
+      "build_id": "zyra_support_v06_2",
+      "champion": {
+        "id": 143,
+        "key": "Zyra",
+        "name": "Zyra"
+      },
+      "role": "SUPPORT",
+      "classification": "estratégia real — runa essencial diferente",
+      "exact_page_source": "https://op.gg/lol/champions/zyra/build/support",
+      "exact_page_patch": "16.21",
+      "current_comparator": "https://www.metasrc.com/lol/champions/zyra/build",
+      "current_comparator_patch": "26.22",
+      "current_comparator_scope": "campeão/função e patch; não confirma isoladamente a associação completa",
+      "rune_names_from_exact_source": [
+        "Electrocute",
+        "Cheap Shot",
+        "Grisly Mementos",
+        "Ultimate Hunter",
+        "Transcendence",
+        "Manaflow Band",
+        "Adaptive Force",
+        "Adaptive Force",
+        "Health Scaling"
+      ],
+      "official_delta": "https://www.leagueoflegends.com/en-us/news/game-updates/league-of-legends-patch-26-22-notes/",
+      "editorial_association": true,
+      "statistical_claim": false
+    },
+    {
+      "build_id": "zyra_support_v06_3",
+      "champion": {
+        "id": 143,
+        "key": "Zyra",
+        "name": "Zyra"
+      },
+      "role": "SUPPORT",
+      "classification": "variação contextual fundamentada",
+      "exact_page_source": "https://op.gg/lol/champions/zyra/build/support",
+      "exact_page_patch": "16.21",
+      "current_comparator": "https://www.metasrc.com/lol/champions/zyra/build",
+      "current_comparator_patch": "26.22",
+      "current_comparator_scope": "campeão/função e patch; não confirma isoladamente a associação completa",
+      "rune_names_from_exact_source": [
+        "Arcane Comet",
+        "Manaflow Band",
+        "Transcendence",
+        "Scorch",
+        "Biscuit Delivery",
+        "Cosmic Insight",
+        "Adaptive Force",
+        "Adaptive Force",
+        "Health Scaling"
+      ],
+      "official_delta": "https://www.leagueoflegends.com/en-us/news/game-updates/league-of-legends-patch-26-22-notes/",
+      "editorial_association": true,
+      "statistical_claim": false
+    },
+    {
+      "build_id": "seraphine_support_v06_1",
+      "champion": {
+        "id": 147,
+        "key": "Seraphine",
+        "name": "Seraphine"
+      },
+      "role": "SUPPORT",
+      "classification": "estratégia principal",
+      "exact_page_source": "https://op.gg/lol/champions/seraphine/build/support",
+      "exact_page_patch": "16.21",
+      "current_comparator": "https://www.metasrc.com/lol/champions/seraphine/build",
+      "current_comparator_patch": "26.22",
+      "current_comparator_scope": "campeão/função e patch; não confirma isoladamente a associação completa",
+      "rune_names_from_exact_source": [
+        "Summon Aery",
+        "Manaflow Band",
+        "Transcendence",
+        "Gathering Storm",
+        "Revitalize",
+        "Font of Life",
+        "Ability Haste",
+        "Adaptive Force",
+        "Health"
+      ],
+      "official_delta": "https://www.leagueoflegends.com/en-us/news/game-updates/league-of-legends-patch-26-22-notes/",
+      "editorial_association": true,
+      "statistical_claim": false
+    },
+    {
+      "build_id": "seraphine_support_v06_2",
+      "champion": {
+        "id": 147,
+        "key": "Seraphine",
+        "name": "Seraphine"
+      },
+      "role": "SUPPORT",
+      "classification": "estratégia real — runa essencial diferente",
+      "exact_page_source": "https://op.gg/lol/champions/seraphine/build/support",
+      "exact_page_patch": "16.21",
+      "current_comparator": "https://www.metasrc.com/lol/champions/seraphine/build",
+      "current_comparator_patch": "26.22",
+      "current_comparator_scope": "campeão/função e patch; não confirma isoladamente a associação completa",
+      "rune_names_from_exact_source": [
+        "Arcane Comet",
+        "Manaflow Band",
+        "Transcendence",
+        "Scorch",
+        "Biscuit Delivery",
+        "Cosmic Insight",
+        "Ability Haste",
+        "Adaptive Force",
+        "Health"
+      ],
+      "official_delta": "https://www.leagueoflegends.com/en-us/news/game-updates/league-of-legends-patch-26-22-notes/",
+      "editorial_association": true,
+      "statistical_claim": false
+    },
+    {
+      "build_id": "seraphine_support_v06_3",
+      "champion": {
+        "id": 147,
+        "key": "Seraphine",
+        "name": "Seraphine"
+      },
+      "role": "SUPPORT",
+      "classification": "variação contextual fundamentada",
+      "exact_page_source": "https://op.gg/lol/champions/seraphine/build/support",
+      "exact_page_patch": "16.21",
+      "current_comparator": "https://www.metasrc.com/lol/champions/seraphine/build",
+      "current_comparator_patch": "26.22",
+      "current_comparator_scope": "campeão/função e patch; não confirma isoladamente a associação completa",
+      "rune_names_from_exact_source": [
+        "Summon Aery",
+        "Manaflow Band",
+        "Transcendence",
+        "Scorch",
+        "Biscuit Delivery",
+        "Cosmic Insight",
+        "Ability Haste",
+        "Adaptive Force",
+        "Health"
+      ],
+      "official_delta": "https://www.leagueoflegends.com/en-us/news/game-updates/league-of-legends-patch-26-22-notes/",
+      "editorial_association": true,
+      "statistical_claim": false
+    },
+    {
+      "build_id": "senna_support_v06_1",
+      "champion": {
+        "id": 235,
+        "key": "Senna",
+        "name": "Senna"
+      },
+      "role": "SUPPORT",
+      "classification": "estratégia principal",
+      "exact_page_source": "https://op.gg/lol/champions/senna/build/support",
+      "exact_page_patch": "16.21",
+      "current_comparator": "https://www.metasrc.com/lol/champions/senna/build",
+      "current_comparator_patch": "26.22",
+      "current_comparator_scope": "campeão/função e patch; não confirma isoladamente a associação completa",
+      "rune_names_from_exact_source": [
+        "Deathfire Touch",
+        "Manaflow Band",
+        "Celerity",
+        "Gathering Storm",
+        "Magical Footwear",
+        "Jack Of All Trades",
+        "Attack Speed",
+        "Adaptive Force",
+        "Health"
+      ],
+      "official_delta": "https://www.leagueoflegends.com/en-us/news/game-updates/league-of-legends-patch-26-22-notes/",
+      "editorial_association": true,
+      "statistical_claim": false
+    },
+    {
+      "build_id": "senna_support_v06_2",
+      "champion": {
+        "id": 235,
+        "key": "Senna",
+        "name": "Senna"
+      },
+      "role": "SUPPORT",
+      "classification": "estratégia real — runa essencial diferente",
+      "exact_page_source": "https://op.gg/lol/champions/senna/build/support",
+      "exact_page_patch": "16.21",
+      "current_comparator": "https://www.metasrc.com/lol/champions/senna/build",
+      "current_comparator_patch": "26.22",
+      "current_comparator_scope": "campeão/função e patch; não confirma isoladamente a associação completa",
+      "rune_names_from_exact_source": [
+        "Fleet Footwork",
+        "Presence of Mind",
+        "Legend: Alacrity",
+        "Cut Down",
+        "Revitalize",
+        "Bone Plating",
+        "Attack Speed",
+        "Adaptive Force",
+        "Health Scaling"
+      ],
+      "official_delta": "https://www.leagueoflegends.com/en-us/news/game-updates/league-of-legends-patch-26-22-notes/",
+      "editorial_association": true,
+      "statistical_claim": false
+    },
+    {
+      "build_id": "senna_support_v06_3",
+      "champion": {
+        "id": 235,
+        "key": "Senna",
+        "name": "Senna"
+      },
+      "role": "SUPPORT",
+      "classification": "variação contextual fundamentada",
+      "exact_page_source": "https://op.gg/lol/champions/senna/build/support",
+      "exact_page_patch": "16.21",
+      "current_comparator": "https://www.metasrc.com/lol/champions/senna/build",
+      "current_comparator_patch": "26.22",
+      "current_comparator_scope": "campeão/função e patch; não confirma isoladamente a associação completa",
+      "rune_names_from_exact_source": [
+        "Deathfire Touch",
+        "Manaflow Band",
+        "Celerity",
+        "Gathering Storm",
+        "Presence of Mind",
+        "Cut Down",
+        "Attack Speed",
+        "Adaptive Force",
+        "Health"
+      ],
+      "official_delta": "https://www.leagueoflegends.com/en-us/news/game-updates/league-of-legends-patch-26-22-notes/",
+      "editorial_association": true,
+      "statistical_claim": false
+    },
+    {
+      "build_id": "morgana_support_v06_1",
+      "champion": {
+        "id": 25,
+        "key": "Morgana",
+        "name": "Morgana"
+      },
+      "role": "SUPPORT",
+      "classification": "estratégia principal",
+      "exact_page_source": "https://op.gg/lol/champions/morgana/build/support",
+      "exact_page_patch": "16.21",
+      "current_comparator": "https://www.metasrc.com/lol/champions/morgana/build",
+      "current_comparator_patch": "26.22",
+      "current_comparator_scope": "campeão/função e patch; não confirma isoladamente a associação completa",
+      "rune_names_from_exact_source": [
+        "Arcane Comet",
+        "Manaflow Band",
+        "Transcendence",
+        "Scorch",
+        "Ultimate Hunter",
+        "Cheap Shot",
+        "Adaptive Force",
+        "Adaptive Force",
+        "Health Scaling"
+      ],
+      "official_delta": "https://www.leagueoflegends.com/en-us/news/game-updates/league-of-legends-patch-26-22-notes/",
+      "editorial_association": true,
+      "statistical_claim": false
+    },
+    {
+      "build_id": "morgana_support_v06_2",
+      "champion": {
+        "id": 25,
+        "key": "Morgana",
+        "name": "Morgana"
+      },
+      "role": "SUPPORT",
+      "classification": "estratégia real — runa essencial diferente",
+      "exact_page_source": "https://op.gg/lol/champions/morgana/build/support",
+      "exact_page_patch": "16.21",
+      "current_comparator": "https://www.metasrc.com/lol/champions/morgana/build",
+      "current_comparator_patch": "26.22",
+      "current_comparator_scope": "campeão/função e patch; não confirma isoladamente a associação completa",
+      "rune_names_from_exact_source": [
+        "Glacial Augment",
+        "Cash Back",
+        "Biscuit Delivery",
+        "Cosmic Insight",
+        "Transcendence",
+        "Manaflow Band",
+        "Adaptive Force",
+        "Adaptive Force",
+        "Health Scaling"
+      ],
+      "official_delta": "https://www.leagueoflegends.com/en-us/news/game-updates/league-of-legends-patch-26-22-notes/",
+      "editorial_association": true,
+      "statistical_claim": false
+    },
+    {
+      "build_id": "morgana_support_v06_3",
+      "champion": {
+        "id": 25,
+        "key": "Morgana",
+        "name": "Morgana"
+      },
+      "role": "SUPPORT",
+      "classification": "variação contextual fundamentada",
+      "exact_page_source": "https://op.gg/lol/champions/morgana/build/support",
+      "exact_page_patch": "16.21",
+      "current_comparator": "https://www.metasrc.com/lol/champions/morgana/build",
+      "current_comparator_patch": "26.22",
+      "current_comparator_scope": "campeão/função e patch; não confirma isoladamente a associação completa",
+      "rune_names_from_exact_source": [
+        "Arcane Comet",
+        "Manaflow Band",
+        "Transcendence",
+        "Scorch",
+        "Cash Back",
+        "Biscuit Delivery",
+        "Adaptive Force",
+        "Adaptive Force",
+        "Health Scaling"
+      ],
+      "official_delta": "https://www.leagueoflegends.com/en-us/news/game-updates/league-of-legends-patch-26-22-notes/",
+      "editorial_association": true,
+      "statistical_claim": false
+    },
+    {
+      "build_id": "zilean_support_v06_1",
+      "champion": {
+        "id": 26,
+        "key": "Zilean",
+        "name": "Zilean"
+      },
+      "role": "SUPPORT",
+      "classification": "estratégia principal",
+      "exact_page_source": "https://op.gg/lol/champions/zilean/build/support",
+      "exact_page_patch": "16.21",
+      "current_comparator": "https://www.metasrc.com/lol/champions/zilean/build",
+      "current_comparator_patch": "26.22",
+      "current_comparator_scope": "campeão/função e patch; não confirma isoladamente a associação completa",
+      "rune_names_from_exact_source": [
+        "Summon Aery",
+        "Manaflow Band",
+        "Transcendence",
+        "Waterwalking",
+        "Relentless Hunter",
+        "Cheap Shot",
+        "Ability Haste",
+        "Adaptive Force",
+        "Health Scaling"
+      ],
+      "official_delta": "https://www.leagueoflegends.com/en-us/news/game-updates/league-of-legends-patch-26-22-notes/",
+      "editorial_association": true,
+      "statistical_claim": false
+    },
+    {
+      "build_id": "zilean_support_v06_2",
+      "champion": {
+        "id": 26,
+        "key": "Zilean",
+        "name": "Zilean"
+      },
+      "role": "SUPPORT",
+      "classification": "estratégia real — runa essencial diferente",
+      "exact_page_source": "https://op.gg/lol/champions/zilean/build/support",
+      "exact_page_patch": "16.21",
+      "current_comparator": "https://www.metasrc.com/lol/champions/zilean/build",
+      "current_comparator_patch": "26.22",
+      "current_comparator_scope": "campeão/função e patch; não confirma isoladamente a associação completa",
+      "rune_names_from_exact_source": [
+        "Arcane Comet",
+        "Manaflow Band",
+        "Transcendence",
+        "Scorch",
+        "Biscuit Delivery",
+        "Cosmic Insight",
+        "Adaptive Force",
+        "Adaptive Force",
+        "Health Scaling"
+      ],
+      "official_delta": "https://www.leagueoflegends.com/en-us/news/game-updates/league-of-legends-patch-26-22-notes/",
+      "editorial_association": true,
+      "statistical_claim": false
+    },
+    {
+      "build_id": "zilean_support_v06_3",
+      "champion": {
+        "id": 26,
+        "key": "Zilean",
+        "name": "Zilean"
+      },
+      "role": "SUPPORT",
+      "classification": "variação contextual fundamentada",
+      "exact_page_source": "https://op.gg/lol/champions/zilean/build/support",
+      "exact_page_patch": "16.21",
+      "current_comparator": "https://www.metasrc.com/lol/champions/zilean/build",
+      "current_comparator_patch": "26.22",
+      "current_comparator_scope": "campeão/função e patch; não confirma isoladamente a associação completa",
+      "rune_names_from_exact_source": [
+        "Summon Aery",
+        "Manaflow Band",
+        "Transcendence",
+        "Waterwalking",
+        "Triple Tonic",
+        "Cosmic Insight",
+        "Ability Haste",
+        "Adaptive Force",
+        "Health Scaling"
+      ],
+      "official_delta": "https://www.leagueoflegends.com/en-us/news/game-updates/league-of-legends-patch-26-22-notes/",
+      "editorial_association": true,
+      "statistical_claim": false
+    },
+    {
+      "build_id": "yuumi_support_v06_1",
+      "champion": {
+        "id": 350,
+        "key": "Yuumi",
+        "name": "Yuumi"
+      },
+      "role": "SUPPORT",
+      "classification": "estratégia principal",
+      "exact_page_source": "https://op.gg/lol/champions/yuumi/build/support",
+      "exact_page_patch": "16.21",
+      "current_comparator": "https://www.metasrc.com/lol/champions/yuumi/build",
+      "current_comparator_patch": "26.22",
+      "current_comparator_scope": "campeão/função e patch; não confirma isoladamente a associação completa",
+      "rune_names_from_exact_source": [
+        "Summon Aery",
+        "Manaflow Band",
+        "Transcendence",
+        "Scorch",
+        "Revitalize",
+        "Font of Life",
+        "Ability Haste",
+        "Adaptive Force",
+        "Health Scaling"
+      ],
+      "official_delta": "https://www.leagueoflegends.com/en-us/news/game-updates/league-of-legends-patch-26-22-notes/",
+      "editorial_association": true,
+      "statistical_claim": false
+    },
+    {
+      "build_id": "yuumi_support_v06_2",
+      "champion": {
+        "id": 350,
+        "key": "Yuumi",
+        "name": "Yuumi"
+      },
+      "role": "SUPPORT",
+      "classification": "estratégia real — runa essencial diferente",
+      "exact_page_source": "https://op.gg/lol/champions/yuumi/build/support",
+      "exact_page_patch": "16.21",
+      "current_comparator": "https://www.metasrc.com/lol/champions/yuumi/build",
+      "current_comparator_patch": "26.22",
+      "current_comparator_scope": "campeão/função e patch; não confirma isoladamente a associação completa",
+      "rune_names_from_exact_source": [
+        "Arcane Comet",
+        "Manaflow Band",
+        "Transcendence",
+        "Scorch",
+        "Presence of Mind",
+        "Cut Down",
+        "Adaptive Force",
+        "Adaptive Force",
+        "Health Scaling"
+      ],
+      "official_delta": "https://www.leagueoflegends.com/en-us/news/game-updates/league-of-legends-patch-26-22-notes/",
+      "editorial_association": true,
+      "statistical_claim": false
+    },
+    {
+      "build_id": "yuumi_support_v06_3",
+      "champion": {
+        "id": 350,
+        "key": "Yuumi",
+        "name": "Yuumi"
+      },
+      "role": "SUPPORT",
+      "classification": "variação contextual fundamentada",
+      "exact_page_source": "https://op.gg/lol/champions/yuumi/build/support",
+      "exact_page_patch": "16.21",
+      "current_comparator": "https://www.metasrc.com/lol/champions/yuumi/build",
+      "current_comparator_patch": "26.22",
+      "current_comparator_scope": "campeão/função e patch; não confirma isoladamente a associação completa",
+      "rune_names_from_exact_source": [
+        "Summon Aery",
+        "Manaflow Band",
+        "Transcendence",
+        "Scorch",
+        "Presence of Mind",
+        "Cut Down",
+        "Adaptive Force",
+        "Adaptive Force",
+        "Health Scaling"
+      ],
+      "official_delta": "https://www.leagueoflegends.com/en-us/news/game-updates/league-of-legends-patch-26-22-notes/",
+      "editorial_association": true,
+      "statistical_claim": false
+    },
+    {
+      "build_id": "sona_support_v06_1",
+      "champion": {
+        "id": 37,
+        "key": "Sona",
+        "name": "Sona"
+      },
+      "role": "SUPPORT",
+      "classification": "estratégia principal",
+      "exact_page_source": "https://op.gg/lol/champions/sona/build/support",
+      "exact_page_patch": "16.21",
+      "current_comparator": "https://www.metasrc.com/lol/champions/sona/build",
+      "current_comparator_patch": "26.22",
+      "current_comparator_scope": "campeão/função e patch; não confirma isoladamente a associação completa",
+      "rune_names_from_exact_source": [
+        "Summon Aery",
+        "Manaflow Band",
+        "Transcendence",
+        "Gathering Storm",
+        "Conditioning",
+        "Revitalize",
+        "Adaptive Force",
+        "Adaptive Force",
+        "Health Scaling"
+      ],
+      "official_delta": "https://www.leagueoflegends.com/en-us/news/game-updates/league-of-legends-patch-26-22-notes/",
+      "editorial_association": true,
+      "statistical_claim": false
+    },
+    {
+      "build_id": "sona_support_v06_2",
+      "champion": {
+        "id": 37,
+        "key": "Sona",
+        "name": "Sona"
+      },
+      "role": "SUPPORT",
+      "classification": "variação contextual fundamentada",
+      "exact_page_source": "https://op.gg/lol/champions/sona/build/support",
+      "exact_page_patch": "16.21",
+      "current_comparator": "https://www.metasrc.com/lol/champions/sona/build",
+      "current_comparator_patch": "26.22",
+      "current_comparator_scope": "campeão/função e patch; não confirma isoladamente a associação completa",
+      "rune_names_from_exact_source": [
+        "Summon Aery",
+        "Manaflow Band",
+        "Transcendence",
+        "Scorch",
+        "Presence of Mind",
+        "Cut Down",
+        "Adaptive Force",
+        "Adaptive Force",
+        "Health Scaling"
+      ],
+      "official_delta": "https://www.leagueoflegends.com/en-us/news/game-updates/league-of-legends-patch-26-22-notes/",
+      "editorial_association": true,
+      "statistical_claim": false
+    },
+    {
+      "build_id": "sona_support_v06_3",
+      "champion": {
+        "id": 37,
+        "key": "Sona",
+        "name": "Sona"
+      },
+      "role": "SUPPORT",
+      "classification": "variação contextual fundamentada",
+      "exact_page_source": "https://op.gg/lol/champions/sona/build/support",
+      "exact_page_patch": "16.21",
+      "current_comparator": "https://www.metasrc.com/lol/champions/sona/build",
+      "current_comparator_patch": "26.22",
+      "current_comparator_scope": "campeão/função e patch; não confirma isoladamente a associação completa",
+      "rune_names_from_exact_source": [
+        "Summon Aery",
+        "Manaflow Band",
+        "Celerity",
+        "Gathering Storm",
+        "Magical Footwear",
+        "Jack Of All Trades",
+        "Ability Haste",
+        "Move Speed",
+        "Health"
+      ],
+      "official_delta": "https://www.leagueoflegends.com/en-us/news/game-updates/league-of-legends-patch-26-22-notes/",
+      "editorial_association": true,
+      "statistical_claim": false
+    },
+    {
+      "build_id": "karma_support_v06_1",
+      "champion": {
+        "id": 43,
+        "key": "Karma",
+        "name": "Karma"
+      },
+      "role": "SUPPORT",
+      "classification": "estratégia principal",
+      "exact_page_source": "https://op.gg/lol/champions/karma/build/support",
+      "exact_page_patch": "16.21",
+      "current_comparator": "https://www.metasrc.com/lol/champions/karma/build",
+      "current_comparator_patch": "26.22",
+      "current_comparator_scope": "campeão/função e patch; não confirma isoladamente a associação completa",
+      "rune_names_from_exact_source": [
+        "Summon Aery",
+        "Manaflow Band",
+        "Transcendence",
+        "Gathering Storm",
+        "Revitalize",
+        "Font of Life",
+        "Ability Haste",
+        "Adaptive Force",
+        "Health"
+      ],
+      "official_delta": "https://www.leagueoflegends.com/en-us/news/game-updates/league-of-legends-patch-26-22-notes/",
+      "editorial_association": true,
+      "statistical_claim": false
+    },
+    {
+      "build_id": "karma_support_v06_2",
+      "champion": {
+        "id": 43,
+        "key": "Karma",
+        "name": "Karma"
+      },
+      "role": "SUPPORT",
+      "classification": "estratégia real — runa essencial diferente",
+      "exact_page_source": "https://op.gg/lol/champions/karma/build/support",
+      "exact_page_patch": "16.21",
+      "current_comparator": "https://www.metasrc.com/lol/champions/karma/build",
+      "current_comparator_patch": "26.22",
+      "current_comparator_scope": "campeão/função e patch; não confirma isoladamente a associação completa",
+      "rune_names_from_exact_source": [
+        "Arcane Comet",
+        "Manaflow Band",
+        "Absolute Focus",
+        "Scorch",
+        "Ultimate Hunter",
+        "Sixth Sense",
+        "Ability Haste",
+        "Adaptive Force",
+        "Health"
+      ],
+      "official_delta": "https://www.leagueoflegends.com/en-us/news/game-updates/league-of-legends-patch-26-22-notes/",
+      "editorial_association": true,
+      "statistical_claim": false
+    },
+    {
+      "build_id": "karma_support_v06_3",
+      "champion": {
+        "id": 43,
+        "key": "Karma",
+        "name": "Karma"
+      },
+      "role": "SUPPORT",
+      "classification": "variação contextual fundamentada",
+      "exact_page_source": "https://op.gg/lol/champions/karma/build/support",
+      "exact_page_patch": "16.21",
+      "current_comparator": "https://www.metasrc.com/lol/champions/karma/build",
+      "current_comparator_patch": "26.22",
+      "current_comparator_scope": "campeão/função e patch; não confirma isoladamente a associação completa",
+      "rune_names_from_exact_source": [
+        "Arcane Comet",
+        "Manaflow Band",
+        "Transcendence",
+        "Scorch",
+        "Biscuit Delivery",
+        "Cosmic Insight",
+        "Adaptive Force",
+        "Adaptive Force",
+        "Health Scaling"
+      ],
+      "official_delta": "https://www.leagueoflegends.com/en-us/news/game-updates/league-of-legends-patch-26-22-notes/",
+      "editorial_association": true,
+      "statistical_claim": false
+    },
+    {
+      "build_id": "bard_support_v06_1",
+      "champion": {
+        "id": 432,
+        "key": "Bard",
+        "name": "Bardo"
+      },
+      "role": "SUPPORT",
+      "classification": "estratégia principal",
+      "exact_page_source": "https://op.gg/lol/champions/bard/build/support",
+      "exact_page_patch": "16.21",
+      "current_comparator": "https://www.metasrc.com/lol/champions/bard/build",
+      "current_comparator_patch": "26.22",
+      "current_comparator_scope": "campeão/função e patch; não confirma isoladamente a associação completa",
+      "rune_names_from_exact_source": [
+        "Electrocute",
+        "Cheap Shot",
+        "Deep Ward",
+        "Treasure Hunter",
+        "Magical Footwear",
+        "Jack Of All Trades",
+        "Attack Speed",
+        "Move Speed",
+        "Health Scaling"
+      ],
+      "official_delta": "https://www.leagueoflegends.com/en-us/news/game-updates/league-of-legends-patch-26-22-notes/",
+      "editorial_association": true,
+      "statistical_claim": false
+    },
+    {
+      "build_id": "bard_support_v06_2",
+      "champion": {
+        "id": 432,
+        "key": "Bard",
+        "name": "Bardo"
+      },
+      "role": "SUPPORT",
+      "classification": "variação contextual fundamentada",
+      "exact_page_source": "https://op.gg/lol/champions/bard/build/support",
+      "exact_page_patch": "16.21",
+      "current_comparator": "https://www.metasrc.com/lol/champions/bard/build",
+      "current_comparator_patch": "26.22",
+      "current_comparator_scope": "campeão/função e patch; não confirma isoladamente a associação completa",
+      "rune_names_from_exact_source": [
+        "Electrocute",
+        "Cheap Shot",
+        "Deep Ward",
+        "Relentless Hunter",
+        "Celerity",
+        "Scorch",
+        "Attack Speed",
+        "Adaptive Force",
+        "Health"
+      ],
+      "official_delta": "https://www.leagueoflegends.com/en-us/news/game-updates/league-of-legends-patch-26-22-notes/",
+      "editorial_association": true,
+      "statistical_claim": false
+    },
+    {
+      "build_id": "bard_support_v06_3",
+      "champion": {
+        "id": 432,
+        "key": "Bard",
+        "name": "Bardo"
+      },
+      "role": "SUPPORT",
+      "classification": "variação contextual fundamentada",
+      "exact_page_source": "https://op.gg/lol/champions/bard/build/support",
+      "exact_page_patch": "16.21",
+      "current_comparator": "https://www.metasrc.com/lol/champions/bard/build",
+      "current_comparator_patch": "26.22",
+      "current_comparator_scope": "campeão/função e patch; não confirma isoladamente a associação completa",
+      "rune_names_from_exact_source": [
+        "Electrocute",
+        "Cheap Shot",
+        "Deep Ward",
+        "Treasure Hunter",
+        "Magical Footwear",
+        "Cosmic Insight",
+        "Attack Speed",
+        "Move Speed",
+        "Health Scaling"
+      ],
+      "official_delta": "https://www.leagueoflegends.com/en-us/news/game-updates/league-of-legends-patch-26-22-notes/",
+      "editorial_association": true,
+      "statistical_claim": false
+    }
+  ]
+}

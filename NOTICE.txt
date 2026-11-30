@@ -1,0 +1,269 @@
+Setup Coach Local 1.0.0 — 25/11/2026
+
+O código próprio está disponível neste pacote para inspeção e alteração.
+Não usa código, voz, marca, imagens ou ativos do ABSOL.
+
+Janela Windows v0.19: host próprio em C# / WinForms, com Microsoft WebView2
+SDK 1.0.4314.35, pacote oficial Microsoft.Web.WebView2 publicado no NuGet.
+DLLs Core, WinForms e WebView2Loader x64 distribuídas com as licenças
+originais em desktop/licenses/LICENSE.txt e desktop/licenses/NOTICE.txt.
+O Runtime Evergreen é componente da Microsoft, instalado pelo bootstrapper
+oficial assinado quando ausente; seus termos são os da Microsoft. Ele
+permanece instalado ao remover o Coach, pois pode servir a outros programas.
+Fontes e documentação:
+https://www.nuget.org/packages/Microsoft.Web.WebView2/1.0.4314.35
+https://learn.microsoft.com/en-us/microsoft-edge/webview2/concepts/distribution
+
+Instalador gerado com Inno Setup 6.7.3 (Jordan Russell e Martijn Laan).
+O compilador não é incluído no pacote do Companion.
+https://jrsoftware.org/isinfo.php
+https://jrsoftware.org/isdl.php
+
+Python portátil: CPython 3.14.9, Windows x64, distribuição oficial da Python
+Software Foundation. Licença completa preservada em runtime/LICENSE.txt.
+Arquivo original: https://www.python.org/ftp/python/3.14.9/python-3.14.9-embed-amd64.zip
+SHA-256 verificado:
+3c01d7cfc666f746a6f064f60fb2156ab0ec464d3d738ab796371a46a9bb24a2
+O arquivo python314._pth recebeu a entrada '..' para carregar o aplicativo.
+
+Certificado público da Riot (nenhuma chave privada):
+https://static.developer.riotgames.com/docs/lol/riotgames.pem
+SHA-256 da cópia incluída:
+da884275737f024b33c93ae5d28bdb002768a3cb73752ab40254a32218193521
+O certificado valida somente a conexão local com o cliente do LoL. Nenhum
+certificado é instalado na lista de confiança do Windows.
+
+Fontes técnicas consultadas:
+https://op.gg/open-source/opgg-mcp
+https://github.com/opgginc/opgg-mcp
+https://mcp-api.op.gg/mcp
+https://developer.riotgames.com/docs/lol
+https://static.developer.riotgames.com/docs/lol/liveclientdata_sample.json
+https://static.developer.riotgames.com/docs/lol/liveclientdata_events.json
+https://developer.riotgames.com/policies/general
+https://learn.microsoft.com/en-us/dotnet/api/system.speech.synthesis.speechsynthesizer
+https://learn.microsoft.com/en-us/windows/win32/shell/quickstart-sending-desktop-toast
+https://support.microsoft.com/en-us/windows/experience/notifications-and-do-not-disturb-in-windows
+https://docs.ollama.com/api/generate
+https://docs.ollama.com/api/tags
+https://docs.ollama.com/faq
+
+Setup Coach é independente e não é endossado pela Riot Games. As opiniões do
+projeto não representam a Riot Games ou seus colaboradores. League of Legends,
+Riot Games e suas propriedades são marcas de seus respectivos titulares.
+O projeto não possui aprovação verificada da Riot. Consulte as políticas
+atuais e o Developer Portal antes de distribuir ou tratar o app como aprovado.
+
+Fila e grupo v0.16 — 26/10/2026: os dados são lidos do cliente instalado
+por GETs locais fixos, com TLS validado, sem escrita LCU. A fila 420 é
+identificada como Ranqueada Solo/Duo; a 440, como Ranqueada Flex. Filas
+desconhecidas não recebem rótulo ranqueado. O grupo usa somente membros
+válidos do lobby, com o usuário local confirmado; dois membros significam
+Em dupla, sem inferir amizade ou usar o time de cinco da seleção.
+O worker consulta em intervalo normal de dois segundos; os dados públicos
+ficam somente em RAM e expiram em seis segundos. O tempo mostrado é apenas
+o tempo de busca ativa informado pelo cliente, sem relógio inventado.
+Falha, contradição, dados antigos, Demonstração ou saída limpam o contexto
+anterior. Ao iniciar a partida, grupo e tempo são removidos; a fila pode
+continuar identificada pela sessão local. O DTO não contém nomes ou IDs
+pessoais, não entra no histórico, exportação ou Ollama e não acrescenta
+som ou sobreposição. Nenhum novo ativo é incorporado. Fontes técnicas e
+licenças permanecem as deste arquivo; evidências estão em VALIDACAO.txt.
+
+Ollama e seus modelos são opcionais e não estão incluídos. Seus termos e
+licenças pertencem aos respectivos projetos. Não há download de modelos
+automático. A voz usa somente vozes instaladas no Windows.
+
+Notificações v0.2: WinRT e .NET Framework já presentes no Windows.
+Identidade própria: SetupPro.SetupCoach. O único atalho criado/atualizado é
+Setup Coach Local.lnk no menu Iniciar do usuário, geralmente em:
+%APPDATA%\Microsoft\Windows\Start Menu\Programs\Setup Coach Local.lnk
+Não modifica Não perturbe, políticas do Windows ou inicialização automática.
+O ícone ICO foi exportado do SVG próprio incluído em web/icon.svg.
+
+Sobreposição v0.3: janela própria Win32 via ctypes e GDI, sem dependências
+adicionais, captura de tela, injeção ou automação de entradas no jogo.
+Fontes das APIs Windows e passagem de cliques sem ativação:
+https://learn.microsoft.com/en-us/windows/win32/winmsg/window-features#layered-windows
+https://learn.microsoft.com/en-us/windows/win32/winmsg/extended-window-styles
+https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-setwindowpos
+https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-monitorfromwindow
+
+Editor visual v0.8: os ícones PNG, nomes e descrições de runas são recursos
+originais do cliente League of Legends instalado, consultados localmente
+com TLS verificado. Permanecem de propriedade da Riot Games. Não são
+imagens geradas ou redesenhadas pelo Setup Coach. O cache fica somente
+no computador do usuário, separado dos pacotes. Preços e receitas dos
+itens também vêm do catálogo local do cliente; não incluem compras
+automáticas nem informações ocultas da partida.
+
+Painel de compras v0.11: os ícones PNG dos itens são recursos originais do
+cliente League of Legends instalado, pertencentes à Riot Games. São lidos
+por HTTPS local com TLS validado e caminhos limitados ao catálogo público.
+Não são imagens geradas ou redesenhadas pelo Setup Coach. O cache local
+game-assets/items contém somente esses recursos públicos, tem limites de
+memória/disco e fica fora dos pacotes. Não inclui identidades ou credenciais.
+A janela própria usa ctypes, GDI e GDI+ do Windows para desenhar os ícones,
+sem bibliotecas adicionais, captura de tela, injeção ou entrada no jogo.
+Nenhum ativo de item é incorporado à distribuição do aplicativo.
+
+Escolhas de build salvas v0.12: purchase-plans.json é um formato JSON próprio
+do Setup Coach, salvo em %LOCALAPPDATA%\SetupCoach. Registra a última escolha
+manual por ID público do campeão e função, com os IDs públicos dos itens.
+É uma preferência local do usuário, não uma nova fonte de estatísticas ou
+de ativos. Não contém nomes de conta, credenciais ou histórico de partidas
+e não é incluído nos pacotes, na exportação de histórico ou no Ollama.
+As escolhas são carregadas em RAM; só a seleção manual grava o arquivo,
+de forma atômica. Exemplos e caches de sugestões não são convertidos em
+escolhas pessoais. A origem e a propriedade dos ícones e dados públicos
+dos itens permanecem as descritas acima.
+
+Guia automático v0.13: na ausência de escolha manual salva para o mesmo
+ID de campeão e função, o guia usa as opções públicas já disponíveis na
+RAM do cache local da integração MCP da OP.GG referenciada acima.
+A maior taxa de escolha tem prioridade, com desempate pela amostra;
+sem taxa válida, uma amostra positiva permite escolher a maior amostra,
+com esse critério identificado separadamente. Não representa estatísticas
+globais ou comparação entre todas as fontes. Cache antigo é identificado.
+A opção automática vale somente na sessão, não grava purchase-plans.json
+e não substitui escolhas manuais. A consulta ao cache não faz I/O ou rede;
+não aplica runas, não importa conjuntos no LoL e não compra itens.
+Não altera a origem ou a propriedade dos ativos descritos neste arquivo.
+
+ARAM v0.14: consulta própria da integração MCP da OP.GG já referenciada,
+com game_mode=aram e resposta sem rota (position=NONE). O cache local
+aram-build-cache é separado do cache RIFT. A fonte não separa estatísticas
+de KIWI/ARAM: Caos nesta consulta; não se afirma exclusividade de dados
+de ARAM clássico ou da variante. Esse limite é mostrado no painel.
+Ouro, inventário, receitas e ícones continuam usando as fontes locais já
+descritas, sem novos ativos incorporados ao pacote. O guia mantém a escolha
+manual salva como prioridade e não compra itens automaticamente.
+O formato próprio purchase-plans.json v2 inclui o modo nas escolhas.
+Registros v1 são interpretados como RIFT e preservados na migração;
+as gravações manuais usam v2. RIFT e ARAM não compartilham escolhas.
+O fallback automático continua somente em RAM e não grava esse arquivo.
+
+Runas ARAM v0.15 — 26/10/2026: a mesma integração MCP da OP.GG fornece
+páginas reais de runas pela consulta própria game_mode=aram. São mostradas
+até três combinações distintas disponíveis, com origem e amostra publicadas;
+não se completa a oferta com páginas repetidas ou recomendações nativas de
+RIFT. O limite de estatísticas não separadas para KIWI/ARAM: Caos permanece.
+O cache ARAM v2 inclui runas; o formato anterior, somente de itens, é aceito
+em RAM sem regravar o arquivo na leitura e agenda atualização em segundo
+plano. O sucesso dessa atualização grava o formato novo.
+O editor usa as imagens, árvores e fragmentos locais da Riot já descritos,
+permite personalizar e restaurar a sugestão original. A aplicação exige um
+clique explícito e uma página existente editável, com backup anterior, sem
+criar página nova. Fase ChampSelect, modo e campeão são revalidados, além
+do prazo da prévia e do estado do Coach antes da escrita. Nunca é aplicada
+automaticamente ou durante a partida. Importar conjuntos de itens ARAM
+continua bloqueado; o guia de compras permanece disponível. Não há nova
+licença ou ativo incorporado. Evidências e pendências estão em VALIDACAO.txt;
+esta descrição do recurso não comprova envio humano validado no cliente.
+
+Alternativas de runas v0.9: sugestões estatísticas vêm da integração MCP
+publicada pela OP.GG. Outras combinações são recomendações públicas lidas
+localmente no cliente League of Legends, pertencentes à Riot Games, com
+TLS verificado. A LCU não tem contrato público estável nem aprovação de
+uso verificada. A ordem recebida do cliente não é taxa de vitória; esse
+recurso não fornece amostra, escolha ou vitórias e esses números não são
+atribuídos às páginas nativas. A atualização usa somente GET e cache local;
+substituir página pessoal continua uma ação explícita com backup e validação.
+Referência oficial ao recurso de recomendações do cliente:
+https://www.leagueoflegends.com/en-gb/news/game-updates/patch-13-4-notes/
+
+Mobalytics e Porofessor são referências externas para consulta pelo usuário,
+sem coleta automatizada de páginas, integração de dados ou ativos incorporados.
+As páginas verificadas oferecem outras opções/rotas, mas não foi encontrada
+uma API pública documentada adequada nesta pesquisa. Não se afirma que uma
+API nunca exista. Fontes/termos consultados em 23/10/2026:
+https://mobalytics.gg/lol/champions/zed/build
+https://mobalytics.gg/lol/champions/zed/build/top
+https://mobalytics.gg/lol/champions/zed/build/jungle
+https://mobalytics.gg/terms/
+https://porofessor.gg/download
+https://porofessor.gg/terms-of-use
+Nomes/marcas pertencem aos respectivos titulares. A consulta desses sites
+não comprova que o Coach importe seus dados, tenha parceria ou aprovação.
+
+
+Estatísticas de jogadores v0.10: dados ao vivo, elo e partidas recentes são
+lidos do cliente League of Legends instalado, por HTTPS local com validação
+TLS e caminhos GET delimitados. A LCU não tem contrato público estável.
+Consulta de terceiros exige Riot ID completo da partida e confirmação de
+perfil PUBLIC; nomes ocultos não são resolvidos por identidades alternativas.
+Identidades ficam em memória e não são incluídas no histórico/exportação.
+O saldo de temporada de terceiros não é considerado completo; percentuais
+recentes se referem somente à amostra confirmada, sem previsão de resultado.
+Referências oficiais consultadas em 25/10/2026:
+https://developer.riotgames.com/docs/lol#league-client-api
+https://developer.riotgames.com/docs/lol#game-integrity
+https://support.riotgames.com/en-us/riot/account/anonymizing-your-riot-id
+
+HUD fixo de itens v0.15.1 — 26/10/2026: layout próprio compacto de 244 × 118
+pixels lógicos, no canto inferior esquerdo do monitor escolhido. Cabeçalho
+com ouro e até três linhas com ícones de 24 pixels, nome e custo: verde
+para saldo suficiente, dourado para saldo insuficiente e cinza para Sem vaga.
+Sem rótulos Próximo/Opção/Faltam ou rodapé; detalhes ficam no painel web.
+Avisos temporários mantêm layout e posição. Não altera a origem ou a
+propriedade dos ícones já descritos. Evidências e limites: VALIDACAO.txt.
+
+Amigos entre aliados v0.17: friend_highlights.py e realce visual são código
+próprio. A lista de amigos é lida somente do cliente local por GET fixo e
+HTTPS validado. Relações friend são correlacionadas apenas a Riot IDs públicos
+completos dos aliados, por identidade exata; identificadores ficam em RAM.
+Não se confirma grupo da fila a partir da amizade, nem se consulta identidade
+oculta. Sem novos ativos de terceiros, escrita LCU, exportação de lista ou
+consultas adicionais de histórico ou classificação. Evidências e limites: VALIDACAO.txt.
+
+A janela do Coach usa o navegador Edge/Chrome já instalado, sem incorporar seu código ou binários. Referência do argumento de modo aplicativo: https://github.com/chromium/chromium/blob/main/chrome/common/chrome_switches.h .
+
+Preparacao desktop (nao compilada): host proprio WinForms usando SDK Microsoft.Web.WebView2. SDK: https://www.nuget.org/packages/Microsoft.Web.WebView2 . Runtime: https://developer.microsoft.com/microsoft-edge/webview2 . Instalador: Inno Setup, https://jrsoftware.org/isinfo.php . Nenhum desses binarios foi obtido nesta rodada. Build exige preservar LICENSE/NOTICE do SDK; runtime Python e certificados existentes preservados.
+
+Retratos dos campeões: ativos públicos do Data Dragon, Riot Games. Documentação e fonte: https://developer.riotgames.com/docs/lol#data-dragon e https://ddragon.leagueoflegends.com . Baixados em HTTPS validado para o cache local por instalação; não incorporados ao instalador. Os ativos e marcas de League of Legends pertencem à Riot Games; nenhuma aprovação foi verificada.
+
+Guias de matchups: nomes e descrições gerais de habilidades vêm dos arquivos públicos individuais de campeões do mesmo Data Dragon, na versão e idioma informados pela consulta. Cópias locais ficam fora do instalador; anotações pessoais são conteúdo do usuário.
+
+DS-04A revisão 01: prévia visual usa imagens oficiais de Ahri, Jinx e Yasuo
+do Data Dragon da Riot Games: splash padrão e ícones quadrados versão 16.21.1.
+As imagens estão incorporadas em web/style.css para uso local, sem download
+em execução. Estatísticas e partidas da prévia são fictícias. Fontes:
+https://ddragon.leagueoflegends.com/cdn/img/champion/splash/{Ahri,Jinx,Yasuo}_0.jpg
+https://ddragon.leagueoflegends.com/cdn/16.21.1/img/champion/{Ahri,Jinx,Yasuo}.png
+
+DS-04A revisão 02: splash arts da prévia substituídas pelos retratos oficiais
+de tela de carregamento do Data Dragon (Ahri, Jinx e Yasuo), incorporados
+localmente em web/style.css; ícones quadrados da revisão 01 permanecem.
+Fonte: https://ddragon.leagueoflegends.com/cdn/img/champion/loading/{Ahri,Jinx,Yasuo}_0.jpg
+
+DS-04B-01A: ícones de invocador são obtidos do Data Dragon oficial da Riot,
+com versão consultada em https://ddragon.leagueoflegends.com/api/versions.json
+e cache privado por conta. Dados de perfil vêm da Summoner-V4; os ativos
+e marcas pertencem à Riot Games. Nenhuma aprovação foi verificada.
+
+DS-04B-05: classificação usa League-V4 e os emblemas oficiais são obtidos
+individualmente por leitura parcial do arquivo público da Riot Games:
+https://static.developer.riotgames.com/docs/lol/ranked-emblems-latest.zip
+Filas: https://static.developer.riotgames.com/docs/lol/queues.json
+Ativos e marcas pertencem à Riot Games; nenhuma aprovação foi verificada.
+
+DS-04B-11-R03: brasões de maestria são obtidos sob demanda do espelho
+CommunityDragon, a partir dos recursos do jogo, com cache local:
+https://raw.communitydragon.org/latest/game/assets/ux/mastery/legendarychampionmastery/
+Ativos e marcas pertencem à Riot Games; nenhuma aprovação foi verificada.
+
+DS-04B-11-R04: brasões da interface do cliente posteriores ao patch 25.06,
+consultados sob demanda em https://raw.communitydragon.org/latest/plugins/rcp-fe-lol-shared-components/global/default/ (mastery-1.png a mastery-10.png).
+Os arquivos são armazenados separadamente dos recursos anteriores; marcas e
+ativos pertencem à Riot Games, sem aprovação verificada.
+
+D08.5.11 / P15: nomes, descrições e referências de habilidades em PT-BR
+projetados do Data Dragon 16.22.1. Ícones e artes são consultados no CDN
+oficial da Riot sob demanda a partir das referências da ficha. O catálogo
+local guarda metadados, sem empacotar os arquivos de arte ou chromas.
+https://developer.riotgames.com/docs/lol#data-dragon
+Ativos e marcas pertencem à Riot Games. Aprovação de distribuição não verificada.
+
+D08.5.68 — Nomes de itens no Dashboard: metadados públicos PT-BR do Data Dragon da Riot Games, em https://ddragon.leagueoflegends.com/cdn/{version}/data/pt_BR/item.json . A versão é resolvida pela lista oficial de versões; o mapa de nomes é salvo no cache local de assets, fora do instalador. O catálogo editorial local complementa os nomes disponíveis. Nenhuma estatística externa ou aprovação da Riot está implícita.
+
+ARAM: nomes e raridades de aprimoramentos extraídos dos dados públicos do cliente Riot, patch 16.23, via CommunityDragon: https://raw.communitydragon.org/16.23/plugins/rcp-be-lol-game-data/global/pt_br/v1/ e https://raw.communitydragon.org/16.23/plugins/rcp-be-lol-game-data/global/en_gb/v1/ . Mudanças pontuais e resumos de efeitos: notas oficiais https://www.leagueoflegends.com/en-us/news/game-updates/league-of-legends-patch-26-23-notes/ . Dados de terceiros pertencem a seus titulares; classificações e modificadores não informados permanecem desconhecidos.

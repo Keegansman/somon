@@ -1,0 +1,1597 @@
+{
+  "schema": 2,
+  "patch": "26.22",
+  "package_sha256": "8e3f5c531e965e708ad390d0c26a6d64131374b76d064aa3e2b6d1b194fda8b9",
+  "builds": [
+    {
+      "build_id": "camille_top_principal",
+      "champion_id": 164,
+      "role": "TOP",
+      "mode": "RIFT",
+      "essential_item_ids": [
+        3078,
+        3074
+      ],
+      "complements": [
+        {
+          "item_id": 3026,
+          "situation": "Entrada com cobertura",
+          "condition": "Você vai abrir a luta e seus aliados conseguem proteger o local da ressurreição.",
+          "rationale": "A ressurreição dá uma segunda janela depois de mergulhar com E ou R. O tempo em estase permite que os adversários esperem no local.",
+          "source": {
+            "name": "Riot Data Dragon 16.22.1 · revisão editorial P14.1",
+            "ref": "https://ddragon.leagueoflegends.com/cdn/16.22.1/data/en_US/item.json"
+          },
+          "review": {
+            "status": "approved",
+            "revision": "P14.1-2026-11-13-r1"
+          },
+          "incompatible_item_ids": []
+        },
+        {
+          "item_id": 6609,
+          "situation": "Cura inimiga recorrente",
+          "condition": "A cura de um alvo que você consegue atingir com dano físico está decidindo as lutas e falta cobertura aliada.",
+          "rationale": "Ataques físicos renovam Feridas Dolorosas no alvo pressionado. A segunda ativação de Q pode causar dano verdadeiro e fica fora dessa justificativa.",
+          "source": {
+            "name": "Riot Data Dragon 16.22.1 · revisão editorial P14.1",
+            "ref": "https://ddragon.leagueoflegends.com/cdn/16.22.1/data/en_US/item.json"
+          },
+          "review": {
+            "status": "approved",
+            "revision": "P14.1-2026-11-13-r1"
+          },
+          "incompatible_item_ids": []
+        }
+      ],
+      "plan_review": {
+        "base_items": {
+          "core": [
+            3078,
+            3074
+          ],
+          "boots": [
+            3047
+          ],
+          "complement": [
+            6333
+          ],
+          "starter": [
+            1054,
+            2003
+          ]
+        },
+        "reserved_slots": 0,
+        "approved_pairs": [
+          {
+            "item_ids": [
+              3026,
+              6609
+            ],
+            "condition": "Entrada com cobertura e alvo acessível cuja cura precisa ser reduzida."
+          }
+        ]
+      }
+    },
+    {
+      "build_id": "gnar_top_v06_1",
+      "champion_id": 150,
+      "role": "TOP",
+      "mode": "RIFT",
+      "essential_item_ids": [
+        3078,
+        3071
+      ],
+      "complements": [
+        {
+          "item_id": 3091,
+          "situation": "Pressão mágica em trocas longas",
+          "condition": "A ameaça mágica é relevante e você tem espaço para continuar atacando principalmente como Mini-Gnar.",
+          "rationale": "A resistência mágica ajuda nessas trocas; os ataques aplicam o dano mágico ao contato. Se você mal consegue atacar, o valor cai.",
+          "source": {
+            "name": "Riot Data Dragon 16.22.1 · revisão editorial P14.1",
+            "ref": "https://ddragon.leagueoflegends.com/cdn/16.22.1/data/en_US/item.json"
+          },
+          "review": {
+            "status": "approved",
+            "revision": "P14.1-2026-11-13-r1"
+          },
+          "incompatible_item_ids": []
+        },
+        {
+          "item_id": 3143,
+          "situation": "Críticos na linha de frente",
+          "condition": "Dois ou mais alvos, ou a ameaça principal, causam dano crítico repetidamente e você fica ao alcance deles.",
+          "rationale": "A redução de dano crítico protege Mega-Gnar após a entrada. A lentidão ativa é de alcance curto.",
+          "source": {
+            "name": "Riot Data Dragon 16.22.1 · revisão editorial P14.1",
+            "ref": "https://ddragon.leagueoflegends.com/cdn/16.22.1/data/en_US/item.json"
+          },
+          "review": {
+            "status": "approved",
+            "revision": "P14.1-2026-11-13-r1"
+          },
+          "incompatible_item_ids": []
+        }
+      ],
+      "plan_review": {
+        "base_items": {
+          "core": [
+            3078,
+            3071
+          ],
+          "boots": [
+            3047
+          ],
+          "complement": [
+            3053
+          ],
+          "starter": [
+            1055,
+            2003
+          ]
+        },
+        "reserved_slots": 0,
+        "approved_pairs": [
+          {
+            "item_ids": [
+              3091,
+              3143
+            ],
+            "condition": "Dano mágico relevante e crítico frequente, com espaço para atacar de Mini ou entrar de Mega."
+          }
+        ]
+      }
+    },
+    {
+      "build_id": "nasus_top_v07_1",
+      "champion_id": 75,
+      "role": "TOP",
+      "mode": "RIFT",
+      "essential_item_ids": [
+        3078,
+        3110
+      ],
+      "complements": [
+        {
+          "item_id": 4401,
+          "situation": "Magia repetida",
+          "condition": "A maior ameaça causa várias instâncias de dano mágico durante o tempo em que você permanece perto dela.",
+          "rationale": "A resistência mágica aumenta depois que o item registra vários eventos de dano mágico de campeões. Um único golpe decisivo pode chegar antes de o item acumular proteção.",
+          "source": {
+            "name": "Riot Data Dragon 16.22.1 · revisão editorial P14.1",
+            "ref": "https://ddragon.leagueoflegends.com/cdn/16.22.1/data/en_US/item.json"
+          },
+          "review": {
+            "status": "approved",
+            "revision": "P14.1-2026-11-13-r1"
+          },
+          "incompatible_item_ids": []
+        },
+        {
+          "item_id": 3143,
+          "situation": "Atirador de crítico",
+          "condition": "O dano crítico continua sendo a principal fonte de dano físico mesmo com Coração Congelado.",
+          "rationale": "Randuin reduz o dano de críticos que acertam, enquanto Coração Congelado reduz a frequência dos ataques próximos.",
+          "source": {
+            "name": "Riot Data Dragon 16.22.1 · revisão editorial P14.1",
+            "ref": "https://ddragon.leagueoflegends.com/cdn/16.22.1/data/en_US/item.json"
+          },
+          "review": {
+            "status": "approved",
+            "revision": "P14.1-2026-11-13-r1"
+          },
+          "incompatible_item_ids": []
+        }
+      ],
+      "plan_review": {
+        "base_items": {
+          "core": [
+            3078,
+            3110
+          ],
+          "boots": [
+            3158
+          ],
+          "complement": [
+            3065
+          ],
+          "starter": [
+            1055,
+            2003
+          ]
+        },
+        "reserved_slots": 0,
+        "approved_pairs": [
+          {
+            "item_ids": [
+              3143,
+              4401
+            ],
+            "condition": "Dano mágico repetido de uma fonte e ataques críticos de outra."
+          }
+        ]
+      }
+    },
+    {
+      "build_id": "malphite_top_v06_1",
+      "champion_id": 54,
+      "role": "TOP",
+      "mode": "RIFT",
+      "essential_item_ids": [
+        3068,
+        3075
+      ],
+      "complements": [
+        {
+          "item_id": 2504,
+          "situation": "Primeiro impacto mágico",
+          "condition": "Depois de iniciar, você costuma receber uma resposta mágica forte e consegue chegar com o escudo do item carregado.",
+          "rationale": "O escudo absorve dano mágico na entrada, cobrindo uma lacuna da base de armadura. Poke mágico pode impedir a recarga.",
+          "source": {
+            "name": "Riot Data Dragon 16.22.1 · revisão editorial P14.1",
+            "ref": "https://ddragon.leagueoflegends.com/cdn/16.22.1/data/en_US/item.json"
+          },
+          "review": {
+            "status": "approved",
+            "revision": "P14.1-2026-11-13-r1"
+          },
+          "incompatible_item_ids": []
+        },
+        {
+          "item_id": 6665,
+          "situation": "Briga mista e prolongada",
+          "condition": "Os inimigos pressionam com dano físico e mágico e você costuma ficar em combate tempo suficiente para a passiva entrar.",
+          "rationale": "Depois de alguns segundos em combate, Jak'Sho amplifica as resistências extras da base. Seu efeito principal chega tarde contra explosão imediata.",
+          "source": {
+            "name": "Riot Data Dragon 16.22.1 · revisão editorial P14.1",
+            "ref": "https://ddragon.leagueoflegends.com/cdn/16.22.1/data/en_US/item.json"
+          },
+          "review": {
+            "status": "approved",
+            "revision": "P14.1-2026-11-13-r1"
+          },
+          "incompatible_item_ids": []
+        }
+      ],
+      "plan_review": {
+        "base_items": {
+          "core": [
+            3068,
+            3075
+          ],
+          "boots": [
+            3158
+          ],
+          "complement": [
+            3110
+          ],
+          "starter": [
+            1056,
+            2003
+          ]
+        },
+        "reserved_slots": 0,
+        "approved_pairs": [
+          {
+            "item_ids": [
+              2504,
+              6665
+            ],
+            "condition": "Pressão mágica inicial seguida de combate misto prolongado. Requisitos de recarga e duração permanecem distintos."
+          }
+        ]
+      }
+    },
+    {
+      "build_id": "kennen_top_v07_1",
+      "champion_id": 85,
+      "role": "TOP",
+      "mode": "RIFT",
+      "essential_item_ids": [
+        3152,
+        4645
+      ],
+      "complements": [
+        {
+          "item_id": 3089,
+          "situation": "Janela para dano em área",
+          "condition": "Você consegue atingir vários alvos com o R, a base defensiva já é suficiente e há ouro para uma compra cara.",
+          "rationale": "O multiplicador de PdH aproveita o PdH já comprado e aumenta o dano mágico das habilidades. Controle e sobrevivência continuam dependentes da execução.",
+          "source": {
+            "name": "Riot Data Dragon 16.22.1 · revisão editorial P14.1",
+            "ref": "https://ddragon.leagueoflegends.com/cdn/16.22.1/data/en_US/item.json"
+          },
+          "review": {
+            "status": "approved",
+            "revision": "P14.1-2026-11-13-r1"
+          },
+          "incompatible_item_ids": []
+        },
+        {
+          "item_id": 3135,
+          "situation": "Resistência mágica acumulada",
+          "condition": "Os alvos que permanecem no alcance da sua ultimate compraram resistência mágica relevante.",
+          "rationale": "A penetração percentual ajuda o dano mágico do R a atravessar resistência. A penetração plana já presente na base atende outra faixa.",
+          "source": {
+            "name": "Riot Data Dragon 16.22.1 · revisão editorial P14.1",
+            "ref": "https://ddragon.leagueoflegends.com/cdn/16.22.1/data/en_US/item.json"
+          },
+          "review": {
+            "status": "approved",
+            "revision": "P14.1-2026-11-13-r1"
+          },
+          "incompatible_item_ids": []
+        }
+      ],
+      "plan_review": {
+        "base_items": {
+          "core": [
+            3152,
+            4645
+          ],
+          "boots": [
+            3020
+          ],
+          "complement": [
+            3157
+          ],
+          "starter": [
+            1055,
+            2003
+          ]
+        },
+        "reserved_slots": 0,
+        "approved_pairs": [
+          {
+            "item_ids": [
+              3089,
+              3135
+            ],
+            "condition": "Boa entrada no R contra alvos que acumulam resistência mágica. Penetração percentual e multiplicador de PdH atuam em pontos distintos."
+          }
+        ]
+      }
+    },
+    {
+      "build_id": "vi_jungle_principal",
+      "champion_id": 254,
+      "role": "JUNGLE",
+      "mode": "RIFT",
+      "essential_item_ids": [
+        3078,
+        3071
+      ],
+      "complements": [
+        {
+          "item_id": 3156,
+          "situation": "Explosão mágica após entrar",
+          "condition": "A ameaça que derruba Vi depois da entrada é principalmente mágica.",
+          "rationale": "O escudo Lifeline responde a dano mágico em baixa vida. Ele cobre uma parte do dano que armadura e controle de entrada não resolvem sozinhos.",
+          "source": {
+            "name": "Riot Data Dragon 16.22.1 · revisão editorial P14.1",
+            "ref": "https://ddragon.leagueoflegends.com/cdn/16.22.1/data/en_US/item.json"
+          },
+          "review": {
+            "status": "approved",
+            "revision": "P14.1-2026-11-13-r1"
+          },
+          "incompatible_item_ids": []
+        },
+        {
+          "item_id": 3026,
+          "situation": "Mergulho com seguimento",
+          "condition": "Você é a primeira a entrar com Q ou R e seus aliados podem ocupar o local da queda.",
+          "rationale": "A ressurreição pode permitir voltar depois de iniciar. Se o time perder a posição, o inimigo pode esperar o retorno.",
+          "source": {
+            "name": "Riot Data Dragon 16.22.1 · revisão editorial P14.1",
+            "ref": "https://ddragon.leagueoflegends.com/cdn/16.22.1/data/en_US/item.json"
+          },
+          "review": {
+            "status": "approved",
+            "revision": "P14.1-2026-11-13-r1"
+          },
+          "incompatible_item_ids": []
+        }
+      ],
+      "plan_review": {
+        "base_items": {
+          "core": [
+            3078,
+            3071
+          ],
+          "boots": [
+            3047
+          ],
+          "complement": [
+            6333
+          ],
+          "starter": [
+            1102,
+            2003
+          ]
+        },
+        "reserved_slots": 0,
+        "approved_pairs": [
+          {
+            "item_ids": [
+              3026,
+              3156
+            ],
+            "condition": "Mergulho com cobertura aliada contra dano mágico. Lifeline ocorre em baixa vida e Rebirth responde ao dano letal."
+          }
+        ]
+      }
+    },
+    {
+      "build_id": "leesin_jungle_principal",
+      "champion_id": 64,
+      "role": "JUNGLE",
+      "mode": "RIFT",
+      "essential_item_ids": [
+        6692,
+        3071
+      ],
+      "complements": [
+        {
+          "item_id": 3026,
+          "situation": "Segunda chance no mergulho",
+          "condition": "Você precisa se expor para posicionar o R e o time pode proteger a área durante a ressurreição.",
+          "rationale": "A passiva dá outra chance após a queda. A entrada ainda precisa gerar vantagem antes de Lee ficar imóvel.",
+          "source": {
+            "name": "Riot Data Dragon 16.22.1 · revisão editorial P14.1",
+            "ref": "https://ddragon.leagueoflegends.com/cdn/16.22.1/data/en_US/item.json"
+          },
+          "review": {
+            "status": "approved",
+            "revision": "P14.1-2026-11-13-r1"
+          },
+          "incompatible_item_ids": []
+        },
+        {
+          "item_id": 3814,
+          "situation": "Primeiro controle na aproximação",
+          "condition": "Uma única habilidade inimiga costuma impedir sua entrada e você consegue evitar poke antes de se comprometer.",
+          "rationale": "O escudo de feitiço pode consumir a primeira habilidade hostil. O escudo do Eclipse protege de dano em outra janela.",
+          "source": {
+            "name": "Riot Data Dragon 16.22.1 · revisão editorial P14.1",
+            "ref": "https://ddragon.leagueoflegends.com/cdn/16.22.1/data/en_US/item.json"
+          },
+          "review": {
+            "status": "approved",
+            "revision": "P14.1-2026-11-13-r1"
+          },
+          "incompatible_item_ids": []
+        }
+      ],
+      "plan_review": {
+        "base_items": {
+          "core": [
+            6692,
+            3071
+          ],
+          "boots": [
+            3008
+          ],
+          "complement": [
+            6333
+          ],
+          "starter": [
+            1101,
+            2003
+          ]
+        },
+        "reserved_slots": 0,
+        "approved_pairs": [
+          {
+            "item_ids": [
+              3026,
+              3814
+            ],
+            "condition": "Controle pontual na entrada e resposta forte após a chegada. Annul e Rebirth têm gatilhos diferentes."
+          }
+        ]
+      }
+    },
+    {
+      "build_id": "warwick_jungle_v06_1",
+      "champion_id": 19,
+      "role": "JUNGLE",
+      "mode": "RIFT",
+      "essential_item_ids": [
+        6631,
+        3153
+      ],
+      "complements": [
+        {
+          "item_id": 3065,
+          "situation": "Cura sob pressão mágica",
+          "condition": "Você ainda consegue conectar ataques e usar sua cura mesmo sob dano mágico relevante.",
+          "rationale": "Semblante aumenta a cura recebida pelo próprio Warwick, inclusive a da passiva. Controle que o impede de atacar limita o benefício.",
+          "source": {
+            "name": "Riot Data Dragon 16.22.1 · revisão editorial P14.1",
+            "ref": "https://ddragon.leagueoflegends.com/cdn/16.22.1/data/en_US/item.json"
+          },
+          "review": {
+            "status": "approved",
+            "revision": "P14.1-2026-11-13-r1"
+          },
+          "incompatible_item_ids": []
+        },
+        {
+          "item_id": 3075,
+          "situation": "Duelista que cura e revida",
+          "condition": "O alvo que mais se cura costuma atacar Warwick diretamente e a equipe precisa de Feridas naquela janela.",
+          "rationale": "O alvo que atacar Warwick recebe Feridas Dolorosas. Priorize outra resposta se a fonte de cura puder evitá-lo.",
+          "source": {
+            "name": "Riot Data Dragon 16.22.1 · revisão editorial P14.1",
+            "ref": "https://ddragon.leagueoflegends.com/cdn/16.22.1/data/en_US/item.json"
+          },
+          "review": {
+            "status": "approved",
+            "revision": "P14.1-2026-11-13-r1"
+          },
+          "incompatible_item_ids": []
+        }
+      ],
+      "plan_review": {
+        "base_items": {
+          "core": [
+            6631,
+            3153
+          ],
+          "boots": [
+            3006
+          ],
+          "complement": [
+            6333
+          ],
+          "starter": [
+            1102,
+            2003
+          ]
+        },
+        "reserved_slots": 0,
+        "approved_pairs": [
+          {
+            "item_ids": [
+              3065,
+              3075
+            ],
+            "condition": "Pressão mágica de uma fonte e duelista de cura que ataca Warwick. Cura própria e Feridas no adversário são distintas."
+          }
+        ]
+      }
+    },
+    {
+      "build_id": "amumu_jungle_principal",
+      "champion_id": 32,
+      "role": "JUNGLE",
+      "mode": "RIFT",
+      "essential_item_ids": [
+        6653,
+        3068
+      ],
+      "complements": [
+        {
+          "item_id": 3075,
+          "situation": "Inimigo de ataques com cura",
+          "condition": "Você recebe ataques diretos do alvo que se cura e sua equipe não cobre essa janela.",
+          "rationale": "A Armadura de Espinhos aplica Feridas a quem ataca Amumu. Acertar Q ou R sozinho não satisfaz o gatilho descrito.",
+          "source": {
+            "name": "Riot Data Dragon 16.22.1 · revisão editorial P14.1",
+            "ref": "https://ddragon.leagueoflegends.com/cdn/16.22.1/data/en_US/item.json"
+          },
+          "review": {
+            "status": "approved",
+            "revision": "P14.1-2026-11-13-r1"
+          },
+          "incompatible_item_ids": []
+        },
+        {
+          "item_id": 6665,
+          "situation": "Linha de frente prolongada",
+          "condition": "Você recebe dano misto após iniciar e permanece em combate por tempo suficiente para ativar a passiva.",
+          "rationale": "Jak'Sho amplia as resistências extras da base depois que a luta se prolonga. Sua proteção inicial é menor que a de uma defesa específica.",
+          "source": {
+            "name": "Riot Data Dragon 16.22.1 · revisão editorial P14.1",
+            "ref": "https://ddragon.leagueoflegends.com/cdn/16.22.1/data/en_US/item.json"
+          },
+          "review": {
+            "status": "approved",
+            "revision": "P14.1-2026-11-13-r1"
+          },
+          "incompatible_item_ids": []
+        }
+      ],
+      "plan_review": {
+        "base_items": {
+          "core": [
+            6653,
+            3068
+          ],
+          "boots": [
+            3047
+          ],
+          "complement": [
+            8020
+          ],
+          "starter": [
+            1103,
+            2003
+          ]
+        },
+        "reserved_slots": 0,
+        "approved_pairs": [
+          {
+            "item_ids": [
+              3075,
+              6665
+            ],
+            "condition": "O duelista com cura ataca Amumu e a luta se estende sob dano misto."
+          }
+        ]
+      }
+    },
+    {
+      "build_id": "ivern_jungle_v07_1",
+      "champion_id": 427,
+      "role": "JUNGLE",
+      "mode": "RIFT",
+      "essential_item_ids": [
+        3107,
+        6617
+      ],
+      "complements": [
+        {
+          "item_id": 6616,
+          "situation": "Aliado que usa PdH e recargas",
+          "condition": "Há um aliado que ganha dano ou proteção com PdH e usa várias habilidades durante a janela do escudo.",
+          "rationale": "O E pode ativar Aquafluxo no aliado. O bônus atende a conjuração, enquanto o Turíbulo da base atende aos ataques.",
+          "source": {
+            "name": "Riot Data Dragon 16.22.1 · revisão editorial P14.1",
+            "ref": "https://ddragon.leagueoflegends.com/cdn/16.22.1/data/en_US/item.json"
+          },
+          "review": {
+            "status": "approved",
+            "revision": "P14.1-2026-11-13-r1"
+          },
+          "incompatible_item_ids": []
+        }
+      ],
+      "plan_review": {
+        "base_items": {
+          "core": [
+            3107,
+            6617
+          ],
+          "boots": [
+            3158
+          ],
+          "complement": [
+            3504
+          ],
+          "starter": [
+            1102,
+            2003
+          ]
+        },
+        "reserved_slots": 0,
+        "approved_pairs": []
+      }
+    },
+    {
+      "build_id": "ahri_explosao",
+      "champion_id": 103,
+      "role": "MID",
+      "mode": "RIFT",
+      "essential_item_ids": [
+        3118,
+        4645
+      ],
+      "complements": [
+        {
+          "item_id": 3089,
+          "situation": "Mais dano ao conectar habilidades",
+          "condition": "Você consegue conectar o combo e sua sobrevivência já está coberta, especialmente se os alvos ainda têm baixa resistência mágica.",
+          "rationale": "Multiplica o PdH acumulado na base e reforça o dano das partes que escalam com esse atributo. Controle e alcance do combo continuam iguais.",
+          "source": {
+            "name": "Riot Data Dragon 16.22.1 · revisão editorial P14.1",
+            "ref": "https://ddragon.leagueoflegends.com/cdn/16.22.1/data/en_US/item.json"
+          },
+          "review": {
+            "status": "approved",
+            "revision": "P14.1-2026-11-13-r1"
+          },
+          "incompatible_item_ids": []
+        }
+      ],
+      "plan_review": {
+        "base_items": {
+          "core": [
+            3118,
+            4645
+          ],
+          "boots": [
+            3175
+          ],
+          "complement": [
+            3157
+          ],
+          "starter": [
+            1056,
+            2003
+          ]
+        },
+        "reserved_slots": 0,
+        "approved_pairs": []
+      }
+    },
+    {
+      "build_id": "orianna_mid_principal",
+      "champion_id": 61,
+      "role": "MID",
+      "mode": "RIFT",
+      "essential_item_ids": [
+        6655,
+        4645
+      ],
+      "complements": [
+        {
+          "item_id": 2503,
+          "situation": "Dano em vários alvos",
+          "condition": "As lutas se prolongam e a esfera atinge repetidamente campeões ou alvos relevantes para a passiva.",
+          "rationale": "A Tocha acende inimigos atingidos por habilidades que causam dano. Vários alvos sob o efeito sustentam o bônus próprio de PdH.",
+          "source": {
+            "name": "Riot Data Dragon 16.22.1 · revisão editorial P14.1",
+            "ref": "https://ddragon.leagueoflegends.com/cdn/16.22.1/data/en_US/item.json"
+          },
+          "review": {
+            "status": "approved",
+            "revision": "P14.1-2026-11-13-r1"
+          },
+          "incompatible_item_ids": []
+        },
+        {
+          "item_id": 3089,
+          "situation": "Alvos acessíveis à esfera",
+          "condition": "A equipe consegue agrupar alvos ou entregar a esfera e você tem espaço para investir em PdH.",
+          "rationale": "O multiplicador aproveita o PdH da base e reforça o dano das habilidades que acertam em área, além do escudo que escala com PdH.",
+          "source": {
+            "name": "Riot Data Dragon 16.22.1 · revisão editorial P14.1",
+            "ref": "https://ddragon.leagueoflegends.com/cdn/16.22.1/data/en_US/item.json"
+          },
+          "review": {
+            "status": "approved",
+            "revision": "P14.1-2026-11-13-r1"
+          },
+          "incompatible_item_ids": []
+        }
+      ],
+      "plan_review": {
+        "base_items": {
+          "core": [
+            6655,
+            4645
+          ],
+          "boots": [
+            3171
+          ],
+          "complement": [
+            3157
+          ],
+          "starter": [
+            1056,
+            2003
+          ]
+        },
+        "reserved_slots": 0,
+        "approved_pairs": [
+          {
+            "item_ids": [
+              2503,
+              3089
+            ],
+            "condition": "Luta prolongada com múltiplos alvos atingidos e segurança para investir em dano."
+          }
+        ]
+      }
+    },
+    {
+      "build_id": "veigar_mid_principal",
+      "champion_id": 45,
+      "role": "MID",
+      "mode": "RIFT",
+      "essential_item_ids": [
+        6655,
+        4646
+      ],
+      "complements": [
+        {
+          "item_id": 3157,
+          "situation": "Sobreviver após ser alcançado",
+          "condition": "Um mergulhador físico alcança você apesar da prisão ou há uma habilidade de impacto previsível.",
+          "rationale": "A estase permite ganhar tempo para um aliado ajudar depois da entrada inimiga. Durante a estase você não pode soltar a prisão.",
+          "source": {
+            "name": "Riot Data Dragon 16.22.1 · revisão editorial P14.1",
+            "ref": "https://ddragon.leagueoflegends.com/cdn/16.22.1/data/en_US/item.json"
+          },
+          "review": {
+            "status": "approved",
+            "revision": "P14.1-2026-11-13-r1"
+          },
+          "incompatible_item_ids": []
+        }
+      ],
+      "plan_review": {
+        "base_items": {
+          "core": [
+            6655,
+            4646
+          ],
+          "boots": [
+            3171
+          ],
+          "complement": [
+            3089
+          ],
+          "starter": [
+            1056,
+            2003
+          ]
+        },
+        "reserved_slots": 0,
+        "approved_pairs": []
+      }
+    },
+    {
+      "build_id": "annie_mid_principal",
+      "champion_id": 1,
+      "role": "MID",
+      "mode": "RIFT",
+      "essential_item_ids": [
+        3118,
+        4646
+      ],
+      "complements": [
+        {
+          "item_id": 3089,
+          "situation": "Explosão após atordoar",
+          "condition": "Você conecta o atordoamento e consegue jogar em alcance com a defesa existente ou com o time junto.",
+          "rationale": "Annie pode aplicar rapidamente o dano de habilidades que escalam com PdH. O Capuz multiplica o PdH já presente nas compras.",
+          "source": {
+            "name": "Riot Data Dragon 16.22.1 · revisão editorial P14.1",
+            "ref": "https://ddragon.leagueoflegends.com/cdn/16.22.1/data/en_US/item.json"
+          },
+          "review": {
+            "status": "approved",
+            "revision": "P14.1-2026-11-13-r1"
+          },
+          "incompatible_item_ids": []
+        },
+        {
+          "item_id": 3157,
+          "situation": "Entrada com resposta inimiga",
+          "condition": "Depois de iniciar com atordoamento, você vira o alvo de um mergulho ou dano concentrado previsível.",
+          "rationale": "A estase ganha tempo até o restante do time entrar. O momento de ativá-la importa porque Annie não pode agir nesse intervalo.",
+          "source": {
+            "name": "Riot Data Dragon 16.22.1 · revisão editorial P14.1",
+            "ref": "https://ddragon.leagueoflegends.com/cdn/16.22.1/data/en_US/item.json"
+          },
+          "review": {
+            "status": "approved",
+            "revision": "P14.1-2026-11-13-r1"
+          },
+          "incompatible_item_ids": []
+        }
+      ],
+      "plan_review": {
+        "base_items": {
+          "core": [
+            3118,
+            4646
+          ],
+          "boots": [
+            3175
+          ],
+          "complement": [
+            4645
+          ],
+          "starter": [
+            1056,
+            2003
+          ]
+        },
+        "reserved_slots": 0,
+        "approved_pairs": [
+          {
+            "item_ids": [
+              3089,
+              3157
+            ],
+            "condition": "Annie consegue aplicar o combo, mas precisa sobreviver ao contra-ataque."
+          }
+        ]
+      }
+    },
+    {
+      "build_id": "anivia_mid_v07_1",
+      "champion_id": 34,
+      "role": "MID",
+      "mode": "RIFT",
+      "essential_item_ids": [
+        6657,
+        3003
+      ],
+      "complements": [
+        {
+          "item_id": 3157,
+          "situation": "Mergulho sobre a Anivia",
+          "condition": "Você é alcançada por explosão previsível e seus aliados conseguem aproveitar a janela de estase.",
+          "rationale": "A estase pode preservar Anivia durante o mergulho. O valor vem de evitar dano durante a estase. A ficha não pressupõe que o R continue ativo.",
+          "source": {
+            "name": "Riot Data Dragon 16.22.1 · revisão editorial P14.1",
+            "ref": "https://ddragon.leagueoflegends.com/cdn/16.22.1/data/en_US/item.json"
+          },
+          "review": {
+            "status": "approved",
+            "revision": "P14.1-2026-11-13-r1"
+          },
+          "incompatible_item_ids": []
+        },
+        {
+          "item_id": 6653,
+          "situation": "Inimigos de muita vida em zona",
+          "condition": "A equipe mantém campeões de muita vida na região da tempestade ou a luta persiste em passagem estreita.",
+          "rationale": "Habilidades de dano aplicam a queimadura proporcional à vida máxima. Controle de espaço dá tempo para esse dano acontecer.",
+          "source": {
+            "name": "Riot Data Dragon 16.22.1 · revisão editorial P14.1",
+            "ref": "https://ddragon.leagueoflegends.com/cdn/16.22.1/data/en_US/item.json"
+          },
+          "review": {
+            "status": "approved",
+            "revision": "P14.1-2026-11-13-r1"
+          },
+          "incompatible_item_ids": []
+        }
+      ],
+      "plan_review": {
+        "base_items": {
+          "core": [
+            6657,
+            3003
+          ],
+          "boots": [
+            3175
+          ],
+          "complement": [
+            3118
+          ],
+          "starter": [
+            1056,
+            2003
+          ]
+        },
+        "reserved_slots": 0,
+        "approved_pairs": [
+          {
+            "item_ids": [
+              3157,
+              6653
+            ],
+            "condition": "Inimigos de muita vida entram na zona e ameaçam Anivia com mergulho. Nenhuma regra depende da tempestade persistir em estase."
+          }
+        ]
+      }
+    },
+    {
+      "build_id": "jinx_critico",
+      "champion_id": 222,
+      "role": "ADC",
+      "mode": "RIFT",
+      "essential_item_ids": [
+        2523,
+        3085
+      ],
+      "complements": [
+        {
+          "item_id": 6672,
+          "situation": "Janela para ataques sucessivos",
+          "condition": "Você tem proteção para manter três ou mais ataques no alvo da frente e ainda quer dano ao contato.",
+          "rationale": "A metralhadora ajuda a repetir ataques; o terceiro acerto aciona o efeito físico. O item não adiciona crítico à base já completada.",
+          "source": {
+            "name": "Riot Data Dragon 16.22.1 · revisão editorial P14.1",
+            "ref": "https://ddragon.leagueoflegends.com/cdn/16.22.1/data/en_US/item.json"
+          },
+          "review": {
+            "status": "approved",
+            "revision": "P14.1-2026-11-13-r1"
+          },
+          "incompatible_item_ids": []
+        },
+        {
+          "item_id": 3036,
+          "situation": "Alvos com armadura e vida extra",
+          "condition": "A linha de frente tem armadura e vida adicional que impedem Jinx de conseguir o primeiro abate.",
+          "rationale": "Dominik reúne penetração de armadura e dano extra contra vida adicional. Seus críticos completam a chance da base.",
+          "source": {
+            "name": "Riot Data Dragon 16.22.1 · revisão editorial P14.1",
+            "ref": "https://ddragon.leagueoflegends.com/cdn/16.22.1/data/en_US/item.json"
+          },
+          "review": {
+            "status": "approved",
+            "revision": "P14.1-2026-11-13-r1"
+          },
+          "incompatible_item_ids": [
+            3033
+          ]
+        },
+        {
+          "item_id": 3033,
+          "situation": "Linha de frente com cura",
+          "condition": "A cura inimiga decide a luta e você acerta com dano físico o campeão que precisa receber Feridas.",
+          "rationale": "Os ataques físicos aplicam Feridas e o item mantém penetração de armadura. É alternativa a Dominik, com o qual disputa grupo.",
+          "source": {
+            "name": "Riot Data Dragon 16.22.1 · revisão editorial P14.1",
+            "ref": "https://ddragon.leagueoflegends.com/cdn/16.22.1/data/en_US/item.json"
+          },
+          "review": {
+            "status": "approved",
+            "revision": "P14.1-2026-11-13-r1"
+          },
+          "incompatible_item_ids": [
+            3036
+          ]
+        }
+      ],
+      "plan_review": {
+        "base_items": {
+          "core": [
+            2523,
+            3085
+          ],
+          "boots": [
+            3006
+          ],
+          "complement": [
+            3031
+          ],
+          "starter": [
+            1055,
+            2003
+          ]
+        },
+        "reserved_slots": 0,
+        "approved_pairs": [
+          {
+            "item_ids": [
+              3033,
+              6672
+            ],
+            "condition": "Feridas são prioritárias e Jinx consegue seguir atacando. Juntos fecham 100% de crítico com a base."
+          },
+          {
+            "item_ids": [
+              3036,
+              6672
+            ],
+            "condition": "Vida extra e armadura são prioritárias e Jinx consegue seguir atacando. Juntos fecham 100% de crítico com a base."
+          }
+        ]
+      }
+    },
+    {
+      "build_id": "caitlyn_adc_principal",
+      "champion_id": 51,
+      "role": "ADC",
+      "mode": "RIFT",
+      "essential_item_ids": [
+        6676,
+        3031
+      ],
+      "complements": [
+        {
+          "item_id": 3094,
+          "situation": "Um disparo seguro de fora",
+          "condition": "Falta alcance para o primeiro ataque em cercos sem depender de uma marca já aplicada.",
+          "rationale": "O ataque Energizado estende um disparo de Caitlyn a intervalos. Não depende de acumular seu bônus de alcance com o da marca.",
+          "source": {
+            "name": "Riot Data Dragon 16.22.1 · revisão editorial P14.1",
+            "ref": "https://ddragon.leagueoflegends.com/cdn/16.22.1/data/en_US/item.json"
+          },
+          "review": {
+            "status": "approved",
+            "revision": "P14.1-2026-11-13-r1"
+          },
+          "incompatible_item_ids": []
+        }
+      ],
+      "plan_review": {
+        "base_items": {
+          "core": [
+            6676,
+            3031
+          ],
+          "boots": [
+            3006
+          ],
+          "complement": [
+            3036
+          ],
+          "starter": [
+            1055,
+            2003
+          ]
+        },
+        "reserved_slots": 0,
+        "approved_pairs": []
+      }
+    },
+    {
+      "build_id": "ashe_adc_principal",
+      "champion_id": 22,
+      "role": "ADC",
+      "mode": "RIFT",
+      "essential_item_ids": [
+        2523,
+        3046
+      ],
+      "complements": [
+        {
+          "item_id": 6672,
+          "situation": "Ataques com proteção",
+          "condition": "A equipe dá tempo para você atacar repetidamente e seu alvo acessível permanece na linha de frente.",
+          "rationale": "Mata-Cráquens acrescenta um efeito físico a cada terceiro ataque. Ele tem valor com tempo de contato e não adiciona crítico à chance já completa com Dominik.",
+          "source": {
+            "name": "Riot Data Dragon 16.22.1 · revisão editorial P14.1",
+            "ref": "https://ddragon.leagueoflegends.com/cdn/16.22.1/data/en_US/item.json"
+          },
+          "review": {
+            "status": "approved",
+            "revision": "P14.1-2026-11-13-r1"
+          },
+          "incompatible_item_ids": []
+        },
+        {
+          "item_id": 3036,
+          "situation": "Linha de frente com vida e armadura",
+          "condition": "Ashe passa a luta atacando inimigos de armadura e vida adicionais e consegue manter distância.",
+          "rationale": "Dominik ajuda ataques físicos contra essa frente. O crítico também alimenta a lentidão dos ataques de Ashe sem pressupor crítico de dano comum.",
+          "source": {
+            "name": "Riot Data Dragon 16.22.1 · revisão editorial P14.1",
+            "ref": "https://ddragon.leagueoflegends.com/cdn/16.22.1/data/en_US/item.json"
+          },
+          "review": {
+            "status": "approved",
+            "revision": "P14.1-2026-11-13-r1"
+          },
+          "incompatible_item_ids": []
+        }
+      ],
+      "plan_review": {
+        "base_items": {
+          "core": [
+            2523,
+            3046
+          ],
+          "boots": [
+            3006
+          ],
+          "complement": [
+            3031
+          ],
+          "starter": [
+            1055,
+            2003
+          ]
+        },
+        "reserved_slots": 0,
+        "approved_pairs": [
+          {
+            "item_ids": [
+              3036,
+              6672
+            ],
+            "condition": "Frente de vida e armadura que permite ataques continuados. Com a base, apenas Dominik acrescenta crítico."
+          }
+        ]
+      }
+    },
+    {
+      "build_id": "sivir_adc_principal",
+      "champion_id": 15,
+      "role": "ADC",
+      "mode": "RIFT",
+      "essential_item_ids": [
+        3032,
+        6675
+      ],
+      "complements": [
+        {
+          "item_id": 3036,
+          "situation": "Frente de vida e armadura",
+          "condition": "A luta é travada contra uma frente com vida extra e armadura, com a cura já coberta pela equipe.",
+          "rationale": "O item melhora o dano de Sivir contra a linha de frente. É uma alternativa ao Lembrete Mortal, com o qual disputa grupo.",
+          "source": {
+            "name": "Riot Data Dragon 16.22.1 · revisão editorial P14.1",
+            "ref": "https://ddragon.leagueoflegends.com/cdn/16.22.1/data/en_US/item.json"
+          },
+          "review": {
+            "status": "approved",
+            "revision": "P14.1-2026-11-13-r1"
+          },
+          "incompatible_item_ids": [
+            3033
+          ]
+        },
+        {
+          "item_id": 3033,
+          "situation": "Cura no alvo que Sivir consegue acertar",
+          "condition": "Falta Feridas Dolorosas contra uma ameaça cuja cura decide a luta e você consegue acertá-la com dano físico.",
+          "rationale": "O Q pode aplicar Feridas ao atingir o campeão. A penetração ajuda no dano físico e a chance crítica fecha em 100% após Yun Tal acumular.",
+          "source": {
+            "name": "Riot Data Dragon 16.22.1 · revisão editorial P14.1",
+            "ref": "https://ddragon.leagueoflegends.com/cdn/16.22.1/data/en_US/item.json"
+          },
+          "review": {
+            "status": "approved",
+            "revision": "P14.1-2026-11-13-r1"
+          },
+          "incompatible_item_ids": [
+            3036
+          ]
+        }
+      ],
+      "plan_review": {
+        "base_items": {
+          "core": [
+            3032,
+            6675
+          ],
+          "boots": [
+            3006
+          ],
+          "complement": [
+            3031
+          ],
+          "starter": [
+            1055,
+            2003
+          ]
+        },
+        "reserved_slots": 0,
+        "approved_pairs": []
+      }
+    },
+    {
+      "build_id": "kogmaw_adc_v07_1",
+      "champion_id": 96,
+      "role": "ADC",
+      "mode": "RIFT",
+      "essential_item_ids": [
+        3124,
+        6675
+      ],
+      "complements": [
+        {
+          "item_id": 3153,
+          "situation": "Atacar alvo de muita vida",
+          "condition": "Você tem espaço para atacar repetidamente o alvo da frente e ele começa as trocas com muita vida.",
+          "rationale": "A Espada inflige dano físico ao contato baseado na vida atual. O dano mágico do W usa vida máxima e cobre outra parte da troca.",
+          "source": {
+            "name": "Riot Data Dragon 16.22.1 · revisão editorial P14.1",
+            "ref": "https://ddragon.leagueoflegends.com/cdn/16.22.1/data/en_US/item.json"
+          },
+          "review": {
+            "status": "approved",
+            "revision": "P14.1-2026-11-13-r1"
+          },
+          "incompatible_item_ids": []
+        },
+        {
+          "item_id": 3085,
+          "situation": "Mais de um alvo ao alcance",
+          "condition": "Os adversários permanecem agrupados junto ao alvo principal e você consegue atacar com segurança.",
+          "rationale": "Os projéteis do Runaan aplicam efeitos ao contato em alvos secundários. Contra um único alvo, o principal benefício de área não aparece.",
+          "source": {
+            "name": "Riot Data Dragon 16.22.1 · revisão editorial P14.1",
+            "ref": "https://ddragon.leagueoflegends.com/cdn/16.22.1/data/en_US/item.json"
+          },
+          "review": {
+            "status": "approved",
+            "revision": "P14.1-2026-11-13-r1"
+          },
+          "incompatible_item_ids": []
+        }
+      ],
+      "plan_review": {
+        "base_items": {
+          "core": [
+            3124,
+            6675
+          ],
+          "boots": [
+            3006
+          ],
+          "complement": [
+            3302
+          ],
+          "starter": [
+            1055,
+            2003
+          ]
+        },
+        "reserved_slots": 0,
+        "approved_pairs": [
+          {
+            "item_ids": [
+              3085,
+              3153
+            ],
+            "condition": "Frente de muita vida e segunda unidade acessível aos projéteis. Não foi inferida ordem de Guinsoo, Terminus ou efeitos secundários."
+          }
+        ]
+      }
+    },
+    {
+      "build_id": "leona_support_principal",
+      "champion_id": 89,
+      "role": "SUPPORT",
+      "mode": "RIFT",
+      "essential_item_ids": [
+        3190,
+        3109
+      ],
+      "complements": [
+        {
+          "item_id": 2504,
+          "situation": "Magia forte após iniciar",
+          "condition": "Você costuma absorver a primeira resposta mágica da luta e consegue entrar com o escudo carregado. Com o item de missão equipado, escolha só um adicional.",
+          "rationale": "Rookern protege Leona no primeiro impacto mágico. Dano de poke pode manter o escudo indisponível.",
+          "source": {
+            "name": "Riot Data Dragon 16.22.1 · revisão editorial P14.1",
+            "ref": "https://ddragon.leagueoflegends.com/cdn/16.22.1/data/en_US/item.json"
+          },
+          "review": {
+            "status": "approved",
+            "revision": "P14.1-2026-11-13-r1"
+          },
+          "incompatible_item_ids": [
+            2524
+          ]
+        },
+        {
+          "item_id": 2524,
+          "situation": "Entrada com aliados de ataque",
+          "condition": "Seu controle abre uma janela em que aliados próximos podem atacar repetidamente. Com o item de missão equipado, escolha só um adicional.",
+          "rationale": "A imobilização de Leona ativa o bônus de velocidade de ataque para aliados próximos. Aliados que dependem de habilidades aproveitam menos.",
+          "source": {
+            "name": "Riot Data Dragon 16.22.1 · revisão editorial P14.1",
+            "ref": "https://ddragon.leagueoflegends.com/cdn/16.22.1/data/en_US/item.json"
+          },
+          "review": {
+            "status": "approved",
+            "revision": "P14.1-2026-11-13-r1"
+          },
+          "incompatible_item_ids": [
+            2504
+          ]
+        }
+      ],
+      "plan_review": {
+        "base_items": {
+          "core": [
+            3190,
+            3109
+          ],
+          "boots": [
+            3047
+          ],
+          "complement": [
+            3075
+          ],
+          "starter": [
+            2003
+          ]
+        },
+        "reserved_slots": 1,
+        "approved_pairs": []
+      }
+    },
+    {
+      "build_id": "janna_support_principal",
+      "champion_id": 40,
+      "role": "SUPPORT",
+      "mode": "RIFT",
+      "essential_item_ids": [
+        6617,
+        3107
+      ],
+      "complements": [
+        {
+          "item_id": 3222,
+          "situation": "Controle removível no carregador",
+          "condition": "O inimigo prende seu aliado com controle removível e Janna consegue ficar perto para reagir. Com o item de missão equipado, escolha só um adicional.",
+          "rationale": "Mikael remove controles elegíveis de um aliado. Arremessos ao ar e supressão ficam fora dessa resposta.",
+          "source": {
+            "name": "Riot Data Dragon 16.22.1 · revisão editorial P14.1",
+            "ref": "https://ddragon.leagueoflegends.com/cdn/16.22.1/data/en_US/item.json"
+          },
+          "review": {
+            "status": "approved",
+            "revision": "P14.1-2026-11-13-r1"
+          },
+          "incompatible_item_ids": [
+            3504
+          ]
+        },
+        {
+          "item_id": 3504,
+          "situation": "Carregador de ataques em segurança",
+          "condition": "O aliado protegido pelo E consegue continuar atacando após receber o escudo. Com o item de missão equipado, escolha só um adicional.",
+          "rationale": "O escudo ativa o bônus de velocidade de ataque e dano ao contato. O valor cai se a luta interrompe a sequência de ataques do aliado.",
+          "source": {
+            "name": "Riot Data Dragon 16.22.1 · revisão editorial P14.1",
+            "ref": "https://ddragon.leagueoflegends.com/cdn/16.22.1/data/en_US/item.json"
+          },
+          "review": {
+            "status": "approved",
+            "revision": "P14.1-2026-11-13-r1"
+          },
+          "incompatible_item_ids": [
+            3222
+          ]
+        }
+      ],
+      "plan_review": {
+        "base_items": {
+          "core": [
+            6617,
+            3107
+          ],
+          "boots": [
+            3009
+          ],
+          "complement": [
+            2065
+          ],
+          "starter": [
+            2003
+          ]
+        },
+        "reserved_slots": 1,
+        "approved_pairs": []
+      }
+    },
+    {
+      "build_id": "braum_support_principal",
+      "champion_id": 201,
+      "role": "SUPPORT",
+      "mode": "RIFT",
+      "essential_item_ids": [
+        3190,
+        3109
+      ],
+      "complements": [
+        {
+          "item_id": 2504,
+          "situation": "Pressão mágica concentrada",
+          "condition": "A principal ameaça que atinge Braum é uma explosão mágica após um intervalo sem dano mágico. Com o item de missão equipado, escolha só um adicional.",
+          "rationale": "Rookern absorve parte do primeiro impacto. A decisão independe da interação do escudo do E com os projéteis.",
+          "source": {
+            "name": "Riot Data Dragon 16.22.1 · revisão editorial P14.1",
+            "ref": "https://ddragon.leagueoflegends.com/cdn/16.22.1/data/en_US/item.json"
+          },
+          "review": {
+            "status": "approved",
+            "revision": "P14.1-2026-11-13-r1"
+          },
+          "incompatible_item_ids": [
+            3110
+          ]
+        },
+        {
+          "item_id": 3110,
+          "situation": "Ataques inimigos de perto",
+          "condition": "A ameaça depende de velocidade de ataque e entra no alcance da aura durante a proteção ao carregador. Com o item de missão equipado, escolha só um adicional.",
+          "rationale": "A aura reduz a velocidade de ataque de inimigos próximos. Um atirador que se mantém fora do raio pode evitar o efeito.",
+          "source": {
+            "name": "Riot Data Dragon 16.22.1 · revisão editorial P14.1",
+            "ref": "https://ddragon.leagueoflegends.com/cdn/16.22.1/data/en_US/item.json"
+          },
+          "review": {
+            "status": "approved",
+            "revision": "P14.1-2026-11-13-r1"
+          },
+          "incompatible_item_ids": [
+            2504
+          ]
+        }
+      ],
+      "plan_review": {
+        "base_items": {
+          "core": [
+            3190,
+            3109
+          ],
+          "boots": [
+            3047
+          ],
+          "complement": [
+            2524
+          ],
+          "starter": [
+            2003
+          ]
+        },
+        "reserved_slots": 1,
+        "approved_pairs": []
+      }
+    },
+    {
+      "build_id": "taric_support_v07_1",
+      "champion_id": 44,
+      "role": "SUPPORT",
+      "mode": "RIFT",
+      "essential_item_ids": [
+        3190,
+        3119
+      ],
+      "complements": [
+        {
+          "item_id": 3065,
+          "situation": "Sustentar Taric na frente",
+          "condition": "A pressão mágica derruba Taric antes de conseguir alternar ataques e conjurações. Com o item de missão equipado, escolha só um adicional.",
+          "rationale": "Semblante melhora cura e escudos recebidos pelo próprio Taric enquanto ele protege a equipe. Não amplifica diretamente a cura que os aliados recebem.",
+          "source": {
+            "name": "Riot Data Dragon 16.22.1 · revisão editorial P14.1",
+            "ref": "https://ddragon.leagueoflegends.com/cdn/16.22.1/data/en_US/item.json"
+          },
+          "review": {
+            "status": "approved",
+            "revision": "P14.1-2026-11-13-r1"
+          },
+          "incompatible_item_ids": [
+            2524
+          ]
+        },
+        {
+          "item_id": 2524,
+          "situation": "Atordoamento com seguimento",
+          "condition": "O E costuma conectar e aliados próximos aproveitam ataques repetidos durante a janela. Com o item de missão equipado, escolha só um adicional.",
+          "rationale": "Atordoar com E pode ativar a velocidade de ataque de Bandocanos. Um E que erra não abre essa janela.",
+          "source": {
+            "name": "Riot Data Dragon 16.22.1 · revisão editorial P14.1",
+            "ref": "https://ddragon.leagueoflegends.com/cdn/16.22.1/data/en_US/item.json"
+          },
+          "review": {
+            "status": "approved",
+            "revision": "P14.1-2026-11-13-r1"
+          },
+          "incompatible_item_ids": [
+            3065
+          ]
+        }
+      ],
+      "plan_review": {
+        "base_items": {
+          "core": [
+            3190,
+            3119
+          ],
+          "boots": [
+            3047
+          ],
+          "complement": [
+            3109
+          ],
+          "starter": [
+            2003
+          ]
+        },
+        "reserved_slots": 1,
+        "approved_pairs": []
+      }
+    }
+  ]
+}

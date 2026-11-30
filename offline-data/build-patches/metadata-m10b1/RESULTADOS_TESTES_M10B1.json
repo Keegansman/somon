@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "generator_checks": {
+    "items": 104,
+    "orientations": 3432,
+    "builds": 820,
+    "family_checkpoints": 84,
+    "champion_checkpoints": 23,
+    "base_hash_preserved": true
+  },
+  "independent_verifier": {
+    "command": ".\\runtime\\python.exe .work\\catalogo_m10b1\\verificar_m10b1.py",
+    "status": "PASS",
+    "checks": 53
+  },
+  "targeted_catalog_tests": {
+    "status": "PASS",
+    "passed": 6
+  },
+  "rb_m10a_regression_python": {
+    "status": "PASS",
+    "passed": 4
+  },
+  "rb_m10a_regression_javascript": {
+    "status": "PASS"
+  }
+}

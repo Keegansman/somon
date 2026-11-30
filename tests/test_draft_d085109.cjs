@@ -1,0 +1,50 @@
+'use strict';
+const fs=require('node:fs'),path=require('node:path'),Module=require('node:module');
+let source=fs.readFileSync(path.join(__dirname,'test_draft_d085105.cjs'),'utf8');
+const marker='  // Every demo scenario still renders five slots per side; exiting selection hides Draft.';
+const checks=String.raw`
+  const xrays=page.locator('.draft-xray');
+  for(const [index,block] of (await xrays.all()).entries()){
+   const header=block.locator('.draft-xray-heading'),title=header.locator('h4'),percent=header.locator('.draft-damage-label');
+   assert.equal(await title.innerText(),index===0?'Seu time':'Time inimigo');
+   assert.equal(await percent.innerText(),index===0?'100% AD · 0% AP':'0% AD · 100% AP');
+   assert.deepEqual(await percent.evaluate(n=>[getComputedStyle(n).color,getComputedStyle(n).fontWeight]),['rgb(245, 179, 1)','700']);
+   const [t,p]=await Promise.all([title.boundingBox(),percent.boundingBox()]);
+   assert.ok(t.x+t.width<=p.x && t.y<p.y+p.height && p.y<t.y+t.height,'single aligned header row '+width);
+   const bar=block.locator('.draft-damage-bar');
+   assert.deepEqual(await bar.evaluate(n=>[getComputedStyle(n).height,getComputedStyle(n).borderRadius]),['8px','99px']);
+   assert.match(await bar.locator('span').first().evaluate(n=>getComputedStyle(n).backgroundImage),/90deg.*rgb\(230, 126, 34\).*rgb\(245, 179, 1\)/);
+   assert.match(await bar.locator('span').last().evaluate(n=>getComputedStyle(n).backgroundImage),/90deg.*rgb\(47, 128, 237\).*rgb\(41, 211, 255\)/);
+   const colors=await block.locator('.draft-comp-tag').evaluateAll(nodes=>nodes.map(n=>({text:n.textContent,cls:n.className,color:getComputedStyle(n).color,bg:getComputedStyle(n).backgroundColor,border:getComputedStyle(n).borderColor,size:getComputedStyle(n).fontSize,weight:getComputedStyle(n).fontWeight,padding:getComputedStyle(n).padding,radius:getComputedStyle(n).borderRadius,title:n.title})));
+   for(const tag of colors){assert.equal(tag.size,'11.5px');assert.equal(tag.weight,'700');assert.equal(tag.padding,'5px 10px');assert.equal(tag.radius,'7px');assert.ok(tag.title);}
+   const danger=colors.find(t=>t.cls.includes('is-danger'));assert.ok(danger);assert.equal(danger.color,'rgb(250, 140, 150)');assert.equal(danger.bg,'rgba(250, 140, 150, 0.12)');assert.equal(danger.border,'rgba(250, 140, 150, 0.6)');
+   const positive=colors.find(t=>t.text.includes('Melee'));assert.equal(positive.color,'rgb(83, 217, 172)');assert.equal(positive.bg,'rgba(83, 217, 172, 0.1)');assert.equal(positive.border,'rgba(83, 217, 172, 0.5)');
+   const neutral=colors.find(t=>t.text.startsWith('CC:'));assert.equal(neutral.color,'rgb(212, 235, 247)');assert.equal(neutral.bg,'rgb(4, 25, 41)');assert.equal(neutral.border,'rgb(24, 74, 107)');
+   const tags=block.locator('.draft-comp-tags');assert.deepEqual(await tags.evaluate(n=>[getComputedStyle(n).display,getComputedStyle(n).flexWrap,getComputedStyle(n).gap]),['flex','wrap','7px']);
+   assert.equal(await block.locator('.draft-comp-metric,.draft-comp-metrics').count(),0);
+   assert.doesNotMatch(await block.innerText(),/Linha de frente|Controle \(CC\)|Corpo a corpo|À distância/);
+   assert.ok(await block.evaluate(n=>n.scrollWidth<=n.clientWidth+1),'block overflow '+width);
+   for(const tag of await tags.locator('.draft-comp-tag').all())assert.ok(await tag.evaluate(n=>{const r=n.getBoundingClientRect(),p=n.parentElement.getBoundingClientRect();return r.x>=p.x-1&&r.right<=p.right+1}),'wrapped tags stay inside '+width);
+  }
+  const warning=xrays.first().locator('.draft-comp-tag.is-warning').first();
+  assert.match(await warning.innerText(),/Sem Tanque/);
+  assert.deepEqual(await warning.evaluate(n=>[getComputedStyle(n).color,getComputedStyle(n).backgroundColor,getComputedStyle(n).borderColor]),['rgb(255, 224, 102)','rgba(245, 179, 1, 0.12)','rgba(245, 179, 1, 0.6)']);
+  assert.equal(await xrays.first().locator('.draft-comp-tag').last().innerText(),'AA: Alto (2+)');
+  assert.match(await xrays.first().locator('.draft-comp-tag').last().getAttribute('title'),/ataques básicos: 3/);
+  await page.evaluate(()=>renderDraftComposition({allies:[89,111,526].map(champion_id=>({champion_id})),enemies:[11,86,55].map(champion_id=>({champion_id}))}));
+  assert.equal(await xrays.first().getByText('CC: Alto',{exact:true}).getAttribute('class'),'draft-comp-tag is-warning');
+  assert.equal(await xrays.first().getByText('✓ 3 Tanques',{exact:true}).getAttribute('class'),'draft-comp-tag is-positive');
+  assert.equal(await xrays.last().getByText('CC: Baixo',{exact:true}).getAttribute('class'),'draft-comp-tag is-neutral');
+  assert.equal(await xrays.last().getByText('AA: Baixo',{exact:true}).getAttribute('class'),'draft-comp-tag is-neutral');
+  await page.evaluate(()=>renderDraftComposition({allies:[{champion_id:24}],enemies:[{champion_id:24,provisional:true}]}));
+  assert.equal(await xrays.first().locator('.draft-damage-label').innerText(),'50% AD · 50% AP');
+  const proportions=await xrays.first().locator('.draft-damage-bar').evaluate(n=>{const r=n.getBoundingClientRect();return [...n.children].map(c=>c.getBoundingClientRect().width/r.width)});
+  assert.ok(proportions.every(value=>Math.abs(value-.5)<.01));
+  assert.equal(await xrays.first().locator('.is-danger,.is-warning').count(),0,'one pick does not trigger complete-team alerts');
+  assert.equal(await xrays.last().locator('.draft-damage-label,.draft-comp-tags').count(),0,'no percentages/tags invented for unrevealed picks');
+  assert.match(await xrays.last().innerText(),/0\/5 revelados.*Aguardando picks/s);
+  await page.evaluate(()=>renderDraftComposition(state.client_session.draft));
+`;
+if(!source.includes(marker))throw new Error('D105 fixture insertion point missing');
+source=source.replace(marker,checks+'\n'+marker).replace('PASS D08.5.105:','PASS D08.5.109: aligned gold percentages, 8px two-gradient AD/AP bar, compact four-tone tags, tooltips, wrapping, honest thresholds/empty data and 1440/800/480 without horizontal overflow; D105 preserved:');
+const test=new Module(__filename,module);test.filename=__filename;test.paths=module.paths;test._compile(source,__filename);

@@ -1,0 +1,5058 @@
+{
+  "schema": 1,
+  "count": 78,
+  "rows": [
+    {
+      "orientation_id": "garen_top_alt:3046",
+      "build_id": "garen_top_alt",
+      "champion_id": 86,
+      "champion": "Garen",
+      "role": "TOP",
+      "build_name": "Alternativa — Ímpeto do Incursor",
+      "item_id": 3046,
+      "item": "Dançarina Fantasma",
+      "ordinal": 2,
+      "policy": "crit_attack_speed",
+      "review_action": "pendente",
+      "final_status": "pendente",
+      "why_buy": null,
+      "against": null,
+      "recommended_situation": null,
+      "when_avoid": null,
+      "substitute": null,
+      "champion_context": {
+        "ability": "Decisive Strike",
+        "ability_description": "Garen gains a burst of Move Speed, breaking free of all slows affecting him. His next attack strikes a vital area of his foe, dealing bonus damage and silencing them.",
+        "champion_tags": [
+          "Fighter",
+          "Tank"
+        ],
+        "build_profile": {
+          "ap": false,
+          "ad": true,
+          "crit": false,
+          "onhit": true,
+          "health": true,
+          "mana": false,
+          "tank": true
+        }
+      },
+      "old_orientation": {
+        "item_id": 3046,
+        "item": "Dançarina Fantasma",
+        "purpose": "utilidade",
+        "when_buy": "proteger carregadores ou responder a engage",
+        "against": "proteger carregadores ou responder a engage",
+        "problem_solved": "oferece proteção ou efeito de equipe",
+        "when_not_buy": "quando é necessário dano independente",
+        "possible_substitute": null,
+        "substitution_note": "sem substituto equivalente registrado nesta build"
+      },
+      "pending_reason": "requisito contextual não demonstrado: crit_or_marksman",
+      "source_patch": "26.22",
+      "statistical_claim": false
+    },
+    {
+      "orientation_id": "garen_top_alt:3033",
+      "build_id": "garen_top_alt",
+      "champion_id": 86,
+      "champion": "Garen",
+      "role": "TOP",
+      "build_name": "Alternativa — Ímpeto do Incursor",
+      "item_id": 3033,
+      "item": "Lembrete Mortal",
+      "ordinal": 3,
+      "policy": "anti_heal_crit",
+      "review_action": "pendente",
+      "final_status": "pendente",
+      "why_buy": null,
+      "against": null,
+      "recommended_situation": null,
+      "when_avoid": null,
+      "substitute": null,
+      "champion_context": {
+        "ability": "Decisive Strike",
+        "ability_description": "Garen gains a burst of Move Speed, breaking free of all slows affecting him. His next attack strikes a vital area of his foe, dealing bonus damage and silencing them.",
+        "champion_tags": [
+          "Fighter",
+          "Tank"
+        ],
+        "build_profile": {
+          "ap": false,
+          "ad": true,
+          "crit": false,
+          "onhit": true,
+          "health": true,
+          "mana": false,
+          "tank": true
+        }
+      },
+      "old_orientation": {
+        "item_id": 3033,
+        "item": "Lembrete Mortal",
+        "purpose": "anti_cura",
+        "when_buy": "cura e regeneração relevantes",
+        "against": "cura e regeneração relevantes",
+        "problem_solved": "reduz sustentação inimiga",
+        "when_not_buy": "sem cura relevante no adversário",
+        "possible_substitute": null,
+        "substitution_note": "sem substituto equivalente registrado nesta build"
+      },
+      "pending_reason": "requisito contextual não demonstrado: crit",
+      "source_patch": "26.22",
+      "statistical_claim": false
+    },
+    {
+      "orientation_id": "garen_top_alt:3031",
+      "build_id": "garen_top_alt",
+      "champion_id": 86,
+      "champion": "Garen",
+      "role": "TOP",
+      "build_name": "Alternativa — Ímpeto do Incursor",
+      "item_id": 3031,
+      "item": "Gume do Infinito",
+      "ordinal": 4,
+      "policy": "crit_burst",
+      "review_action": "pendente",
+      "final_status": "pendente",
+      "why_buy": null,
+      "against": null,
+      "recommended_situation": null,
+      "when_avoid": null,
+      "substitute": null,
+      "champion_context": {
+        "ability": "Decisive Strike",
+        "ability_description": "Garen gains a burst of Move Speed, breaking free of all slows affecting him. His next attack strikes a vital area of his foe, dealing bonus damage and silencing them.",
+        "champion_tags": [
+          "Fighter",
+          "Tank"
+        ],
+        "build_profile": {
+          "ap": false,
+          "ad": true,
+          "crit": false,
+          "onhit": true,
+          "health": true,
+          "mana": false,
+          "tank": true
+        }
+      },
+      "old_orientation": {
+        "item_id": 3031,
+        "item": "Gume do Infinito",
+        "purpose": "dano_continuo",
+        "when_buy": "front-to-back e ataques repetidos",
+        "against": "front-to-back e ataques repetidos",
+        "problem_solved": "aumenta dano sustentado",
+        "when_not_buy": "quando não há tempo para atacar",
+        "possible_substitute": null,
+        "substitution_note": "sem substituto equivalente registrado nesta build"
+      },
+      "pending_reason": "requisito contextual não demonstrado: crit",
+      "source_patch": "26.22",
+      "statistical_claim": false
+    },
+    {
+      "orientation_id": "vi_jungle_principal:3036",
+      "build_id": "vi_jungle_principal",
+      "champion_id": 254,
+      "champion": "Vi",
+      "role": "JUNGLE",
+      "build_name": "Principal — Conquistador",
+      "item_id": 3036,
+      "item": "Lembranças do Lorde Dominik",
+      "ordinal": 5,
+      "policy": "anti_tank_marksman",
+      "review_action": "pendente",
+      "final_status": "pendente",
+      "why_buy": null,
+      "against": null,
+      "recommended_situation": null,
+      "when_avoid": null,
+      "substitute": null,
+      "champion_context": {
+        "ability": "Blast Shield",
+        "ability_description": "Vi charges a shield over time. The shield can be activated by hitting an enemy with an ability.",
+        "champion_tags": [
+          "Assassin",
+          "Fighter"
+        ],
+        "build_profile": {
+          "ap": false,
+          "ad": true,
+          "crit": false,
+          "onhit": true,
+          "health": true,
+          "mana": false,
+          "tank": true
+        }
+      },
+      "old_orientation": {
+        "item_id": 3036,
+        "item": "Lembranças do Lorde Dominik",
+        "purpose": "penetracao",
+        "when_buy": "alvos com resistência ou janela de execução",
+        "against": "alvos com resistência ou janela de execução",
+        "problem_solved": "converte acesso em dano efetivo",
+        "when_not_buy": "quando sobrevivência/utility é o gargalo",
+        "possible_substitute": {
+          "item_id": 6699,
+          "item": "Cicloespada Voltaica"
+        },
+        "substitution_note": "alternativa da mesma finalidade; comparar passiva e estado da partida"
+      },
+      "pending_reason": "requisito contextual não demonstrado: crit_or_marksman",
+      "source_patch": "26.22",
+      "statistical_claim": false
+    },
+    {
+      "orientation_id": "vi_jungle_principal:3031",
+      "build_id": "vi_jungle_principal",
+      "champion_id": 254,
+      "champion": "Vi",
+      "role": "JUNGLE",
+      "build_name": "Principal — Conquistador",
+      "item_id": 3031,
+      "item": "Gume do Infinito",
+      "ordinal": 7,
+      "policy": "crit_burst",
+      "review_action": "pendente",
+      "final_status": "pendente",
+      "why_buy": null,
+      "against": null,
+      "recommended_situation": null,
+      "when_avoid": null,
+      "substitute": null,
+      "champion_context": {
+        "ability": "Denting Blows",
+        "ability_description": "Vi's punches break her opponent's Armor, dealing bonus damage and granting her Attack Speed.",
+        "champion_tags": [
+          "Assassin",
+          "Fighter"
+        ],
+        "build_profile": {
+          "ap": false,
+          "ad": true,
+          "crit": false,
+          "onhit": true,
+          "health": true,
+          "mana": false,
+          "tank": true
+        }
+      },
+      "old_orientation": {
+        "item_id": 3031,
+        "item": "Gume do Infinito",
+        "purpose": "dano_continuo",
+        "when_buy": "front-to-back e ataques repetidos",
+        "against": "front-to-back e ataques repetidos",
+        "problem_solved": "aumenta dano sustentado",
+        "when_not_buy": "quando não há tempo para atacar",
+        "possible_substitute": null,
+        "substitution_note": "sem substituto equivalente registrado nesta build"
+      },
+      "pending_reason": "requisito contextual não demonstrado: crit",
+      "source_patch": "26.22",
+      "statistical_claim": false
+    },
+    {
+      "orientation_id": "xinzhao_jungle_principal:4633",
+      "build_id": "xinzhao_jungle_principal",
+      "champion_id": 5,
+      "champion": "Xin Zhao",
+      "role": "JUNGLE",
+      "build_name": "Principal — Conquistador",
+      "item_id": 4633,
+      "item": "Criafendas",
+      "ordinal": 4,
+      "policy": "ap_battlemage",
+      "review_action": "pendente",
+      "final_status": "pendente",
+      "why_buy": null,
+      "against": null,
+      "recommended_situation": null,
+      "when_avoid": null,
+      "substitute": null,
+      "champion_context": {
+        "ability": "Determination",
+        "ability_description": "Every third attack deals bonus damage and heals Xin Zhao.",
+        "champion_tags": [
+          "Fighter",
+          "Tank"
+        ],
+        "build_profile": {
+          "ap": false,
+          "ad": true,
+          "crit": false,
+          "onhit": true,
+          "health": true,
+          "mana": false,
+          "tank": true
+        }
+      },
+      "old_orientation": {
+        "item_id": 4633,
+        "item": "Criafendas",
+        "purpose": "utilidade",
+        "when_buy": "proteger carregadores ou responder a engage",
+        "against": "proteger carregadores ou responder a engage",
+        "problem_solved": "oferece proteção ou efeito de equipe",
+        "when_not_buy": "quando é necessário dano independente",
+        "possible_substitute": {
+          "item_id": 2510,
+          "item": "Aurora e Crepúsculo"
+        },
+        "substitution_note": "alternativa da mesma finalidade; comparar passiva e estado da partida"
+      },
+      "pending_reason": "requisito contextual não demonstrado: ap",
+      "source_patch": "26.22",
+      "statistical_claim": false
+    },
+    {
+      "orientation_id": "xinzhao_jungle_alt:4633",
+      "build_id": "xinzhao_jungle_alt",
+      "champion_id": 5,
+      "champion": "Xin Zhao",
+      "role": "JUNGLE",
+      "build_name": "Alternativa — Chuva de Lâminas",
+      "item_id": 4633,
+      "item": "Criafendas",
+      "ordinal": 5,
+      "policy": "ap_battlemage",
+      "review_action": "pendente",
+      "final_status": "pendente",
+      "why_buy": null,
+      "against": null,
+      "recommended_situation": null,
+      "when_avoid": null,
+      "substitute": null,
+      "champion_context": {
+        "ability": "Determination",
+        "ability_description": "Every third attack deals bonus damage and heals Xin Zhao.",
+        "champion_tags": [
+          "Fighter",
+          "Tank"
+        ],
+        "build_profile": {
+          "ap": false,
+          "ad": true,
+          "crit": false,
+          "onhit": true,
+          "health": true,
+          "mana": false,
+          "tank": true
+        }
+      },
+      "old_orientation": {
+        "item_id": 4633,
+        "item": "Criafendas",
+        "purpose": "utilidade",
+        "when_buy": "proteger carregadores ou responder a engage",
+        "against": "proteger carregadores ou responder a engage",
+        "problem_solved": "oferece proteção ou efeito de equipe",
+        "when_not_buy": "quando é necessário dano independente",
+        "possible_substitute": {
+          "item_id": 3748,
+          "item": "Hidra Titânica"
+        },
+        "substitution_note": "alternativa da mesma finalidade; comparar passiva e estado da partida"
+      },
+      "pending_reason": "requisito contextual não demonstrado: ap",
+      "source_patch": "26.22",
+      "statistical_claim": false
+    },
+    {
+      "orientation_id": "zed_mid_alt:3036",
+      "build_id": "zed_mid_alt",
+      "champion_id": 238,
+      "champion": "Zed",
+      "role": "MID",
+      "build_name": "Alternativa — Eletrocutar",
+      "item_id": 3036,
+      "item": "Lembranças do Lorde Dominik",
+      "ordinal": 3,
+      "policy": "anti_tank_marksman",
+      "review_action": "pendente",
+      "final_status": "pendente",
+      "why_buy": null,
+      "against": null,
+      "recommended_situation": null,
+      "when_avoid": null,
+      "substitute": null,
+      "champion_context": {
+        "ability": "Contempt for the Weak",
+        "ability_description": "Zed's basic attacks against low health targets deals bonus Magic Damage. This effect can only occur once every few seconds against the same enemy champion.",
+        "champion_tags": [
+          "Assassin"
+        ],
+        "build_profile": {
+          "ap": false,
+          "ad": true,
+          "crit": false,
+          "onhit": false,
+          "health": false,
+          "mana": false,
+          "tank": false
+        }
+      },
+      "old_orientation": {
+        "item_id": 3036,
+        "item": "Lembranças do Lorde Dominik",
+        "purpose": "penetracao",
+        "when_buy": "alvos com resistência ou janela de execução",
+        "against": "alvos com resistência ou janela de execução",
+        "problem_solved": "converte acesso em dano efetivo",
+        "when_not_buy": "quando sobrevivência/utility é o gargalo",
+        "possible_substitute": {
+          "item_id": 6697,
+          "item": "Húbris"
+        },
+        "substitution_note": "alternativa da mesma finalidade; comparar passiva e estado da partida"
+      },
+      "pending_reason": "requisito contextual não demonstrado: crit_or_marksman",
+      "source_patch": "26.22",
+      "statistical_claim": false
+    },
+    {
+      "orientation_id": "ezreal_adc_principal:3033",
+      "build_id": "ezreal_adc_principal",
+      "champion_id": 81,
+      "champion": "Ezreal",
+      "role": "ADC",
+      "build_name": "Principal — Ritmo Fatal",
+      "item_id": 3033,
+      "item": "Lembrete Mortal",
+      "ordinal": 5,
+      "policy": "anti_heal_crit",
+      "review_action": "pendente",
+      "final_status": "pendente",
+      "why_buy": null,
+      "against": null,
+      "recommended_situation": null,
+      "when_avoid": null,
+      "substitute": null,
+      "champion_context": {
+        "ability": "Rising Spell Force",
+        "ability_description": "Ezreal gains increasing Attack Speed each time he successfully hits a spell, stacking up to 5 times.",
+        "champion_tags": [
+          "Mage",
+          "Marksman"
+        ],
+        "build_profile": {
+          "ap": false,
+          "ad": true,
+          "crit": false,
+          "onhit": true,
+          "health": true,
+          "mana": true,
+          "tank": false
+        }
+      },
+      "old_orientation": {
+        "item_id": 3033,
+        "item": "Lembrete Mortal",
+        "purpose": "anti_cura",
+        "when_buy": "cura e regeneração relevantes",
+        "against": "cura e regeneração relevantes",
+        "problem_solved": "reduz sustentação inimiga",
+        "when_not_buy": "sem cura relevante no adversário",
+        "possible_substitute": null,
+        "substitution_note": "sem substituto equivalente registrado nesta build"
+      },
+      "pending_reason": "requisito contextual não demonstrado: crit",
+      "source_patch": "26.22",
+      "statistical_claim": false
+    },
+    {
+      "orientation_id": "ezreal_adc_alt:3033",
+      "build_id": "ezreal_adc_alt",
+      "champion_id": 81,
+      "champion": "Ezreal",
+      "role": "ADC",
+      "build_name": "Alternativa — Pressione o Ataque",
+      "item_id": 3033,
+      "item": "Lembrete Mortal",
+      "ordinal": 5,
+      "policy": "anti_heal_crit",
+      "review_action": "pendente",
+      "final_status": "pendente",
+      "why_buy": null,
+      "against": null,
+      "recommended_situation": null,
+      "when_avoid": null,
+      "substitute": null,
+      "champion_context": {
+        "ability": "Rising Spell Force",
+        "ability_description": "Ezreal gains increasing Attack Speed each time he successfully hits a spell, stacking up to 5 times.",
+        "champion_tags": [
+          "Mage",
+          "Marksman"
+        ],
+        "build_profile": {
+          "ap": false,
+          "ad": true,
+          "crit": false,
+          "onhit": true,
+          "health": true,
+          "mana": true,
+          "tank": false
+        }
+      },
+      "old_orientation": {
+        "item_id": 3033,
+        "item": "Lembrete Mortal",
+        "purpose": "anti_cura",
+        "when_buy": "cura e regeneração relevantes",
+        "against": "cura e regeneração relevantes",
+        "problem_solved": "reduz sustentação inimiga",
+        "when_not_buy": "sem cura relevante no adversário",
+        "possible_substitute": null,
+        "substitution_note": "sem substituto equivalente registrado nesta build"
+      },
+      "pending_reason": "requisito contextual não demonstrado: crit",
+      "source_patch": "26.22",
+      "statistical_claim": false
+    },
+    {
+      "orientation_id": "xinzhao_jungle_v052_3:4633",
+      "build_id": "xinzhao_jungle_v052_3",
+      "champion_id": 5,
+      "champion": "Xin Zhao",
+      "role": "JUNGLE",
+      "build_name": "Situacional — Conquistador: tempo por calçados e aceleração de recursos",
+      "item_id": 4633,
+      "item": "Criafendas",
+      "ordinal": 4,
+      "policy": "ap_battlemage",
+      "review_action": "pendente",
+      "final_status": "pendente",
+      "why_buy": null,
+      "against": null,
+      "recommended_situation": null,
+      "when_avoid": null,
+      "substitute": null,
+      "champion_context": {
+        "ability": "Determination",
+        "ability_description": "Every third attack deals bonus damage and heals Xin Zhao.",
+        "champion_tags": [
+          "Fighter",
+          "Tank"
+        ],
+        "build_profile": {
+          "ap": false,
+          "ad": true,
+          "crit": false,
+          "onhit": true,
+          "health": true,
+          "mana": false,
+          "tank": true
+        }
+      },
+      "old_orientation": {
+        "item_id": 4633,
+        "item": "Criafendas",
+        "purpose": "utilidade",
+        "when_buy": "proteger carregadores ou responder a engage",
+        "against": "proteger carregadores ou responder a engage",
+        "problem_solved": "oferece proteção ou efeito de equipe",
+        "when_not_buy": "quando é necessário dano independente",
+        "possible_substitute": {
+          "item_id": 2510,
+          "item": "Aurora e Crepúsculo"
+        },
+        "substitution_note": "alternativa da mesma finalidade; comparar passiva e estado da partida"
+      },
+      "pending_reason": "requisito contextual não demonstrado: ap",
+      "source_patch": "26.22",
+      "statistical_claim": false
+    },
+    {
+      "orientation_id": "ezreal_adc_v052_3:3033",
+      "build_id": "ezreal_adc_v052_3",
+      "champion_id": 81,
+      "champion": "Ezreal",
+      "role": "ADC",
+      "build_name": "Estratégia adicional — Conquistador",
+      "item_id": 3033,
+      "item": "Lembrete Mortal",
+      "ordinal": 5,
+      "policy": "anti_heal_crit",
+      "review_action": "pendente",
+      "final_status": "pendente",
+      "why_buy": null,
+      "against": null,
+      "recommended_situation": null,
+      "when_avoid": null,
+      "substitute": null,
+      "champion_context": {
+        "ability": "Rising Spell Force",
+        "ability_description": "Ezreal gains increasing Attack Speed each time he successfully hits a spell, stacking up to 5 times.",
+        "champion_tags": [
+          "Mage",
+          "Marksman"
+        ],
+        "build_profile": {
+          "ap": false,
+          "ad": true,
+          "crit": false,
+          "onhit": true,
+          "health": true,
+          "mana": true,
+          "tank": false
+        }
+      },
+      "old_orientation": {
+        "item_id": 3033,
+        "item": "Lembrete Mortal",
+        "purpose": "anti_cura",
+        "when_buy": "cura e regeneração relevantes",
+        "against": "cura e regeneração relevantes",
+        "problem_solved": "reduz sustentação inimiga",
+        "when_not_buy": "sem cura relevante no adversário",
+        "possible_substitute": null,
+        "substitution_note": "sem substituto equivalente registrado nesta build"
+      },
+      "pending_reason": "requisito contextual não demonstrado: crit",
+      "source_patch": "26.22",
+      "statistical_claim": false
+    },
+    {
+      "orientation_id": "zed_mid_v052_3:3036",
+      "build_id": "zed_mid_v052_3",
+      "champion_id": 238,
+      "champion": "Zed",
+      "role": "MID",
+      "build_name": "Situacional — Eletrocutar: sobrevivência após abates",
+      "item_id": 3036,
+      "item": "Lembranças do Lorde Dominik",
+      "ordinal": 2,
+      "policy": "anti_tank_marksman",
+      "review_action": "pendente",
+      "final_status": "pendente",
+      "why_buy": null,
+      "against": null,
+      "recommended_situation": null,
+      "when_avoid": null,
+      "substitute": null,
+      "champion_context": {
+        "ability": "Contempt for the Weak",
+        "ability_description": "Zed's basic attacks against low health targets deals bonus Magic Damage. This effect can only occur once every few seconds against the same enemy champion.",
+        "champion_tags": [
+          "Assassin"
+        ],
+        "build_profile": {
+          "ap": false,
+          "ad": true,
+          "crit": false,
+          "onhit": false,
+          "health": true,
+          "mana": false,
+          "tank": false
+        }
+      },
+      "old_orientation": {
+        "item_id": 3036,
+        "item": "Lembranças do Lorde Dominik",
+        "purpose": "penetracao",
+        "when_buy": "alvos com resistência ou janela de execução",
+        "against": "alvos com resistência ou janela de execução",
+        "problem_solved": "converte acesso em dano efetivo",
+        "when_not_buy": "quando sobrevivência/utility é o gargalo",
+        "possible_substitute": {
+          "item_id": 6696,
+          "item": "Arco do Axioma"
+        },
+        "substitution_note": "alternativa da mesma finalidade; comparar passiva e estado da partida"
+      },
+      "pending_reason": "requisito contextual não demonstrado: crit_or_marksman",
+      "source_patch": "26.22",
+      "statistical_claim": false
+    },
+    {
+      "orientation_id": "vi_jungle_v052_3:3036",
+      "build_id": "vi_jungle_v052_3",
+      "champion_id": 254,
+      "champion": "Vi",
+      "role": "JUNGLE",
+      "build_name": "Situacional — Conquistador: mais janelas de ultimate",
+      "item_id": 3036,
+      "item": "Lembranças do Lorde Dominik",
+      "ordinal": 5,
+      "policy": "anti_tank_marksman",
+      "review_action": "pendente",
+      "final_status": "pendente",
+      "why_buy": null,
+      "against": null,
+      "recommended_situation": null,
+      "when_avoid": null,
+      "substitute": null,
+      "champion_context": {
+        "ability": "Blast Shield",
+        "ability_description": "Vi charges a shield over time. The shield can be activated by hitting an enemy with an ability.",
+        "champion_tags": [
+          "Assassin",
+          "Fighter"
+        ],
+        "build_profile": {
+          "ap": false,
+          "ad": true,
+          "crit": false,
+          "onhit": true,
+          "health": true,
+          "mana": false,
+          "tank": true
+        }
+      },
+      "old_orientation": {
+        "item_id": 3036,
+        "item": "Lembranças do Lorde Dominik",
+        "purpose": "penetracao",
+        "when_buy": "alvos com resistência ou janela de execução",
+        "against": "alvos com resistência ou janela de execução",
+        "problem_solved": "converte acesso em dano efetivo",
+        "when_not_buy": "quando sobrevivência/utility é o gargalo",
+        "possible_substitute": {
+          "item_id": 6699,
+          "item": "Cicloespada Voltaica"
+        },
+        "substitution_note": "alternativa da mesma finalidade; comparar passiva e estado da partida"
+      },
+      "pending_reason": "requisito contextual não demonstrado: crit_or_marksman",
+      "source_patch": "26.22",
+      "statistical_claim": false
+    },
+    {
+      "orientation_id": "vi_jungle_v052_3:3031",
+      "build_id": "vi_jungle_v052_3",
+      "champion_id": 254,
+      "champion": "Vi",
+      "role": "JUNGLE",
+      "build_name": "Situacional — Conquistador: mais janelas de ultimate",
+      "item_id": 3031,
+      "item": "Gume do Infinito",
+      "ordinal": 7,
+      "policy": "crit_burst",
+      "review_action": "pendente",
+      "final_status": "pendente",
+      "why_buy": null,
+      "against": null,
+      "recommended_situation": null,
+      "when_avoid": null,
+      "substitute": null,
+      "champion_context": {
+        "ability": "Denting Blows",
+        "ability_description": "Vi's punches break her opponent's Armor, dealing bonus damage and granting her Attack Speed.",
+        "champion_tags": [
+          "Assassin",
+          "Fighter"
+        ],
+        "build_profile": {
+          "ap": false,
+          "ad": true,
+          "crit": false,
+          "onhit": true,
+          "health": true,
+          "mana": false,
+          "tank": true
+        }
+      },
+      "old_orientation": {
+        "item_id": 3031,
+        "item": "Gume do Infinito",
+        "purpose": "dano_continuo",
+        "when_buy": "front-to-back e ataques repetidos",
+        "against": "front-to-back e ataques repetidos",
+        "problem_solved": "aumenta dano sustentado",
+        "when_not_buy": "quando não há tempo para atacar",
+        "possible_substitute": null,
+        "substitution_note": "sem substituto equivalente registrado nesta build"
+      },
+      "pending_reason": "requisito contextual não demonstrado: crit",
+      "source_patch": "26.22",
+      "statistical_claim": false
+    },
+    {
+      "orientation_id": "rengar_jungle_v06_2:3036",
+      "build_id": "rengar_jungle_v06_2",
+      "champion_id": 107,
+      "champion": "Rengar",
+      "role": "JUNGLE",
+      "build_name": "Estratégia 2 — Eletrocutar",
+      "item_id": 3036,
+      "item": "Lembranças do Lorde Dominik",
+      "ordinal": 4,
+      "policy": "anti_tank_marksman",
+      "review_action": "pendente",
+      "final_status": "pendente",
+      "why_buy": null,
+      "against": null,
+      "recommended_situation": null,
+      "when_avoid": null,
+      "substitute": null,
+      "champion_context": {
+        "ability": "Battle Roar",
+        "ability_description": "Rengar lets out a battle roar, damaging enemies and healing for some of the recent damage he has taken. Ferocity effect: additionally breaks crowd control effects.",
+        "champion_tags": [
+          "Assassin",
+          "Fighter"
+        ],
+        "build_profile": {
+          "ap": false,
+          "ad": true,
+          "crit": false,
+          "onhit": false,
+          "health": true,
+          "mana": false,
+          "tank": false
+        }
+      },
+      "old_orientation": {
+        "item_id": 3036,
+        "item": "Lembranças do Lorde Dominik",
+        "purpose": "penetracao",
+        "when_buy": "alvos com resistência ou janela de execução",
+        "against": "alvos com resistência ou janela de execução",
+        "problem_solved": "converte acesso em dano efetivo",
+        "when_not_buy": "quando sobrevivência/utility é o gargalo",
+        "possible_substitute": {
+          "item_id": 6699,
+          "item": "Cicloespada Voltaica"
+        },
+        "substitution_note": "alternativa da mesma finalidade; comparar passiva e estado da partida"
+      },
+      "pending_reason": "requisito contextual não demonstrado: crit_or_marksman",
+      "source_patch": "26.22",
+      "statistical_claim": false
+    },
+    {
+      "orientation_id": "rengar_jungle_v06_3:3036",
+      "build_id": "rengar_jungle_v06_3",
+      "champion_id": 107,
+      "champion": "Rengar",
+      "role": "JUNGLE",
+      "build_name": "Estratégia 3 — Conquistador",
+      "item_id": 3036,
+      "item": "Lembranças do Lorde Dominik",
+      "ordinal": 1,
+      "policy": "anti_tank_marksman",
+      "review_action": "pendente",
+      "final_status": "pendente",
+      "why_buy": null,
+      "against": null,
+      "recommended_situation": null,
+      "when_avoid": null,
+      "substitute": null,
+      "champion_context": {
+        "ability": "Battle Roar",
+        "ability_description": "Rengar lets out a battle roar, damaging enemies and healing for some of the recent damage he has taken. Ferocity effect: additionally breaks crowd control effects.",
+        "champion_tags": [
+          "Assassin",
+          "Fighter"
+        ],
+        "build_profile": {
+          "ap": false,
+          "ad": true,
+          "crit": false,
+          "onhit": false,
+          "health": false,
+          "mana": false,
+          "tank": false
+        }
+      },
+      "old_orientation": {
+        "item_id": 3036,
+        "item": "Lembranças do Lorde Dominik",
+        "purpose": "penetracao",
+        "when_buy": "alvos com resistência ou janela de execução",
+        "against": "alvos com resistência ou janela de execução",
+        "problem_solved": "converte acesso em dano efetivo",
+        "when_not_buy": "quando sobrevivência/utility é o gargalo",
+        "possible_substitute": {
+          "item_id": 6697,
+          "item": "Húbris"
+        },
+        "substitution_note": "alternativa da mesma finalidade; comparar passiva e estado da partida"
+      },
+      "pending_reason": "requisito contextual não demonstrado: crit_or_marksman",
+      "source_patch": "26.22",
+      "statistical_claim": false
+    },
+    {
+      "orientation_id": "kayn_jungle_v06_1:3036",
+      "build_id": "kayn_jungle_v06_1",
+      "champion_id": 141,
+      "champion": "Kayn",
+      "role": "JUNGLE",
+      "build_name": "Principal — Colheita Sombria",
+      "item_id": 3036,
+      "item": "Lembranças do Lorde Dominik",
+      "ordinal": 4,
+      "policy": "anti_tank_marksman",
+      "review_action": "pendente",
+      "final_status": "pendente",
+      "why_buy": null,
+      "against": null,
+      "recommended_situation": null,
+      "when_avoid": null,
+      "substitute": null,
+      "champion_context": {
+        "ability": "The Darkin Scythe",
+        "ability_description": "Kayn wields an ancient weapon and fights Rhaast, the darkin within it, for control. Either the Darkin will triumph, or Kayn will master Rhaast and become the Shadow Assassin . Darkin: Heal for a percentage of spell damage dealt to champions. Shadow Assassin: For the first few seconds in combat with enemy champions, deal bonus damage.",
+        "champion_tags": [
+          "Assassin",
+          "Fighter"
+        ],
+        "build_profile": {
+          "ap": false,
+          "ad": true,
+          "crit": false,
+          "onhit": false,
+          "health": false,
+          "mana": false,
+          "tank": false
+        }
+      },
+      "old_orientation": {
+        "item_id": 3036,
+        "item": "Lembranças do Lorde Dominik",
+        "purpose": "penetracao",
+        "when_buy": "alvos com resistência ou janela de execução",
+        "against": "alvos com resistência ou janela de execução",
+        "problem_solved": "converte acesso em dano efetivo",
+        "when_not_buy": "quando sobrevivência/utility é o gargalo",
+        "possible_substitute": {
+          "item_id": 6694,
+          "item": "Rancor de Serylda"
+        },
+        "substitution_note": "alternativa da mesma finalidade; comparar passiva e estado da partida"
+      },
+      "pending_reason": "requisito contextual não demonstrado: crit_or_marksman",
+      "source_patch": "26.22",
+      "statistical_claim": false
+    },
+    {
+      "orientation_id": "kayn_jungle_v06_2:3036",
+      "build_id": "kayn_jungle_v06_2",
+      "champion_id": 141,
+      "champion": "Kayn",
+      "role": "JUNGLE",
+      "build_name": "Estratégia 2 — Conquistador",
+      "item_id": 3036,
+      "item": "Lembranças do Lorde Dominik",
+      "ordinal": 3,
+      "policy": "anti_tank_marksman",
+      "review_action": "pendente",
+      "final_status": "pendente",
+      "why_buy": null,
+      "against": null,
+      "recommended_situation": null,
+      "when_avoid": null,
+      "substitute": null,
+      "champion_context": {
+        "ability": "The Darkin Scythe",
+        "ability_description": "Kayn wields an ancient weapon and fights Rhaast, the darkin within it, for control. Either the Darkin will triumph, or Kayn will master Rhaast and become the Shadow Assassin . Darkin: Heal for a percentage of spell damage dealt to champions. Shadow Assassin: For the first few seconds in combat with enemy champions, deal bonus damage.",
+        "champion_tags": [
+          "Assassin",
+          "Fighter"
+        ],
+        "build_profile": {
+          "ap": false,
+          "ad": true,
+          "crit": false,
+          "onhit": true,
+          "health": true,
+          "mana": false,
+          "tank": true
+        }
+      },
+      "old_orientation": {
+        "item_id": 3036,
+        "item": "Lembranças do Lorde Dominik",
+        "purpose": "penetracao",
+        "when_buy": "alvos com resistência ou janela de execução",
+        "against": "alvos com resistência ou janela de execução",
+        "problem_solved": "converte acesso em dano efetivo",
+        "when_not_buy": "quando sobrevivência/utility é o gargalo",
+        "possible_substitute": {
+          "item_id": 6697,
+          "item": "Húbris"
+        },
+        "substitution_note": "alternativa da mesma finalidade; comparar passiva e estado da partida"
+      },
+      "pending_reason": "requisito contextual não demonstrado: crit_or_marksman",
+      "source_patch": "26.22",
+      "statistical_claim": false
+    },
+    {
+      "orientation_id": "kayn_jungle_v06_3:3036",
+      "build_id": "kayn_jungle_v06_3",
+      "champion_id": 141,
+      "champion": "Kayn",
+      "role": "JUNGLE",
+      "build_name": "Estratégia 3 — Ímpeto do Incursor",
+      "item_id": 3036,
+      "item": "Lembranças do Lorde Dominik",
+      "ordinal": 5,
+      "policy": "anti_tank_marksman",
+      "review_action": "pendente",
+      "final_status": "pendente",
+      "why_buy": null,
+      "against": null,
+      "recommended_situation": null,
+      "when_avoid": null,
+      "substitute": null,
+      "champion_context": {
+        "ability": "The Darkin Scythe",
+        "ability_description": "Kayn wields an ancient weapon and fights Rhaast, the darkin within it, for control. Either the Darkin will triumph, or Kayn will master Rhaast and become the Shadow Assassin . Darkin: Heal for a percentage of spell damage dealt to champions. Shadow Assassin: For the first few seconds in combat with enemy champions, deal bonus damage.",
+        "champion_tags": [
+          "Assassin",
+          "Fighter"
+        ],
+        "build_profile": {
+          "ap": false,
+          "ad": true,
+          "crit": false,
+          "onhit": true,
+          "health": true,
+          "mana": false,
+          "tank": true
+        }
+      },
+      "old_orientation": {
+        "item_id": 3036,
+        "item": "Lembranças do Lorde Dominik",
+        "purpose": "penetracao",
+        "when_buy": "alvos com resistência ou janela de execução",
+        "against": "alvos com resistência ou janela de execução",
+        "problem_solved": "converte acesso em dano efetivo",
+        "when_not_buy": "quando sobrevivência/utility é o gargalo",
+        "possible_substitute": {
+          "item_id": 6697,
+          "item": "Húbris"
+        },
+        "substitution_note": "alternativa da mesma finalidade; comparar passiva e estado da partida"
+      },
+      "pending_reason": "requisito contextual não demonstrado: crit_or_marksman",
+      "source_patch": "26.22",
+      "statistical_claim": false
+    },
+    {
+      "orientation_id": "belveth_jungle_v06_1:3036",
+      "build_id": "belveth_jungle_v06_1",
+      "champion_id": 200,
+      "champion": "Bel'Veth",
+      "role": "JUNGLE",
+      "build_name": "Principal — Ritmo Fatal",
+      "item_id": 3036,
+      "item": "Lembranças do Lorde Dominik",
+      "ordinal": 6,
+      "policy": "anti_tank_marksman",
+      "review_action": "pendente",
+      "final_status": "pendente",
+      "why_buy": null,
+      "against": null,
+      "recommended_situation": null,
+      "when_avoid": null,
+      "substitute": null,
+      "champion_context": {
+        "ability": "Royal Maelstrom",
+        "ability_description": "Bel'Veth roots herself in place, channeling a storm of slashes around her that targets the lowest-health enemy and grants her lifesteal and damage reduction.",
+        "champion_tags": [
+          "Fighter"
+        ],
+        "build_profile": {
+          "ap": false,
+          "ad": true,
+          "crit": false,
+          "onhit": true,
+          "health": false,
+          "mana": false,
+          "tank": true
+        }
+      },
+      "old_orientation": {
+        "item_id": 3036,
+        "item": "Lembranças do Lorde Dominik",
+        "purpose": "penetracao",
+        "when_buy": "alvos com resistência ou janela de execução",
+        "against": "alvos com resistência ou janela de execução",
+        "problem_solved": "converte acesso em dano efetivo",
+        "when_not_buy": "quando sobrevivência/utility é o gargalo",
+        "possible_substitute": null,
+        "substitution_note": "sem substituto equivalente registrado nesta build"
+      },
+      "pending_reason": "requisito contextual não demonstrado: crit_or_marksman",
+      "source_patch": "26.22",
+      "statistical_claim": false
+    },
+    {
+      "orientation_id": "belveth_jungle_v06_2:3036",
+      "build_id": "belveth_jungle_v06_2",
+      "champion_id": 200,
+      "champion": "Bel'Veth",
+      "role": "JUNGLE",
+      "build_name": "Estratégia 2 — Pressione o Ataque",
+      "item_id": 3036,
+      "item": "Lembranças do Lorde Dominik",
+      "ordinal": 6,
+      "policy": "anti_tank_marksman",
+      "review_action": "pendente",
+      "final_status": "pendente",
+      "why_buy": null,
+      "against": null,
+      "recommended_situation": null,
+      "when_avoid": null,
+      "substitute": null,
+      "champion_context": {
+        "ability": "Royal Maelstrom",
+        "ability_description": "Bel'Veth roots herself in place, channeling a storm of slashes around her that targets the lowest-health enemy and grants her lifesteal and damage reduction.",
+        "champion_tags": [
+          "Fighter"
+        ],
+        "build_profile": {
+          "ap": false,
+          "ad": true,
+          "crit": false,
+          "onhit": true,
+          "health": false,
+          "mana": false,
+          "tank": true
+        }
+      },
+      "old_orientation": {
+        "item_id": 3036,
+        "item": "Lembranças do Lorde Dominik",
+        "purpose": "penetracao",
+        "when_buy": "alvos com resistência ou janela de execução",
+        "against": "alvos com resistência ou janela de execução",
+        "problem_solved": "converte acesso em dano efetivo",
+        "when_not_buy": "quando sobrevivência/utility é o gargalo",
+        "possible_substitute": null,
+        "substitution_note": "sem substituto equivalente registrado nesta build"
+      },
+      "pending_reason": "requisito contextual não demonstrado: crit_or_marksman",
+      "source_patch": "26.22",
+      "statistical_claim": false
+    },
+    {
+      "orientation_id": "belveth_jungle_v06_3:3036",
+      "build_id": "belveth_jungle_v06_3",
+      "champion_id": 200,
+      "champion": "Bel'Veth",
+      "role": "JUNGLE",
+      "build_name": "Estratégia 3 — Conquistador",
+      "item_id": 3036,
+      "item": "Lembranças do Lorde Dominik",
+      "ordinal": 6,
+      "policy": "anti_tank_marksman",
+      "review_action": "pendente",
+      "final_status": "pendente",
+      "why_buy": null,
+      "against": null,
+      "recommended_situation": null,
+      "when_avoid": null,
+      "substitute": null,
+      "champion_context": {
+        "ability": "Royal Maelstrom",
+        "ability_description": "Bel'Veth roots herself in place, channeling a storm of slashes around her that targets the lowest-health enemy and grants her lifesteal and damage reduction.",
+        "champion_tags": [
+          "Fighter"
+        ],
+        "build_profile": {
+          "ap": false,
+          "ad": true,
+          "crit": false,
+          "onhit": true,
+          "health": false,
+          "mana": false,
+          "tank": true
+        }
+      },
+      "old_orientation": {
+        "item_id": 3036,
+        "item": "Lembranças do Lorde Dominik",
+        "purpose": "penetracao",
+        "when_buy": "alvos com resistência ou janela de execução",
+        "against": "alvos com resistência ou janela de execução",
+        "problem_solved": "converte acesso em dano efetivo",
+        "when_not_buy": "quando sobrevivência/utility é o gargalo",
+        "possible_substitute": null,
+        "substitution_note": "sem substituto equivalente registrado nesta build"
+      },
+      "pending_reason": "requisito contextual não demonstrado: crit_or_marksman",
+      "source_patch": "26.22",
+      "statistical_claim": false
+    },
+    {
+      "orientation_id": "vayne_adc_v06_1:3031",
+      "build_id": "vayne_adc_v06_1",
+      "champion_id": 67,
+      "champion": "Vayne",
+      "role": "ADC",
+      "build_name": "Principal — Ritmo Fatal",
+      "item_id": 3031,
+      "item": "Gume do Infinito",
+      "ordinal": 6,
+      "policy": "crit_burst",
+      "review_action": "pendente",
+      "final_status": "pendente",
+      "why_buy": null,
+      "against": null,
+      "recommended_situation": null,
+      "when_avoid": null,
+      "substitute": null,
+      "champion_context": {
+        "ability": "Tumble",
+        "ability_description": "Vayne tumbles, maneuvering to carefully place her next shot. Her next attack deals bonus damage.",
+        "champion_tags": [
+          "Assassin",
+          "Marksman"
+        ],
+        "build_profile": {
+          "ap": true,
+          "ad": true,
+          "crit": false,
+          "onhit": true,
+          "health": false,
+          "mana": false,
+          "tank": false
+        }
+      },
+      "old_orientation": {
+        "item_id": 3031,
+        "item": "Gume do Infinito",
+        "purpose": "dano_continuo",
+        "when_buy": "front-to-back e ataques repetidos",
+        "against": "front-to-back e ataques repetidos",
+        "problem_solved": "aumenta dano sustentado",
+        "when_not_buy": "quando não há tempo para atacar",
+        "possible_substitute": {
+          "item_id": 3508,
+          "item": "Colhedor de Essência"
+        },
+        "substitution_note": "alternativa da mesma finalidade; comparar passiva e estado da partida"
+      },
+      "pending_reason": "requisito contextual não demonstrado: crit",
+      "source_patch": "26.22",
+      "statistical_claim": false
+    },
+    {
+      "orientation_id": "vayne_adc_v06_2:3031",
+      "build_id": "vayne_adc_v06_2",
+      "champion_id": 67,
+      "champion": "Vayne",
+      "role": "ADC",
+      "build_name": "Estratégia 2 — Pressione o Ataque",
+      "item_id": 3031,
+      "item": "Gume do Infinito",
+      "ordinal": 6,
+      "policy": "crit_burst",
+      "review_action": "pendente",
+      "final_status": "pendente",
+      "why_buy": null,
+      "against": null,
+      "recommended_situation": null,
+      "when_avoid": null,
+      "substitute": null,
+      "champion_context": {
+        "ability": "Tumble",
+        "ability_description": "Vayne tumbles, maneuvering to carefully place her next shot. Her next attack deals bonus damage.",
+        "champion_tags": [
+          "Assassin",
+          "Marksman"
+        ],
+        "build_profile": {
+          "ap": true,
+          "ad": true,
+          "crit": false,
+          "onhit": true,
+          "health": false,
+          "mana": false,
+          "tank": false
+        }
+      },
+      "old_orientation": {
+        "item_id": 3031,
+        "item": "Gume do Infinito",
+        "purpose": "dano_continuo",
+        "when_buy": "front-to-back e ataques repetidos",
+        "against": "front-to-back e ataques repetidos",
+        "problem_solved": "aumenta dano sustentado",
+        "when_not_buy": "quando não há tempo para atacar",
+        "possible_substitute": {
+          "item_id": 3508,
+          "item": "Colhedor de Essência"
+        },
+        "substitution_note": "alternativa da mesma finalidade; comparar passiva e estado da partida"
+      },
+      "pending_reason": "requisito contextual não demonstrado: crit",
+      "source_patch": "26.22",
+      "statistical_claim": false
+    },
+    {
+      "orientation_id": "vayne_adc_v06_3:3031",
+      "build_id": "vayne_adc_v06_3",
+      "champion_id": 67,
+      "champion": "Vayne",
+      "role": "ADC",
+      "build_name": "Contextual 3 — Pressione o Ataque: resistências após entrada e vida para escala",
+      "item_id": 3031,
+      "item": "Gume do Infinito",
+      "ordinal": 5,
+      "policy": "crit_burst",
+      "review_action": "pendente",
+      "final_status": "pendente",
+      "why_buy": null,
+      "against": null,
+      "recommended_situation": null,
+      "when_avoid": null,
+      "substitute": null,
+      "champion_context": {
+        "ability": "Tumble",
+        "ability_description": "Vayne tumbles, maneuvering to carefully place her next shot. Her next attack deals bonus damage.",
+        "champion_tags": [
+          "Assassin",
+          "Marksman"
+        ],
+        "build_profile": {
+          "ap": true,
+          "ad": true,
+          "crit": false,
+          "onhit": true,
+          "health": true,
+          "mana": false,
+          "tank": false
+        }
+      },
+      "old_orientation": {
+        "item_id": 3031,
+        "item": "Gume do Infinito",
+        "purpose": "dano_continuo",
+        "when_buy": "front-to-back e ataques repetidos",
+        "against": "front-to-back e ataques repetidos",
+        "problem_solved": "aumenta dano sustentado",
+        "when_not_buy": "quando não há tempo para atacar",
+        "possible_substitute": {
+          "item_id": 3508,
+          "item": "Colhedor de Essência"
+        },
+        "substitution_note": "alternativa da mesma finalidade; comparar passiva e estado da partida"
+      },
+      "pending_reason": "requisito contextual não demonstrado: crit",
+      "source_patch": "26.22",
+      "statistical_claim": false
+    },
+    {
+      "orientation_id": "olaf_top_v07_1:2512",
+      "build_id": "olaf_top_v07_1",
+      "champion_id": 2,
+      "champion": "Olaf",
+      "role": "TOP",
+      "build_name": "Principal — Conquistador",
+      "item_id": 2512,
+      "item": "Dardos de Caça-Demônios",
+      "ordinal": 3,
+      "policy": "anti_tank_marksman",
+      "review_action": "pendente",
+      "final_status": "pendente",
+      "why_buy": null,
+      "against": null,
+      "recommended_situation": null,
+      "when_avoid": null,
+      "substitute": null,
+      "champion_context": {
+        "ability": "Berserker Rage",
+        "ability_description": "Olaf gains Attack Speed and Life Steal based on his missing Health.",
+        "champion_tags": [
+          "Fighter",
+          "Tank"
+        ],
+        "build_profile": {
+          "ap": false,
+          "ad": true,
+          "crit": false,
+          "onhit": true,
+          "health": true,
+          "mana": false,
+          "tank": true
+        }
+      },
+      "old_orientation": {
+        "item_id": 2512,
+        "item": "Dardos de Caça-Demônios",
+        "purpose": "mobilidade",
+        "when_buy": "kite, perseguição ou rotação",
+        "against": "kite, perseguição ou rotação",
+        "problem_solved": "melhora acesso e reposicionamento",
+        "when_not_buy": "quando resistência direta é indispensável",
+        "possible_substitute": null,
+        "substitution_note": "sem substituto equivalente registrado nesta build"
+      },
+      "pending_reason": "requisito contextual não demonstrado: crit_or_marksman",
+      "source_patch": "26.22",
+      "statistical_claim": false
+    },
+    {
+      "orientation_id": "olaf_top_v07_3:2512",
+      "build_id": "olaf_top_v07_3",
+      "champion_id": 2,
+      "champion": "Olaf",
+      "role": "TOP",
+      "build_name": "Situacional — Conquistador: cura e escudos e proteção contra all-in",
+      "item_id": 2512,
+      "item": "Dardos de Caça-Demônios",
+      "ordinal": 3,
+      "policy": "anti_tank_marksman",
+      "review_action": "pendente",
+      "final_status": "pendente",
+      "why_buy": null,
+      "against": null,
+      "recommended_situation": null,
+      "when_avoid": null,
+      "substitute": null,
+      "champion_context": {
+        "ability": "Berserker Rage",
+        "ability_description": "Olaf gains Attack Speed and Life Steal based on his missing Health.",
+        "champion_tags": [
+          "Fighter",
+          "Tank"
+        ],
+        "build_profile": {
+          "ap": false,
+          "ad": true,
+          "crit": false,
+          "onhit": true,
+          "health": true,
+          "mana": false,
+          "tank": true
+        }
+      },
+      "old_orientation": {
+        "item_id": 2512,
+        "item": "Dardos de Caça-Demônios",
+        "purpose": "mobilidade",
+        "when_buy": "kite, perseguição ou rotação",
+        "against": "kite, perseguição ou rotação",
+        "problem_solved": "melhora acesso e reposicionamento",
+        "when_not_buy": "quando resistência direta é indispensável",
+        "possible_substitute": null,
+        "substitution_note": "sem substituto equivalente registrado nesta build"
+      },
+      "pending_reason": "requisito contextual não demonstrado: crit_or_marksman",
+      "source_patch": "26.22",
+      "statistical_claim": false
+    },
+    {
+      "orientation_id": "pantheon_top_v07_2:3036",
+      "build_id": "pantheon_top_v07_2",
+      "champion_id": 80,
+      "champion": "Pantheon",
+      "role": "TOP",
+      "build_name": "Alternativa — Conquistador",
+      "item_id": 3036,
+      "item": "Lembranças do Lorde Dominik",
+      "ordinal": 3,
+      "policy": "anti_tank_marksman",
+      "review_action": "pendente",
+      "final_status": "pendente",
+      "why_buy": null,
+      "against": null,
+      "recommended_situation": null,
+      "when_avoid": null,
+      "substitute": null,
+      "champion_context": {
+        "ability": "Aegis Assault",
+        "ability_description": "Pantheon sets his shield, becoming invulnerable to damage from the front and striking repeatedly with his spear.",
+        "champion_tags": [
+          "Assassin",
+          "Fighter"
+        ],
+        "build_profile": {
+          "ap": false,
+          "ad": true,
+          "crit": false,
+          "onhit": true,
+          "health": true,
+          "mana": false,
+          "tank": true
+        }
+      },
+      "old_orientation": {
+        "item_id": 3036,
+        "item": "Lembranças do Lorde Dominik",
+        "purpose": "penetracao",
+        "when_buy": "alvos com resistência ou janela de execução",
+        "against": "alvos com resistência ou janela de execução",
+        "problem_solved": "converte acesso em dano efetivo",
+        "when_not_buy": "quando sobrevivência/utility é o gargalo",
+        "possible_substitute": {
+          "item_id": 2520,
+          "item": "Quebra-Bastião"
+        },
+        "substitution_note": "alternativa da mesma finalidade; comparar passiva e estado da partida"
+      },
+      "pending_reason": "requisito contextual não demonstrado: crit_or_marksman",
+      "source_patch": "26.22",
+      "statistical_claim": false
+    },
+    {
+      "orientation_id": "pantheon_top_v07_3:3036",
+      "build_id": "pantheon_top_v07_3",
+      "champion_id": 80,
+      "champion": "Pantheon",
+      "role": "TOP",
+      "build_name": "Alternativa — Pressione o Ataque",
+      "item_id": 3036,
+      "item": "Lembranças do Lorde Dominik",
+      "ordinal": 3,
+      "policy": "anti_tank_marksman",
+      "review_action": "pendente",
+      "final_status": "pendente",
+      "why_buy": null,
+      "against": null,
+      "recommended_situation": null,
+      "when_avoid": null,
+      "substitute": null,
+      "champion_context": {
+        "ability": "Aegis Assault",
+        "ability_description": "Pantheon sets his shield, becoming invulnerable to damage from the front and striking repeatedly with his spear.",
+        "champion_tags": [
+          "Assassin",
+          "Fighter"
+        ],
+        "build_profile": {
+          "ap": false,
+          "ad": true,
+          "crit": false,
+          "onhit": true,
+          "health": true,
+          "mana": false,
+          "tank": true
+        }
+      },
+      "old_orientation": {
+        "item_id": 3036,
+        "item": "Lembranças do Lorde Dominik",
+        "purpose": "penetracao",
+        "when_buy": "alvos com resistência ou janela de execução",
+        "against": "alvos com resistência ou janela de execução",
+        "problem_solved": "converte acesso em dano efetivo",
+        "when_not_buy": "quando sobrevivência/utility é o gargalo",
+        "possible_substitute": {
+          "item_id": 2520,
+          "item": "Quebra-Bastião"
+        },
+        "substitution_note": "alternativa da mesma finalidade; comparar passiva e estado da partida"
+      },
+      "pending_reason": "requisito contextual não demonstrado: crit_or_marksman",
+      "source_patch": "26.22",
+      "statistical_claim": false
+    },
+    {
+      "orientation_id": "riven_top_v07_1:3036",
+      "build_id": "riven_top_v07_1",
+      "champion_id": 92,
+      "champion": "Riven",
+      "role": "TOP",
+      "build_name": "Principal — Conquistador",
+      "item_id": 3036,
+      "item": "Lembranças do Lorde Dominik",
+      "ordinal": 4,
+      "policy": "anti_tank_marksman",
+      "review_action": "pendente",
+      "final_status": "pendente",
+      "why_buy": null,
+      "against": null,
+      "recommended_situation": null,
+      "when_avoid": null,
+      "substitute": null,
+      "champion_context": {
+        "ability": "Runic Blade",
+        "ability_description": "Riven's abilities charge her blade, and her basic attacks expend charges to deal an additional damage.",
+        "champion_tags": [
+          "Assassin",
+          "Fighter"
+        ],
+        "build_profile": {
+          "ap": false,
+          "ad": true,
+          "crit": false,
+          "onhit": false,
+          "health": false,
+          "mana": false,
+          "tank": true
+        }
+      },
+      "old_orientation": {
+        "item_id": 3036,
+        "item": "Lembranças do Lorde Dominik",
+        "purpose": "penetracao",
+        "when_buy": "alvos com resistência ou janela de execução",
+        "against": "alvos com resistência ou janela de execução",
+        "problem_solved": "converte acesso em dano efetivo",
+        "when_not_buy": "quando sobrevivência/utility é o gargalo",
+        "possible_substitute": null,
+        "substitution_note": "sem substituto equivalente registrado nesta build"
+      },
+      "pending_reason": "requisito contextual não demonstrado: crit_or_marksman",
+      "source_patch": "26.22",
+      "statistical_claim": false
+    },
+    {
+      "orientation_id": "riven_top_v07_2:3036",
+      "build_id": "riven_top_v07_2",
+      "champion_id": 92,
+      "champion": "Riven",
+      "role": "TOP",
+      "build_name": "Situacional — Conquistador: poke, mobilidade ou escala",
+      "item_id": 3036,
+      "item": "Lembranças do Lorde Dominik",
+      "ordinal": 4,
+      "policy": "anti_tank_marksman",
+      "review_action": "pendente",
+      "final_status": "pendente",
+      "why_buy": null,
+      "against": null,
+      "recommended_situation": null,
+      "when_avoid": null,
+      "substitute": null,
+      "champion_context": {
+        "ability": "Runic Blade",
+        "ability_description": "Riven's abilities charge her blade, and her basic attacks expend charges to deal an additional damage.",
+        "champion_tags": [
+          "Assassin",
+          "Fighter"
+        ],
+        "build_profile": {
+          "ap": false,
+          "ad": true,
+          "crit": false,
+          "onhit": false,
+          "health": false,
+          "mana": false,
+          "tank": true
+        }
+      },
+      "old_orientation": {
+        "item_id": 3036,
+        "item": "Lembranças do Lorde Dominik",
+        "purpose": "penetracao",
+        "when_buy": "alvos com resistência ou janela de execução",
+        "against": "alvos com resistência ou janela de execução",
+        "problem_solved": "converte acesso em dano efetivo",
+        "when_not_buy": "quando sobrevivência/utility é o gargalo",
+        "possible_substitute": null,
+        "substitution_note": "sem substituto equivalente registrado nesta build"
+      },
+      "pending_reason": "requisito contextual não demonstrado: crit_or_marksman",
+      "source_patch": "26.22",
+      "statistical_claim": false
+    },
+    {
+      "orientation_id": "riven_top_v07_3:3036",
+      "build_id": "riven_top_v07_3",
+      "champion_id": 92,
+      "champion": "Riven",
+      "role": "TOP",
+      "build_name": "Situacional — Conquistador: tempo e recursos",
+      "item_id": 3036,
+      "item": "Lembranças do Lorde Dominik",
+      "ordinal": 4,
+      "policy": "anti_tank_marksman",
+      "review_action": "pendente",
+      "final_status": "pendente",
+      "why_buy": null,
+      "against": null,
+      "recommended_situation": null,
+      "when_avoid": null,
+      "substitute": null,
+      "champion_context": {
+        "ability": "Runic Blade",
+        "ability_description": "Riven's abilities charge her blade, and her basic attacks expend charges to deal an additional damage.",
+        "champion_tags": [
+          "Assassin",
+          "Fighter"
+        ],
+        "build_profile": {
+          "ap": false,
+          "ad": true,
+          "crit": false,
+          "onhit": false,
+          "health": false,
+          "mana": false,
+          "tank": true
+        }
+      },
+      "old_orientation": {
+        "item_id": 3036,
+        "item": "Lembranças do Lorde Dominik",
+        "purpose": "penetracao",
+        "when_buy": "alvos com resistência ou janela de execução",
+        "against": "alvos com resistência ou janela de execução",
+        "problem_solved": "converte acesso em dano efetivo",
+        "when_not_buy": "quando sobrevivência/utility é o gargalo",
+        "possible_substitute": null,
+        "substitution_note": "sem substituto equivalente registrado nesta build"
+      },
+      "pending_reason": "requisito contextual não demonstrado: crit_or_marksman",
+      "source_patch": "26.22",
+      "statistical_claim": false
+    },
+    {
+      "orientation_id": "zac_jungle_v07_1:3152",
+      "build_id": "zac_jungle_v07_1",
+      "champion_id": 154,
+      "champion": "Zac",
+      "role": "JUNGLE",
+      "build_name": "Principal — Pós-Choque",
+      "item_id": 3152,
+      "item": "Explocinturão Hextec",
+      "ordinal": 1,
+      "policy": "ap_dash",
+      "review_action": "pendente",
+      "final_status": "pendente",
+      "why_buy": null,
+      "against": null,
+      "recommended_situation": null,
+      "when_avoid": null,
+      "substitute": null,
+      "champion_context": {
+        "ability": "Cell Division",
+        "ability_description": "Each time Zac hits an enemy with an ability, he sheds a chunk of himself that can be reabsorbed to restore Health. Upon taking fatal damage, Zac splits into 4 bloblets that attempt to recombine. If any bloblets remain, he will revive with an amount of Health depending on the Health of the surviving bloblets. Each bloblet has a percentage of Zac's maximum Health, Armor and Magic Resistance. This ability has a 5 minute cooldown.",
+        "champion_tags": [
+          "Fighter",
+          "Tank"
+        ],
+        "build_profile": {
+          "ap": false,
+          "ad": false,
+          "crit": false,
+          "onhit": false,
+          "health": true,
+          "mana": false,
+          "tank": true
+        }
+      },
+      "old_orientation": {
+        "item_id": 3152,
+        "item": "Explocinturão Hextec",
+        "purpose": "utilidade",
+        "when_buy": "proteger carregadores ou responder a engage",
+        "against": "proteger carregadores ou responder a engage",
+        "problem_solved": "oferece proteção ou efeito de equipe",
+        "when_not_buy": "quando é necessário dano independente",
+        "possible_substitute": {
+          "item_id": 6653,
+          "item": "Tormento de Liandry"
+        },
+        "substitution_note": "alternativa da mesma finalidade; comparar passiva e estado da partida"
+      },
+      "pending_reason": "requisito contextual não demonstrado: ap",
+      "source_patch": "26.22",
+      "statistical_claim": false
+    },
+    {
+      "orientation_id": "zac_jungle_v07_3:3152",
+      "build_id": "zac_jungle_v07_3",
+      "champion_id": 154,
+      "champion": "Zac",
+      "role": "JUNGLE",
+      "build_name": "Situacional — Conquistador: resistências após entrada e cura e escudos",
+      "item_id": 3152,
+      "item": "Explocinturão Hextec",
+      "ordinal": 1,
+      "policy": "ap_dash",
+      "review_action": "pendente",
+      "final_status": "pendente",
+      "why_buy": null,
+      "against": null,
+      "recommended_situation": null,
+      "when_avoid": null,
+      "substitute": null,
+      "champion_context": {
+        "ability": "Cell Division",
+        "ability_description": "Each time Zac hits an enemy with an ability, he sheds a chunk of himself that can be reabsorbed to restore Health. Upon taking fatal damage, Zac splits into 4 bloblets that attempt to recombine. If any bloblets remain, he will revive with an amount of Health depending on the Health of the surviving bloblets. Each bloblet has a percentage of Zac's maximum Health, Armor and Magic Resistance. This ability has a 5 minute cooldown.",
+        "champion_tags": [
+          "Fighter",
+          "Tank"
+        ],
+        "build_profile": {
+          "ap": false,
+          "ad": false,
+          "crit": false,
+          "onhit": false,
+          "health": true,
+          "mana": false,
+          "tank": true
+        }
+      },
+      "old_orientation": {
+        "item_id": 3152,
+        "item": "Explocinturão Hextec",
+        "purpose": "utilidade",
+        "when_buy": "proteger carregadores ou responder a engage",
+        "against": "proteger carregadores ou responder a engage",
+        "problem_solved": "oferece proteção ou efeito de equipe",
+        "when_not_buy": "quando é necessário dano independente",
+        "possible_substitute": {
+          "item_id": 6653,
+          "item": "Tormento de Liandry"
+        },
+        "substitution_note": "alternativa da mesma finalidade; comparar passiva e estado da partida"
+      },
+      "pending_reason": "requisito contextual não demonstrado: ap",
+      "source_patch": "26.22",
+      "statistical_claim": false
+    },
+    {
+      "orientation_id": "tahmkench_support_v07_1:2510",
+      "build_id": "tahmkench_support_v07_1",
+      "champion_id": 223,
+      "champion": "Tahm Kench",
+      "role": "SUPPORT",
+      "build_name": "Principal — Aperto dos Mortos-Vivos",
+      "item_id": 2510,
+      "item": "Aurora e Crepúsculo",
+      "ordinal": 2,
+      "policy": "hybrid_onhit",
+      "review_action": "pendente",
+      "final_status": "pendente",
+      "why_buy": null,
+      "against": null,
+      "recommended_situation": null,
+      "when_avoid": null,
+      "substitute": null,
+      "champion_context": {
+        "ability": "An Acquired Taste",
+        "ability_description": "Tahm Kench puts the heft of his immense body behind his attacks, gaining extra damage based on his total health. Damaging enemy champions builds stacks of An Acquired Taste . At three stacks, he can use Devour on an enemy champion.",
+        "champion_tags": [
+          "Support",
+          "Tank"
+        ],
+        "build_profile": {
+          "ap": false,
+          "ad": false,
+          "crit": false,
+          "onhit": false,
+          "health": true,
+          "mana": false,
+          "tank": true
+        }
+      },
+      "old_orientation": {
+        "item_id": 2510,
+        "item": "Aurora e Crepúsculo",
+        "purpose": "utilidade",
+        "when_buy": "proteger carregadores ou responder a engage",
+        "against": "proteger carregadores ou responder a engage",
+        "problem_solved": "oferece proteção ou efeito de equipe",
+        "when_not_buy": "quando é necessário dano independente",
+        "possible_substitute": null,
+        "substitution_note": "sem substituto equivalente registrado nesta build"
+      },
+      "pending_reason": "requisito contextual não demonstrado: onhit",
+      "source_patch": "26.22",
+      "statistical_claim": false
+    },
+    {
+      "orientation_id": "tahmkench_support_v07_3:2510",
+      "build_id": "tahmkench_support_v07_3",
+      "champion_id": 223,
+      "champion": "Tahm Kench",
+      "role": "SUPPORT",
+      "build_name": "Situacional — Aperto dos Mortos-Vivos: mais janelas de ultimate",
+      "item_id": 2510,
+      "item": "Aurora e Crepúsculo",
+      "ordinal": 2,
+      "policy": "hybrid_onhit",
+      "review_action": "pendente",
+      "final_status": "pendente",
+      "why_buy": null,
+      "against": null,
+      "recommended_situation": null,
+      "when_avoid": null,
+      "substitute": null,
+      "champion_context": {
+        "ability": "An Acquired Taste",
+        "ability_description": "Tahm Kench puts the heft of his immense body behind his attacks, gaining extra damage based on his total health. Damaging enemy champions builds stacks of An Acquired Taste . At three stacks, he can use Devour on an enemy champion.",
+        "champion_tags": [
+          "Support",
+          "Tank"
+        ],
+        "build_profile": {
+          "ap": false,
+          "ad": false,
+          "crit": false,
+          "onhit": false,
+          "health": true,
+          "mana": false,
+          "tank": true
+        }
+      },
+      "old_orientation": {
+        "item_id": 2510,
+        "item": "Aurora e Crepúsculo",
+        "purpose": "utilidade",
+        "when_buy": "proteger carregadores ou responder a engage",
+        "against": "proteger carregadores ou responder a engage",
+        "problem_solved": "oferece proteção ou efeito de equipe",
+        "when_not_buy": "quando é necessário dano independente",
+        "possible_substitute": null,
+        "substitution_note": "sem substituto equivalente registrado nesta build"
+      },
+      "pending_reason": "requisito contextual não demonstrado: onhit",
+      "source_patch": "26.22",
+      "statistical_claim": false
+    },
+    {
+      "orientation_id": "briar_jungle_v07_2:3748",
+      "build_id": "briar_jungle_v07_2",
+      "champion_id": 233,
+      "champion": "Briar",
+      "role": "JUNGLE",
+      "build_name": "Alternativa — Chuva de Lâminas",
+      "item_id": 3748,
+      "item": "Hidra Titânica",
+      "ordinal": 3,
+      "policy": "health_onhit_titanic",
+      "review_action": "pendente",
+      "final_status": "pendente",
+      "why_buy": null,
+      "against": null,
+      "recommended_situation": null,
+      "when_avoid": null,
+      "substitute": null,
+      "champion_context": {
+        "ability": "Crimson Curse",
+        "ability_description": "Briar's attacks and abilities apply a stacking bleed that heals her for a portion of the damage it deals. Perpetually hungry, she gains increased healing based on her missing Health, but lacks innate Health Regeneration.",
+        "champion_tags": [
+          "Assassin",
+          "Fighter"
+        ],
+        "build_profile": {
+          "ap": false,
+          "ad": true,
+          "crit": true,
+          "onhit": false,
+          "health": false,
+          "mana": false,
+          "tank": false
+        }
+      },
+      "old_orientation": {
+        "item_id": 3748,
+        "item": "Hidra Titânica",
+        "purpose": "utilidade",
+        "when_buy": "proteger carregadores ou responder a engage",
+        "against": "proteger carregadores ou responder a engage",
+        "problem_solved": "oferece proteção ou efeito de equipe",
+        "when_not_buy": "quando é necessário dano independente",
+        "possible_substitute": {
+          "item_id": 3071,
+          "item": "Cutelo Negro"
+        },
+        "substitution_note": "alternativa da mesma finalidade; comparar passiva e estado da partida"
+      },
+      "pending_reason": "requisito contextual não demonstrado: ad_health",
+      "source_patch": "26.22",
+      "statistical_claim": false
+    },
+    {
+      "orientation_id": "kled_top_v07_1:3033",
+      "build_id": "kled_top_v07_1",
+      "champion_id": 240,
+      "champion": "Kled",
+      "role": "TOP",
+      "build_name": "Principal — Conquistador",
+      "item_id": 3033,
+      "item": "Lembrete Mortal",
+      "ordinal": 5,
+      "policy": "anti_heal_crit",
+      "review_action": "pendente",
+      "final_status": "pendente",
+      "why_buy": null,
+      "against": null,
+      "recommended_situation": null,
+      "when_avoid": null,
+      "substitute": null,
+      "champion_context": {
+        "ability": "Violent Tendencies",
+        "ability_description": "Kled gains massive attack speed for four attacks. The fourth attack deals more damage.",
+        "champion_tags": [
+          "Fighter"
+        ],
+        "build_profile": {
+          "ap": false,
+          "ad": true,
+          "crit": false,
+          "onhit": true,
+          "health": true,
+          "mana": false,
+          "tank": false
+        }
+      },
+      "old_orientation": {
+        "item_id": 3033,
+        "item": "Lembrete Mortal",
+        "purpose": "anti_cura",
+        "when_buy": "cura e regeneração relevantes",
+        "against": "cura e regeneração relevantes",
+        "problem_solved": "reduz sustentação inimiga",
+        "when_not_buy": "sem cura relevante no adversário",
+        "possible_substitute": null,
+        "substitution_note": "sem substituto equivalente registrado nesta build"
+      },
+      "pending_reason": "requisito contextual não demonstrado: crit",
+      "source_patch": "26.22",
+      "statistical_claim": false
+    },
+    {
+      "orientation_id": "kled_top_v07_1:3036",
+      "build_id": "kled_top_v07_1",
+      "champion_id": 240,
+      "champion": "Kled",
+      "role": "TOP",
+      "build_name": "Principal — Conquistador",
+      "item_id": 3036,
+      "item": "Lembranças do Lorde Dominik",
+      "ordinal": 6,
+      "policy": "anti_tank_marksman",
+      "review_action": "pendente",
+      "final_status": "pendente",
+      "why_buy": null,
+      "against": null,
+      "recommended_situation": null,
+      "when_avoid": null,
+      "substitute": null,
+      "champion_context": {
+        "ability": "Skaarl, the Cowardly Lizard",
+        "ability_description": "Kled rides his trusty steed, Skaarl, who takes damage for him. When Skaarl's health depletes, Kled dismounts. While dismounted, Kled's abilities change and he deals less damage to champions. Kled can restore Skaarl's courage by fighting enemies. At maximum courage, Kled remounts with a portion of Skaarl's health.",
+        "champion_tags": [
+          "Fighter"
+        ],
+        "build_profile": {
+          "ap": false,
+          "ad": true,
+          "crit": false,
+          "onhit": true,
+          "health": true,
+          "mana": false,
+          "tank": false
+        }
+      },
+      "old_orientation": {
+        "item_id": 3036,
+        "item": "Lembranças do Lorde Dominik",
+        "purpose": "penetracao",
+        "when_buy": "alvos com resistência ou janela de execução",
+        "against": "alvos com resistência ou janela de execução",
+        "problem_solved": "converte acesso em dano efetivo",
+        "when_not_buy": "quando sobrevivência/utility é o gargalo",
+        "possible_substitute": {
+          "item_id": 6698,
+          "item": "Hidra Profana"
+        },
+        "substitution_note": "alternativa da mesma finalidade; comparar passiva e estado da partida"
+      },
+      "pending_reason": "requisito contextual não demonstrado: crit_or_marksman",
+      "source_patch": "26.22",
+      "statistical_claim": false
+    },
+    {
+      "orientation_id": "kled_top_v07_2:3033",
+      "build_id": "kled_top_v07_2",
+      "champion_id": 240,
+      "champion": "Kled",
+      "role": "TOP",
+      "build_name": "Alternativa — Aperto dos Mortos-Vivos",
+      "item_id": 3033,
+      "item": "Lembrete Mortal",
+      "ordinal": 6,
+      "policy": "anti_heal_crit",
+      "review_action": "pendente",
+      "final_status": "pendente",
+      "why_buy": null,
+      "against": null,
+      "recommended_situation": null,
+      "when_avoid": null,
+      "substitute": null,
+      "champion_context": {
+        "ability": "Violent Tendencies",
+        "ability_description": "Kled gains massive attack speed for four attacks. The fourth attack deals more damage.",
+        "champion_tags": [
+          "Fighter"
+        ],
+        "build_profile": {
+          "ap": false,
+          "ad": true,
+          "crit": false,
+          "onhit": true,
+          "health": true,
+          "mana": false,
+          "tank": false
+        }
+      },
+      "old_orientation": {
+        "item_id": 3033,
+        "item": "Lembrete Mortal",
+        "purpose": "anti_cura",
+        "when_buy": "cura e regeneração relevantes",
+        "against": "cura e regeneração relevantes",
+        "problem_solved": "reduz sustentação inimiga",
+        "when_not_buy": "sem cura relevante no adversário",
+        "possible_substitute": null,
+        "substitution_note": "sem substituto equivalente registrado nesta build"
+      },
+      "pending_reason": "requisito contextual não demonstrado: crit",
+      "source_patch": "26.22",
+      "statistical_claim": false
+    },
+    {
+      "orientation_id": "kled_top_v07_2:3036",
+      "build_id": "kled_top_v07_2",
+      "champion_id": 240,
+      "champion": "Kled",
+      "role": "TOP",
+      "build_name": "Alternativa — Aperto dos Mortos-Vivos",
+      "item_id": 3036,
+      "item": "Lembranças do Lorde Dominik",
+      "ordinal": 7,
+      "policy": "anti_tank_marksman",
+      "review_action": "pendente",
+      "final_status": "pendente",
+      "why_buy": null,
+      "against": null,
+      "recommended_situation": null,
+      "when_avoid": null,
+      "substitute": null,
+      "champion_context": {
+        "ability": "Skaarl, the Cowardly Lizard",
+        "ability_description": "Kled rides his trusty steed, Skaarl, who takes damage for him. When Skaarl's health depletes, Kled dismounts. While dismounted, Kled's abilities change and he deals less damage to champions. Kled can restore Skaarl's courage by fighting enemies. At maximum courage, Kled remounts with a portion of Skaarl's health.",
+        "champion_tags": [
+          "Fighter"
+        ],
+        "build_profile": {
+          "ap": false,
+          "ad": true,
+          "crit": false,
+          "onhit": true,
+          "health": true,
+          "mana": false,
+          "tank": false
+        }
+      },
+      "old_orientation": {
+        "item_id": 3036,
+        "item": "Lembranças do Lorde Dominik",
+        "purpose": "penetracao",
+        "when_buy": "alvos com resistência ou janela de execução",
+        "against": "alvos com resistência ou janela de execução",
+        "problem_solved": "converte acesso em dano efetivo",
+        "when_not_buy": "quando sobrevivência/utility é o gargalo",
+        "possible_substitute": {
+          "item_id": 6698,
+          "item": "Hidra Profana"
+        },
+        "substitution_note": "alternativa da mesma finalidade; comparar passiva e estado da partida"
+      },
+      "pending_reason": "requisito contextual não demonstrado: crit_or_marksman",
+      "source_patch": "26.22",
+      "statistical_claim": false
+    },
+    {
+      "orientation_id": "kled_top_v07_3:3033",
+      "build_id": "kled_top_v07_3",
+      "champion_id": 240,
+      "champion": "Kled",
+      "role": "TOP",
+      "build_name": "Situacional — Conquistador: aceleração após abates",
+      "item_id": 3033,
+      "item": "Lembrete Mortal",
+      "ordinal": 5,
+      "policy": "anti_heal_crit",
+      "review_action": "pendente",
+      "final_status": "pendente",
+      "why_buy": null,
+      "against": null,
+      "recommended_situation": null,
+      "when_avoid": null,
+      "substitute": null,
+      "champion_context": {
+        "ability": "Violent Tendencies",
+        "ability_description": "Kled gains massive attack speed for four attacks. The fourth attack deals more damage.",
+        "champion_tags": [
+          "Fighter"
+        ],
+        "build_profile": {
+          "ap": false,
+          "ad": true,
+          "crit": false,
+          "onhit": true,
+          "health": true,
+          "mana": false,
+          "tank": false
+        }
+      },
+      "old_orientation": {
+        "item_id": 3033,
+        "item": "Lembrete Mortal",
+        "purpose": "anti_cura",
+        "when_buy": "cura e regeneração relevantes",
+        "against": "cura e regeneração relevantes",
+        "problem_solved": "reduz sustentação inimiga",
+        "when_not_buy": "sem cura relevante no adversário",
+        "possible_substitute": null,
+        "substitution_note": "sem substituto equivalente registrado nesta build"
+      },
+      "pending_reason": "requisito contextual não demonstrado: crit",
+      "source_patch": "26.22",
+      "statistical_claim": false
+    },
+    {
+      "orientation_id": "kled_top_v07_3:3036",
+      "build_id": "kled_top_v07_3",
+      "champion_id": 240,
+      "champion": "Kled",
+      "role": "TOP",
+      "build_name": "Situacional — Conquistador: aceleração após abates",
+      "item_id": 3036,
+      "item": "Lembranças do Lorde Dominik",
+      "ordinal": 6,
+      "policy": "anti_tank_marksman",
+      "review_action": "pendente",
+      "final_status": "pendente",
+      "why_buy": null,
+      "against": null,
+      "recommended_situation": null,
+      "when_avoid": null,
+      "substitute": null,
+      "champion_context": {
+        "ability": "Skaarl, the Cowardly Lizard",
+        "ability_description": "Kled rides his trusty steed, Skaarl, who takes damage for him. When Skaarl's health depletes, Kled dismounts. While dismounted, Kled's abilities change and he deals less damage to champions. Kled can restore Skaarl's courage by fighting enemies. At maximum courage, Kled remounts with a portion of Skaarl's health.",
+        "champion_tags": [
+          "Fighter"
+        ],
+        "build_profile": {
+          "ap": false,
+          "ad": true,
+          "crit": false,
+          "onhit": true,
+          "health": true,
+          "mana": false,
+          "tank": false
+        }
+      },
+      "old_orientation": {
+        "item_id": 3036,
+        "item": "Lembranças do Lorde Dominik",
+        "purpose": "penetracao",
+        "when_buy": "alvos com resistência ou janela de execução",
+        "against": "alvos com resistência ou janela de execução",
+        "problem_solved": "converte acesso em dano efetivo",
+        "when_not_buy": "quando sobrevivência/utility é o gargalo",
+        "possible_substitute": {
+          "item_id": 6698,
+          "item": "Hidra Profana"
+        },
+        "substitution_note": "alternativa da mesma finalidade; comparar passiva e estado da partida"
+      },
+      "pending_reason": "requisito contextual não demonstrado: crit_or_marksman",
+      "source_patch": "26.22",
+      "statistical_claim": false
+    },
+    {
+      "orientation_id": "qiyana_jungle_v07_1:3036",
+      "build_id": "qiyana_jungle_v07_1",
+      "champion_id": 246,
+      "champion": "Qiyana",
+      "role": "JUNGLE",
+      "build_name": "Principal — Primeiro Ataque",
+      "item_id": 3036,
+      "item": "Lembranças do Lorde Dominik",
+      "ordinal": 4,
+      "policy": "anti_tank_marksman",
+      "review_action": "pendente",
+      "final_status": "pendente",
+      "why_buy": null,
+      "against": null,
+      "recommended_situation": null,
+      "when_avoid": null,
+      "substitute": null,
+      "champion_context": {
+        "ability": "Royal Privilege",
+        "ability_description": "Qiyana's first basic attack or ability against each enemy deals bonus damage.",
+        "champion_tags": [
+          "Assassin"
+        ],
+        "build_profile": {
+          "ap": false,
+          "ad": true,
+          "crit": false,
+          "onhit": false,
+          "health": true,
+          "mana": false,
+          "tank": false
+        }
+      },
+      "old_orientation": {
+        "item_id": 3036,
+        "item": "Lembranças do Lorde Dominik",
+        "purpose": "penetracao",
+        "when_buy": "alvos com resistência ou janela de execução",
+        "against": "alvos com resistência ou janela de execução",
+        "problem_solved": "converte acesso em dano efetivo",
+        "when_not_buy": "quando sobrevivência/utility é o gargalo",
+        "possible_substitute": {
+          "item_id": 6694,
+          "item": "Rancor de Serylda"
+        },
+        "substitution_note": "alternativa da mesma finalidade; comparar passiva e estado da partida"
+      },
+      "pending_reason": "requisito contextual não demonstrado: crit_or_marksman",
+      "source_patch": "26.22",
+      "statistical_claim": false
+    },
+    {
+      "orientation_id": "qiyana_jungle_v07_2:3036",
+      "build_id": "qiyana_jungle_v07_2",
+      "champion_id": 246,
+      "champion": "Qiyana",
+      "role": "JUNGLE",
+      "build_name": "Situacional — Primeiro Ataque: aceleração após abates",
+      "item_id": 3036,
+      "item": "Lembranças do Lorde Dominik",
+      "ordinal": 4,
+      "policy": "anti_tank_marksman",
+      "review_action": "pendente",
+      "final_status": "pendente",
+      "why_buy": null,
+      "against": null,
+      "recommended_situation": null,
+      "when_avoid": null,
+      "substitute": null,
+      "champion_context": {
+        "ability": "Royal Privilege",
+        "ability_description": "Qiyana's first basic attack or ability against each enemy deals bonus damage.",
+        "champion_tags": [
+          "Assassin"
+        ],
+        "build_profile": {
+          "ap": false,
+          "ad": true,
+          "crit": false,
+          "onhit": false,
+          "health": true,
+          "mana": false,
+          "tank": false
+        }
+      },
+      "old_orientation": {
+        "item_id": 3036,
+        "item": "Lembranças do Lorde Dominik",
+        "purpose": "penetracao",
+        "when_buy": "alvos com resistência ou janela de execução",
+        "against": "alvos com resistência ou janela de execução",
+        "problem_solved": "converte acesso em dano efetivo",
+        "when_not_buy": "quando sobrevivência/utility é o gargalo",
+        "possible_substitute": {
+          "item_id": 6694,
+          "item": "Rancor de Serylda"
+        },
+        "substitution_note": "alternativa da mesma finalidade; comparar passiva e estado da partida"
+      },
+      "pending_reason": "requisito contextual não demonstrado: crit_or_marksman",
+      "source_patch": "26.22",
+      "statistical_claim": false
+    },
+    {
+      "orientation_id": "qiyana_jungle_v07_3:3036",
+      "build_id": "qiyana_jungle_v07_3",
+      "champion_id": 246,
+      "champion": "Qiyana",
+      "role": "JUNGLE",
+      "build_name": "Situacional — Primeiro Ataque: aceleração após abates / Vida escalável",
+      "item_id": 3036,
+      "item": "Lembranças do Lorde Dominik",
+      "ordinal": 4,
+      "policy": "anti_tank_marksman",
+      "review_action": "pendente",
+      "final_status": "pendente",
+      "why_buy": null,
+      "against": null,
+      "recommended_situation": null,
+      "when_avoid": null,
+      "substitute": null,
+      "champion_context": {
+        "ability": "Royal Privilege",
+        "ability_description": "Qiyana's first basic attack or ability against each enemy deals bonus damage.",
+        "champion_tags": [
+          "Assassin"
+        ],
+        "build_profile": {
+          "ap": false,
+          "ad": true,
+          "crit": false,
+          "onhit": false,
+          "health": true,
+          "mana": false,
+          "tank": false
+        }
+      },
+      "old_orientation": {
+        "item_id": 3036,
+        "item": "Lembranças do Lorde Dominik",
+        "purpose": "penetracao",
+        "when_buy": "alvos com resistência ou janela de execução",
+        "against": "alvos com resistência ou janela de execução",
+        "problem_solved": "converte acesso em dano efetivo",
+        "when_not_buy": "quando sobrevivência/utility é o gargalo",
+        "possible_substitute": {
+          "item_id": 6694,
+          "item": "Rancor de Serylda"
+        },
+        "substitution_note": "alternativa da mesma finalidade; comparar passiva e estado da partida"
+      },
+      "pending_reason": "requisito contextual não demonstrado: crit_or_marksman",
+      "source_patch": "26.22",
+      "statistical_claim": false
+    },
+    {
+      "orientation_id": "ivern_jungle_v07_3:3107",
+      "build_id": "ivern_jungle_v07_3",
+      "champion_id": 427,
+      "champion": "Ivern",
+      "role": "JUNGLE",
+      "build_name": "Situacional — Invocar Aery: explosão e acesso",
+      "item_id": 3107,
+      "item": "Redenção",
+      "ordinal": 1,
+      "policy": "ally_area_heal",
+      "review_action": "pendente",
+      "final_status": "pendente",
+      "why_buy": null,
+      "against": null,
+      "recommended_situation": null,
+      "when_avoid": null,
+      "substitute": null,
+      "champion_context": {
+        "ability": "Triggerseed",
+        "ability_description": "Ivern places a shield on an ally which explodes after a short duration slowing and damaging enemies. The shield refreshes if it hits no enemies.",
+        "champion_tags": [
+          "Mage",
+          "Support"
+        ],
+        "build_profile": {
+          "ap": true,
+          "ad": false,
+          "crit": false,
+          "onhit": false,
+          "health": true,
+          "mana": true,
+          "tank": false
+        }
+      },
+      "old_orientation": {
+        "item_id": 3107,
+        "item": "Redenção",
+        "purpose": "utilidade",
+        "when_buy": "proteger carregadores ou responder a engage",
+        "against": "proteger carregadores ou responder a engage",
+        "problem_solved": "oferece proteção ou efeito de equipe",
+        "when_not_buy": "quando é necessário dano independente",
+        "possible_substitute": {
+          "item_id": 6617,
+          "item": "Regenerador de Pedra Lunar"
+        },
+        "substitution_note": "alternativa da mesma finalidade; comparar passiva e estado da partida"
+      },
+      "pending_reason": "requisito contextual não demonstrado: support_role",
+      "source_patch": "26.22",
+      "statistical_claim": false
+    },
+    {
+      "orientation_id": "aatrox_jungle_v09_1:3033",
+      "build_id": "aatrox_jungle_v09_1",
+      "champion_id": 266,
+      "champion": "Aatrox",
+      "role": "JUNGLE",
+      "build_name": "Principal 26.22 — Conqueror",
+      "item_id": 3033,
+      "item": "Lembrete Mortal",
+      "ordinal": 5,
+      "policy": "anti_heal_crit",
+      "review_action": "pendente",
+      "final_status": "pendente",
+      "why_buy": null,
+      "against": null,
+      "recommended_situation": null,
+      "when_avoid": null,
+      "substitute": null,
+      "champion_context": {
+        "ability": "Deathbringer Stance",
+        "ability_description": "Periodically, Aatrox's next basic attack deals bonus magic damage and heals him, based on the target's max health.",
+        "champion_tags": [
+          "Fighter"
+        ],
+        "build_profile": {
+          "ap": false,
+          "ad": true,
+          "crit": false,
+          "onhit": false,
+          "health": true,
+          "mana": false,
+          "tank": true
+        }
+      },
+      "old_orientation": {
+        "item_id": 3033,
+        "item": "Lembrete Mortal",
+        "purpose": "anti_cura",
+        "when_buy": "cura e regeneração relevantes",
+        "against": "cura e regeneração relevantes",
+        "problem_solved": "reduz sustentação inimiga",
+        "when_not_buy": "sem cura relevante no adversário",
+        "possible_substitute": null,
+        "substitution_note": "sem substituto equivalente registrado nesta build"
+      },
+      "pending_reason": "requisito contextual não demonstrado: crit",
+      "source_patch": "26.22",
+      "statistical_claim": false
+    },
+    {
+      "orientation_id": "aatrox_jungle_v09_2:3033",
+      "build_id": "aatrox_jungle_v09_2",
+      "champion_id": 266,
+      "champion": "Aatrox",
+      "role": "JUNGLE",
+      "build_name": "Alternativa 2 — utilidade e proteção",
+      "item_id": 3033,
+      "item": "Lembrete Mortal",
+      "ordinal": 4,
+      "policy": "anti_heal_crit",
+      "review_action": "pendente",
+      "final_status": "pendente",
+      "why_buy": null,
+      "against": null,
+      "recommended_situation": null,
+      "when_avoid": null,
+      "substitute": null,
+      "champion_context": {
+        "ability": "Deathbringer Stance",
+        "ability_description": "Periodically, Aatrox's next basic attack deals bonus magic damage and heals him, based on the target's max health.",
+        "champion_tags": [
+          "Fighter"
+        ],
+        "build_profile": {
+          "ap": false,
+          "ad": true,
+          "crit": false,
+          "onhit": false,
+          "health": true,
+          "mana": false,
+          "tank": true
+        }
+      },
+      "old_orientation": {
+        "item_id": 3033,
+        "item": "Lembrete Mortal",
+        "purpose": "anti_cura",
+        "when_buy": "cura e regeneração relevantes",
+        "against": "cura e regeneração relevantes",
+        "problem_solved": "reduz sustentação inimiga",
+        "when_not_buy": "sem cura relevante no adversário",
+        "possible_substitute": null,
+        "substitution_note": "sem substituto equivalente registrado nesta build"
+      },
+      "pending_reason": "requisito contextual não demonstrado: crit",
+      "source_patch": "26.22",
+      "statistical_claim": false
+    },
+    {
+      "orientation_id": "aatrox_jungle_v09_3:3033",
+      "build_id": "aatrox_jungle_v09_3",
+      "champion_id": 266,
+      "champion": "Aatrox",
+      "role": "JUNGLE",
+      "build_name": "Alternativa 3 — explosão",
+      "item_id": 3033,
+      "item": "Lembrete Mortal",
+      "ordinal": 4,
+      "policy": "anti_heal_crit",
+      "review_action": "pendente",
+      "final_status": "pendente",
+      "why_buy": null,
+      "against": null,
+      "recommended_situation": null,
+      "when_avoid": null,
+      "substitute": null,
+      "champion_context": {
+        "ability": "Deathbringer Stance",
+        "ability_description": "Periodically, Aatrox's next basic attack deals bonus magic damage and heals him, based on the target's max health.",
+        "champion_tags": [
+          "Fighter"
+        ],
+        "build_profile": {
+          "ap": false,
+          "ad": true,
+          "crit": false,
+          "onhit": false,
+          "health": false,
+          "mana": false,
+          "tank": true
+        }
+      },
+      "old_orientation": {
+        "item_id": 3033,
+        "item": "Lembrete Mortal",
+        "purpose": "anti_cura",
+        "when_buy": "cura e regeneração relevantes",
+        "against": "cura e regeneração relevantes",
+        "problem_solved": "reduz sustentação inimiga",
+        "when_not_buy": "sem cura relevante no adversário",
+        "possible_substitute": null,
+        "substitution_note": "sem substituto equivalente registrado nesta build"
+      },
+      "pending_reason": "requisito contextual não demonstrado: crit",
+      "source_patch": "26.22",
+      "statistical_claim": false
+    },
+    {
+      "orientation_id": "amumu_support_v09_1:8020",
+      "build_id": "amumu_support_v09_1",
+      "champion_id": 32,
+      "champion": "Amumu",
+      "role": "SUPPORT",
+      "build_name": "Principal 26.22 — Aftershock",
+      "item_id": 8020,
+      "item": "Máscara Abissal",
+      "ordinal": 1,
+      "policy": "magic_shred_battlemage",
+      "review_action": "pendente",
+      "final_status": "pendente",
+      "why_buy": null,
+      "against": null,
+      "recommended_situation": null,
+      "when_avoid": null,
+      "substitute": null,
+      "champion_context": {
+        "ability": "Cursed Touch",
+        "ability_description": "Amumu's basic attacks Curse his enemies, causing them to take bonus true damage from incoming magic damage.",
+        "champion_tags": [
+          "Support",
+          "Tank"
+        ],
+        "build_profile": {
+          "ap": false,
+          "ad": false,
+          "crit": false,
+          "onhit": false,
+          "health": true,
+          "mana": false,
+          "tank": true
+        }
+      },
+      "old_orientation": {
+        "item_id": 8020,
+        "item": "Máscara Abissal",
+        "purpose": "resistencia_magica",
+        "when_buy": "dano mágico, controle ou explosão AP",
+        "against": "dano mágico, controle ou explosão AP",
+        "problem_solved": "aumenta sobrevivência contra magia",
+        "when_not_buy": "composição majoritariamente física",
+        "possible_substitute": {
+          "item_id": 2524,
+          "item": "Bandocanos"
+        },
+        "substitution_note": "alternativa da mesma finalidade; comparar passiva e estado da partida"
+      },
+      "pending_reason": "requisito contextual não demonstrado: ap",
+      "source_patch": "26.22",
+      "statistical_claim": false
+    },
+    {
+      "orientation_id": "irelia_mid_v09_1:3181",
+      "build_id": "irelia_mid_v09_1",
+      "champion_id": 39,
+      "champion": "Irelia",
+      "role": "MID",
+      "build_name": "Principal 26.22 — Conqueror",
+      "item_id": 3181,
+      "item": "Quebracascos",
+      "ordinal": 1,
+      "policy": "split_push",
+      "review_action": "pendente",
+      "final_status": "pendente",
+      "why_buy": null,
+      "against": null,
+      "recommended_situation": null,
+      "when_avoid": null,
+      "substitute": null,
+      "champion_context": {
+        "ability": "Ionian Fervor",
+        "ability_description": "When Irelia strikes enemies with spells she gains stacking bonus Attack Speed. At maximum stacks she also gains bonus damage on hit.",
+        "champion_tags": [
+          "Assassin",
+          "Fighter"
+        ],
+        "build_profile": {
+          "ap": false,
+          "ad": true,
+          "crit": false,
+          "onhit": true,
+          "health": false,
+          "mana": false,
+          "tank": true
+        }
+      },
+      "old_orientation": {
+        "item_id": 3181,
+        "item": "Quebracascos",
+        "purpose": "resistencia_magica",
+        "when_buy": "dano mágico, controle ou explosão AP",
+        "against": "dano mágico, controle ou explosão AP",
+        "problem_solved": "aumenta sobrevivência contra magia",
+        "when_not_buy": "composição majoritariamente física",
+        "possible_substitute": {
+          "item_id": 3091,
+          "item": "Limite da Razão"
+        },
+        "substitution_note": "alternativa da mesma finalidade; comparar passiva e estado da partida"
+      },
+      "pending_reason": "requisito contextual não demonstrado: ad_top",
+      "source_patch": "26.22",
+      "statistical_claim": false
+    },
+    {
+      "orientation_id": "irelia_mid_v09_3:3181",
+      "build_id": "irelia_mid_v09_3",
+      "champion_id": 39,
+      "champion": "Irelia",
+      "role": "MID",
+      "build_name": "Alternativa 3 — mobilidade",
+      "item_id": 3181,
+      "item": "Quebracascos",
+      "ordinal": 1,
+      "policy": "split_push",
+      "review_action": "pendente",
+      "final_status": "pendente",
+      "why_buy": null,
+      "against": null,
+      "recommended_situation": null,
+      "when_avoid": null,
+      "substitute": null,
+      "champion_context": {
+        "ability": "Ionian Fervor",
+        "ability_description": "When Irelia strikes enemies with spells she gains stacking bonus Attack Speed. At maximum stacks she also gains bonus damage on hit.",
+        "champion_tags": [
+          "Assassin",
+          "Fighter"
+        ],
+        "build_profile": {
+          "ap": false,
+          "ad": true,
+          "crit": false,
+          "onhit": true,
+          "health": false,
+          "mana": false,
+          "tank": true
+        }
+      },
+      "old_orientation": {
+        "item_id": 3181,
+        "item": "Quebracascos",
+        "purpose": "resistencia_magica",
+        "when_buy": "dano mágico, controle ou explosão AP",
+        "against": "dano mágico, controle ou explosão AP",
+        "problem_solved": "aumenta sobrevivência contra magia",
+        "when_not_buy": "composição majoritariamente física",
+        "possible_substitute": null,
+        "substitution_note": "sem substituto equivalente registrado nesta build"
+      },
+      "pending_reason": "requisito contextual não demonstrado: ad_top",
+      "source_patch": "26.22",
+      "statistical_claim": false
+    },
+    {
+      "orientation_id": "masteryi_top_v09_1:3748",
+      "build_id": "masteryi_top_v09_1",
+      "champion_id": 11,
+      "champion": "Master Yi",
+      "role": "TOP",
+      "build_name": "Principal 26.22 — Hail of Blades",
+      "item_id": 3748,
+      "item": "Hidra Titânica",
+      "ordinal": 5,
+      "policy": "health_onhit_titanic",
+      "review_action": "pendente",
+      "final_status": "pendente",
+      "why_buy": null,
+      "against": null,
+      "recommended_situation": null,
+      "when_avoid": null,
+      "substitute": null,
+      "champion_context": {
+        "ability": "Alpha Strike",
+        "ability_description": "Master Yi teleports across the battlefield with blinding speed, dealing physical damage to multiple units in his path, while simultaneously becoming untargetable. Alpha Strike can critically strike and deals bonus physical damage to monsters. Basic attacks reduce Alpha Strike's cooldown.",
+        "champion_tags": [
+          "Assassin",
+          "Fighter"
+        ],
+        "build_profile": {
+          "ap": false,
+          "ad": true,
+          "crit": true,
+          "onhit": true,
+          "health": false,
+          "mana": false,
+          "tank": false
+        }
+      },
+      "old_orientation": {
+        "item_id": 3748,
+        "item": "Hidra Titânica",
+        "purpose": "utilidade",
+        "when_buy": "proteger carregadores ou responder a engage",
+        "against": "proteger carregadores ou responder a engage",
+        "problem_solved": "oferece proteção ou efeito de equipe",
+        "when_not_buy": "quando é necessário dano independente",
+        "possible_substitute": {
+          "item_id": 6672,
+          "item": "Mata-Cráquens"
+        },
+        "substitution_note": "alternativa da mesma finalidade; comparar passiva e estado da partida"
+      },
+      "pending_reason": "requisito contextual não demonstrado: ad_health",
+      "source_patch": "26.22",
+      "statistical_claim": false
+    },
+    {
+      "orientation_id": "masteryi_top_v09_2:3748",
+      "build_id": "masteryi_top_v09_2",
+      "champion_id": 11,
+      "champion": "Master Yi",
+      "role": "TOP",
+      "build_name": "Alternativa 2 — combate prolongado",
+      "item_id": 3748,
+      "item": "Hidra Titânica",
+      "ordinal": 2,
+      "policy": "health_onhit_titanic",
+      "review_action": "pendente",
+      "final_status": "pendente",
+      "why_buy": null,
+      "against": null,
+      "recommended_situation": null,
+      "when_avoid": null,
+      "substitute": null,
+      "champion_context": {
+        "ability": "Alpha Strike",
+        "ability_description": "Master Yi teleports across the battlefield with blinding speed, dealing physical damage to multiple units in his path, while simultaneously becoming untargetable. Alpha Strike can critically strike and deals bonus physical damage to monsters. Basic attacks reduce Alpha Strike's cooldown.",
+        "champion_tags": [
+          "Assassin",
+          "Fighter"
+        ],
+        "build_profile": {
+          "ap": true,
+          "ad": true,
+          "crit": false,
+          "onhit": true,
+          "health": false,
+          "mana": false,
+          "tank": false
+        }
+      },
+      "old_orientation": {
+        "item_id": 3748,
+        "item": "Hidra Titânica",
+        "purpose": "utilidade",
+        "when_buy": "proteger carregadores ou responder a engage",
+        "against": "proteger carregadores ou responder a engage",
+        "problem_solved": "oferece proteção ou efeito de equipe",
+        "when_not_buy": "quando é necessário dano independente",
+        "possible_substitute": {
+          "item_id": 6673,
+          "item": "Arco-escudo Imortal"
+        },
+        "substitution_note": "alternativa da mesma finalidade; comparar passiva e estado da partida"
+      },
+      "pending_reason": "requisito contextual não demonstrado: ad_health",
+      "source_patch": "26.22",
+      "statistical_claim": false
+    },
+    {
+      "orientation_id": "pantheon_mid_v09_1:3036",
+      "build_id": "pantheon_mid_v09_1",
+      "champion_id": 80,
+      "champion": "Pantheon",
+      "role": "MID",
+      "build_name": "Principal 26.22 — Press the Attack",
+      "item_id": 3036,
+      "item": "Lembranças do Lorde Dominik",
+      "ordinal": 5,
+      "policy": "anti_tank_marksman",
+      "review_action": "pendente",
+      "final_status": "pendente",
+      "why_buy": null,
+      "against": null,
+      "recommended_situation": null,
+      "when_avoid": null,
+      "substitute": null,
+      "champion_context": {
+        "ability": "Aegis Assault",
+        "ability_description": "Pantheon sets his shield, becoming invulnerable to damage from the front and striking repeatedly with his spear.",
+        "champion_tags": [
+          "Assassin",
+          "Fighter"
+        ],
+        "build_profile": {
+          "ap": false,
+          "ad": true,
+          "crit": false,
+          "onhit": true,
+          "health": true,
+          "mana": false,
+          "tank": false
+        }
+      },
+      "old_orientation": {
+        "item_id": 3036,
+        "item": "Lembranças do Lorde Dominik",
+        "purpose": "penetracao",
+        "when_buy": "alvos com resistência ou janela de execução",
+        "against": "alvos com resistência ou janela de execução",
+        "problem_solved": "converte acesso em dano efetivo",
+        "when_not_buy": "quando sobrevivência/utility é o gargalo",
+        "possible_substitute": {
+          "item_id": 2520,
+          "item": "Quebra-Bastião"
+        },
+        "substitution_note": "alternativa da mesma finalidade; comparar passiva e estado da partida"
+      },
+      "pending_reason": "requisito contextual não demonstrado: crit_or_marksman",
+      "source_patch": "26.22",
+      "statistical_claim": false
+    },
+    {
+      "orientation_id": "pantheon_mid_v09_2:3036",
+      "build_id": "pantheon_mid_v09_2",
+      "champion_id": 80,
+      "champion": "Pantheon",
+      "role": "MID",
+      "build_name": "Alternativa 2 — explosão",
+      "item_id": 3036,
+      "item": "Lembranças do Lorde Dominik",
+      "ordinal": 4,
+      "policy": "anti_tank_marksman",
+      "review_action": "pendente",
+      "final_status": "pendente",
+      "why_buy": null,
+      "against": null,
+      "recommended_situation": null,
+      "when_avoid": null,
+      "substitute": null,
+      "champion_context": {
+        "ability": "Aegis Assault",
+        "ability_description": "Pantheon sets his shield, becoming invulnerable to damage from the front and striking repeatedly with his spear.",
+        "champion_tags": [
+          "Assassin",
+          "Fighter"
+        ],
+        "build_profile": {
+          "ap": false,
+          "ad": true,
+          "crit": false,
+          "onhit": false,
+          "health": false,
+          "mana": false,
+          "tank": false
+        }
+      },
+      "old_orientation": {
+        "item_id": 3036,
+        "item": "Lembranças do Lorde Dominik",
+        "purpose": "penetracao",
+        "when_buy": "alvos com resistência ou janela de execução",
+        "against": "alvos com resistência ou janela de execução",
+        "problem_solved": "converte acesso em dano efetivo",
+        "when_not_buy": "quando sobrevivência/utility é o gargalo",
+        "possible_substitute": null,
+        "substitution_note": "sem substituto equivalente registrado nesta build"
+      },
+      "pending_reason": "requisito contextual não demonstrado: crit_or_marksman",
+      "source_patch": "26.22",
+      "statistical_claim": false
+    },
+    {
+      "orientation_id": "pantheon_mid_v09_3:3036",
+      "build_id": "pantheon_mid_v09_3",
+      "champion_id": 80,
+      "champion": "Pantheon",
+      "role": "MID",
+      "build_name": "Alternativa 3 — utilidade e proteção",
+      "item_id": 3036,
+      "item": "Lembranças do Lorde Dominik",
+      "ordinal": 4,
+      "policy": "anti_tank_marksman",
+      "review_action": "pendente",
+      "final_status": "pendente",
+      "why_buy": null,
+      "against": null,
+      "recommended_situation": null,
+      "when_avoid": null,
+      "substitute": null,
+      "champion_context": {
+        "ability": "Aegis Assault",
+        "ability_description": "Pantheon sets his shield, becoming invulnerable to damage from the front and striking repeatedly with his spear.",
+        "champion_tags": [
+          "Assassin",
+          "Fighter"
+        ],
+        "build_profile": {
+          "ap": false,
+          "ad": true,
+          "crit": false,
+          "onhit": false,
+          "health": true,
+          "mana": false,
+          "tank": false
+        }
+      },
+      "old_orientation": {
+        "item_id": 3036,
+        "item": "Lembranças do Lorde Dominik",
+        "purpose": "penetracao",
+        "when_buy": "alvos com resistência ou janela de execução",
+        "against": "alvos com resistência ou janela de execução",
+        "problem_solved": "converte acesso em dano efetivo",
+        "when_not_buy": "quando sobrevivência/utility é o gargalo",
+        "possible_substitute": {
+          "item_id": 2520,
+          "item": "Quebra-Bastião"
+        },
+        "substitution_note": "alternativa da mesma finalidade; comparar passiva e estado da partida"
+      },
+      "pending_reason": "requisito contextual não demonstrado: crit_or_marksman",
+      "source_patch": "26.22",
+      "statistical_claim": false
+    },
+    {
+      "orientation_id": "qiyana_mid_v09_1:3036",
+      "build_id": "qiyana_mid_v09_1",
+      "champion_id": 246,
+      "champion": "Qiyana",
+      "role": "MID",
+      "build_name": "Principal 26.22 — Electrocute",
+      "item_id": 3036,
+      "item": "Lembranças do Lorde Dominik",
+      "ordinal": 3,
+      "policy": "anti_tank_marksman",
+      "review_action": "pendente",
+      "final_status": "pendente",
+      "why_buy": null,
+      "against": null,
+      "recommended_situation": null,
+      "when_avoid": null,
+      "substitute": null,
+      "champion_context": {
+        "ability": "Royal Privilege",
+        "ability_description": "Qiyana's first basic attack or ability against each enemy deals bonus damage.",
+        "champion_tags": [
+          "Assassin"
+        ],
+        "build_profile": {
+          "ap": false,
+          "ad": true,
+          "crit": false,
+          "onhit": false,
+          "health": false,
+          "mana": false,
+          "tank": false
+        }
+      },
+      "old_orientation": {
+        "item_id": 3036,
+        "item": "Lembranças do Lorde Dominik",
+        "purpose": "penetracao",
+        "when_buy": "alvos com resistência ou janela de execução",
+        "against": "alvos com resistência ou janela de execução",
+        "problem_solved": "converte acesso em dano efetivo",
+        "when_not_buy": "quando sobrevivência/utility é o gargalo",
+        "possible_substitute": {
+          "item_id": 2520,
+          "item": "Quebra-Bastião"
+        },
+        "substitution_note": "alternativa da mesma finalidade; comparar passiva e estado da partida"
+      },
+      "pending_reason": "requisito contextual não demonstrado: crit_or_marksman",
+      "source_patch": "26.22",
+      "statistical_claim": false
+    },
+    {
+      "orientation_id": "qiyana_mid_v09_2:3036",
+      "build_id": "qiyana_mid_v09_2",
+      "champion_id": 246,
+      "champion": "Qiyana",
+      "role": "MID",
+      "build_name": "Alternativa 2 — explosão",
+      "item_id": 3036,
+      "item": "Lembranças do Lorde Dominik",
+      "ordinal": 4,
+      "policy": "anti_tank_marksman",
+      "review_action": "pendente",
+      "final_status": "pendente",
+      "why_buy": null,
+      "against": null,
+      "recommended_situation": null,
+      "when_avoid": null,
+      "substitute": null,
+      "champion_context": {
+        "ability": "Royal Privilege",
+        "ability_description": "Qiyana's first basic attack or ability against each enemy deals bonus damage.",
+        "champion_tags": [
+          "Assassin"
+        ],
+        "build_profile": {
+          "ap": false,
+          "ad": true,
+          "crit": false,
+          "onhit": false,
+          "health": false,
+          "mana": false,
+          "tank": false
+        }
+      },
+      "old_orientation": {
+        "item_id": 3036,
+        "item": "Lembranças do Lorde Dominik",
+        "purpose": "penetracao",
+        "when_buy": "alvos com resistência ou janela de execução",
+        "against": "alvos com resistência ou janela de execução",
+        "problem_solved": "converte acesso em dano efetivo",
+        "when_not_buy": "quando sobrevivência/utility é o gargalo",
+        "possible_substitute": {
+          "item_id": 6698,
+          "item": "Hidra Profana"
+        },
+        "substitution_note": "alternativa da mesma finalidade; comparar passiva e estado da partida"
+      },
+      "pending_reason": "requisito contextual não demonstrado: crit_or_marksman",
+      "source_patch": "26.22",
+      "statistical_claim": false
+    },
+    {
+      "orientation_id": "qiyana_mid_v09_3:3036",
+      "build_id": "qiyana_mid_v09_3",
+      "champion_id": 246,
+      "champion": "Qiyana",
+      "role": "MID",
+      "build_name": "Alternativa 3 — utilidade e proteção",
+      "item_id": 3036,
+      "item": "Lembranças do Lorde Dominik",
+      "ordinal": 2,
+      "policy": "anti_tank_marksman",
+      "review_action": "pendente",
+      "final_status": "pendente",
+      "why_buy": null,
+      "against": null,
+      "recommended_situation": null,
+      "when_avoid": null,
+      "substitute": null,
+      "champion_context": {
+        "ability": "Royal Privilege",
+        "ability_description": "Qiyana's first basic attack or ability against each enemy deals bonus damage.",
+        "champion_tags": [
+          "Assassin"
+        ],
+        "build_profile": {
+          "ap": false,
+          "ad": true,
+          "crit": false,
+          "onhit": false,
+          "health": false,
+          "mana": false,
+          "tank": false
+        }
+      },
+      "old_orientation": {
+        "item_id": 3036,
+        "item": "Lembranças do Lorde Dominik",
+        "purpose": "penetracao",
+        "when_buy": "alvos com resistência ou janela de execução",
+        "against": "alvos com resistência ou janela de execução",
+        "problem_solved": "converte acesso em dano efetivo",
+        "when_not_buy": "quando sobrevivência/utility é o gargalo",
+        "possible_substitute": {
+          "item_id": 6694,
+          "item": "Rancor de Serylda"
+        },
+        "substitution_note": "alternativa da mesma finalidade; comparar passiva e estado da partida"
+      },
+      "pending_reason": "requisito contextual não demonstrado: crit_or_marksman",
+      "source_patch": "26.22",
+      "statistical_claim": false
+    },
+    {
+      "orientation_id": "shaco_support_v09_2:4645",
+      "build_id": "shaco_support_v09_2",
+      "champion_id": 35,
+      "champion": "Shaco",
+      "role": "SUPPORT",
+      "build_name": "Alternativa 2 — explosão",
+      "item_id": 4645,
+      "item": "Chama Sombria",
+      "ordinal": 1,
+      "policy": "magic_pen",
+      "review_action": "pendente",
+      "final_status": "pendente",
+      "why_buy": null,
+      "against": null,
+      "recommended_situation": null,
+      "when_avoid": null,
+      "substitute": null,
+      "champion_context": {
+        "ability": "Backstab",
+        "ability_description": "Shaco's basic attacks and Two-Shiv Poison deal additional damage when striking from behind.",
+        "champion_tags": [
+          "Assassin"
+        ],
+        "build_profile": {
+          "ap": false,
+          "ad": true,
+          "crit": true,
+          "onhit": false,
+          "health": false,
+          "mana": false,
+          "tank": false
+        }
+      },
+      "old_orientation": {
+        "item_id": 4645,
+        "item": "Chama Sombria",
+        "purpose": "penetracao",
+        "when_buy": "alvos com resistência ou janela de execução",
+        "against": "alvos com resistência ou janela de execução",
+        "problem_solved": "converte acesso em dano efetivo",
+        "when_not_buy": "quando sobrevivência/utility é o gargalo",
+        "possible_substitute": {
+          "item_id": 3142,
+          "item": "Lâmina Fantasma de Youmuu"
+        },
+        "substitution_note": "alternativa da mesma finalidade; comparar passiva e estado da partida"
+      },
+      "pending_reason": "requisito contextual não demonstrado: ap",
+      "source_patch": "26.22",
+      "statistical_claim": false
+    },
+    {
+      "orientation_id": "shaco_support_v09_2:3137",
+      "build_id": "shaco_support_v09_2",
+      "champion_id": 35,
+      "champion": "Shaco",
+      "role": "SUPPORT",
+      "build_name": "Alternativa 2 — explosão",
+      "item_id": 3137,
+      "item": "Criptoflora",
+      "ordinal": 3,
+      "policy": "magic_pen_heal",
+      "review_action": "pendente",
+      "final_status": "pendente",
+      "why_buy": null,
+      "against": null,
+      "recommended_situation": null,
+      "when_avoid": null,
+      "substitute": null,
+      "champion_context": {
+        "ability": "Backstab",
+        "ability_description": "Shaco's basic attacks and Two-Shiv Poison deal additional damage when striking from behind.",
+        "champion_tags": [
+          "Assassin"
+        ],
+        "build_profile": {
+          "ap": false,
+          "ad": true,
+          "crit": true,
+          "onhit": false,
+          "health": false,
+          "mana": false,
+          "tank": false
+        }
+      },
+      "old_orientation": {
+        "item_id": 3137,
+        "item": "Criptoflora",
+        "purpose": "penetracao",
+        "when_buy": "alvos com resistência ou janela de execução",
+        "against": "alvos com resistência ou janela de execução",
+        "problem_solved": "converte acesso em dano efetivo",
+        "when_not_buy": "quando sobrevivência/utility é o gargalo",
+        "possible_substitute": {
+          "item_id": 4645,
+          "item": "Chama Sombria"
+        },
+        "substitution_note": "alternativa da mesma finalidade; comparar passiva e estado da partida"
+      },
+      "pending_reason": "requisito contextual não demonstrado: ap",
+      "source_patch": "26.22",
+      "statistical_claim": false
+    },
+    {
+      "orientation_id": "shaco_support_v09_2:2503",
+      "build_id": "shaco_support_v09_2",
+      "champion_id": 35,
+      "champion": "Shaco",
+      "role": "SUPPORT",
+      "build_name": "Alternativa 2 — explosão",
+      "item_id": 2503,
+      "item": "Tocha de Chamas Negras",
+      "ordinal": 4,
+      "policy": "ap_burn_mana",
+      "review_action": "pendente",
+      "final_status": "pendente",
+      "why_buy": null,
+      "against": null,
+      "recommended_situation": null,
+      "when_avoid": null,
+      "substitute": null,
+      "champion_context": {
+        "ability": "Backstab",
+        "ability_description": "Shaco's basic attacks and Two-Shiv Poison deal additional damage when striking from behind.",
+        "champion_tags": [
+          "Assassin"
+        ],
+        "build_profile": {
+          "ap": false,
+          "ad": true,
+          "crit": true,
+          "onhit": false,
+          "health": false,
+          "mana": false,
+          "tank": false
+        }
+      },
+      "old_orientation": {
+        "item_id": 2503,
+        "item": "Tocha de Chamas Negras",
+        "purpose": "poder_magico",
+        "when_buy": "amplificar habilidades e janelas de dano",
+        "against": "amplificar habilidades e janelas de dano",
+        "problem_solved": "aumenta impacto das habilidades",
+        "when_not_buy": "quando defesa ou utilidade é mais urgente",
+        "possible_substitute": {
+          "item_id": 4005,
+          "item": "Mandato Imperial"
+        },
+        "substitution_note": "alternativa da mesma finalidade; comparar passiva e estado da partida"
+      },
+      "pending_reason": "requisito contextual não demonstrado: ap_mana",
+      "source_patch": "26.22",
+      "statistical_claim": false
+    },
+    {
+      "orientation_id": "shaco_support_v09_2:3165",
+      "build_id": "shaco_support_v09_2",
+      "champion_id": 35,
+      "champion": "Shaco",
+      "role": "SUPPORT",
+      "build_name": "Alternativa 2 — explosão",
+      "item_id": 3165,
+      "item": "Morellonomicon",
+      "ordinal": 7,
+      "policy": "anti_heal_ap",
+      "review_action": "pendente",
+      "final_status": "pendente",
+      "why_buy": null,
+      "against": null,
+      "recommended_situation": null,
+      "when_avoid": null,
+      "substitute": null,
+      "champion_context": {
+        "ability": "Backstab",
+        "ability_description": "Shaco's basic attacks and Two-Shiv Poison deal additional damage when striking from behind.",
+        "champion_tags": [
+          "Assassin"
+        ],
+        "build_profile": {
+          "ap": false,
+          "ad": true,
+          "crit": true,
+          "onhit": false,
+          "health": false,
+          "mana": false,
+          "tank": false
+        }
+      },
+      "old_orientation": {
+        "item_id": 3165,
+        "item": "Morellonomicon",
+        "purpose": "anti_cura",
+        "when_buy": "cura e regeneração relevantes",
+        "against": "cura e regeneração relevantes",
+        "problem_solved": "reduz sustentação inimiga",
+        "when_not_buy": "sem cura relevante no adversário",
+        "possible_substitute": null,
+        "substitution_note": "sem substituto equivalente registrado nesta build"
+      },
+      "pending_reason": "requisito contextual não demonstrado: ap",
+      "source_patch": "26.22",
+      "statistical_claim": false
+    },
+    {
+      "orientation_id": "shen_support_v09_1:3748",
+      "build_id": "shen_support_v09_1",
+      "champion_id": 98,
+      "champion": "Shen",
+      "role": "SUPPORT",
+      "build_name": "Principal 26.22 — Aftershock",
+      "item_id": 3748,
+      "item": "Hidra Titânica",
+      "ordinal": 4,
+      "policy": "health_onhit_titanic",
+      "review_action": "pendente",
+      "final_status": "pendente",
+      "why_buy": null,
+      "against": null,
+      "recommended_situation": null,
+      "when_avoid": null,
+      "substitute": null,
+      "champion_context": {
+        "ability": "Twilight Assault",
+        "ability_description": "Shen recalls his spirit blade to attack with it, dealing damage based on the target's max health. The attacks are greatly empowered if it collides with an enemy champion, and all collided enemies are slowed while running away from Shen.",
+        "champion_tags": [
+          "Tank"
+        ],
+        "build_profile": {
+          "ap": false,
+          "ad": false,
+          "crit": false,
+          "onhit": false,
+          "health": true,
+          "mana": false,
+          "tank": true
+        }
+      },
+      "old_orientation": {
+        "item_id": 3748,
+        "item": "Hidra Titânica",
+        "purpose": "utilidade",
+        "when_buy": "proteger carregadores ou responder a engage",
+        "against": "proteger carregadores ou responder a engage",
+        "problem_solved": "oferece proteção ou efeito de equipe",
+        "when_not_buy": "quando é necessário dano independente",
+        "possible_substitute": null,
+        "substitution_note": "sem substituto equivalente registrado nesta build"
+      },
+      "pending_reason": "requisito contextual não demonstrado: ad_health",
+      "source_patch": "26.22",
+      "statistical_claim": false
+    },
+    {
+      "orientation_id": "shen_support_v09_2:3748",
+      "build_id": "shen_support_v09_2",
+      "champion_id": 98,
+      "champion": "Shen",
+      "role": "SUPPORT",
+      "build_name": "Alternativa 2 — resistência",
+      "item_id": 3748,
+      "item": "Hidra Titânica",
+      "ordinal": 2,
+      "policy": "health_onhit_titanic",
+      "review_action": "pendente",
+      "final_status": "pendente",
+      "why_buy": null,
+      "against": null,
+      "recommended_situation": null,
+      "when_avoid": null,
+      "substitute": null,
+      "champion_context": {
+        "ability": "Twilight Assault",
+        "ability_description": "Shen recalls his spirit blade to attack with it, dealing damage based on the target's max health. The attacks are greatly empowered if it collides with an enemy champion, and all collided enemies are slowed while running away from Shen.",
+        "champion_tags": [
+          "Tank"
+        ],
+        "build_profile": {
+          "ap": false,
+          "ad": false,
+          "crit": false,
+          "onhit": false,
+          "health": true,
+          "mana": false,
+          "tank": true
+        }
+      },
+      "old_orientation": {
+        "item_id": 3748,
+        "item": "Hidra Titânica",
+        "purpose": "utilidade",
+        "when_buy": "proteger carregadores ou responder a engage",
+        "against": "proteger carregadores ou responder a engage",
+        "problem_solved": "oferece proteção ou efeito de equipe",
+        "when_not_buy": "quando é necessário dano independente",
+        "possible_substitute": {
+          "item_id": 2525,
+          "item": "Couraça Protoplasmática"
+        },
+        "substitution_note": "alternativa da mesma finalidade; comparar passiva e estado da partida"
+      },
+      "pending_reason": "requisito contextual não demonstrado: ad_health",
+      "source_patch": "26.22",
+      "statistical_claim": false
+    },
+    {
+      "orientation_id": "udyr_top_v09_1:4645",
+      "build_id": "udyr_top_v09_1",
+      "champion_id": 77,
+      "champion": "Udyr",
+      "role": "TOP",
+      "build_name": "Principal 26.22 — Grasp of the Undying",
+      "item_id": 4645,
+      "item": "Chama Sombria",
+      "ordinal": 5,
+      "policy": "magic_pen",
+      "review_action": "pendente",
+      "final_status": "pendente",
+      "why_buy": null,
+      "against": null,
+      "recommended_situation": null,
+      "when_avoid": null,
+      "substitute": null,
+      "champion_context": {
+        "ability": "Wilding Claw",
+        "ability_description": "Udyr gains attack speed and his next two attacks deal bonus physical damage. Recast: Gain even more attack speed, and the next two attacks call lightning to strike the target.",
+        "champion_tags": [
+          "Fighter",
+          "Tank"
+        ],
+        "build_profile": {
+          "ap": false,
+          "ad": true,
+          "crit": false,
+          "onhit": true,
+          "health": true,
+          "mana": false,
+          "tank": false
+        }
+      },
+      "old_orientation": {
+        "item_id": 4645,
+        "item": "Chama Sombria",
+        "purpose": "penetracao",
+        "when_buy": "alvos com resistência ou janela de execução",
+        "against": "alvos com resistência ou janela de execução",
+        "problem_solved": "converte acesso em dano efetivo",
+        "when_not_buy": "quando sobrevivência/utility é o gargalo",
+        "possible_substitute": {
+          "item_id": 3036,
+          "item": "Lembranças do Lorde Dominik"
+        },
+        "substitution_note": "alternativa da mesma finalidade; comparar passiva e estado da partida"
+      },
+      "pending_reason": "requisito contextual não demonstrado: ap",
+      "source_patch": "26.22",
+      "statistical_claim": false
+    },
+    {
+      "orientation_id": "udyr_top_v09_1:4633",
+      "build_id": "udyr_top_v09_1",
+      "champion_id": 77,
+      "champion": "Udyr",
+      "role": "TOP",
+      "build_name": "Principal 26.22 — Grasp of the Undying",
+      "item_id": 4633,
+      "item": "Criafendas",
+      "ordinal": 6,
+      "policy": "ap_battlemage",
+      "review_action": "pendente",
+      "final_status": "pendente",
+      "why_buy": null,
+      "against": null,
+      "recommended_situation": null,
+      "when_avoid": null,
+      "substitute": null,
+      "champion_context": {
+        "ability": "Wilding Claw",
+        "ability_description": "Udyr gains attack speed and his next two attacks deal bonus physical damage. Recast: Gain even more attack speed, and the next two attacks call lightning to strike the target.",
+        "champion_tags": [
+          "Fighter",
+          "Tank"
+        ],
+        "build_profile": {
+          "ap": false,
+          "ad": true,
+          "crit": false,
+          "onhit": true,
+          "health": true,
+          "mana": false,
+          "tank": false
+        }
+      },
+      "old_orientation": {
+        "item_id": 4633,
+        "item": "Criafendas",
+        "purpose": "utilidade",
+        "when_buy": "proteger carregadores ou responder a engage",
+        "against": "proteger carregadores ou responder a engage",
+        "problem_solved": "oferece proteção ou efeito de equipe",
+        "when_not_buy": "quando é necessário dano independente",
+        "possible_substitute": {
+          "item_id": 3119,
+          "item": "Aproximação Invernal"
+        },
+        "substitution_note": "alternativa da mesma finalidade; comparar passiva e estado da partida"
+      },
+      "pending_reason": "requisito contextual não demonstrado: ap",
+      "source_patch": "26.22",
+      "statistical_claim": false
+    },
+    {
+      "orientation_id": "udyr_top_v09_1:3036",
+      "build_id": "udyr_top_v09_1",
+      "champion_id": 77,
+      "champion": "Udyr",
+      "role": "TOP",
+      "build_name": "Principal 26.22 — Grasp of the Undying",
+      "item_id": 3036,
+      "item": "Lembranças do Lorde Dominik",
+      "ordinal": 8,
+      "policy": "anti_tank_marksman",
+      "review_action": "pendente",
+      "final_status": "pendente",
+      "why_buy": null,
+      "against": null,
+      "recommended_situation": null,
+      "when_avoid": null,
+      "substitute": null,
+      "champion_context": {
+        "ability": "Iron Mantle",
+        "ability_description": "Udyr gains a shield and his next two attacks heal him. Recast: Gain an even bigger shield and heal based on max health over the next couple seconds.",
+        "champion_tags": [
+          "Fighter",
+          "Tank"
+        ],
+        "build_profile": {
+          "ap": false,
+          "ad": true,
+          "crit": false,
+          "onhit": true,
+          "health": true,
+          "mana": false,
+          "tank": false
+        }
+      },
+      "old_orientation": {
+        "item_id": 3036,
+        "item": "Lembranças do Lorde Dominik",
+        "purpose": "penetracao",
+        "when_buy": "alvos com resistência ou janela de execução",
+        "against": "alvos com resistência ou janela de execução",
+        "problem_solved": "converte acesso em dano efetivo",
+        "when_not_buy": "quando sobrevivência/utility é o gargalo",
+        "possible_substitute": {
+          "item_id": 4645,
+          "item": "Chama Sombria"
+        },
+        "substitution_note": "alternativa da mesma finalidade; comparar passiva e estado da partida"
+      },
+      "pending_reason": "requisito contextual não demonstrado: crit_or_marksman",
+      "source_patch": "26.22",
+      "statistical_claim": false
+    },
+    {
+      "orientation_id": "udyr_top_v09_3:3036",
+      "build_id": "udyr_top_v09_3",
+      "champion_id": 77,
+      "champion": "Udyr",
+      "role": "TOP",
+      "build_name": "Alternativa 3 — explosão",
+      "item_id": 3036,
+      "item": "Lembranças do Lorde Dominik",
+      "ordinal": 8,
+      "policy": "anti_tank_marksman",
+      "review_action": "pendente",
+      "final_status": "pendente",
+      "why_buy": null,
+      "against": null,
+      "recommended_situation": null,
+      "when_avoid": null,
+      "substitute": null,
+      "champion_context": {
+        "ability": "Iron Mantle",
+        "ability_description": "Udyr gains a shield and his next two attacks heal him. Recast: Gain an even bigger shield and heal based on max health over the next couple seconds.",
+        "champion_tags": [
+          "Fighter",
+          "Tank"
+        ],
+        "build_profile": {
+          "ap": true,
+          "ad": false,
+          "crit": false,
+          "onhit": false,
+          "health": true,
+          "mana": true,
+          "tank": false
+        }
+      },
+      "old_orientation": {
+        "item_id": 3036,
+        "item": "Lembranças do Lorde Dominik",
+        "purpose": "penetracao",
+        "when_buy": "alvos com resistência ou janela de execução",
+        "against": "alvos com resistência ou janela de execução",
+        "problem_solved": "converte acesso em dano efetivo",
+        "when_not_buy": "quando sobrevivência/utility é o gargalo",
+        "possible_substitute": {
+          "item_id": 4646,
+          "item": "Ápice da Tempestade"
+        },
+        "substitution_note": "alternativa da mesma finalidade; comparar passiva e estado da partida"
+      },
+      "pending_reason": "requisito contextual não demonstrado: crit_or_marksman",
+      "source_patch": "26.22",
+      "statistical_claim": false
+    },
+    {
+      "orientation_id": "volibear_top_v09_3:6675",
+      "build_id": "volibear_top_v09_3",
+      "champion_id": 106,
+      "champion": "Volibear",
+      "role": "TOP",
+      "build_name": "Alternativa 3 — explosão",
+      "item_id": 6675,
+      "item": "Adaga Oscilante Navori",
+      "ordinal": 2,
+      "policy": "crit_attack_speed",
+      "review_action": "pendente",
+      "final_status": "pendente",
+      "why_buy": null,
+      "against": null,
+      "recommended_situation": null,
+      "when_avoid": null,
+      "substitute": null,
+      "champion_context": {
+        "ability": "The Relentless Storm",
+        "ability_description": "Volibear's Attacks and abilities grant Attack Speed, and eventually cause his Attacks to deal bonus magic damage to nearby enemies.",
+        "champion_tags": [
+          "Fighter",
+          "Tank"
+        ],
+        "build_profile": {
+          "ap": true,
+          "ad": true,
+          "crit": false,
+          "onhit": true,
+          "health": false,
+          "mana": false,
+          "tank": false
+        }
+      },
+      "old_orientation": {
+        "item_id": 6675,
+        "item": "Adaga Oscilante Navori",
+        "purpose": "mobilidade",
+        "when_buy": "kite, perseguição ou rotação",
+        "against": "kite, perseguição ou rotação",
+        "problem_solved": "melhora acesso e reposicionamento",
+        "when_not_buy": "quando resistência direta é indispensável",
+        "possible_substitute": null,
+        "substitution_note": "sem substituto equivalente registrado nesta build"
+      },
+      "pending_reason": "requisito contextual não demonstrado: crit_or_marksman",
+      "source_patch": "26.22",
+      "statistical_claim": false
+    },
+    {
+      "orientation_id": "zed_jungle_v09_1:3036",
+      "build_id": "zed_jungle_v09_1",
+      "champion_id": 238,
+      "champion": "Zed",
+      "role": "JUNGLE",
+      "build_name": "Principal 26.22 — First Strike",
+      "item_id": 3036,
+      "item": "Lembranças do Lorde Dominik",
+      "ordinal": 3,
+      "policy": "anti_tank_marksman",
+      "review_action": "pendente",
+      "final_status": "pendente",
+      "why_buy": null,
+      "against": null,
+      "recommended_situation": null,
+      "when_avoid": null,
+      "substitute": null,
+      "champion_context": {
+        "ability": "Contempt for the Weak",
+        "ability_description": "Zed's basic attacks against low health targets deals bonus Magic Damage. This effect can only occur once every few seconds against the same enemy champion.",
+        "champion_tags": [
+          "Assassin"
+        ],
+        "build_profile": {
+          "ap": false,
+          "ad": true,
+          "crit": false,
+          "onhit": false,
+          "health": false,
+          "mana": false,
+          "tank": false
+        }
+      },
+      "old_orientation": {
+        "item_id": 3036,
+        "item": "Lembranças do Lorde Dominik",
+        "purpose": "penetracao",
+        "when_buy": "alvos com resistência ou janela de execução",
+        "against": "alvos com resistência ou janela de execução",
+        "problem_solved": "converte acesso em dano efetivo",
+        "when_not_buy": "quando sobrevivência/utility é o gargalo",
+        "possible_substitute": {
+          "item_id": 6697,
+          "item": "Húbris"
+        },
+        "substitution_note": "alternativa da mesma finalidade; comparar passiva e estado da partida"
+      },
+      "pending_reason": "requisito contextual não demonstrado: crit_or_marksman",
+      "source_patch": "26.22",
+      "statistical_claim": false
+    },
+    {
+      "orientation_id": "zed_jungle_v09_2:3036",
+      "build_id": "zed_jungle_v09_2",
+      "champion_id": 238,
+      "champion": "Zed",
+      "role": "JUNGLE",
+      "build_name": "Alternativa 2 — poke e múltiplas rotações",
+      "item_id": 3036,
+      "item": "Lembranças do Lorde Dominik",
+      "ordinal": 3,
+      "policy": "anti_tank_marksman",
+      "review_action": "pendente",
+      "final_status": "pendente",
+      "why_buy": null,
+      "against": null,
+      "recommended_situation": null,
+      "when_avoid": null,
+      "substitute": null,
+      "champion_context": {
+        "ability": "Contempt for the Weak",
+        "ability_description": "Zed's basic attacks against low health targets deals bonus Magic Damage. This effect can only occur once every few seconds against the same enemy champion.",
+        "champion_tags": [
+          "Assassin"
+        ],
+        "build_profile": {
+          "ap": false,
+          "ad": true,
+          "crit": false,
+          "onhit": false,
+          "health": false,
+          "mana": false,
+          "tank": false
+        }
+      },
+      "old_orientation": {
+        "item_id": 3036,
+        "item": "Lembranças do Lorde Dominik",
+        "purpose": "penetracao",
+        "when_buy": "alvos com resistência ou janela de execução",
+        "against": "alvos com resistência ou janela de execução",
+        "problem_solved": "converte acesso em dano efetivo",
+        "when_not_buy": "quando sobrevivência/utility é o gargalo",
+        "possible_substitute": {
+          "item_id": 2520,
+          "item": "Quebra-Bastião"
+        },
+        "substitution_note": "alternativa da mesma finalidade; comparar passiva e estado da partida"
+      },
+      "pending_reason": "requisito contextual não demonstrado: crit_or_marksman",
+      "source_patch": "26.22",
+      "statistical_claim": false
+    },
+    {
+      "orientation_id": "zed_top_v09_2:3036",
+      "build_id": "zed_top_v09_2",
+      "champion_id": 238,
+      "champion": "Zed",
+      "role": "TOP",
+      "build_name": "Alternativa 2 — poke e múltiplas rotações",
+      "item_id": 3036,
+      "item": "Lembranças do Lorde Dominik",
+      "ordinal": 5,
+      "policy": "anti_tank_marksman",
+      "review_action": "pendente",
+      "final_status": "pendente",
+      "why_buy": null,
+      "against": null,
+      "recommended_situation": null,
+      "when_avoid": null,
+      "substitute": null,
+      "champion_context": {
+        "ability": "Contempt for the Weak",
+        "ability_description": "Zed's basic attacks against low health targets deals bonus Magic Damage. This effect can only occur once every few seconds against the same enemy champion.",
+        "champion_tags": [
+          "Assassin"
+        ],
+        "build_profile": {
+          "ap": false,
+          "ad": true,
+          "crit": false,
+          "onhit": false,
+          "health": false,
+          "mana": false,
+          "tank": false
+        }
+      },
+      "old_orientation": {
+        "item_id": 3036,
+        "item": "Lembranças do Lorde Dominik",
+        "purpose": "penetracao",
+        "when_buy": "alvos com resistência ou janela de execução",
+        "against": "alvos com resistência ou janela de execução",
+        "problem_solved": "converte acesso em dano efetivo",
+        "when_not_buy": "quando sobrevivência/utility é o gargalo",
+        "possible_substitute": {
+          "item_id": 6694,
+          "item": "Rancor de Serylda"
+        },
+        "substitution_note": "alternativa da mesma finalidade; comparar passiva e estado da partida"
+      },
+      "pending_reason": "requisito contextual não demonstrado: crit_or_marksman",
+      "source_patch": "26.22",
+      "statistical_claim": false
+    },
+    {
+      "orientation_id": "zed_top_v09_3:3036",
+      "build_id": "zed_top_v09_3",
+      "champion_id": 238,
+      "champion": "Zed",
+      "role": "TOP",
+      "build_name": "Alternativa 3 — utilidade e proteção",
+      "item_id": 3036,
+      "item": "Lembranças do Lorde Dominik",
+      "ordinal": 4,
+      "policy": "anti_tank_marksman",
+      "review_action": "pendente",
+      "final_status": "pendente",
+      "why_buy": null,
+      "against": null,
+      "recommended_situation": null,
+      "when_avoid": null,
+      "substitute": null,
+      "champion_context": {
+        "ability": "Contempt for the Weak",
+        "ability_description": "Zed's basic attacks against low health targets deals bonus Magic Damage. This effect can only occur once every few seconds against the same enemy champion.",
+        "champion_tags": [
+          "Assassin"
+        ],
+        "build_profile": {
+          "ap": false,
+          "ad": true,
+          "crit": false,
+          "onhit": false,
+          "health": false,
+          "mana": false,
+          "tank": false
+        }
+      },
+      "old_orientation": {
+        "item_id": 3036,
+        "item": "Lembranças do Lorde Dominik",
+        "purpose": "penetracao",
+        "when_buy": "alvos com resistência ou janela de execução",
+        "against": "alvos com resistência ou janela de execução",
+        "problem_solved": "converte acesso em dano efetivo",
+        "when_not_buy": "quando sobrevivência/utility é o gargalo",
+        "possible_substitute": {
+          "item_id": 6695,
+          "item": "Presa da Serpente"
+        },
+        "substitution_note": "alternativa da mesma finalidade; comparar passiva e estado da partida"
+      },
+      "pending_reason": "requisito contextual não demonstrado: crit_or_marksman",
+      "source_patch": "26.22",
+      "statistical_claim": false
+    },
+    {
+      "orientation_id": "zoe_support_v09_1:4628",
+      "build_id": "zoe_support_v09_1",
+      "champion_id": 142,
+      "champion": "Zoe",
+      "role": "SUPPORT",
+      "build_name": "Principal 26.22 — Electrocute",
+      "item_id": 4628,
+      "item": "Foco do Horizonte",
+      "ordinal": 3,
+      "policy": "long_range_ap",
+      "review_action": "pendente",
+      "final_status": "pendente",
+      "why_buy": null,
+      "against": null,
+      "recommended_situation": null,
+      "when_avoid": null,
+      "substitute": null,
+      "champion_context": {
+        "ability": "More Sparkles!",
+        "ability_description": "Zoe's next basic attack after casting a spell deals bonus magic damage.",
+        "champion_tags": [
+          "Mage"
+        ],
+        "build_profile": {
+          "ap": true,
+          "ad": false,
+          "crit": false,
+          "onhit": false,
+          "health": false,
+          "mana": true,
+          "tank": false
+        }
+      },
+      "old_orientation": {
+        "item_id": 4628,
+        "item": "Foco do Horizonte",
+        "purpose": "poder_magico",
+        "when_buy": "amplificar habilidades e janelas de dano",
+        "against": "amplificar habilidades e janelas de dano",
+        "problem_solved": "aumenta impacto das habilidades",
+        "when_not_buy": "quando defesa ou utilidade é mais urgente",
+        "possible_substitute": {
+          "item_id": 3089,
+          "item": "Capuz da Morte de Rabadon"
+        },
+        "substitution_note": "alternativa da mesma finalidade; comparar passiva e estado da partida"
+      },
+      "pending_reason": "requisito contextual não demonstrado: ap_range_or_cc",
+      "source_patch": "26.22",
+      "statistical_claim": false
+    }
+  ],
+  "examples": [
+    {
+      "orientation_id": "garen_top_alt:3046",
+      "build_id": "garen_top_alt",
+      "champion_id": 86,
+      "champion": "Garen",
+      "role": "TOP",
+      "build_name": "Alternativa — Ímpeto do Incursor",
+      "item_id": 3046,
+      "item": "Dançarina Fantasma",
+      "ordinal": 2,
+      "policy": "crit_attack_speed",
+      "review_action": "pendente",
+      "final_status": "pendente",
+      "why_buy": null,
+      "against": null,
+      "recommended_situation": null,
+      "when_avoid": null,
+      "substitute": null,
+      "champion_context": {
+        "ability": "Decisive Strike",
+        "ability_description": "Garen gains a burst of Move Speed, breaking free of all slows affecting him. His next attack strikes a vital area of his foe, dealing bonus damage and silencing them.",
+        "champion_tags": [
+          "Fighter",
+          "Tank"
+        ],
+        "build_profile": {
+          "ap": false,
+          "ad": true,
+          "crit": false,
+          "onhit": true,
+          "health": true,
+          "mana": false,
+          "tank": true
+        }
+      },
+      "old_orientation": {
+        "item_id": 3046,
+        "item": "Dançarina Fantasma",
+        "purpose": "utilidade",
+        "when_buy": "proteger carregadores ou responder a engage",
+        "against": "proteger carregadores ou responder a engage",
+        "problem_solved": "oferece proteção ou efeito de equipe",
+        "when_not_buy": "quando é necessário dano independente",
+        "possible_substitute": null,
+        "substitution_note": "sem substituto equivalente registrado nesta build"
+      },
+      "pending_reason": "requisito contextual não demonstrado: crit_or_marksman",
+      "source_patch": "26.22",
+      "statistical_claim": false
+    },
+    {
+      "orientation_id": "garen_top_alt:3033",
+      "build_id": "garen_top_alt",
+      "champion_id": 86,
+      "champion": "Garen",
+      "role": "TOP",
+      "build_name": "Alternativa — Ímpeto do Incursor",
+      "item_id": 3033,
+      "item": "Lembrete Mortal",
+      "ordinal": 3,
+      "policy": "anti_heal_crit",
+      "review_action": "pendente",
+      "final_status": "pendente",
+      "why_buy": null,
+      "against": null,
+      "recommended_situation": null,
+      "when_avoid": null,
+      "substitute": null,
+      "champion_context": {
+        "ability": "Decisive Strike",
+        "ability_description": "Garen gains a burst of Move Speed, breaking free of all slows affecting him. His next attack strikes a vital area of his foe, dealing bonus damage and silencing them.",
+        "champion_tags": [
+          "Fighter",
+          "Tank"
+        ],
+        "build_profile": {
+          "ap": false,
+          "ad": true,
+          "crit": false,
+          "onhit": true,
+          "health": true,
+          "mana": false,
+          "tank": true
+        }
+      },
+      "old_orientation": {
+        "item_id": 3033,
+        "item": "Lembrete Mortal",
+        "purpose": "anti_cura",
+        "when_buy": "cura e regeneração relevantes",
+        "against": "cura e regeneração relevantes",
+        "problem_solved": "reduz sustentação inimiga",
+        "when_not_buy": "sem cura relevante no adversário",
+        "possible_substitute": null,
+        "substitution_note": "sem substituto equivalente registrado nesta build"
+      },
+      "pending_reason": "requisito contextual não demonstrado: crit",
+      "source_patch": "26.22",
+      "statistical_claim": false
+    },
+    {
+      "orientation_id": "garen_top_alt:3031",
+      "build_id": "garen_top_alt",
+      "champion_id": 86,
+      "champion": "Garen",
+      "role": "TOP",
+      "build_name": "Alternativa — Ímpeto do Incursor",
+      "item_id": 3031,
+      "item": "Gume do Infinito",
+      "ordinal": 4,
+      "policy": "crit_burst",
+      "review_action": "pendente",
+      "final_status": "pendente",
+      "why_buy": null,
+      "against": null,
+      "recommended_situation": null,
+      "when_avoid": null,
+      "substitute": null,
+      "champion_context": {
+        "ability": "Decisive Strike",
+        "ability_description": "Garen gains a burst of Move Speed, breaking free of all slows affecting him. His next attack strikes a vital area of his foe, dealing bonus damage and silencing them.",
+        "champion_tags": [
+          "Fighter",
+          "Tank"
+        ],
+        "build_profile": {
+          "ap": false,
+          "ad": true,
+          "crit": false,
+          "onhit": true,
+          "health": true,
+          "mana": false,
+          "tank": true
+        }
+      },
+      "old_orientation": {
+        "item_id": 3031,
+        "item": "Gume do Infinito",
+        "purpose": "dano_continuo",
+        "when_buy": "front-to-back e ataques repetidos",
+        "against": "front-to-back e ataques repetidos",
+        "problem_solved": "aumenta dano sustentado",
+        "when_not_buy": "quando não há tempo para atacar",
+        "possible_substitute": null,
+        "substitution_note": "sem substituto equivalente registrado nesta build"
+      },
+      "pending_reason": "requisito contextual não demonstrado: crit",
+      "source_patch": "26.22",
+      "statistical_claim": false
+    },
+    {
+      "orientation_id": "vi_jungle_principal:3036",
+      "build_id": "vi_jungle_principal",
+      "champion_id": 254,
+      "champion": "Vi",
+      "role": "JUNGLE",
+      "build_name": "Principal — Conquistador",
+      "item_id": 3036,
+      "item": "Lembranças do Lorde Dominik",
+      "ordinal": 5,
+      "policy": "anti_tank_marksman",
+      "review_action": "pendente",
+      "final_status": "pendente",
+      "why_buy": null,
+      "against": null,
+      "recommended_situation": null,
+      "when_avoid": null,
+      "substitute": null,
+      "champion_context": {
+        "ability": "Blast Shield",
+        "ability_description": "Vi charges a shield over time. The shield can be activated by hitting an enemy with an ability.",
+        "champion_tags": [
+          "Assassin",
+          "Fighter"
+        ],
+        "build_profile": {
+          "ap": false,
+          "ad": true,
+          "crit": false,
+          "onhit": true,
+          "health": true,
+          "mana": false,
+          "tank": true
+        }
+      },
+      "old_orientation": {
+        "item_id": 3036,
+        "item": "Lembranças do Lorde Dominik",
+        "purpose": "penetracao",
+        "when_buy": "alvos com resistência ou janela de execução",
+        "against": "alvos com resistência ou janela de execução",
+        "problem_solved": "converte acesso em dano efetivo",
+        "when_not_buy": "quando sobrevivência/utility é o gargalo",
+        "possible_substitute": {
+          "item_id": 6699,
+          "item": "Cicloespada Voltaica"
+        },
+        "substitution_note": "alternativa da mesma finalidade; comparar passiva e estado da partida"
+      },
+      "pending_reason": "requisito contextual não demonstrado: crit_or_marksman",
+      "source_patch": "26.22",
+      "statistical_claim": false
+    },
+    {
+      "orientation_id": "vi_jungle_principal:3031",
+      "build_id": "vi_jungle_principal",
+      "champion_id": 254,
+      "champion": "Vi",
+      "role": "JUNGLE",
+      "build_name": "Principal — Conquistador",
+      "item_id": 3031,
+      "item": "Gume do Infinito",
+      "ordinal": 7,
+      "policy": "crit_burst",
+      "review_action": "pendente",
+      "final_status": "pendente",
+      "why_buy": null,
+      "against": null,
+      "recommended_situation": null,
+      "when_avoid": null,
+      "substitute": null,
+      "champion_context": {
+        "ability": "Denting Blows",
+        "ability_description": "Vi's punches break her opponent's Armor, dealing bonus damage and granting her Attack Speed.",
+        "champion_tags": [
+          "Assassin",
+          "Fighter"
+        ],
+        "build_profile": {
+          "ap": false,
+          "ad": true,
+          "crit": false,
+          "onhit": true,
+          "health": true,
+          "mana": false,
+          "tank": true
+        }
+      },
+      "old_orientation": {
+        "item_id": 3031,
+        "item": "Gume do Infinito",
+        "purpose": "dano_continuo",
+        "when_buy": "front-to-back e ataques repetidos",
+        "against": "front-to-back e ataques repetidos",
+        "problem_solved": "aumenta dano sustentado",
+        "when_not_buy": "quando não há tempo para atacar",
+        "possible_substitute": null,
+        "substitution_note": "sem substituto equivalente registrado nesta build"
+      },
+      "pending_reason": "requisito contextual não demonstrado: crit",
+      "source_patch": "26.22",
+      "statistical_claim": false
+    },
+    {
+      "orientation_id": "xinzhao_jungle_principal:4633",
+      "build_id": "xinzhao_jungle_principal",
+      "champion_id": 5,
+      "champion": "Xin Zhao",
+      "role": "JUNGLE",
+      "build_name": "Principal — Conquistador",
+      "item_id": 4633,
+      "item": "Criafendas",
+      "ordinal": 4,
+      "policy": "ap_battlemage",
+      "review_action": "pendente",
+      "final_status": "pendente",
+      "why_buy": null,
+      "against": null,
+      "recommended_situation": null,
+      "when_avoid": null,
+      "substitute": null,
+      "champion_context": {
+        "ability": "Determination",
+        "ability_description": "Every third attack deals bonus damage and heals Xin Zhao.",
+        "champion_tags": [
+          "Fighter",
+          "Tank"
+        ],
+        "build_profile": {
+          "ap": false,
+          "ad": true,
+          "crit": false,
+          "onhit": true,
+          "health": true,
+          "mana": false,
+          "tank": true
+        }
+      },
+      "old_orientation": {
+        "item_id": 4633,
+        "item": "Criafendas",
+        "purpose": "utilidade",
+        "when_buy": "proteger carregadores ou responder a engage",
+        "against": "proteger carregadores ou responder a engage",
+        "problem_solved": "oferece proteção ou efeito de equipe",
+        "when_not_buy": "quando é necessário dano independente",
+        "possible_substitute": {
+          "item_id": 2510,
+          "item": "Aurora e Crepúsculo"
+        },
+        "substitution_note": "alternativa da mesma finalidade; comparar passiva e estado da partida"
+      },
+      "pending_reason": "requisito contextual não demonstrado: ap",
+      "source_patch": "26.22",
+      "statistical_claim": false
+    },
+    {
+      "orientation_id": "xinzhao_jungle_alt:4633",
+      "build_id": "xinzhao_jungle_alt",
+      "champion_id": 5,
+      "champion": "Xin Zhao",
+      "role": "JUNGLE",
+      "build_name": "Alternativa — Chuva de Lâminas",
+      "item_id": 4633,
+      "item": "Criafendas",
+      "ordinal": 5,
+      "policy": "ap_battlemage",
+      "review_action": "pendente",
+      "final_status": "pendente",
+      "why_buy": null,
+      "against": null,
+      "recommended_situation": null,
+      "when_avoid": null,
+      "substitute": null,
+      "champion_context": {
+        "ability": "Determination",
+        "ability_description": "Every third attack deals bonus damage and heals Xin Zhao.",
+        "champion_tags": [
+          "Fighter",
+          "Tank"
+        ],
+        "build_profile": {
+          "ap": false,
+          "ad": true,
+          "crit": false,
+          "onhit": true,
+          "health": true,
+          "mana": false,
+          "tank": true
+        }
+      },
+      "old_orientation": {
+        "item_id": 4633,
+        "item": "Criafendas",
+        "purpose": "utilidade",
+        "when_buy": "proteger carregadores ou responder a engage",
+        "against": "proteger carregadores ou responder a engage",
+        "problem_solved": "oferece proteção ou efeito de equipe",
+        "when_not_buy": "quando é necessário dano independente",
+        "possible_substitute": {
+          "item_id": 3748,
+          "item": "Hidra Titânica"
+        },
+        "substitution_note": "alternativa da mesma finalidade; comparar passiva e estado da partida"
+      },
+      "pending_reason": "requisito contextual não demonstrado: ap",
+      "source_patch": "26.22",
+      "statistical_claim": false
+    },
+    {
+      "orientation_id": "zed_mid_alt:3036",
+      "build_id": "zed_mid_alt",
+      "champion_id": 238,
+      "champion": "Zed",
+      "role": "MID",
+      "build_name": "Alternativa — Eletrocutar",
+      "item_id": 3036,
+      "item": "Lembranças do Lorde Dominik",
+      "ordinal": 3,
+      "policy": "anti_tank_marksman",
+      "review_action": "pendente",
+      "final_status": "pendente",
+      "why_buy": null,
+      "against": null,
+      "recommended_situation": null,
+      "when_avoid": null,
+      "substitute": null,
+      "champion_context": {
+        "ability": "Contempt for the Weak",
+        "ability_description": "Zed's basic attacks against low health targets deals bonus Magic Damage. This effect can only occur once every few seconds against the same enemy champion.",
+        "champion_tags": [
+          "Assassin"
+        ],
+        "build_profile": {
+          "ap": false,
+          "ad": true,
+          "crit": false,
+          "onhit": false,
+          "health": false,
+          "mana": false,
+          "tank": false
+        }
+      },
+      "old_orientation": {
+        "item_id": 3036,
+        "item": "Lembranças do Lorde Dominik",
+        "purpose": "penetracao",
+        "when_buy": "alvos com resistência ou janela de execução",
+        "against": "alvos com resistência ou janela de execução",
+        "problem_solved": "converte acesso em dano efetivo",
+        "when_not_buy": "quando sobrevivência/utility é o gargalo",
+        "possible_substitute": {
+          "item_id": 6697,
+          "item": "Húbris"
+        },
+        "substitution_note": "alternativa da mesma finalidade; comparar passiva e estado da partida"
+      },
+      "pending_reason": "requisito contextual não demonstrado: crit_or_marksman",
+      "source_patch": "26.22",
+      "statistical_claim": false
+    },
+    {
+      "orientation_id": "ezreal_adc_principal:3033",
+      "build_id": "ezreal_adc_principal",
+      "champion_id": 81,
+      "champion": "Ezreal",
+      "role": "ADC",
+      "build_name": "Principal — Ritmo Fatal",
+      "item_id": 3033,
+      "item": "Lembrete Mortal",
+      "ordinal": 5,
+      "policy": "anti_heal_crit",
+      "review_action": "pendente",
+      "final_status": "pendente",
+      "why_buy": null,
+      "against": null,
+      "recommended_situation": null,
+      "when_avoid": null,
+      "substitute": null,
+      "champion_context": {
+        "ability": "Rising Spell Force",
+        "ability_description": "Ezreal gains increasing Attack Speed each time he successfully hits a spell, stacking up to 5 times.",
+        "champion_tags": [
+          "Mage",
+          "Marksman"
+        ],
+        "build_profile": {
+          "ap": false,
+          "ad": true,
+          "crit": false,
+          "onhit": true,
+          "health": true,
+          "mana": true,
+          "tank": false
+        }
+      },
+      "old_orientation": {
+        "item_id": 3033,
+        "item": "Lembrete Mortal",
+        "purpose": "anti_cura",
+        "when_buy": "cura e regeneração relevantes",
+        "against": "cura e regeneração relevantes",
+        "problem_solved": "reduz sustentação inimiga",
+        "when_not_buy": "sem cura relevante no adversário",
+        "possible_substitute": null,
+        "substitution_note": "sem substituto equivalente registrado nesta build"
+      },
+      "pending_reason": "requisito contextual não demonstrado: crit",
+      "source_patch": "26.22",
+      "statistical_claim": false
+    },
+    {
+      "orientation_id": "ezreal_adc_alt:3033",
+      "build_id": "ezreal_adc_alt",
+      "champion_id": 81,
+      "champion": "Ezreal",
+      "role": "ADC",
+      "build_name": "Alternativa — Pressione o Ataque",
+      "item_id": 3033,
+      "item": "Lembrete Mortal",
+      "ordinal": 5,
+      "policy": "anti_heal_crit",
+      "review_action": "pendente",
+      "final_status": "pendente",
+      "why_buy": null,
+      "against": null,
+      "recommended_situation": null,
+      "when_avoid": null,
+      "substitute": null,
+      "champion_context": {
+        "ability": "Rising Spell Force",
+        "ability_description": "Ezreal gains increasing Attack Speed each time he successfully hits a spell, stacking up to 5 times.",
+        "champion_tags": [
+          "Mage",
+          "Marksman"
+        ],
+        "build_profile": {
+          "ap": false,
+          "ad": true,
+          "crit": false,
+          "onhit": true,
+          "health": true,
+          "mana": true,
+          "tank": false
+        }
+      },
+      "old_orientation": {
+        "item_id": 3033,
+        "item": "Lembrete Mortal",
+        "purpose": "anti_cura",
+        "when_buy": "cura e regeneração relevantes",
+        "against": "cura e regeneração relevantes",
+        "problem_solved": "reduz sustentação inimiga",
+        "when_not_buy": "sem cura relevante no adversário",
+        "possible_substitute": null,
+        "substitution_note": "sem substituto equivalente registrado nesta build"
+      },
+      "pending_reason": "requisito contextual não demonstrado: crit",
+      "source_patch": "26.22",
+      "statistical_claim": false
+    },
+    {
+      "orientation_id": "xinzhao_jungle_v052_3:4633",
+      "build_id": "xinzhao_jungle_v052_3",
+      "champion_id": 5,
+      "champion": "Xin Zhao",
+      "role": "JUNGLE",
+      "build_name": "Situacional — Conquistador: tempo por calçados e aceleração de recursos",
+      "item_id": 4633,
+      "item": "Criafendas",
+      "ordinal": 4,
+      "policy": "ap_battlemage",
+      "review_action": "pendente",
+      "final_status": "pendente",
+      "why_buy": null,
+      "against": null,
+      "recommended_situation": null,
+      "when_avoid": null,
+      "substitute": null,
+      "champion_context": {
+        "ability": "Determination",
+        "ability_description": "Every third attack deals bonus damage and heals Xin Zhao.",
+        "champion_tags": [
+          "Fighter",
+          "Tank"
+        ],
+        "build_profile": {
+          "ap": false,
+          "ad": true,
+          "crit": false,
+          "onhit": true,
+          "health": true,
+          "mana": false,
+          "tank": true
+        }
+      },
+      "old_orientation": {
+        "item_id": 4633,
+        "item": "Criafendas",
+        "purpose": "utilidade",
+        "when_buy": "proteger carregadores ou responder a engage",
+        "against": "proteger carregadores ou responder a engage",
+        "problem_solved": "oferece proteção ou efeito de equipe",
+        "when_not_buy": "quando é necessário dano independente",
+        "possible_substitute": {
+          "item_id": 2510,
+          "item": "Aurora e Crepúsculo"
+        },
+        "substitution_note": "alternativa da mesma finalidade; comparar passiva e estado da partida"
+      },
+      "pending_reason": "requisito contextual não demonstrado: ap",
+      "source_patch": "26.22",
+      "statistical_claim": false
+    },
+    {
+      "orientation_id": "ezreal_adc_v052_3:3033",
+      "build_id": "ezreal_adc_v052_3",
+      "champion_id": 81,
+      "champion": "Ezreal",
+      "role": "ADC",
+      "build_name": "Estratégia adicional — Conquistador",
+      "item_id": 3033,
+      "item": "Lembrete Mortal",
+      "ordinal": 5,
+      "policy": "anti_heal_crit",
+      "review_action": "pendente",
+      "final_status": "pendente",
+      "why_buy": null,
+      "against": null,
+      "recommended_situation": null,
+      "when_avoid": null,
+      "substitute": null,
+      "champion_context": {
+        "ability": "Rising Spell Force",
+        "ability_description": "Ezreal gains increasing Attack Speed each time he successfully hits a spell, stacking up to 5 times.",
+        "champion_tags": [
+          "Mage",
+          "Marksman"
+        ],
+        "build_profile": {
+          "ap": false,
+          "ad": true,
+          "crit": false,
+          "onhit": true,
+          "health": true,
+          "mana": true,
+          "tank": false
+        }
+      },
+      "old_orientation": {
+        "item_id": 3033,
+        "item": "Lembrete Mortal",
+        "purpose": "anti_cura",
+        "when_buy": "cura e regeneração relevantes",
+        "against": "cura e regeneração relevantes",
+        "problem_solved": "reduz sustentação inimiga",
+        "when_not_buy": "sem cura relevante no adversário",
+        "possible_substitute": null,
+        "substitution_note": "sem substituto equivalente registrado nesta build"
+      },
+      "pending_reason": "requisito contextual não demonstrado: crit",
+      "source_patch": "26.22",
+      "statistical_claim": false
+    },
+    {
+      "orientation_id": "zed_mid_v052_3:3036",
+      "build_id": "zed_mid_v052_3",
+      "champion_id": 238,
+      "champion": "Zed",
+      "role": "MID",
+      "build_name": "Situacional — Eletrocutar: sobrevivência após abates",
+      "item_id": 3036,
+      "item": "Lembranças do Lorde Dominik",
+      "ordinal": 2,
+      "policy": "anti_tank_marksman",
+      "review_action": "pendente",
+      "final_status": "pendente",
+      "why_buy": null,
+      "against": null,
+      "recommended_situation": null,
+      "when_avoid": null,
+      "substitute": null,
+      "champion_context": {
+        "ability": "Contempt for the Weak",
+        "ability_description": "Zed's basic attacks against low health targets deals bonus Magic Damage. This effect can only occur once every few seconds against the same enemy champion.",
+        "champion_tags": [
+          "Assassin"
+        ],
+        "build_profile": {
+          "ap": false,
+          "ad": true,
+          "crit": false,
+          "onhit": false,
+          "health": true,
+          "mana": false,
+          "tank": false
+        }
+      },
+      "old_orientation": {
+        "item_id": 3036,
+        "item": "Lembranças do Lorde Dominik",
+        "purpose": "penetracao",
+        "when_buy": "alvos com resistência ou janela de execução",
+        "against": "alvos com resistência ou janela de execução",
+        "problem_solved": "converte acesso em dano efetivo",
+        "when_not_buy": "quando sobrevivência/utility é o gargalo",
+        "possible_substitute": {
+          "item_id": 6696,
+          "item": "Arco do Axioma"
+        },
+        "substitution_note": "alternativa da mesma finalidade; comparar passiva e estado da partida"
+      },
+      "pending_reason": "requisito contextual não demonstrado: crit_or_marksman",
+      "source_patch": "26.22",
+      "statistical_claim": false
+    },
+    {
+      "orientation_id": "vi_jungle_v052_3:3036",
+      "build_id": "vi_jungle_v052_3",
+      "champion_id": 254,
+      "champion": "Vi",
+      "role": "JUNGLE",
+      "build_name": "Situacional — Conquistador: mais janelas de ultimate",
+      "item_id": 3036,
+      "item": "Lembranças do Lorde Dominik",
+      "ordinal": 5,
+      "policy": "anti_tank_marksman",
+      "review_action": "pendente",
+      "final_status": "pendente",
+      "why_buy": null,
+      "against": null,
+      "recommended_situation": null,
+      "when_avoid": null,
+      "substitute": null,
+      "champion_context": {
+        "ability": "Blast Shield",
+        "ability_description": "Vi charges a shield over time. The shield can be activated by hitting an enemy with an ability.",
+        "champion_tags": [
+          "Assassin",
+          "Fighter"
+        ],
+        "build_profile": {
+          "ap": false,
+          "ad": true,
+          "crit": false,
+          "onhit": true,
+          "health": true,
+          "mana": false,
+          "tank": true
+        }
+      },
+      "old_orientation": {
+        "item_id": 3036,
+        "item": "Lembranças do Lorde Dominik",
+        "purpose": "penetracao",
+        "when_buy": "alvos com resistência ou janela de execução",
+        "against": "alvos com resistência ou janela de execução",
+        "problem_solved": "converte acesso em dano efetivo",
+        "when_not_buy": "quando sobrevivência/utility é o gargalo",
+        "possible_substitute": {
+          "item_id": 6699,
+          "item": "Cicloespada Voltaica"
+        },
+        "substitution_note": "alternativa da mesma finalidade; comparar passiva e estado da partida"
+      },
+      "pending_reason": "requisito contextual não demonstrado: crit_or_marksman",
+      "source_patch": "26.22",
+      "statistical_claim": false
+    },
+    {
+      "orientation_id": "vi_jungle_v052_3:3031",
+      "build_id": "vi_jungle_v052_3",
+      "champion_id": 254,
+      "champion": "Vi",
+      "role": "JUNGLE",
+      "build_name": "Situacional — Conquistador: mais janelas de ultimate",
+      "item_id": 3031,
+      "item": "Gume do Infinito",
+      "ordinal": 7,
+      "policy": "crit_burst",
+      "review_action": "pendente",
+      "final_status": "pendente",
+      "why_buy": null,
+      "against": null,
+      "recommended_situation": null,
+      "when_avoid": null,
+      "substitute": null,
+      "champion_context": {
+        "ability": "Denting Blows",
+        "ability_description": "Vi's punches break her opponent's Armor, dealing bonus damage and granting her Attack Speed.",
+        "champion_tags": [
+          "Assassin",
+          "Fighter"
+        ],
+        "build_profile": {
+          "ap": false,
+          "ad": true,
+          "crit": false,
+          "onhit": true,
+          "health": true,
+          "mana": false,
+          "tank": true
+        }
+      },
+      "old_orientation": {
+        "item_id": 3031,
+        "item": "Gume do Infinito",
+        "purpose": "dano_continuo",
+        "when_buy": "front-to-back e ataques repetidos",
+        "against": "front-to-back e ataques repetidos",
+        "problem_solved": "aumenta dano sustentado",
+        "when_not_buy": "quando não há tempo para atacar",
+        "possible_substitute": null,
+        "substitution_note": "sem substituto equivalente registrado nesta build"
+      },
+      "pending_reason": "requisito contextual não demonstrado: crit",
+      "source_patch": "26.22",
+      "statistical_claim": false
+    },
+    {
+      "orientation_id": "rengar_jungle_v06_2:3036",
+      "build_id": "rengar_jungle_v06_2",
+      "champion_id": 107,
+      "champion": "Rengar",
+      "role": "JUNGLE",
+      "build_name": "Estratégia 2 — Eletrocutar",
+      "item_id": 3036,
+      "item": "Lembranças do Lorde Dominik",
+      "ordinal": 4,
+      "policy": "anti_tank_marksman",
+      "review_action": "pendente",
+      "final_status": "pendente",
+      "why_buy": null,
+      "against": null,
+      "recommended_situation": null,
+      "when_avoid": null,
+      "substitute": null,
+      "champion_context": {
+        "ability": "Battle Roar",
+        "ability_description": "Rengar lets out a battle roar, damaging enemies and healing for some of the recent damage he has taken. Ferocity effect: additionally breaks crowd control effects.",
+        "champion_tags": [
+          "Assassin",
+          "Fighter"
+        ],
+        "build_profile": {
+          "ap": false,
+          "ad": true,
+          "crit": false,
+          "onhit": false,
+          "health": true,
+          "mana": false,
+          "tank": false
+        }
+      },
+      "old_orientation": {
+        "item_id": 3036,
+        "item": "Lembranças do Lorde Dominik",
+        "purpose": "penetracao",
+        "when_buy": "alvos com resistência ou janela de execução",
+        "against": "alvos com resistência ou janela de execução",
+        "problem_solved": "converte acesso em dano efetivo",
+        "when_not_buy": "quando sobrevivência/utility é o gargalo",
+        "possible_substitute": {
+          "item_id": 6699,
+          "item": "Cicloespada Voltaica"
+        },
+        "substitution_note": "alternativa da mesma finalidade; comparar passiva e estado da partida"
+      },
+      "pending_reason": "requisito contextual não demonstrado: crit_or_marksman",
+      "source_patch": "26.22",
+      "statistical_claim": false
+    },
+    {
+      "orientation_id": "rengar_jungle_v06_3:3036",
+      "build_id": "rengar_jungle_v06_3",
+      "champion_id": 107,
+      "champion": "Rengar",
+      "role": "JUNGLE",
+      "build_name": "Estratégia 3 — Conquistador",
+      "item_id": 3036,
+      "item": "Lembranças do Lorde Dominik",
+      "ordinal": 1,
+      "policy": "anti_tank_marksman",
+      "review_action": "pendente",
+      "final_status": "pendente",
+      "why_buy": null,
+      "against": null,
+      "recommended_situation": null,
+      "when_avoid": null,
+      "substitute": null,
+      "champion_context": {
+        "ability": "Battle Roar",
+        "ability_description": "Rengar lets out a battle roar, damaging enemies and healing for some of the recent damage he has taken. Ferocity effect: additionally breaks crowd control effects.",
+        "champion_tags": [
+          "Assassin",
+          "Fighter"
+        ],
+        "build_profile": {
+          "ap": false,
+          "ad": true,
+          "crit": false,
+          "onhit": false,
+          "health": false,
+          "mana": false,
+          "tank": false
+        }
+      },
+      "old_orientation": {
+        "item_id": 3036,
+        "item": "Lembranças do Lorde Dominik",
+        "purpose": "penetracao",
+        "when_buy": "alvos com resistência ou janela de execução",
+        "against": "alvos com resistência ou janela de execução",
+        "problem_solved": "converte acesso em dano efetivo",
+        "when_not_buy": "quando sobrevivência/utility é o gargalo",
+        "possible_substitute": {
+          "item_id": 6697,
+          "item": "Húbris"
+        },
+        "substitution_note": "alternativa da mesma finalidade; comparar passiva e estado da partida"
+      },
+      "pending_reason": "requisito contextual não demonstrado: crit_or_marksman",
+      "source_patch": "26.22",
+      "statistical_claim": false
+    },
+    {
+      "orientation_id": "kayn_jungle_v06_1:3036",
+      "build_id": "kayn_jungle_v06_1",
+      "champion_id": 141,
+      "champion": "Kayn",
+      "role": "JUNGLE",
+      "build_name": "Principal — Colheita Sombria",
+      "item_id": 3036,
+      "item": "Lembranças do Lorde Dominik",
+      "ordinal": 4,
+      "policy": "anti_tank_marksman",
+      "review_action": "pendente",
+      "final_status": "pendente",
+      "why_buy": null,
+      "against": null,
+      "recommended_situation": null,
+      "when_avoid": null,
+      "substitute": null,
+      "champion_context": {
+        "ability": "The Darkin Scythe",
+        "ability_description": "Kayn wields an ancient weapon and fights Rhaast, the darkin within it, for control. Either the Darkin will triumph, or Kayn will master Rhaast and become the Shadow Assassin . Darkin: Heal for a percentage of spell damage dealt to champions. Shadow Assassin: For the first few seconds in combat with enemy champions, deal bonus damage.",
+        "champion_tags": [
+          "Assassin",
+          "Fighter"
+        ],
+        "build_profile": {
+          "ap": false,
+          "ad": true,
+          "crit": false,
+          "onhit": false,
+          "health": false,
+          "mana": false,
+          "tank": false
+        }
+      },
+      "old_orientation": {
+        "item_id": 3036,
+        "item": "Lembranças do Lorde Dominik",
+        "purpose": "penetracao",
+        "when_buy": "alvos com resistência ou janela de execução",
+        "against": "alvos com resistência ou janela de execução",
+        "problem_solved": "converte acesso em dano efetivo",
+        "when_not_buy": "quando sobrevivência/utility é o gargalo",
+        "possible_substitute": {
+          "item_id": 6694,
+          "item": "Rancor de Serylda"
+        },
+        "substitution_note": "alternativa da mesma finalidade; comparar passiva e estado da partida"
+      },
+      "pending_reason": "requisito contextual não demonstrado: crit_or_marksman",
+      "source_patch": "26.22",
+      "statistical_claim": false
+    },
+    {
+      "orientation_id": "kayn_jungle_v06_2:3036",
+      "build_id": "kayn_jungle_v06_2",
+      "champion_id": 141,
+      "champion": "Kayn",
+      "role": "JUNGLE",
+      "build_name": "Estratégia 2 — Conquistador",
+      "item_id": 3036,
+      "item": "Lembranças do Lorde Dominik",
+      "ordinal": 3,
+      "policy": "anti_tank_marksman",
+      "review_action": "pendente",
+      "final_status": "pendente",
+      "why_buy": null,
+      "against": null,
+      "recommended_situation": null,
+      "when_avoid": null,
+      "substitute": null,
+      "champion_context": {
+        "ability": "The Darkin Scythe",
+        "ability_description": "Kayn wields an ancient weapon and fights Rhaast, the darkin within it, for control. Either the Darkin will triumph, or Kayn will master Rhaast and become the Shadow Assassin . Darkin: Heal for a percentage of spell damage dealt to champions. Shadow Assassin: For the first few seconds in combat with enemy champions, deal bonus damage.",
+        "champion_tags": [
+          "Assassin",
+          "Fighter"
+        ],
+        "build_profile": {
+          "ap": false,
+          "ad": true,
+          "crit": false,
+          "onhit": true,
+          "health": true,
+          "mana": false,
+          "tank": true
+        }
+      },
+      "old_orientation": {
+        "item_id": 3036,
+        "item": "Lembranças do Lorde Dominik",
+        "purpose": "penetracao",
+        "when_buy": "alvos com resistência ou janela de execução",
+        "against": "alvos com resistência ou janela de execução",
+        "problem_solved": "converte acesso em dano efetivo",
+        "when_not_buy": "quando sobrevivência/utility é o gargalo",
+        "possible_substitute": {
+          "item_id": 6697,
+          "item": "Húbris"
+        },
+        "substitution_note": "alternativa da mesma finalidade; comparar passiva e estado da partida"
+      },
+      "pending_reason": "requisito contextual não demonstrado: crit_or_marksman",
+      "source_patch": "26.22",
+      "statistical_claim": false
+    },
+    {
+      "orientation_id": "kayn_jungle_v06_3:3036",
+      "build_id": "kayn_jungle_v06_3",
+      "champion_id": 141,
+      "champion": "Kayn",
+      "role": "JUNGLE",
+      "build_name": "Estratégia 3 — Ímpeto do Incursor",
+      "item_id": 3036,
+      "item": "Lembranças do Lorde Dominik",
+      "ordinal": 5,
+      "policy": "anti_tank_marksman",
+      "review_action": "pendente",
+      "final_status": "pendente",
+      "why_buy": null,
+      "against": null,
+      "recommended_situation": null,
+      "when_avoid": null,
+      "substitute": null,
+      "champion_context": {
+        "ability": "The Darkin Scythe",
+        "ability_description": "Kayn wields an ancient weapon and fights Rhaast, the darkin within it, for control. Either the Darkin will triumph, or Kayn will master Rhaast and become the Shadow Assassin . Darkin: Heal for a percentage of spell damage dealt to champions. Shadow Assassin: For the first few seconds in combat with enemy champions, deal bonus damage.",
+        "champion_tags": [
+          "Assassin",
+          "Fighter"
+        ],
+        "build_profile": {
+          "ap": false,
+          "ad": true,
+          "crit": false,
+          "onhit": true,
+          "health": true,
+          "mana": false,
+          "tank": true
+        }
+      },
+      "old_orientation": {
+        "item_id": 3036,
+        "item": "Lembranças do Lorde Dominik",
+        "purpose": "penetracao",
+        "when_buy": "alvos com resistência ou janela de execução",
+        "against": "alvos com resistência ou janela de execução",
+        "problem_solved": "converte acesso em dano efetivo",
+        "when_not_buy": "quando sobrevivência/utility é o gargalo",
+        "possible_substitute": {
+          "item_id": 6697,
+          "item": "Húbris"
+        },
+        "substitution_note": "alternativa da mesma finalidade; comparar passiva e estado da partida"
+      },
+      "pending_reason": "requisito contextual não demonstrado: crit_or_marksman",
+      "source_patch": "26.22",
+      "statistical_claim": false
+    }
+  ]
+}

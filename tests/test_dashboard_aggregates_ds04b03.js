@@ -1,0 +1,16 @@
+'use strict';
+const assert=require('node:assert/strict'), fs=require('node:fs'), vm=require('node:vm');
+const src=fs.readFileSync('web/app.js','utf8'), start=src.indexOf('  function aggregateHomeMatches('), end=src.indexOf('  function homeAggregateKda(',start);
+assert(start>=0 && end>start);
+const ctx=vm.createContext({championNameKey:x=>x.normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'')});
+vm.runInContext(src.slice(start,end)+'\nglobalThis.aggregate=aggregateHomeMatches;',ctx);
+const row=(champion,result,kills=3,deaths=2,assists=5)=>({profile_id:'p',completed:true,champion,result,kills,deaths,assists});
+let rows=[row('Ahri','win'),row('Ahri','win'),row('Ahri','loss'),row('Jinx','win',2,1,4),row('Jinx','win',2,1,4),row('Jinx','win',2,1,4),row('Lux','win',8,1,3),row('Sona','win',1,0,2),{...row('Lux','win'),kills:null},row('Lux','unknown'),{...row('Ahri','win'),profile_id:'other'}];
+let a=ctx.aggregate(rows,'p');
+assert.equal(a.count,8); assert.equal(a.excluded,2); assert.equal(a.wins,7); assert.equal(a.kills,24); assert.equal(a.deaths,10); assert.equal(a.assists,32); assert.equal(a.kda,5.6);
+assert.equal(a.favorites[0].name,'Ahri');assert.equal(a.favorites[1].name,'Jinx');
+assert.equal(a.best[0].name,'Jinx');assert.equal(a.best[1].name,'Ahri');assert.equal(a.best[2].name,'Sona');
+assert(a.best[2].count<3);assert.equal(a.best[2].kda,null);
+a=ctx.aggregate([row('Lux','win',1,0,2)],'p');assert.equal(a.kda,null);assert.equal(a.winRate,100);
+a=ctx.aggregate([],'p');assert.equal(a.count,0);assert.equal(a.winRate,null);assert.equal(a.best.length,0);
+console.log('PASS agregados: amostra, vitórias, KDA, zero mortes e rankings');

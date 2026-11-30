@@ -1,0 +1,19 @@
+'use strict';
+const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
+const source=fs.readFileSync('web/app.js','utf8');
+function element(tag,cls='',text=''){return {tag,cls,textContent:text,children:[],handlers:{},attrs:{},dataset:{},append(...items){this.children.push(...items)},setAttribute(k,v){this.attrs[k]=v},getAttribute(k){return this.attrs[k]},addEventListener(k,f){this.handlers[k]=f},querySelectorAll(){const result=[];function walk(n){if(n.dataset.runeChoice)result.push(n);n.children.forEach(walk)}walk(this);return result}};}
+const perks=[{id:1,name:'Conquistador',description:'Descrição Conquistador'},{id:2,name:'Ritmo Fatal',description:'Descrição Ritmo Fatal'}];
+const draft={primaryStyleId:10,subStyleId:20,selectedPerkIds:[1,1,1,1,2,2,1,1,1]};
+const document={activeElement:null};
+const ctx=vm.createContext({element,document,preparationRuneEditor:{available:true,perks,styles:[]},preparationPreview:{rune_pages:[{}]},runeDraft:()=>draft,runeStyle:id=>({id,name:'Árvore',allowed_sub_styles:[]}),runeSlots:(_style,kind)=>kind==='primary'?[{perks:[1,2]}]:[],runeChoice:(entry,selected)=>{const n=element('button');n.dataset.runeChoice=String(entry.id);n.title=`${entry.name} — ${entry.description}`;n.setAttribute('aria-pressed',String(selected));n.setAttribute('aria-label',entry.name);return n},runeDraftValid:()=>true,gameIcon:()=>element('span'),$:()=>({querySelectorAll:()=>[]}),Number,Array,Map,String});
+const start=source.indexOf('  function renderRuneEditor('),end=source.indexOf('  function preparationPlanStatus(',start);vm.runInContext(source.slice(start,end)+';globalThis.render=renderRuneEditor',ctx);
+let card=element('article');ctx.render(card,0);let detail=card.children.find(x=>x.cls==='rune-choice-detail'),choices=card.children[0].querySelectorAll();
+assert.match(detail.textContent,/Runa essencial selecionada: Conquistador/);
+choices[1].handlers.mouseenter();assert.match(detail.textContent,/alternativa.*Ritmo Fatal/);choices[1].handlers.mouseleave();assert.match(detail.textContent,/selecionada: Conquistador/);
+document.activeElement=choices[1];choices[1].handlers.focus();choices[1].handlers.mouseleave();assert.match(detail.textContent,/alternativa.*Ritmo Fatal/);choices[1].handlers.blur();assert.match(detail.textContent,/selecionada: Conquistador/);
+draft.selectedPerkIds[0]=2;card=element('article');ctx.render(card,0);detail=card.children.find(x=>x.cls==='rune-choice-detail');assert.match(detail.textContent,/selecionada: Ritmo Fatal/);
+assert.match(source,/preparationPlanStatus\(\)/);assert.match(source,/preparationEligibility\("build"\)/);assert.match(fs.readFileSync('web/style.css','utf8'),/#view-builds #preparation-rune-suggestions\{order:2/);
+const planCtx=vm.createContext({connected:true,stopped:false,preparationPlanning:false,preparationApplying:false,preparationSearching:false,state:{app:{mode:'live',paused:false}},preparationPreview:{champion:{id:103},role:'MID'},preparationSelection:()=>({champion_id:103,role:'MID'}),preparationExpiry:()=>Date.now()+60000,preparationMode:()=> 'RIFT',Date});
+const planStart=source.indexOf('  function preparationPlanStatus('),planEnd=source.indexOf('  async function selectPreparationPlan(',planStart);vm.runInContext(source.slice(planStart,planEnd)+';globalThis.status=preparationPlanStatus;globalThis.eligible=preparationPlanEligible;',planCtx);
+assert.equal(planCtx.eligible(),true);planCtx.state.app.mode='demo';assert.equal(planCtx.eligible(),false);assert.match(planCtx.status().message,/Jogo real/);planCtx.state.app.mode='live';planCtx.state.app.paused=true;assert.match(planCtx.status().message,/Retome/);planCtx.state.app.paused=false;planCtx.preparationExpiry=()=>0;assert.match(planCtx.status().message,/prévia local válida/);
+console.log('PASS RB-01A: descrição selecionada, hover, foco, saída e alteração de runa');

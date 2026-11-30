@@ -1,0 +1,57 @@
+{
+  "schema": 1,
+  "patch": "26.22",
+  "package_sha256": "8e3f5c531e965e708ad390d0c26a6d64131374b76d064aa3e2b6d1b194fda8b9",
+  "builds": {
+    "leona_support_principal": {
+      "base_item_ids": [3047, 3190, 3109, 3075],
+      "source": "Revisão editorial D08.5.7 · snapshot local Data Dragon 16.22.1 e piloto P14.1",
+      "base": {
+        "3047": {
+          "why": "A armadura e a redução de dano de ataques ajudam Leona a suportar a resposta após iniciar.",
+          "when": "Mantenha quando ataques inimigos forem uma parte relevante do dano que você recebe.",
+          "limits": "Quando magia e controle reduzível forem a principal ameaça, compare com Passos de Mercúrio. Campeões AP também podem ameaçar com ataques."
+        },
+        "3190": {
+          "why": "Combina armadura e resistência mágica com um escudo de curta duração para aliados próximos.",
+          "when": "Mantenha se você consegue usar o escudo enquanto vários aliados próximos recebem a resposta da entrada.",
+          "limits": "Reavalie se sua equipe luta espalhada ou longe de você. O escudo depende de alcance e momento. Ainda não há troca específica revisada para este slot."
+        },
+        "3109": {
+          "why": "O Pacto permite proteger um aliado escolhido. Perto dele, Leona assume parte do dano recebido por esse aliado.",
+          "when": "Mantenha se há um aliado prioritário que você consegue acompanhar, inclusive contra dano mágico.",
+          "limits": "Reavalie se vocês quase sempre lutam separados ou se o dano transferido compromete sua sobrevivência. A armadura do item tem menos valor contra dano mágico. Ainda não há troca específica revisada para este slot."
+        },
+        "3075": {
+          "why": "Oferece armadura e aplica Ferimentos ao campeão que atinge Leona com um ataque.",
+          "when": "Mantenha se ataques ainda ameaçam você ou se o alvo que precisa ter a cura reduzida costuma atacar Leona.",
+          "limits": "Se o dano que chega for principalmente mágico e os alvos relevantes raramente atacarem você, compare com Rookern. A troca abre mão de armadura e Ferimentos. Investir em AP, por si só, não determina o padrão de dano."
+        }
+      },
+      "replacements": [
+        {
+          "item_id": 3111,
+          "replaces": 3047,
+          "why": "Ganha resistência mágica e tenacidade. Perde a armadura e a redução de dano de ataques das Galvanizadas.",
+          "when": "Considere quando o dano mágico recebido for relevante e houver controle que a tenacidade pode encurtar.",
+          "limits": "O valor da tenacidade depende de o controle ser reduzível. Use apenas um par de botas."
+        },
+        {
+          "item_id": 2504,
+          "replaces": 3075,
+          "why": "Ganha resistência mágica e um escudo contra dano mágico. Perde a armadura e a aplicação de Ferimentos dos Espinhos.",
+          "when": "Considere se a primeira resposta após sua entrada é mágica, o escudo costuma estar disponível e Espinhos teria pouco efeito.",
+          "limits": "Poke mágico frequente pode impedir a recarga do escudo. Se ainda precisar de Ferimentos, confirme quem na equipe consegue aplicá-los."
+        }
+      ],
+      "combinations": [
+        {"replacements": [], "addition": 2504},
+        {"replacements": [], "addition": 2524},
+        {"replacements": [3111], "addition": 2504},
+        {"replacements": [3111], "addition": 2524},
+        {"replacements": [2504], "addition": 2524},
+        {"replacements": [3111, 2504], "addition": 2524}
+      ]
+    }
+  }
+}

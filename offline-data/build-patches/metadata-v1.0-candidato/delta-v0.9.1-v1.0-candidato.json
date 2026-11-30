@@ -1,0 +1,16 @@
+{
+  "schema": 1,
+  "base_builds": 820,
+  "preserved": 820,
+  "modified": 0,
+  "added": 0,
+  "base_json_sha256": "712BA98C8D9A5ED40A38BFB77BA1E55ABA4E538DF6A2963631B36B5FD19441CC",
+  "base_zip_sha256": "C48CAA3C2109C1E383BC2802C5E39D8D5D694B4E4C2D89F06B80D057AA123141",
+  "audit": {
+    "builds": 820,
+    "combinations": 272,
+    "checkpoints": 20,
+    "critical_errors": 0
+  },
+  "decision": "APROVAÇÃO CONDICIONADA COMO CANDIDATO; NÃO É CONFIRMAÇÃO ESTATÍSTICA INTEGRAL"
+}

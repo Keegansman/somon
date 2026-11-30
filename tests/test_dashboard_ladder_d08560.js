@@ -1,0 +1,22 @@
+'use strict';
+const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
+const source=fs.readFileSync('web/app.js','utf8'),storage=new Map(),context=vm.createContext({window:{localStorage:{getItem:k=>storage.get(k)||null,setItem:(k,v)=>storage.set(k,v)}},state:{app:{mode:'real'}}});
+vm.runInContext(source.slice(source.indexOf('  function reliableHomeTimestamp('),source.indexOf('  function homeFilteredSample(')),context);
+const tiers=['IRON','BRONZE','SILVER','GOLD','PLATINUM','EMERALD','DIAMOND'],names=['Ferro','Bronze','Prata','Ouro','Platina','Esmeralda','Diamante'];
+tiers.forEach((tier,t)=>['IV','III','II','I'].forEach((division,d)=>{const base=t*400+d*100;assert.equal(context.rankToLadderPoints(tier,division,15),base+15);assert.equal(context.ladderPointsLabel(base),names[t]+' '+division)}));
+assert.equal(context.rankToLadderPoints('SILVER','I',90),1190);assert.equal(context.rankToLadderPoints('GOLD','IV',15),1215);
+for(const tier of ['MASTER','GRANDMASTER','CHALLENGER'])assert.equal(context.rankToLadderPoints(tier,null,500),3300);
+assert.equal(context.rankToLadderPoints('UNKNOWN','I',5),null);assert.equal(context.rankToLadderPoints('GOLD','V',5),null);assert.equal(context.rankToLadderPoints('GOLD','I',-1),null);
+const now=Date.parse('2026-11-20T12:00:00Z');context.homeRankProfile='p';context.homeRankData={state:'ready',has_cache:true,updated_at:new Date(now).toISOString(),entries:{RANKED_SOLO_5x5:{tier:'GOLD',division:'IV',lp:15},RANKED_FLEX_SR:{tier:'SILVER',division:'II',lp:30}}};
+const args={profileId:'p',queue:'solo',year:'all',period:'season'};
+let model=context.homeTrendModel(args,now);assert.equal(model.points.length,1);assert.equal(model.current.value,1215);assert.ok(model.ticks.includes(1300)&&model.ticks.includes(1100));
+for(const [time,tier,division,lp] of [[now-7200000,'SILVER','I',90],[now-3600000,'GOLD','IV',15]])context.captureHomeRankSnapshots('p',{profile_id:'p',state:'ready',has_cache:true,updated_at:new Date(time).toISOString(),entries:{RANKED_SOLO_5x5:{tier,division,lp}}},time);
+model=context.homeTrendModel(args,now);assert.equal(model.points.length,2);assert.equal(model.points[1].value-model.points[0].value,25);assert.match(context.trendSegmentText(model,...model.points),/\+25 PDL.*Promoção para Ouro IV/);
+const row={profile_id:'p',match_id:'near',queue_id:420,completed:true,result:'win',champion:'Ahri',kills:4,deaths:2,assists:8,duration:1800,created_at:new Date(now-5400000).toISOString()};
+model=context.homeTrendModel({...args,rows:[row]},now);assert.equal(model.current.row.match_id,'near');
+model=context.homeTrendModel({...args,rows:[row,{...row,match_id:'ambiguous'}]},now);assert.equal(model.current.row,null);
+assert.equal(context.homeTrendModel({...args,queue:'flex'},now).points.length,1);assert.equal(context.homeTrendModel({...args,queue:'flex'},now).current.lp,30);
+assert.equal(context.homeTrendModel({...args,year:'2025'},now).points.length,0);assert.equal(context.homeTrendModel({...args,profileId:'other'},now).points.length,0);
+const rows=['win','loss','win'].map((result,i)=>({...row,match_id:'wr'+i,result,created_at:new Date(now-(3-i)*3600000).toISOString()}));
+for(const queue of ['all','normal','aram']){const data=rows.map(r=>({...r,queue_id:queue==='aram'?450:queue==='normal'?430:420}));model=context.homeTrendModel({...args,queue,rows:data},now);assert.equal(model.ranked,false);assert.deepEqual(Array.from(model.ticks),[100,50,0]);assert.deepEqual(Array.from(model.points,p=>Math.round(p.value)),[100,50,67]);}
+console.log('PASS D08.5.60: 28 divisões/Mestre+, inversa, 1/múltiplos snapshots, +25 promoção, filas/ano/conta separados, associação temporal única e WR em Geral/Normal/ARAM.');

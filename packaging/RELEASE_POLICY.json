@@ -1,0 +1,12 @@
+{
+  "third_party_distribution_approved": false,
+  "riot_product_registration_verified": false,
+  "reviewed_at": "2026-10-28",
+  "reason": "Third-party distribution is blocked until Riot reviews the intended use and session-specific features. Personal local use remains available.",
+  "features_requiring_review": [
+    "League Client API reads and ChampSelect writes",
+    "game-session alerts and overlays",
+    "dynamic purchase guidance using current gold and inventory",
+    "opponent profile and recent-match enrichment"
+  ]
+}

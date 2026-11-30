@@ -1,0 +1,226 @@
+{
+  "schema": 1,
+  "revision": 2,
+  "scope": "demo",
+  "plans": [
+    {
+      "scene": "matchup",
+      "ownName": "Renekton",
+      "opponentName": "Jax",
+      "roleLabel": "Topo",
+      "research": "P03",
+      "ownId": 58,
+      "opponentId": 24,
+      "role": "TOP",
+      "mode": "RIFT",
+      "patch": "26.22",
+      "title": "Renekton (você) × Jax (adversário)",
+      "review": "Ficha-piloto demonstrativa · teste da interação pendente",
+      "summary": "O E de Jax define quando faz sentido avaliar uma troca curta.",
+      "briefing": [
+        {
+          "icon": "shield",
+          "label": "Ameaça principal",
+          "brief": "E de Jax esquiva ataques enquanto está ativo.",
+          "heading": "Ameaça · E de Jax",
+          "body": "Contra-Ataque esquiva ataques durante a habilidade."
+        },
+        {
+          "icon": "eye",
+          "label": "Janela a observar",
+          "brief": "Após o E, avalie uma troca curta. Considere Fúria, vida, onda e recuo.",
+          "heading": "Janela após o E · leitura editorial",
+          "body": "Uma troca curta é mais plausível com Fúria e espaço para recuar. Vida e tamanho da onda também pesam."
+        },
+        {
+          "icon": "spark",
+          "label": "Nível 6",
+          "brief": "As duas definitivas mudam o risco de prolongar a troca.",
+          "heading": "Nível 6 · definitivas",
+          "body": "Dominus dá Vida e Fúria a Renekton. O R de Jax acrescenta dano aos ataques e pode conceder resistências. A disponibilidade das duas muda o risco de prolongar a troca."
+        }
+      ],
+      "strengths": "O Q de Renekton oferece cura e o W atordoa. Com Fúria, o W pode destruir escudos de dano. Jax ganha velocidade de ataque ao encadear ataques básicos.",
+      "limits": "W normal e fortalecido de Renekton contra o E de Jax ainda precisam de teste no ciclo 26.22. Dano, atordoamento e acúmulos de runa seguem em aberto.",
+      "confidence": "Mecânicas gerais documentadas pela Riot. A janela de troca é uma leitura editorial da P03.",
+      "sources": [
+        [
+          "Riot · Renekton",
+          "https://www.leagueoflegends.com/pt-br/champions/renekton/"
+        ],
+        [
+          "Riot · Jax",
+          "https://www.leagueoflegends.com/pt-br/champions/jax/"
+        ],
+        [
+          "E de Jax · 13.1",
+          "https://www.leagueoflegends.com/en-us/news/game-updates/patch-13-1-notes/"
+        ],
+        [
+          "Q e R de Renekton · 14.4",
+          "https://www.leagueoflegends.com/en-us/news/game-updates/patch-14-4-notes/"
+        ],
+        [
+          "Fúria no R · 26.19",
+          "https://www.leagueoflegends.com/en-us/news/game-updates/league-of-legends-patch-26-19-notes/"
+        ]
+      ],
+      "buildIds": [
+        "renekton_top_principal",
+        "renekton_top_alt",
+        "renekton_top_v052_3"
+      ],
+      "editorialStatus": "reviewed",
+      "confidenceLevel": "qualified"
+    },
+    {
+      "scene": "matchup-poppy",
+      "candidateScope": "demo",
+      "ownName": "Poppy",
+      "opponentName": "Camille",
+      "roleLabel": "Topo",
+      "research": "P04",
+      "ownId": 78,
+      "opponentId": 164,
+      "role": "TOP",
+      "mode": "RIFT",
+      "patch": "26.22",
+      "title": "Poppy (você) × Camille (adversária)",
+      "sourceVersion": "Data Dragon BR 16.22.1 · consulta em 07/11/2026",
+      "review": "Ficha editorial demonstrativa · teste da interação pendente",
+      "summary": "O E de Camille e a posição perto das paredes ajudam a avaliar o risco da entrada.",
+      "briefing": [
+        {
+          "icon": "shield",
+          "label": "Ameaça principal",
+          "brief": "Camille usa o E para entrar a partir de uma parede.",
+          "heading": "E de Camille · mecânica documentada",
+          "body": "Camille usa o terreno para se lançar na direção do alvo."
+        },
+        {
+          "icon": "eye",
+          "label": "Janela a observar",
+          "brief": "Após o E, a ameaça de nova entrada pelo terreno diminui temporariamente.",
+          "heading": "Após o E · leitura editorial",
+          "body": "Posição, distância e momento de usar o W de Poppy pesam nessa janela. Usá-lo cedo ou longe da entrada reduz a proteção. O escudo de Camille também pesa numa troca curta."
+        },
+        {
+          "icon": "spark",
+          "label": "Observe",
+          "brief": "O segundo Q de Camille ganha força quando ela espaça os dois golpes.",
+          "heading": "Segundo Q · mecânica documentada",
+          "body": "O intervalo entre os golpes fortalece o segundo Q de Camille."
+        }
+      ],
+      "strengths": "O W de Poppy impede avanços inimigos na área. Recolher o broquel concede um escudo. A passiva de Camille concede um escudo adaptado ao tipo de dano do alvo.",
+      "limits": "Falta testar os dois trechos do E de Camille na borda do W de Poppy. A cobertura de todos os ângulos e etapas do avanço ainda está em aberto.",
+      "confidence": "Mecânicas gerais documentadas pela Riot. A janela de troca e o posicionamento são leituras editoriais da P04.",
+      "sources": [
+        [
+          "Riot · Poppy",
+          "https://www.leagueoflegends.com/pt-br/champions/poppy/"
+        ],
+        [
+          "Riot · Camille",
+          "https://www.leagueoflegends.com/pt-br/champions/camille/"
+        ],
+        [
+          "E de Camille · 26.4",
+          "https://www.leagueoflegends.com/en-ph/news/game-updates/league-of-legends-patch-26-4-notes/"
+        ],
+        [
+          "Aperto dos Mortos-Vivos",
+          "https://na.leagueoflegends.com/en/featured/preseason-update/8400-8437?build=30220004"
+        ],
+        [
+          "Riot · notas 26.22",
+          "https://www.leagueoflegends.com/pt-br/news/game-updates/league-of-legends-patch-26-22-notes/"
+        ],
+        [
+          "Data Dragon BR",
+          "https://ddragon.leagueoflegends.com/realms/br.json"
+        ]
+      ],
+      "buildIds": [
+        "poppy_top_v09_1",
+        "poppy_top_v09_3"
+      ],
+      "editorialStatus": "reviewed",
+      "confidenceLevel": "qualified"
+    },
+    {
+      "scene": "matchup-warwick",
+      "ownName": "Warwick",
+      "opponentName": "Nunu e Willump",
+      "roleLabel": "Selva",
+      "research": "P04",
+      "ownId": 19,
+      "opponentId": 20,
+      "role": "JUNGLE",
+      "mode": "RIFT",
+      "patch": "26.22",
+      "title": "Warwick (você) × Nunu e Willump (adversário)",
+      "sourceVersion": "Data Dragon BR 16.22.1 · consulta em 07/11/2026",
+      "review": "Ficha editorial demonstrativa · teste da interação pendente",
+      "summary": "O acesso ao monstro e as habilidades disponíveis mudam a disputa pelo objetivo.",
+      "briefing": [
+        {
+          "icon": "shield",
+          "label": "Ameaça principal",
+          "brief": "O Q de Nunu causa dano verdadeiro contra monstros.",
+          "heading": "Q de Nunu · mecânica documentada",
+          "body": "O Q oferece a Nunu uma ferramenta adicional para finalizar monstros durante a disputa."
+        },
+        {
+          "icon": "eye",
+          "label": "Janela a observar",
+          "brief": "Avalie o acesso de Nunu ao monstro e quais habilidades estão disponíveis.",
+          "heading": "Disputa de objetivo · leitura editorial",
+          "body": "O acesso ao covil, o posicionamento, a chegada dos aliados e a disponibilidade do Q e de Golpear pesam na disputa."
+        },
+        {
+          "icon": "spark",
+          "label": "Observe",
+          "brief": "Com pouca vida, Warwick se sustenta se conseguir continuar atacando.",
+          "heading": "Sustentação de Warwick · mecânica documentada",
+          "body": "A passiva de Warwick recupera vida com ataques básicos quando ele está com pouca vida."
+        }
+      ],
+      "strengths": "Warwick tem sustentação por ataques. O Q de Nunu causa dano verdadeiro contra monstros. Posicionamento, aliados e disponibilidade de Golpear ajudam a avaliar a disputa.",
+      "limits": "Ainda falta testar se e em que momento o controle de Warwick pode impedir o Q de Nunu, inclusive com Golpear disponível. A ficha é qualitativa.",
+      "confidence": "Mecânicas gerais documentadas pela Riot. A avaliação de acesso e posicionamento é uma leitura editorial da P04.",
+      "sources": [
+        [
+          "Riot · Warwick",
+          "https://www.leagueoflegends.com/pt-br/champions/warwick/"
+        ],
+        [
+          "Q de Nunu · 12.22",
+          "https://www.leagueoflegends.com/en-sg/news/game-updates/patch-12-22-notes/"
+        ],
+        [
+          "Q de Nunu · 26.2",
+          "https://www.leagueoflegends.com/en-gb/news/game-updates/patch-26-2-notes/"
+        ],
+        [
+          "Riot · comparação das runas",
+          "https://www.leagueoflegends.com/en-au/news/game-updates/patch-11-23-notes/"
+        ],
+        [
+          "Riot · notas 26.22",
+          "https://www.leagueoflegends.com/pt-br/news/game-updates/league-of-legends-patch-26-22-notes/"
+        ],
+        [
+          "Data Dragon BR",
+          "https://ddragon.leagueoflegends.com/realms/br.json"
+        ]
+      ],
+      "buildIds": [
+        "warwick_jungle_v06_1",
+        "warwick_jungle_v06_2"
+      ],
+      "editorialStatus": "reviewed",
+      "confidenceLevel": "qualified"
+    }
+  ]
+}

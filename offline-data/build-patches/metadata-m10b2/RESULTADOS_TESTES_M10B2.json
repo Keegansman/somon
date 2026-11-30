@@ -1,0 +1,184 @@
+{
+  "schema": 1,
+  "passed": true,
+  "checks_passed": 35,
+  "checks_failed": 0,
+  "checks": [
+    {
+      "name": "catálogo-base preservado",
+      "passed": true,
+      "detail": "712BA98C8D9A5ED40A38BFB77BA1E55ABA4E538DF6A2963631B36B5FD19441CC"
+    },
+    {
+      "name": "overlay M10B.1 preservado",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "base de itens M10B.1 preservada",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "build_packages.validate_package",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "importação temporária",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "artefato temporário isolado",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "3432 associações preservadas",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "IDs preservados",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "status global",
+      "passed": true,
+      "detail": "Counter({'verificada': 3298, 'pendente': 134})"
+    },
+    {
+      "name": "disposições separadas",
+      "passed": true,
+      "detail": "Counter({'mantida_apos_varredura_sistematica_nao_individual': 3055, 'corrigida_e_reverificada_individualmente': 243, 'pendente_preservada_sem_recomendacao': 134})"
+    },
+    {
+      "name": "243 corrigidas pertencem às dez famílias",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "corrigidas têm quatro orientações",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "corrigidas têm rechecagem individual",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "134 pendências sem recomendação",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "pendências preservadas",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "3055 textos mantidos byte a byte em campos editoriais",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "104 itens preservados",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "dez famílias registradas",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "efeitos oficiais independentes",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "alegações legadas ausentes",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "nenhuma nova família bloqueada",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "falsos positivos Wounds documentados",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "146 substituições aprovadas",
+      "passed": true,
+      "detail": "Counter({'aprovada': 146})"
+    },
+    {
+      "name": "seis substituições reavaliadas",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "seis usam Semblante ou Cajado como alternativa",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "Semblante não amplifica regeneração",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "Cajado usa AP e aceleração",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "3432 evidências",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "escopo individual apenas nas 243",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "evidência alinhada ao overlay",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "pendências e bloqueios",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "manifesto não importa automaticamente",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "hashes do manifesto",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "ZIP íntegro",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "ZIP contém arquivos do pacote",
+      "passed": true,
+      "detail": ""
+    }
+  ],
+  "zip_integrity_checked": true
+}

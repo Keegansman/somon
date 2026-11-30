@@ -1,0 +1,99 @@
+'use strict';
+const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
+const {chromium}=require(path.join(process.env.USERPROFILE,'.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright'));
+const src=fs.readFileSync('web/app.js','utf8'),html=fs.readFileSync('web/index.html','utf8'),css=fs.readFileSync('web/style.css','utf8');
+const {execFileSync}=require('node:child_process');
+const backendSnapshot=JSON.parse(execFileSync(path.join(process.cwd(),'runtime','python.exe'),['-c',"import json; from demo import DemoSource; from engine import Engine,DEFAULT_SETTINGS; print(json.dumps(Engine(DEFAULT_SETTINGS).update(DemoSource(clock=lambda:0).next(),now=0)['snapshot']))"],{encoding:'utf8'}));
+const cut=(a,b)=>src.slice(src.indexOf(a),src.indexOf(b,src.indexOf(a)));
+(async()=>{
+ const browser=await chromium.launch({headless:true,executablePath:'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe'});
+ try{for(const width of [1440,800,480]){
+  const page=await browser.newPage({viewport:{width,height:1100}}),errors=[];page.on('pageerror',e=>errors.push(e.message));await page.route('**/*',r=>/\/assets\/game\/(rank-emblem\/(GOLD|EMERALD|PLATINUM)|champion\/\d+|item\/\d+|perk\/\d+|match-spell\/current\/[1-9]\d{0,6})\.png/.test(r.request().url()) ? r.fulfill({contentType:'image/png',body:Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jxO8AAAAASUVORK5CYII=','base64')}) : r.abort());
+  await page.setContent(html);const defs=await page.locator('svg.icon-definitions').evaluate(n=>n.outerHTML);const globalMarkup=await page.locator('#match-global-status').evaluate(n=>n.outerHTML)+await page.locator('#match-ready-popup').evaluate(n=>n.outerHTML);const markup=await page.locator('#view-dashboard').innerHTML();await page.setContent('<base href="http://fixture.invalid/">'+defs+globalMarkup+'<main class="workspace" style="padding:12px;width:100%;box-sizing:border-box"><p id="last-read-status" class="last-read stale">Última leitura bem-sucedida · informação antiga</p><section id="view-dashboard">'+markup+'</section></main><button id="nav-draft-intelligent" hidden></button><button id="open-draft-demo" hidden></button>');await page.addStyleTag({content:css});
+  await page.addScriptTag({content:`
+   const $=id=>document.getElementById(id),setText=(id,t)=>$(id).textContent=t;
+   function element(tag,cls='',text=''){const n=document.createElement(tag);n.className=cls;n.textContent=text;return n}
+   ${cut('  function icon(', '  function setText(')}
+   const formatNumber=new Intl.NumberFormat('pt-BR'),formatDecimal=new Intl.NumberFormat('pt-BR',{minimumFractionDigits:1,maximumFractionDigits:1});
+   const roleNames={TOP:'Topo',JUNGLE:'Caçador',MID:'Meio',ADC:'Atirador',SUPPORT:'Suporte'},d07RoleLabels=roleNames;
+   let connected=true,stopped=false,currentView='dashboard',fresh=false,playerProfiles=null,d07DemoPlanScene='matchup',draftDemoScene=null,draftBrowseOpen=false,preparationPlanning=false;
+   const actions=[],requests=[];let tabPanel=null;
+   const state={server_time:100,settings:{health_threshold:30},app:{mode:'live',connection:'waiting',match_session:'one',last_read_at:100},snapshot:null,client_session:null,purchase_guide:null,draft_plan_catalog:{plans:[{scene:'matchup',mode:'RIFT',role:'TOP',ownId:58,opponentId:24,ownName:'Renekton',opponentName:'Jax',buildOptions:[{coreIds:[6692,3071],core:['Eclipse','Cutelo Negro']}]}]}};
+   const roles=['TOP','JUNGLE','MID','ADC','SUPPORT'];
+   const players={ally:roles.map((role,i)=>({role,observed_role:role,champion:i?'Aliado '+i:'Renekton',champion_id:58+i,self:i===0,level:8,cs:80,kills:2,deaths:1,assists:3,items_available:true,items:[{id:1001,name:'Botas',slot:0,count:1}]})),enemy:roles.map((role,i)=>({role,champion:i?'Inimigo '+i:'Jax',champion_id:24+i,level:7,cs:71,kills:1,deaths:2,assists:3,items_available:true,items:[]}))};
+   const currentMatchPanel=()=>tabPanel,playersCurrent=()=>fresh,observedPlayers=team=>players[team];
+   const championCatalogEntry=(player,catalog)=>catalog?.find(row=>row.id===player.champion_id)||null,playerChampion=p=>p.champion;
+   let testTier='GOLD';const exactPlayerProfile=()=>testTier ? ({ranked:{available:true,tier:testTier,division:'IV'}}) : null,rosterNumber=v=>v==null?'—':String(v);
+   ${cut('  function gameIcon(', '  function purchaseOverlayControls(')}
+   function championPortrait(p,cls=''){const n=element('span','champion-portrait '+cls),img=element('img');img.src='/assets/game/champion/'+p.champion_id+'.png';img.alt=p.champion;n.append(img);return n}
+   const d07Art=()=>element('img'),d07OpenPreparation=()=>element('button','','Abrir Preparação'),d07Briefing=()=>element('p','','Plano revisado'),d07PlanLoadout=()=>element('p','','Runas e build'),draftPlanSection=(label,...content)=>{const n=element('details');n.append(element('summary','',label),...content);return n};
+   function refreshPreparationFavorite(){}function togglePreparationFavorite(){}function renderDraft(){}function renderOwnChampionPortrait(){}function renderChart(){}
+   function showView(name){actions.push(name)}function api(url){requests.push(url);return new Promise(()=>{})}
+   ${cut('  function numeric(', '  function itemIcon(').includes('function numeric') ? cut('  function numeric(', '  function createdDate(') : ''}
+   ${cut('  function championNameKey(', '  function championCatalogEntry(')}
+   ${cut('  function gameAsset(', '  function gameIcon(')}
+   ${cut('  function finalBuildEntries(', '  function editorialItemName(')}
+   ${cut('  function d07Rank(', '  const draftDemoScenes')}
+   ${cut('  let quickBuildCatalog,', '  let coachContextKey')}
+   ${cut('  function clientSessionView(', '  const lastDraftRender')}
+   ${cut('  function renderClientSession(', '  function clientSessionConnectionLabel(')}
+   ${cut('  function renderSnapshot(', '  function canShowComparison(')}
+   let objectivesSignature='',alertsSignature='',knownAlertIds=new Set();const alertKinds=['health','gold','vision','objectives','milestones'],kindIcons={};
+   ${cut('  function renderAlerts(', '  function renderNotifications(')}
+   quickBuildCatalog=null;
+   function renderPurchaseOverlayControls(){}function purchasePlanSource(){return 'Plano do guia existente'}
+   ${cut('  function renderPurchaseGuide(', '  function preparationEligibility(')}
+   $('mode-demo').disabled=false;$('mode-live').disabled=false;
+   $('mode-demo').addEventListener('click',()=>{state.app.mode='demo';state.app.connection='demo';activate()});
+   ${cut('  $("live-demo-shortcut").addEventListener', '  ["mode-demo", "mode-live"].forEach')}
+   $('purchase-choose-build').disabled=false;$('purchase-choose-build').addEventListener('click',()=>showView('builds'));
+   document.querySelectorAll('[data-go]').forEach(n=>n.addEventListener('click',()=>showView(n.dataset.go)));
+   function activate(){fresh=true;state.snapshot={map_number:11,game_mode:'CLASSIC',game_time:240,team_kills:4,enemy_kills:3,player:{team:'CHAOS',champion:'Renekton',role:'TOP'},objective_totals:{'Dragão abatido':{CHAOS:1,ORDER:0},'Arauto abatido':{CHAOS:0,ORDER:0},'Torre destruída':{CHAOS:2,ORDER:1}}};tabPanel={fields:{gold:1800,kills:2,deaths:1,assists:3,cs:80,cs_per_min:6.5,time:240,level:8,health:80},tab:{equipment_prices:{1001:300},own_riot_id:'Self#TEST'}};state.app.connection=state.app.mode==='demo'?'demo':'connected';state.purchase_guide={available:true,champion:'Renekton',role:'TOP',gold:1800,editorial_core:[{id:6692,name:'Eclipse'}],target:{id:6692,name:'Eclipse',remaining_cost:1500,affordable:true},affordable:[{id:1036,name:'Espada Longa',cost:350}],inventory_full:false};tick()}
+   function tick(){renderClientSession();renderSnapshot();renderSmartTab()}
+   tick();
+  `});
+
+
+
+  assert.deepEqual(errors,[]);
+  await page.evaluate(snapshot=>{
+   state.client_session={available:true,fresh:true,phase:'InProgress',queue_id:420,ranked_confirmed:true};activate();state.snapshot=snapshot;
+   const ids={'Ahri':103,'Garen':86,'Vi':254,'Jinx':222,'Leona':89,'Lux':99,'Darius':122,'Lee Sin':64,'Caitlyn':51,'Nami':267};
+   for(const [side,key] of [['ally','allies'],['enemy','enemies']])players[side].splice(0,players[side].length,...snapshot[key].map(p=>({...p,champion_id:ids[p.champion]})));
+   const rows=[...players.ally,...players.enemy].map(p=>({champion_id:p.champion_id,role:p.self?p.observed_role:p.role,mode:'RIFT',id:'first-'+p.champion_id,name:'Principal',primary:8000,secondary:8400,runes:[8010],items:{boots:[1001],core:[3071],starter:[],complement:[],situational:[]}}));
+   quickBuildCatalog={revision:'backend-bridge',item_names:{1001:'Botas',3071:'Cutelo Negro'},rune_names:{8010:'Conquistador',8112:'Eletrocutar',9923:'Chuva de Lâminas',8008:'Ritmo Fatal',8439:'Pós-Choque',8229:'Cometa Arcano',8021:'Agilidade nos Pés',8214:'Invocar Aery',8465:'Guardião'},byChampion:indexQuickBuilds(rows)};
+   globalThis.beforeGuide=JSON.stringify(state.purchase_guide);globalThis.actualPlayers=JSON.parse(JSON.stringify(players));renderSmartTab();
+  },backendSnapshot);
+  const all=page.locator('#tab-rosters .d07-tab-player'),own=page.locator('#tab-rosters .is-self');assert.equal(await all.count(),10);
+  await page.waitForFunction(()=>document.querySelectorAll('#tab-rosters .d07-tab-loadout img').length===30&&[...document.querySelectorAll('#tab-rosters .d07-tab-loadout img')].every(n=>n.naturalWidth>0));
+  const expected=[...backendSnapshot.allies,...backendSnapshot.enemies];
+  for(let index=0;index<10;index++){
+   const row=all.nth(index);assert.deepEqual(await row.locator('.d07-tab-spell img').evaluateAll(ns=>ns.map(n=>Number(n.getAttribute('src').split('/').pop().replace('.png','')))),expected[index].spells);
+   assert.equal(await row.locator('.d07-tab-keystone img').getAttribute('src'),'/assets/game/perk/'+expected[index].rune+'.png');
+   assert.equal(await row.locator('.d07-tab-spell').first().evaluate(n=>getComputedStyle(n).width),'24px');
+   assert.equal(await row.locator('.d07-tab-keystone').evaluate(n=>getComputedStyle(n).height),'24px');
+   assert.equal(await row.locator('.d07-item-slot').first().evaluate(n=>getComputedStyle(n).width),'30px');
+   assert.equal(await row.locator('.d07-rank img').evaluate(n=>getComputedStyle(n).width),'30px');
+   assert.equal(await row.locator('.d07-rank').evaluate(n=>getComputedStyle(n).fontSize),'13px');
+  }
+  assert.equal(await own.locator('.d07-tab-identity > strong').evaluate(n=>getComputedStyle(n).fontSize),'14px');
+  assert.equal(await own.locator('.d07-tab-metrics > strong').evaluate(n=>getComputedStyle(n).fontSize),'14px');
+  assert.equal(await own.locator('.d07-tab-metrics > span').first().evaluate(n=>getComputedStyle(n).fontSize),'12px');
+  assert.equal(await own.locator('.d07-item-value').evaluate(n=>getComputedStyle(n).color),'rgb(245, 179, 1)');
+  assert.equal(await own.locator('.d07-tab-spell').first().getAttribute('title'),'Flash');assert.equal(await own.locator('.d07-tab-spell').nth(1).getAttribute('title'),'Incendiar');
+  const vectors=await page.locator('#tab-rosters .d07-team-ally .d07-tab-role svg').evaluateAll(ns=>ns.map(n=>n.innerHTML));assert.equal(new Set(vectors).size,5,'five distinct static classic-style vectors');
+  assert.equal(await page.locator('.d07-tab-role use').count(),0);assert.equal(await own.locator('.d07-tab-role svg').getAttribute('viewBox'),'0 0 24 24');assert.equal(await own.locator('.d07-tab-role svg').evaluate(n=>getComputedStyle(n).color),'rgb(159, 191, 206)');
+  await page.locator('#tab-rosters .d07-team-enemy .d07-tab-player').first().click();assert.equal(await page.locator('#tab-instant-build').isVisible(),true);assert.equal(await page.evaluate(()=>tabPreparationSubject().id),99);assert.equal(await page.evaluate(()=>JSON.stringify(state.purchase_guide)),await page.evaluate(()=>beforeGuide));
+  await page.evaluate(()=>{state.app.mode='demo';renderSmartTab()});
+  await page.waitForFunction(()=>document.querySelectorAll('#tab-rosters .d07-tab-loadout img').length===30&&[...document.querySelectorAll('#tab-rosters .d07-tab-loadout img')].every(n=>n.naturalWidth>0));
+  assert.equal(await own.locator('.d07-tab-spell').nth(1).getAttribute('title'),'Teleporte','scripted Top uses own Demo loadout, not raw Ahri Ignite');
+  for(const index of [1,6])assert.equal(await all.nth(index).locator('.d07-tab-spell').nth(1).getAttribute('title'),'Golpear','scripted jungle always has explicit synthetic Smite');
+  assert.match(await all.nth(3).locator('.d07-tab-keystone').getAttribute('title'),/Agilidade nos Pés/,'scripted Jhin uses its Demo keystone');
+  await page.evaluate(()=>{state.app.mode='live';state.app.match_session='fresh-real';for(const side of ['ally','enemy'])for(const row of players[side]){row.spells=[null,null];row.rune=null;}renderSmartTab()});assert.equal(await page.locator('.d07-tab-loadout img').count(),0,'real missing data never inherits Demo choices');
+  await page.evaluate(()=>{for(const side of ['ally','enemy'])players[side].splice(0,players[side].length,...actualPlayers[side]);renderSmartTab();state.client_session.phase='EndOfGame';fresh=false;tick();for(const side of ['ally','enemy'])for(const row of players[side]){row.spells=null;row.rune=null;}tick()});assert.equal(await page.locator('#match-final-notice').isVisible(),true);assert.equal(await page.locator('.d07-tab-loadout img').count(),30,'final read preserves actual observed choices');
+  for(const n of await page.locator('#tab-rosters .d07-tab-player,#tab-rosters,#tab-own-purchase').all())assert.equal(await n.evaluate(n=>n.scrollWidth<=n.clientWidth),true,'container width '+width);
+  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true,'page width '+width);assert.deepEqual(errors,[]);await page.close();
+ }
+ console.log('PASS D08.5.86: Python DemoSource -> Engine -> ten live-rendered loadouts, scripted Demo coherence/real isolation, larger typography/assets, five classic-style SVGs, consultation/final and 1440/800/480px.');
+ }finally{await browser.close()}
+})().catch(e=>{console.error(e);process.exitCode=1});

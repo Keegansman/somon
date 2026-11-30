@@ -1,0 +1,17 @@
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const vm = require('node:vm');
+const source = fs.readFileSync('web/app.js', 'utf8');
+const begin = source.indexOf('  function patchVersion(');
+const end = source.indexOf('  function renderPreparationPatch(', begin);
+assert(begin >= 0 && end > begin);
+const ctx = vm.createContext({});
+vm.runInContext(source.slice(begin, end), ctx);
+assert.match(ctx.preparationBuildPatchState('16.9', '16.10.1', {}), /patch anterior/);
+assert.match(ctx.preparationBuildPatchState('16.10', '16.10.1', {}), /mesmo patch/);
+assert.match(ctx.preparationBuildPatchState(null, '16.22.1', {}), /desconhecido/);
+assert.match(ctx.preparationBuildPatchState('16.22', null, {}), /indisponível/);
+assert.match(ctx.preparationBuildPatchState('16.23', '16.22.1', {}), /posterior/);
+assert.match(ctx.preparationBuildPatchState(null, '16.22.1', {refreshing:true}), /Aguardando/);
+assert.match(ctx.preparationBuildPatchState('16.21', '16.22.1', {last_error:'offline'}), /Erro/);
+console.log('Patch: comparação numérica, ausência e estados de atualização aprovados.');

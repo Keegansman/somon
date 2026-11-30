@@ -1,0 +1,21 @@
+'use strict';
+const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
+const source=fs.readFileSync('web/app.js','utf8'),context=vm.createContext({});
+vm.runInContext(source.slice(source.indexOf('  function homeMatchQueue('),source.indexOf('  function renderFrequentTeammates(')),context);
+for(const [queue_id,label] of [[2400,'ARAM: Caos'],[1700,'Arena'],[420,'Solo/Duo'],[440,'Ranqueada Flex'],[400,'Normal Alternada'],[450,'ARAM'],[490,'Jogo Rápido'],[9999,'Fila 9999']])assert.equal(context.homeMatchQueue({queue_id}),label);
+const row={result:'win',kills:10,deaths:0,assists:10,team_kills:30},snapshot=JSON.stringify(row);
+assert.deepEqual(context.matchPerformanceGrade(row),context.matchPerformanceGrade(row));assert.equal(JSON.stringify(row),snapshot);
+assert.equal(context.matchPerformanceGrade(row).label,'S+');assert.match(context.matchPerformanceGrade(row).tooltip,/participação 67%.*não oficial/);
+assert.match(context.matchPerformanceGrade({...row,team_kills:null}).tooltip,/indisponível.*renormalizados/);
+assert.equal(context.matchPerformanceGrade({...row,kills:null}).label,'—');assert.equal(context.matchPerformanceGrade({...row,result:'unknown'}).label,'—');
+assert.equal(context.matchPerformanceGrade({result:'loss',kills:0,deaths:10,assists:0}).label,'D');
+for(let kills=0;kills<20;kills++)for(const result of ['win','loss']){const grade=context.matchPerformanceGrade({kills,deaths:2,assists:5,result});assert.ok(grade.score>=0&&grade.score<=100);}
+const matches=[{profile_id:'p',match_id:'a',completed:true,result:'win'},{profile_id:'p',match_id:'b',completed:true,result:'loss'},{profile_id:'other',match_id:'c',completed:true,result:'win'}];
+const board={participants:[{selected:true,team:200,name:'Self#TAG'},{selected:false,team:200,name:'Friend#TAG'},{selected:false,team:100,name:'Enemy#TAG'}]};
+let data=context.frequentTeammates(matches,'p','all','all',{a:{scoreboard:board}},{b:[' friend #tag ','Friend#TAG','Self#TAG']},'Self#TAG');
+assert.equal(data.eligible,2);assert.equal(data.covered,2);assert.equal(data.allies.length,1);assert.equal(data.allies[0].count,2);assert.equal(data.allies[0].wins,1);
+assert.equal(context.frequentTeammates(matches,'p','all','all',{},{}).allies.length,0);
+assert.equal(context.frequentTeammates(matches,'other','all','all',{a:{scoreboard:board}},{b:['Friend#TAG']}).allies.length,0);
+assert.equal(context.homeMatchGradeInput(row,{participants:[{selected:true,team:100,kills:4}]}),row,'participação exige time completo');
+assert.notEqual(context.matchPerformanceGrade(context.homeMatchGradeInput({result:'unknown',kills:null},{participants:[{selected:true,team:100,kills:4,deaths:1,assists:3,win:true}]})).label,'—');
+console.log('PASS D08.5.61: filas, nota pura/zero mortes/dados parciais/participação e aliados por perfil/equipe sem duplicação ou nomes inventados.');

@@ -1,0 +1,11 @@
+'use strict';
+const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
+const source=fs.readFileSync('web/app.js','utf8');
+function element(tag,cls='',text=''){return {tag,cls,textContent:text,children:[],attrs:{},dataset:{},handlers:{},append(...x){this.children.push(...x)},replaceChildren(...x){this.children=x},setAttribute(k,v){this.attrs[k]=v},addEventListener(k,v){this.handlers[k]=v},querySelectorAll(){return []}};}
+const choices=element('div'),nodes=new Map([['preparation-rune-suggestions',choices]]),$=id=>{if(!nodes.has(id))nodes.set(id,element('div'));return nodes.get(id)};
+const pages=[{selected_perk_ids:[1],names:['Conquistador','x','x','x','Osso Revestido','Revitalizar','Velocidade','Força adaptativa','Vida']},{selected_perk_ids:[1],names:['Conquistador','x','x','x','Gosto de Sangue','Caça Voraz','Velocidade','Força adaptativa','Vida']}];
+const ranked=pages.map((page,index)=>({page,index})),ctx=vm.createContext({$,element,preparationRankedRunes:()=>ranked,preparationMode:()=> 'RIFT',preparationRuneIndex:0,preparationRuneEditor:{perks:[{id:1,name:'Conquistador'}]},preparationPreview:{},document:{querySelectorAll:()=>[],activeElement:null},gameIcon:()=>element('img'),preparationStatistics:()=>element('div'),runeSourceLabel:()=> 'Fonte',numeric:()=>null,setText:(id,text)=>{$(id).textContent=text},selectRuneSuggestion(){},Array,Map,Number,String});
+const start=source.indexOf('  function renderRuneSuggestions()'),end=source.indexOf('  function editableRunePages()',start);vm.runInContext(source.slice(start,end)+';globalThis.render=renderRuneSuggestions;',ctx);ctx.render();
+assert.equal(choices.children.length,2);const content=choices.children.map(button=>button.children[1]);assert.match(content[0].children.find(x=>x.cls==='rb-rune-secondary').textContent,/Osso Revestido/);assert.match(content[1].children.find(x=>x.cls==='rb-rune-secondary').textContent,/Gosto de Sangue/);assert.equal(choices.children[0].attrs['aria-pressed'],'true');assert.equal(choices.children[1].attrs['aria-pressed'],'false');
+ranked.length=0;ctx.render();assert.equal(choices.children.length,0);assert.equal($('preparation-rune-criterion-label').textContent,'Sem opções de runas');
+console.log('PASS RB-01C: opções reais com a mesma essencial distinguem secundárias e atributos');
