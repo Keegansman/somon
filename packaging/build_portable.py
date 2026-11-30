@@ -189,7 +189,7 @@ def build(root=ROOT):
     # No personal-channel marker: the portable launcher uses the normal first-access flow.
     expected = set(files) | {'desktop/SetupCoach.exe', 'PRIMEIRO_ACESSO.txt'}
     (destination / 'PRIMEIRO_ACESSO.txt').write_text(
-        'Setup Coach Local 1.1.0 - Windows 10/11 x64\n\n'
+        'SOMON 1.2.0 - Windows 10/11 x64\n\n'
         'Extraia todo o ZIP antes de abrir INICIAR.bat. Requer WebView2 Evergreen e .NET Framework 4.6.2+.\n'
         'Primeiro acesso: abra o LoL e faca login. A tela de boas-vindas detecta a conta pelo cliente.\n'
         'Tambem e possivel informar Riot ID manualmente ou explorar a Demonstracao.\n'

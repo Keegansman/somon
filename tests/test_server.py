@@ -112,7 +112,7 @@ class ServerTests(unittest.TestCase):
         with patch.object(self.app, 'state') as state:
             status, headers, body = self.request('/api/session')
         self.assertEqual(status, 200)
-        self.assertEqual(body, {'app': {'name': 'Setup Coach', 'version': '1.0.0'}})
+        self.assertEqual(body, {'app': {'name': 'Setup Coach', 'version': '1.2.0'}})
         self.assertIn('Content-Security-Policy', headers)
         self.assertEqual(headers['Cache-Control'], 'no-store')
         state.assert_not_called()

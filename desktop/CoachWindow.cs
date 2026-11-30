@@ -19,12 +19,12 @@ using System.Windows.Forms;
 using Microsoft.Web.WebView2.Core;
 using Microsoft.Web.WebView2.WinForms;
 
-[assembly: AssemblyTitle("Setup Coach")]
-[assembly: AssemblyProduct("Setup Coach")]
+[assembly: AssemblyTitle("SOMON")]
+[assembly: AssemblyProduct("SOMON")]
 [assembly: AssemblyCompany("Setup Pro")]
-[assembly: AssemblyVersion("1.1.0.0")]
-[assembly: AssemblyFileVersion("1.1.0.0")]
-[assembly: AssemblyInformationalVersion("1.1.0")]
+[assembly: AssemblyVersion("1.2.0.0")]
+[assembly: AssemblyFileVersion("1.2.0.0")]
+[assembly: AssemblyInformationalVersion("1.2.0")]
 
 static class CoachWindow
 {

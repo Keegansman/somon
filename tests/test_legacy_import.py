@@ -105,11 +105,12 @@ class LegacyImportTests(unittest.TestCase):
         finally: app.close()
 
     def test_package_includes_importer_but_not_user_history(self):
-        script = (Path(__file__).resolve().parents[1] / 'packaging/build.ps1').read_text(encoding='utf-8')
-        module_block = script.split('$modules = @(', 1)[1].split('foreach ($module', 1)[0]
-        self.assertIn("'legacy_import'", module_block)
-        self.assertIn("'riot_api'", module_block)
-        self.assertNotIn('history.json', module_block)
+        from packaging.build_portable import production_files
+
+        files = production_files()
+        self.assertIn('legacy_import.py', files)
+        self.assertIn('riot_api.py', files)
+        self.assertTrue({'history.json', 'history.sqlite3'}.isdisjoint(Path(name).name for name in files))
 
 
 if __name__ == '__main__': unittest.main()

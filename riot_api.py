@@ -188,7 +188,7 @@ class RiotAPI:
         if remaining > 0:
             raise RiotAPIError('rate_limit', 'Pausa local para respeitar o limite da Riot API.', int(remaining + .999), url=url)
         request = Request('https://' + route + '.api.riotgames.com' + path,
-                          headers={'X-Riot-Token': api_key, 'Accept': 'application/json', 'User-Agent': 'SetupCoach/1.0.0'})
+                          headers={'X-Riot-Token': api_key, 'Accept': 'application/json', 'User-Agent': 'SetupCoach/1.2.0'})
         try:
             with self._opener(request, timeout=self._timeout) as response:
                 self._observe_rates(route, path, getattr(response, 'headers', {}))

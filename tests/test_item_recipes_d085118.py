@@ -7,6 +7,7 @@ from types import SimpleNamespace
 import unittest
 from unittest.mock import Mock, patch
 
+from aram_builds_catalog import ITEM_DETAILS as ARAM_ITEM_DETAILS, editorial as aram_main_editorial
 from build_packages import _load_item_details, item_recipe, load_package
 from item_assets import ItemAssets
 from server import CoachApp, Handler
@@ -93,11 +94,16 @@ class ItemRecipesTests(unittest.TestCase):
         package['item_names'].pop('1036', None)
         package['item_details'].pop(1036, None)
         original = copy.deepcopy(package)
-        assets = SimpleNamespace(official_details=Mock(return_value=ItemAssets._clean_item_details(document()['data'])))
+        active_version = '16.23.1'
+        active_items = ItemAssets._clean_item_details(document(active_version)['data'])
+        assets = SimpleNamespace(official_details=Mock(side_effect=AssertionError('Active patch is local')))
         app = object.__new__(CoachApp)
         app.complete_builds = package
         app.champion_cards = {'asset_version': VERSION}
         app.item_assets = assets
+        app.patch_catalog = SimpleNamespace(catalog=Mock(return_value={
+            'version': active_version, 'items': active_items,
+        }))
         app.editorial_build_revision = 'unchanged'
         app.offline_builds = {}
         app.preparation = SimpleNamespace(assets=SimpleNamespace(cached_rune_labels=lambda: ({}, {})))
@@ -112,20 +118,26 @@ class ItemRecipesTests(unittest.TestCase):
         data = json.loads(json.dumps(response))['editorial']
         self.assertEqual(data['item_details']['3071']['from'], [1036, 1036])
         self.assertEqual(data['item_details']['1036']['cost'], 350)
-        self.assertEqual(data['item_component_names']['1036'], 'Espada Longa')
-        self.assertNotIn('1036', data['item_names'])  # do not expand the build/editor allowlist
+        self.assertEqual(data['item_names']['1036'], 'Espada Longa')
+        self.assertEqual(data['item_component_names'], {})
+        self.assertEqual(data['catalog_patch'], active_version)
         self.assertEqual(data['revision'], 'unchanged')
         self.assertEqual(package, original)
-        assets.official_details.assert_called_once_with(VERSION)
+        assets.official_details.assert_not_called()
 
     def test_complete_local_recipe_metadata_never_triggers_network_lookup(self):
         package = load_package(Path('offline-data/build-patches'), include_item_names=True)
         package['builds'] = [next(row for row in package['builds'] if row['id'] == 'leesin_jungle_principal')]
-        for group, ids in package['builds'][0]['items'].items():
-            if group == 'starter':
-                continue
-            for id in ids:
-                package['item_details'].setdefault(id, {'cost': 0, 'boots': False, 'attributes': ''})['from'] = []
+        builds = aram_main_editorial() + package['builds']
+        details = copy.deepcopy({**ARAM_ITEM_DETAILS, **package['item_details']})
+        targets = {item for build in builds for group, items in build['items'].items()
+                   if group != 'starter' for item in items}
+        for item in targets:
+            details.setdefault(item, {'cost': 0, 'boots': False, 'attributes': ''}).setdefault('from', [])
+        components = {item for detail in details.values() for item in detail.get('from', [])}
+        for item in components:
+            details.setdefault(item, {'cost': 0, 'boots': False, 'attributes': ''})
+        package['item_details'] = details
         app = object.__new__(CoachApp)
         app.complete_builds = package
         app.champion_cards = {'asset_version': VERSION}

@@ -16,14 +16,21 @@ class NativeShellDS03BContracts(unittest.TestCase):
         self.assertIsNotNone(sidebar)
         buttons = re.findall(r'<button\b[^>]*class="nav-item[^"]*"[^>]*data-view="([^"]+)"[^>]*>(.*?)</button>', sidebar.group(1), re.S)
         self.assertEqual([name for name, _ in buttons], [
-            "home", "dashboard", "builds", "history", "settings",
+            "home", "dashboard", "builds", "items", "aram", "patch-notes", "history", "settings",
         ])
-        defined = set(re.findall(r'<symbol id="(i-nav-[^"]+)"', HTML))
-        for _, markup in buttons:
-            icon = re.search(r'href="#(i-nav-[^"]+)"', markup)
-            self.assertIsNotNone(icon)
+        defined = set(re.findall(r'<symbol id="([^"]+)"', HTML))
+        for name, markup in buttons:
+            icon = re.search(r'href="#([^"]+)"', markup)
+            self.assertIsNotNone(icon, name)
             self.assertIn(icon.group(1), defined)
-        self.assertIn('"home", "dashboard", "builds", "matchups", "settings", "history"', JS)
+            if name == 'aram':
+                self.assertEqual(icon.group(1), 'i-spark')
+            else:
+                self.assertTrue(icon.group(1).startswith('i-nav-'), name)
+        views = re.search(r'for \(const name of \[(.*?)\]\) \$\("view-" \+ name\)', JS)
+        self.assertIsNotNone(views)
+        self.assertEqual(set(re.findall(r'"([^"]+)"', views.group(1))),
+                         {name for name, _ in buttons} | {'matchups'})
         self.assertIn('["profile","riot-profile"].includes(view)', JS)
 
     def test_topbar_keeps_only_brand_version_profile_and_riot_status_visible(self):
@@ -87,12 +94,15 @@ class NativeShellDS03BContracts(unittest.TestCase):
         self.assertEqual(CSS.count('.native-window .nav-item.active{'), 1)
 
     def test_topbar_profile_is_compact_and_window_hover_stays_cyan(self):
-        self.assertIn('.topbar .brand-coach{font-size:14.5px', CSS)
+        self.assertIn('<span class="brand-name">SOMON</span>', HTML)
+        self.assertIn('.topbar .brand-name{font-size:16px', CSS)
+        self.assertIn('.topbar .brand-name{display:none}', CSS)
         self.assertIn('max-width:300px;margin-left:auto', CSS)
-        self.assertIn('int accountWidth = Math.Min((int)Math.Round(228 * FrameDpi / 96.0)', HOST)
-        self.assertIn('graphics.FillPath(fill, card)', HOST)
+        self.assertIn('int accountWidth = Math.Min((int)Math.Round(228 * scale)', HOST)
+        self.assertIn('DrawCard(graphics, bounds, dpi, NativeHeaderPalette.Card, NativeHeaderPalette.CardBorder)', HOST)
         self.assertIn('readonly System.Windows.Forms.Timer hoverTransition;', HOST)
-        self.assertIn('internal static readonly Color HoverGlow = Color.FromArgb(41, 211, 255);', HOST)
+        self.assertIn('internal static readonly Color Accent = Color.FromArgb(41, 211, 255);', HOST)
+        self.assertIn('internal static readonly Color HoverGlow = NativeHeaderPalette.Accent;', HOST)
         self.assertNotIn('Color.FromArgb(112, 47, 61)', HOST)
         self.assertNotIn('Color.FromArgb(88, 39, 51)', HOST)
         self.assertNotIn('FillRectangle(background, ClientRectangle)', HOST)

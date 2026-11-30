@@ -5,16 +5,16 @@
 #error Bootstrapper required
 #endif
 #ifndef PackageVersion
-#define PackageVersion "1.1.0"
+#define PackageVersion "1.2.0"
 #endif
 #ifndef PackageFileVersion
-#define PackageFileVersion "1.1.0.0"
+#define PackageFileVersion "1.2.0.0"
 #endif
 #ifndef PackageFileName
-#define PackageFileName "SetupCoach-1.1.0-Windows-x64-Setup"
+#define PackageFileName "SetupCoach-1.2.0-Windows-x64-Setup"
 #endif
 #ifndef ProductName
-#define ProductName "Setup Coach"
+#define ProductName "SOMON"
 #endif
 #ifndef InstallDirectory
 #define InstallDirectory "{localappdata}\Programs\SetupCoach"
@@ -75,7 +75,7 @@ Name: "{userprograms}\{#StartMenuGroup}"; Filename: "{app}\desktop\SetupCoach.ex
 Name: "{userdesktop}\{#StartMenuGroup}"; Filename: "{app}\desktop\SetupCoach.exe"; WorkingDir: "{app}"; Tasks: desktopicon; AppUserModelID: "SetupPro.SetupCoach"
 
 [Run]
-Filename: "{app}\desktop\SetupCoach.exe"; Description: "Abrir Setup Coach"; Flags: nowait postinstall skipifsilent
+Filename: "{app}\desktop\SetupCoach.exe"; Description: "Abrir {#ProductName}"; Flags: nowait postinstall skipifsilent
 
 [Code]
 const

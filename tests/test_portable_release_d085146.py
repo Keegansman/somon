@@ -1,5 +1,6 @@
 """Portable distribution tests never use actual preferences or account data."""
 import importlib.util
+import json
 import os
 from pathlib import Path
 import tempfile
@@ -71,8 +72,15 @@ class PortableAuditTests(unittest.TestCase):
     def test_allowlist_covers_current_production_without_qa_or_old_builds(self):
         names = builder.production_files()
         self.assertTrue({'patch_catalog.py', 'lcu_history_sync.py', 'build_packages.py',
-                         'local_scoreboard.py', 'web/assets/dashboard-sidebar.jpg'}.issubset(names))
-        self.assertEqual(sum(name.endswith('.py') for name in names), 49)
+                         'local_scoreboard.py', 'draft_advisor.py', 'items_hub.py', 'aram_hub.py',
+                         'patch_notes.py', 'web/assets/dashboard-sidebar.jpg', 'web/icon.svg',
+                         'web/icon.ico'}.issubset(names))
+        self.assertTrue(all('/' not in name for name in names if name.endswith('.py')))
+        pointer = (ROOT / 'offline-data/current.txt').read_text(encoding='utf-8').strip()
+        self.assertIn('offline-data/' + pointer, names)
+        editorial = json.loads((ROOT / 'offline-data/build-patches/current.json').read_bytes())['file']
+        self.assertEqual([name for name in names if name.startswith('offline-data/build-patches/builds-')],
+                         ['offline-data/build-patches/' + editorial])
         for name in names:
             self.assertTrue((ROOT / name).is_file(), name)
             builder.inspect_file(name, (ROOT / name).read_bytes())

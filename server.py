@@ -75,7 +75,7 @@ from local_scoreboard import lcu_game_details
 from riot_api import RiotAPI, RiotAPIError, load_saved_key, save_key
 from legacy_import import LegacyImport
 
-VERSION = '1.1.0'
+VERSION = '1.2.0'
 # Recortes legados de confronto permanecem sem fontes configuradas.
 COUNTER_AUTHORIZED_SOURCES = frozenset()
 BASE = Path(__file__).resolve().parent

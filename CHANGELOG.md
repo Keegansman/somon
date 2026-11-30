@@ -2,6 +2,12 @@
 
 As mudanças do Setup Coach Local são registradas aqui. Notas, colocações e recomendações locais não são avaliações oficiais da Riot.
 
+## [1.2.0] — 2026-11-30
+
+- Marca SOMON e símbolo Portal na topbar web, no host Windows, no favicon e no ícone do aplicativo.
+- Metadados Windows e instalador atualizados para 1.2.0. O canal principal continua usando os dados de `%LOCALAPPDATA%\SetupCoach`.
+- Testes de catálogo, Draft, ARAM, interface e empacotamento alinhados ao comportamento vigente.
+
 ## [1.1.0] — 2026-11-28
 
 - Draft Inteligente com Power Picks, sugestões de pick e ban, tier por rota, scouting na seleção e preparação rápida com escolha da página de runas.

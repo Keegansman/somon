@@ -7,6 +7,7 @@ from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import Mock, mock_open, patch
 
+from aram_builds_catalog import ITEM_DETAILS as ARAM_ITEM_DETAILS, ITEM_NAMES as ARAM_ITEM_NAMES, editorial as aram_main_editorial
 from build_packages import _load_item_details, load_package
 from draft_plans import load_draft_plan_catalog
 from league_client import LeagueClient
@@ -74,8 +75,8 @@ class DraftPlanTests(unittest.TestCase):
         self.assertEqual(catalog['patch'], self.package['patch'])
         self.assertEqual(catalog['revision'], 'fixture-revisao')
         self.assertEqual(catalog['champions'], self.champions)
-        self.assertEqual(catalog['item_names'], self.package['item_names'])
-        self.assertEqual(catalog['item_details'], self.package['item_details'])
+        self.assertEqual(catalog['item_names'], {**ARAM_ITEM_NAMES, **self.package['item_names']})
+        self.assertEqual(catalog['item_details'], {**ARAM_ITEM_DETAILS, **self.package['item_details']})
         plans = catalog['flexible_builds']
         self.assertEqual(set(catalog['purchase_comparisons']), {'leona_support_principal'})
         self.assertEqual(len(plans), 24)
@@ -87,12 +88,11 @@ class DraftPlanTests(unittest.TestCase):
         self.assertEqual(plans['camille_top_principal']['approved_pairs'][0]['item_ids'], [3026, 6609])
         self.assertEqual(plans['leona_support_principal']['approved_pairs'], [])
         details = catalog['item_details']
-        self.assertEqual(len(details), 240)
         self.assertTrue(details[1001]['boots'])
         self.assertTrue(details[3111]['boots'])
         self.assertEqual(details[3071]['cost'], 3000)
         self.assertIn('400 de Vida', details[3071]['attributes'])
-        self.assertNotIn(2003, details)  # consumível
+        self.assertEqual(details[2003]['cost'], 50)  # consumível de ARAM
         self.assertNotIn(3340, details)  # berloque
         self.assertNotIn(3128, details)  # outro mapa
         self.assertTrue(all(str(id) in catalog['item_names'] for id in details))
@@ -109,7 +109,11 @@ class DraftPlanTests(unittest.TestCase):
         self.assertTrue(all(len(row['items']['core']) == 2 for row in expected))
         self.assertTrue(all(len(set(row['items']['boots'] + row['items']['core'] + row['items']['complement'])) == 4
                             for row in expected))
+        aram_builds = aram_main_editorial()
+        self.assertTrue(aram_builds)
+        expected = aram_builds + expected
         self.assertEqual(len(catalog['builds']), len(expected))
+        self.assertEqual(len({row['id'] for row in catalog['builds']}), len(expected))
         self.assertEqual(sum(len(entry.get('substitutions', ())) for rows in catalog['guidance'].values()
                              for entry in rows.values()), 146)
         for row, original in zip(catalog['builds'], expected):
@@ -122,8 +126,11 @@ class DraftPlanTests(unittest.TestCase):
                     self.assertIn(swap['original_item_id'], row['items']['situational'])
                     self.assertIn(swap['alternative_item_id'], row['items']['situational'])
         app.complete_builds = None
-        self.assertIsNone(app.preparation_editorial_catalog()['editorial'])
         assets.cached_rune_labels.assert_called_once()
+        fallback = app.preparation_editorial_catalog()['editorial']
+        self.assertEqual([row['id'] for row in fallback['builds']], [row['id'] for row in aram_builds])
+        self.assertEqual(fallback['item_names'], ARAM_ITEM_NAMES)
+        self.assertEqual(fallback['item_details'], ARAM_ITEM_DETAILS)
 
     def test_flexible_catalog_requires_explicit_review_and_exact_build_context(self):
         package = {'patch': '26.22', 'package_sha256': 'fixture-sha', 'builds': [
@@ -322,17 +329,21 @@ class DraftTests(unittest.TestCase):
         self.assertTrue(draft['allies'][0]['self'])
         self.assertNotIn('PRIVATE', repr(draft))
 
-    def test_draft_roles_only_for_visible_allies_and_only_if_assigned(self):
+    def test_draft_roles_for_allies_and_revealed_enemies_when_assigned(self):
         data = session()
         data['myTeam'][0]['assignedPosition'] = 'NONE'
         data['myTeam'][1]['assignedPosition'] = 'middle'
         data['theirTeam'][0]['assignedPosition'] = 'top'
+        data['theirTeam'][1]['assignedPosition'] = 'support'
         draft = self.client.draft_state(data)
         self.assertNotIn('role', draft['allies'][0])
         self.assertEqual(draft['allies'][1]['role'], 'MID')
-        self.assertNotIn('role', draft['enemies'][0])
+        self.assertEqual(draft['enemies'][0]['role'], 'TOP')
+        self.assertNotIn('role', draft['enemies'][1])
         data['actions'][0][0]['completed'] = False
-        self.assertNotIn('role', self.client.draft_state(data)['allies'][1])
+        ally = self.client.draft_state(data)['allies'][1]
+        self.assertEqual(ally['champion_id'], 0)
+        self.assertEqual(ally['role'], 'MID')
 
     def test_inconsistent_and_missing_data_fail_closed(self):
         for change in (lambda s: s.update(localPlayerCellId=None),

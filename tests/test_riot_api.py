@@ -44,9 +44,12 @@ class RiotAPITests(unittest.TestCase):
                 self.assertNotIn('secret-test-only', json.dumps(app.diagnostics()))
             finally:
                 app.close()
-        script = (Path(__file__).resolve().parents[1] / 'packaging/build.ps1').read_text(encoding='utf-8')
-        self.assertIn("'riot_api'", script)
-        self.assertNotIn('RIOT_API_KEY', script)
+        from packaging.build_portable import production_files
+
+        files = production_files()
+        self.assertIn('riot_api.py', files)
+        self.assertTrue({'riot-api-key.dat', '.env'}.isdisjoint(Path(name).name for name in files))
+
     def test_missing_key_and_status_do_not_expose_secret(self):
         api = RiotAPI(key='')
         self.assertEqual(api.status(), {'configured': False, 'available': False, 'retry_after_seconds': 0})
@@ -64,7 +67,7 @@ class RiotAPITests(unittest.TestCase):
         self.assertEqual(seen[0][1], 'secret-test-only')
         self.assertNotIn('secret-test-only', str(api.status()))
         self.assertEqual(seen[0][2], 8)
-        self.assertEqual(seen[0][3], 'SetupCoach/1.0.0')
+        self.assertEqual(seen[0][3], 'SetupCoach/1.2.0')
 
     def test_cloudflare_1010_is_distinct_from_key_rejection(self):
         def blocked(request, timeout):

@@ -18,11 +18,11 @@ if ($BuildType -eq 'ThirdPartyRelease') {
     Write-Warning 'Build pessoal de validação: não redistribuir a terceiros; o gate de release permanece ativo.'
 }
 $rcVersion = '0.22.0 RC1'
-$stableVersion = '1.1.0'
+$stableVersion = '1.2.0'
 $isRcBuild = $BuildType -eq 'LocalPersonal'
 $version = if ($isRcBuild) { $rcVersion } else { $stableVersion }
-$versionSlug = if ($isRcBuild) { '0.22.0-RC1' } else { '1.1.0' }
-$hostFileVersion = if ($isRcBuild) { '0.22.0.1' } else { '1.1.0.0' }
+$versionSlug = if ($isRcBuild) { '0.22.0-RC1' } else { $stableVersion }
+$hostFileVersion = if ($isRcBuild) { '0.22.0.1' } else { "$stableVersion.0" }
 if ($BuildType -eq 'LocalPersonal' -and $version -notmatch '\bRC[0-9]+\b') {
     throw 'O canal LocalPersonal aceita somente versões candidatas RC.'
 }
@@ -34,7 +34,7 @@ if (-not $StageDirectory) {
         'LocalPersonal' { 'stage-0.22.0-rc1-personal' }
         'LocalPersonalStableCandidate' { 'stage-0.22.0-stable-personal-candidate' }
         'LocalPersonalStable' { 'stage-0.22.0-stable-personal' }
-        default { 'stage-1.1.0' }
+        default { "stage-$stableVersion" }
     }
     $StageDirectory = Join-Path $PSScriptRoot "../build/$stageName"
 }
@@ -235,7 +235,7 @@ if ($BuildType -eq 'LocalPersonal') {
     $installerName = "SetupCoach-$versionSlug-Windows-x64-Setup.exe"
     $personalBuildDefine = ''
     $stablePersonalDefine = ''
-    $productName = 'Setup Coach'
+    $productName = 'SOMON'
     $installDirectory = '{localappdata}\Programs\SetupCoach'
     $startMenuGroup = 'Setup Coach'
     $fileVersionLabel = $hostFileVersion

@@ -3147,7 +3147,7 @@
     $("connection-pill").dataset.status = app.connection;
     setText("connection-label", clientSessionConnectionLabel() || connectionLabels[app.connection] || "Aplicativo conectado");
     publishNativeHeaderIndicators();
-    setText("app-version", `v${app.version || "1.0.0"}`);
+    setText("app-version", `v${app.version || "1.2.0"}`);
     publishNativeHeaderIdentity();
     $("demo-banner").hidden = !isDemo;
     $("pause-banner").hidden = !app.paused;

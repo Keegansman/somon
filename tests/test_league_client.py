@@ -213,23 +213,28 @@ class ContextTests(unittest.TestCase):
 
 class ExplicitApplicationTests(unittest.TestCase):
     def test_aram_runes_replace_only_the_chosen_existing_page_with_backup(self):
-        for game_mode in ('ARAM', 'KIWI'):
-            with self.subTest(game_mode=game_mode):
-                client = SimulatedClient()
-                client.gameflow['gameData']['queue'] = {'id': 2400, 'mapId': 12, 'gameMode': game_mode}
-                client.session['myTeam'][1]['assignedPosition'] = ''
-                original = copy.deepcopy(client.pages)
-                self.assertTrue(client.apply_runes(PAGE, 236, 'ARAM', 42, mode='ARAM')['ok'])
-                self.assertEqual(client.backups, [('runes', original)])
-                self.assertEqual(client.pages, original)
-                self.assertEqual(len(client.writes), 1)
-                method, path, page = client.writes[0]
-                self.assertEqual((method, path), ('PUT', '/lol-perks/v1/pages/42'))
-                self.assertEqual(page['id'], 42)
-                self.assertEqual(page['name'], original[0]['name'])
-                self.assertEqual(page['unknown'], original[0]['unknown'])
-                self.assertEqual(page['selectedPerkIds'], PAGE['selectedPerkIds'])
-                self.assertTrue(page['current'])
+        client = SimulatedClient()
+        client.gameflow['gameData']['queue'] = {'id': 450, 'mapId': 12, 'gameMode': 'ARAM'}
+        client.session['myTeam'][1]['assignedPosition'] = ''
+        original = copy.deepcopy(client.pages)
+        self.assertTrue(client.apply_runes(PAGE, 236, 'ARAM', 42, mode='ARAM')['ok'])
+        self.assertEqual(client.backups, [('runes', original)])
+        self.assertEqual(client.pages, original)
+        self.assertEqual(len(client.writes), 1)
+        method, path, page = client.writes[0]
+        self.assertEqual((method, path), ('PUT', '/lol-perks/v1/pages/42'))
+        self.assertEqual(page['id'], 42)
+        self.assertEqual(page['name'], original[0]['name'])
+        self.assertEqual(page['unknown'], original[0]['unknown'])
+        self.assertEqual(page['selectedPerkIds'], PAGE['selectedPerkIds'])
+        self.assertTrue(page['current'])
+
+        caos = SimulatedClient()
+        caos.gameflow['gameData']['queue'] = {'id': 2400, 'mapId': 12, 'gameMode': 'KIWI'}
+        with self.assertRaisesRegex(LeagueClientError, 'ARAM Caos não usa runas'):
+            caos.apply_runes(PAGE, 236, 'ARAM', 42, mode='ARAM')
+        self.assertEqual(caos.backups, [])
+        self.assertEqual(caos.writes, [])
 
     def test_aram_and_rift_preview_targets_cannot_cross_modes(self):
         for actual, requested in [('RIFT', 'ARAM'), ('ARAM', 'RIFT')]:
@@ -299,7 +304,7 @@ class ExplicitApplicationTests(unittest.TestCase):
 
     def test_aram_concurrent_page_change_keeps_backup_without_write(self):
         client = SimulatedClient()
-        client.gameflow['gameData']['queue'] = {'id': 2400, 'mapId': 12, 'gameMode': 'KIWI'}
+        client.gameflow['gameData']['queue'] = {'id': 450, 'mapId': 12, 'gameMode': 'ARAM'}
         original = copy.deepcopy(client.pages)
         client.on_backup = lambda *_: client.pages[0].update(name='Changed externally')
         with self.assertRaisesRegex(LeagueClientError, 'mudaram'):
@@ -317,14 +322,14 @@ class ExplicitApplicationTests(unittest.TestCase):
             value = original(method, path, payload)
             if path == '/lol-gameflow/v1/session':
                 context_reads += 1
-            if path == '/lol-gameflow/v1/gameflow-phase' and context_reads == 3:
+            if path == '/lol-gameflow/v1/gameflow-phase' and context_reads == 6:
                 permitted = False
             return value
         client._request = request
         client._before_write = Mock(side_effect=lambda: permitted)
         with self.assertRaisesRegex(LeagueClientError, 'prévia'):
             client.apply_runes(PAGE, 236, 'ARAM', 42, mode='ARAM')
-        self.assertEqual(context_reads, 3)
+        self.assertEqual(context_reads, 6)
         self.assertEqual(client._before_write.call_count, 2)
         self.assertEqual(len(client.backups), 1)
         self.assertEqual(client.writes, [])
