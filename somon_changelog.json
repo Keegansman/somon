@@ -1,0 +1,119 @@
+{
+  "releases": [
+    {
+      "version": "1.3.0",
+      "date": "2026-12-03",
+      "highlight": "Busca Global, SOMON Score, Radar de Desempenho e atualizações pelo próprio app.",
+      "added": [
+        "Página Novidades do App com histórico de versões, roadmap sincronizado pelo GitHub e indicador pulsante de novidades.",
+        "Calendário de Patch do LoL e aba Novidades & Vídeos com vídeos do YouTube via RSS, notícias oficiais da Riot Brasil e links dos patches anteriores.",
+        "Busca Global na topbar com autocomplete de campeões e invocadores, Multi-Search para até cinco jogadores e Guia Visual de Combos com ícones reais de habilidades.",
+        "SOMON Score (0–100) ponderado por rota e ARAM, com selos MVP/ACE e Elo de Desempenho com gráfico clicável das últimas 20 partidas e explicação do cálculo.",
+        "Radar de 8 Pilares com explicações dos resultados e Metas Pessoais Automáticas no Dashboard.",
+        "Auto-Sync de Meta de Summoner’s Rift a cada 24h ou 48h e na troca de patch, com pausa em partida real. Selos de Buff, Nerf e Ajuste nas fichas levam direto ao Patch Notes.",
+        "Top Players com OTPs e Pro Players, emblemas de Elo, escudos de times, rotas e builds clicáveis. O filtro vs Matchup cruza o perfil do oponente com os itens situacionais.",
+        "Auto-Updater do SOMON com verificação no GitHub, download com barra de progresso e validação SHA-256 do instalador."
+      ],
+      "changed": [
+        "Barra superior do Windows com controles transparentes, rolagem restrita à área de conteúdo e busca centralizada.",
+        "Cards de Partidas Recentes reorganizados com ícones de itens maiores e SOMON Score em coluna própria."
+      ]
+    },
+    {
+      "version": "1.2.0",
+      "date": "2026-11-30",
+      "highlight": "O aplicativo passa a se chamar SOMON.",
+      "added": [
+        "Marca SOMON e símbolo Portal no painel, na janela do Windows e nos ícones."
+      ],
+      "changed": [
+        "Metadados do Windows e instalador atualizados para 1.2.0, com os dados pessoais mantidos na pasta SetupCoach.",
+        "Testes de catálogo, Draft, ARAM, interface e empacotamento atualizados."
+      ]
+    },
+    {
+      "version": "1.1.0",
+      "date": "2026-11-28",
+      "highlight": "Draft Inteligente, Scouting e uma Central de ARAM.",
+      "added": [
+        "Draft Inteligente com Power Picks, sugestões de pick e ban, classificação por rota e escolha da página de runas.",
+        "Scouting na seleção e durante a partida, com elos, tags, grupos prováveis e médias das equipes conforme os dados disponíveis.",
+        "Central de ARAM Normal e Caos, com ajustes de campeões, cartinhas e builds padrão e Off-Meta.",
+        "Guias de Itens e Patch Notes do LoL, com comparação, receitas clicáveis e resumo visual do patch.",
+        "Tour de boas-vindas, ajuda por tela e modo inspeção."
+      ],
+      "changed": [
+        "Mini Overlay de compras exibe ícones, custos e o item completo no fim da trilha.",
+        "Demonstração atualizada com Draft, Scouting e prévia do overlay.",
+        "Instalador preserva a identificação e a pasta da versão 1.0.0, além dos dados pessoais."
+      ]
+    },
+    {
+      "version": "1.0.0",
+      "date": "2026-11-25",
+      "highlight": "Primeira versão 1.0, com painel pessoal e acompanhamento da seleção ao pós-jogo.",
+      "added": [
+        "Perfil com escalada por elo, maestrias, campeões jogados e companheiros frequentes.",
+        "Draft com preparação rápida, placar dos dois times e Plano de Confronto para 173 campeões.",
+        "Catálogo de campeões com runas editáveis, variantes de build e trilha de compras com receitas do Data Dragon.",
+        "Histórico com placares, gráficos, resumo pós-partida e opção de copiar contexto para IA.",
+        "Coach In-Game v2 com alertas contextuais e Notch Overlay, além de detecção automática de patch."
+      ],
+      "changed": [
+        "Visão geral redesenhada com filtros de fila e período, partidas recentes compactas e ARAM unificado, incluindo Caos.",
+        "Acompanhamento da partida organizado do saguão ao jogo, com leitura final preservada.",
+        "Configurações reorganizadas em abas e boas-vindas com detecção da conta do LoL.",
+        "Versão do servidor, da interface e do instalador unificada em 1.0.0."
+      ]
+    }
+  ],
+  "roadmap": [
+    {
+      "title": "Ciclo v1.4.0 (Em breve)",
+      "status": "Em breve",
+      "items": [
+        {
+          "title": "Tela de Perfil do Invocador",
+          "area": "Análise",
+          "description": "Abra uma visão completa no estilo do Dashboard para qualquer jogador pesquisado na barra global."
+        },
+        {
+          "title": "Dashboard Editável",
+          "area": "Interface",
+          "description": "Arraste e reorganize os blocos da Visão Geral na ordem que preferir."
+        },
+        {
+          "title": "Animações e Polimento Visual",
+          "area": "Interface",
+          "description": "Tenha transições mais suaves no Radar, na troca de abas e durante o carregamento."
+        },
+        {
+          "title": "Auditoria Geral de Runas e Builds",
+          "area": "Meta & Builds",
+          "description": "Revisão comparativa das builds e runas de todos os campeões em Summoner’s Rift e ARAM."
+        },
+        {
+          "title": "Reconhecimento de Pros e Streamers no Scouting",
+          "area": "Scouting",
+          "description": "Identifique Pro Players e streamers com selos automáticos ao encontrá-los nas partidas."
+        }
+      ]
+    },
+    {
+      "title": "Futuro",
+      "status": "Futuro",
+      "items": [
+        {
+          "title": "Área dedicada de TFT",
+          "area": "Novo Modo",
+          "description": "Consulte o guia do Set, planeje comps e explore um histórico separado do LoL."
+        },
+        {
+          "title": "Canal de Bugs e Sugestões no App",
+          "area": "Sistema",
+          "description": "Envie sugestões e relatos de problemas direto pelo aplicativo."
+        }
+      ]
+    }
+  ]
+}

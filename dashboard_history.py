@@ -7,13 +7,7 @@ import unicodedata
 from collections import Counter
 from contextlib import closing
 from datetime import datetime
-
-def _category(queue, mode=None):
-    if queue == 420: return 'solo'
-    if queue == 440: return 'flex'
-    if queue in (400,430,490): return 'normal'
-    if queue in (450,2400) or mode in ('ARAM','KIWI'): return 'aram'
-    return 'other'
+from somon_score import match_queue as _category, performance_summary, score_match
 
 def _key(value):
     return ''.join(c for c in unicodedata.normalize('NFKD',value.lower()) if c in 'abcdefghijklmnopqrstuvwxyz0123456789')
@@ -231,6 +225,70 @@ def _explore(rows,profile_id,queue,sample,start_date='',end_date=''):
 class DashboardHistory:
     def __init__(self, store):
         self.store=store; self.lock=threading.Lock(); self.cache={}; self.evolution_cache={};self.explorer_cache={}
+
+    def scored_details(self, profile_id, details, matches):
+        """Add ratings to cached placar replies, without changing stored scoreboards."""
+        boards = {mid: detail for mid, detail in details.items()
+                  if isinstance(detail, dict) and isinstance(detail.get('scoreboard'), dict)}
+        if not boards:
+            return details
+        by_id = {row['match_id']: row for row in matches if row.get('match_id') in boards}
+        missing = list(boards.keys() - by_id.keys())
+        if missing:
+            placeholders = ','.join('?' for _ in missing)
+            with closing(self.store._connect(readonly=True)) as con:
+                for mid, payload in con.execute(
+                    f'SELECT match_id,payload FROM official_matches WHERE profile_id=? AND match_id IN ({placeholders})',
+                    (profile_id, *missing)
+                ):
+                    by_id[mid] = json.loads(payload)
+        result = dict(details)
+        for mid, detail in boards.items():
+            board = detail['scoreboard']
+            scores = score_match(by_id.get(mid, {}), board)
+            if scores:
+                result[mid] = {**detail, 'scoreboard': {**board, 'participants': [
+                    {**player, **score} for player, score in zip(board['participants'], scores)
+                ]}}
+        return result
+
+    def performance(self, profile_id, identity_key, queue, year, rank):
+        if queue not in ('all', 'solo', 'flex', 'normal', 'aram', 'other') or not re.fullmatch(r'all|[0-9]{4}', year):
+            raise ValueError('Filtro inválido.')
+        if not identity_key or not self.store.path.is_file():
+            return performance_summary((), queue_filter=queue)
+
+        def selected_matches(rows):
+            for summary, detail in rows:
+                try:
+                    match = json.loads(summary)
+                    if match.get('profile_id') != profile_id or match.get('completed') is not True:
+                        continue
+                    if queue != 'all' and _category(match.get('queue_id'), match.get('game_mode')) != queue:
+                        continue
+                    if year != 'all':
+                        timestamp = _timestamp(match.get('created_at'))
+                        if timestamp is None or datetime.fromtimestamp(timestamp).year != int(year):
+                            continue
+                    board = json.loads(detail).get('scoreboard')
+                except (AttributeError, ValueError, TypeError, OSError, OverflowError):
+                    continue
+                if board:
+                    yield {**match, 'scoreboard': board}
+
+        with closing(self.store._connect(readonly=True)) as con:
+            try:
+                rows = con.execute(
+                    'SELECT m.payload,d.payload FROM official_matches m JOIN official_match_details d '
+                    'ON m.profile_id=d.profile_id AND m.match_id=d.match_id '
+                    'WHERE m.profile_id=? AND d.identity_key=? ORDER BY m.created_at DESC, m.match_id DESC',
+                    (profile_id, identity_key))
+                return performance_summary(selected_matches(rows), rank, presorted=True, queue_filter=queue)
+            except sqlite3.OperationalError as exc:
+                if 'no such table: official_match' not in str(exc).lower():
+                    raise
+                return performance_summary((), queue_filter=queue)
+
     def explore(self,profile_id,queue,sample,start='',end=''):
         if queue not in ('all','solo','flex','normal','aram','other') or sample not in ('10','20','50','100','all'):raise ValueError('Filtro inválido.')
         for value in (start,end):

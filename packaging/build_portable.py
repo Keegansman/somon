@@ -20,16 +20,16 @@ from urllib.parse import urlsplit
 import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
-MODULES = '''aram_balance aram_build_cache aram_build_source aram_builds_catalog aram_fun_builds
+MODULES = '''app_updater aram_balance aram_build_cache aram_build_source aram_builds_catalog aram_fun_builds
 aram_hub build_cache build_evidence build_packages build_source champion_assets coach
 dashboard_history demo desktop_launcher draft_advisor draft_plans engine
 friend_highlights game_assets history_backfill history_store item_assets items_hub
 lcu_history_sync league_client legacy_import local_history local_scoreboard
 mastery_cache match_details matchup_stats matchups notifications observed_matches
-offline_builds offmeta_builds ollama_client opgg_build_parser overlay overlay_layouts
+offline_builds offmeta_builds ollama_client opgg_build_parser otp_builds overlay overlay_layouts
 overlay_worker patch_catalog patch_notes personal_configurations player_profiles
 preparation profile_icons purchase_guide purchase_plans queue_status ranked_cache
-ranked_emblems riot_api rune_recommendations scouting server situational_guidance speech'''.split()
+ranked_emblems riot_api rune_recommendations scouting server situational_guidance somon_score speech'''.split()
 WEB = ['app.js', 'champion-profiles.json', 'icon.ico', 'icon.svg', 'index.html',
        'style.css', 'assets/dashboard-sidebar.jpg']
 DESKTOP = ['SetupCoach.exe', 'Microsoft.Web.WebView2.Core.dll',
@@ -70,7 +70,7 @@ def production_files(root=ROOT):
                 if (root / (dependency + '.py')).is_file() and dependency not in MODULES:
                     raise ValueError('Production import missing from allowlist: ' + dependency)
     files.update(['INICIAR.bat', 'ABRIR_APP.bat', 'notifier.ps1', 'speaker.ps1',
-                  'NOTICE.txt', 'README.md', 'CHANGELOG.md', 'certs/riotgames.pem'])
+                  'NOTICE.txt', 'README.md', 'CHANGELOG.md', 'somon_changelog.json', 'champion_combos.json', 'certs/riotgames.pem'])
     files.update('web/' + name for name in WEB)
     # Reuse the established embedded-runtime inventory, never recursively copy runtime/.
     build = (root / 'packaging/build.ps1').read_text(encoding='utf-8-sig')
@@ -189,7 +189,7 @@ def build(root=ROOT):
     # No personal-channel marker: the portable launcher uses the normal first-access flow.
     expected = set(files) | {'desktop/SetupCoach.exe', 'PRIMEIRO_ACESSO.txt'}
     (destination / 'PRIMEIRO_ACESSO.txt').write_text(
-        'SOMON 1.2.0 - Windows 10/11 x64\n\n'
+        'SOMON 1.3.0 - Windows 10/11 x64\n\n'
         'Extraia todo o ZIP antes de abrir INICIAR.bat. Requer WebView2 Evergreen e .NET Framework 4.6.2+.\n'
         'Primeiro acesso: abra o LoL e faca login. A tela de boas-vindas detecta a conta pelo cliente.\n'
         'Tambem e possivel informar Riot ID manualmente ou explorar a Demonstracao.\n'

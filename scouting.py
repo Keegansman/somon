@@ -1,5 +1,10 @@
 """Resumos públicos de scouting LCU; nenhum identificador privado sai no DTO."""
 import math
+from collections import Counter
+from concurrent.futures import ThreadPoolExecutor
+import re
+
+from riot_api import PLATFORM_ROUTE, RiotAPIError
 
 ROLES = {'TOP', 'JUNGLE', 'MID', 'ADC', 'SUPPORT'}
 TIERS = {'IRON':'Ferro', 'BRONZE':'Bronze', 'SILVER':'Prata', 'GOLD':'Ouro',
@@ -90,6 +95,161 @@ def summarize(ranked, recent, puuid, champion_id, profile=None):
     result = {'overall':overall,'champion':champion,'rank':rank,'kda':kda,
               'level':level if count(level,10000) and level>0 else None}
     return result if any(v is not None for v in result.values()) else None
+
+
+MULTI_SEARCH_REGIONS = frozenset(PLATFORM_ROUTE)
+_LOBBY_SUFFIX = re.compile(r'\s+(?:entrou (?:no saguão|na sala)|joined the lobby)[.!]?$', re.I)
+
+
+def _multi_search_ids(query):
+    if not isinstance(query, str) or len(query) > 4000:
+        raise ValueError('Cole até 4.000 caracteres do saguão.')
+    players = {}
+    for line in re.split(r'[,\r\n]+', query):
+        line = _LOBBY_SUFFIX.sub('', line.strip())
+        name, _, tag = (part.strip() for part in line.partition('#'))
+        if (not 1 <= len(name) <= 48 or label(name, 48) != name
+                or not re.fullmatch(r'[^\W_]{1,16}', tag)):
+            continue
+        riot_id = f'{name}#{tag}'
+        players.setdefault(riot_id.casefold(), riot_id)
+        if len(players) == 5:
+            break
+    if not players:
+        raise ValueError('Informe Nome#TAG ou cole o chat do saguão.')
+    return players.values()
+
+
+def _official_recent(api, puuid, region, cancel):
+    games = []
+    for match_id in api.match_ids(puuid, region, count=4, cancel=cancel):
+        try:
+            data = api.match(match_id, region, cancel)
+        except RiotAPIError:
+            break
+        info = data['info']
+        players = info.get('participants')
+        if not isinstance(players, list):
+            continue
+        own = next((row for row in players if isinstance(row, dict) and row.get('puuid') == puuid), None)
+        if not own:
+            continue
+        games.append({
+            'gameId': info.get('gameId'), 'gameDuration': info.get('gameDuration'),
+            'participantIdentities': [{'participantId': 1, 'player': {'puuid': puuid}}],
+            'participants': [{'participantId': 1, 'championId': own.get('championId'),
+                              'timeline': {'position': own.get('teamPosition')}, 'stats': own}],
+        })
+    return {'games': games}
+
+
+def _multi_search_stats(ranked, recent, puuid, names):
+    stats = summarize(ranked, recent, puuid, None) or {}
+    rank = stats.get('rank')
+    queues = ranked.get('queueMap', {}) if isinstance(ranked, dict) else {}
+    if rank and rank['queue']:
+        queue = 'RANKED_SOLO_5x5' if rank['queue'] == 'solo' else 'RANKED_FLEX_SR'
+        row = queues.get(queue) if isinstance(queues, dict) else None
+        if not isinstance(row, dict) and isinstance(ranked.get('queues'), list):
+            row = next((r for r in ranked['queues'] if isinstance(r, dict) and r.get('queueType') == queue), None)
+        if isinstance(row, dict):
+            lp = row.get('leaguePoints')
+            rank['lp'] = lp if count(lp) else None
+    champions, roles = Counter(), Counter()
+    games = recent.get('games') if isinstance(recent, dict) else None
+    games = games.get('games') if isinstance(games, dict) else games
+    seen = set()
+    for game in games[:20] if isinstance(games, list) else []:
+        if not isinstance(game, dict) or not count(game.get('gameId'), 2**64 - 1) or game['gameId'] in seen:
+            continue
+        duration = game.get('gameDuration')
+        if type(duration) in (int, float) and duration < 300:
+            continue
+        identities, participants = game.get('participantIdentities'), game.get('participants')
+        if not isinstance(identities, list) or not isinstance(participants, list):
+            continue
+        ids = {r['participantId'] for r in identities if isinstance(r, dict)
+               and isinstance(r.get('player'), dict) and r['player'].get('puuid') == puuid
+               and type(r.get('participantId')) is int}
+        own = next((row for row in participants if isinstance(row, dict)
+                    and type(row.get('participantId')) is int and row['participantId'] in ids), None)
+        if not own:
+            continue
+        match_stats = own.get('stats')
+        if not isinstance(match_stats, dict) or type(match_stats.get('win')) is not bool or match_stats.get('gameEndedInEarlySurrender') is True:
+            continue
+        seen.add(game['gameId'])
+        champion = own.get('championId')
+        if type(champion) is int and champion in names:
+            champions[champion] += 1
+        timeline = own.get('timeline') or {}
+        if not isinstance(timeline, dict):
+            continue
+        position = timeline.get('position') or timeline.get('lane')
+        if position == 'BOTTOM' and not timeline.get('position'):
+            position = {'DUO_CARRY': 'ADC', 'DUO_SUPPORT': 'SUPPORT'}.get(timeline.get('role'))
+        role = {'TOP': 'Top', 'JUNGLE': 'Selva', 'MIDDLE': 'Meio', 'MID': 'Meio',
+                'BOTTOM': 'Atirador', 'ADC': 'Atirador', 'UTILITY': 'Suporte', 'SUPPORT': 'Suporte'}.get(position) if isinstance(position, str) else None
+        if role:
+            roles[role] += 1
+    tags = []
+    kda = stats.get('kda')
+    if not kda or kda['count'] < 4:
+        tags.append({'tone': 'yellow', 'label': 'Amostra recente curta'})
+    else:
+        if kda['rate'] >= 3:
+            tags.append({'tone': 'green', 'label': 'KDA recente ≥ 3'})
+        if kda['deaths'] >= 8:
+            tags.append({'tone': 'red', 'label': 'Média recente de 8+ mortes'})
+    return {'rank': rank, 'overall': stats.get('overall'), 'kda': kda,
+            'main_role': roles.most_common(1)[0][0] if roles else None,
+            'top_champions': [{'id': cid, 'name': names[cid], 'games': games} for cid, games in champions.most_common(3)],
+            'tags': tags}
+
+
+def multi_search(query, region, client, api, names, cancel=None):
+    from league_client import LeagueClientError
+
+    if not isinstance(region, str) or region not in MULTI_SEARCH_REGIONS:
+        raise ValueError('Escolha uma região válida.')
+    players = _multi_search_ids(query)
+    try:
+        client_region = client.current_region()
+    except (LeagueClientError, OSError):
+        client_region = None
+    configured = api.status()['configured']
+    if client_region != region and not configured:
+        raise ValueError('Abra o cliente do LoL na região escolhida ou configure a chave Riot API em Configurações.')
+
+    def optional(fetch, *args, **kwargs):
+        try:
+            return fetch(*args, **kwargs)
+        except (LeagueClientError, RiotAPIError, OSError):
+            return None
+
+    def search(riot_id):
+        result = {'riot_id': riot_id, 'region': region, 'found': False}
+        if client_region == region:
+            profile = optional(client.lookup_summoner, riot_id)
+            puuid = profile.get('puuid') if isinstance(profile, dict) else None
+            if isinstance(puuid, str) and re.fullmatch(r'[A-Za-z0-9_-]{20,128}', puuid):
+                ranked = optional(client.ranked_stats, puuid)
+                recent = optional(client.recent_matches, puuid)
+                return {**result, 'found': True, **_multi_search_stats(ranked, recent, puuid, names)}
+        if configured:
+            try:
+                puuid = api.account_by_riot_id(riot_id, region, cancel)['puuid']
+            except RiotAPIError as exc:
+                error = 'Invocador não encontrado.' if exc.http_status == 404 else 'Não foi possível consultar a Riot API agora.'
+                return {**result, 'error': error}
+            entries = optional(api.league_entries, puuid, region, cancel) or {}
+            ranked = {'queueMap': {queue: {**row, 'leaguePoints': row['lp']} for queue, row in entries.items()}}
+            recent = optional(_official_recent, api, puuid, region, cancel)
+            return {**result, 'found': True, **_multi_search_stats(ranked, recent, puuid, names)}
+        return {**result, 'error': 'O cliente não confirmou esse Riot ID.'}
+
+    with ThreadPoolExecutor(max_workers=3) as pool:
+        return list(pool.map(search, players))
 
 
 def public_stats(value):

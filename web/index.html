@@ -19,6 +19,7 @@
     <symbol id="i-nav-items" viewBox="0 0 24 24"><path d="M3 9h18v11H3zM3 9l3-5h12l3 5M3 13h18M10 13v3h4v-3"/></symbol>
     <symbol id="i-nav-guides" viewBox="0 0 24 24"><path d="m5 4 15 15M19 4 4 19M3 3l4 1-3 3zM21 3l-4 1 3 3zM3 21l1-4 3 3zM21 21l-1-4-3 3z"/></symbol>
     <symbol id="i-nav-settings" viewBox="0 0 24 24"><path d="M12 3v2m0 14v2M3 12h2m14 0h2M5.6 5.6 7 7m10 10 1.4 1.4m0-12.8L17 7M7 17l-1.4 1.4"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></symbol>
+    <symbol id="i-nav-updates" viewBox="0 0 24 24"><path d="M4 9h5l9-4v14l-9-4H4a1 1 0 0 1-1-1v-4a1 1 0 0 1 1-1Zm2 6 2 5h3l-2-5m12-5v4"/></symbol>
     <symbol id="i-nav-profile" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol>
     <symbol id="i-nav-history" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2M3 5v5h5"/></symbol>
     <symbol id="i-nav-patch-notes" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6zM14 3v5h4M9 12h6m-6 4h6"/></symbol>
@@ -73,7 +74,19 @@
     <header class="topbar" aria-label="Barra superior">
       <a class="brand" href="#" id="brand-link" aria-label="SOMON, Dashboard"><img src="/icon.svg" width="40" height="40" alt=""><span class="brand-name">SOMON</span></a>
       <div class="topbar-main">
-        <span class="topbar-version" id="topbar-version">v—</span>
+        <button type="button" class="topbar-version" id="topbar-version" title="Ver novidades e roadmap do SOMON"><span id="topbar-version-label">v—</span><span class="nav-new-dot" id="somon-topbar-dot" hidden aria-label="Novidades não lidas"></span></button>
+        <div class="global-search" id="global-search">
+          <div class="global-search-field">
+            <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></svg>
+            <input type="search" id="global-search-input" maxlength="4000" placeholder="Buscar campeão, Nome#TAG ou colar lobby..." aria-label="Busca global" aria-controls="global-search-results" autocomplete="off">
+          </div>
+          <select id="global-search-region" aria-label="Região da busca"></select>
+          <div id="global-search-results" class="global-search-results" role="group" aria-label="Resultados da busca global" hidden>
+            <section id="global-search-profiles" class="global-search-section" aria-label="Perfis de invocador" hidden></section>
+            <section id="global-search-champions" class="global-search-section" aria-label="Campeões" hidden></section>
+            <div id="global-search-actions" class="global-search-actions"></div>
+          </div>
+        </div>
         <div class="screen-help">
           <button type="button" id="screen-help-toggle" aria-label="Ajuda" aria-expanded="false" aria-controls="screen-help-menu" title="Ajuda">?</button>
           <div id="screen-help-menu" class="screen-help-menu" role="group" aria-label="Opções de ajuda" hidden>
@@ -83,7 +96,7 @@
           </div>
         </div>
         <div class="topbar-player" id="topbar-player" role="status" aria-label="Conta Riot selecionada">
-          <span class="topbar-avatar" aria-hidden="true"><svg class="icon"><use href="#i-nav-profile"/></svg></span>
+          <span class="topbar-avatar" aria-hidden="true"><svg class="icon"><use href="#i-nav-profile"/></svg><img id="topbar-riot-avatar" alt="" width="30" height="30" hidden></span>
           <span class="topbar-player-copy"><strong id="topbar-riot-id">Nenhuma conta selecionada</strong><small id="topbar-riot-region">Perfil Riot local</small></span>
         </div>
         <span id="riot-key-connection" class="riot-topbar-status" role="status">Riot API: verificando</span>
@@ -92,6 +105,11 @@
           <div class="performance-topbar-status" id="performance-status" data-mode="normal" role="status" aria-label="Barra de status: modo Normal"><svg class="performance-gauge-dial" viewBox="0 0 40 24" aria-hidden="true"><path class="performance-gauge-arc" d="M4 20 A16 16 0 0 1 36 20"/><path class="performance-gauge-ticks" d="M5.9 15.5 8.8 17.2 M11 6.5 12.8 9.6 M20 3.5V7 M29 6.5 27.2 9.6 M34.1 15.5 31.2 17.2"/><line class="performance-gauge-needle" x1="20" y1="20" x2="20" y2="7"/><circle class="performance-gauge-hub" cx="20" cy="20" r="2.4"/></svg><span id="performance-status-label">Modo Normal</span></div>
           <div class="topbar-actions"><button class="button button-quiet" id="test-notification" disabled title="Testar uma notificação do Windows"><svg class="icon"><use href="#i-bell"/></svg><span id="test-notification-label">Testar notificação</span></button><button class="button button-outline" id="pause-coach" disabled><svg class="icon"><use id="pause-icon" href="#i-pause"/></svg><span id="pause-label">Pausar coach</span></button></div>
         </div>
+      </div>
+      <div id="native-window-controls" class="native-window-controls" role="group" aria-label="Controles da janela" hidden>
+        <button type="button" data-window-action="window-minimize" aria-label="Minimizar" title="Minimizar"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 10.5h10"/></svg></button>
+        <button type="button" data-window-action="window-toggle-maximize" id="native-window-maximize" aria-label="Maximizar" title="Maximizar"><svg viewBox="0 0 16 16" aria-hidden="true"><path class="window-maximize-glyph" d="M3.5 3.5h9v9h-9z"/><path class="window-restore-glyph" d="M3 5.5h7.5V13H3zM5.5 5.5V3H13v7.5h-2.5"/></svg></button>
+        <button type="button" data-window-action="window-close" aria-label="Fechar" title="Fechar"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 4 8 8m0-8-8 8"/></svg></button>
       </div>
       <div class="screen-help-inspection" id="screen-help-inspection" hidden>
         <span role="status">Modo Ajuda ativo · Clique em qualquer bloco para ver a explicação (Esc para sair)</span>
@@ -106,13 +124,30 @@
         <button class="nav-item" data-view="builds"><svg class="icon"><use href="#i-nav-champion"/></svg><span>Campeões</span></button>
         <button type="button" class="nav-item" data-view="items"><svg class="icon" aria-hidden="true"><use href="#i-nav-items"/></svg><span>Itens</span></button>
         <button class="nav-item" data-view="aram"><svg class="icon"><use href="#i-spark"/></svg><span>ARAM</span></button>
-        <button type="button" class="nav-item" data-view="patch-notes"><svg class="icon" aria-hidden="true"><use href="#i-nav-patch-notes"/></svg><span>Patch Notes</span></button>
+        <button type="button" class="nav-item" data-view="patch-notes" data-new-in-version="1.3.0"><svg class="icon" aria-hidden="true"><use href="#i-nav-patch-notes"/></svg><span>Patch Notes</span></button>
         <button id="nav-history" class="nav-item" data-view="history"><svg class="icon"><use href="#i-nav-history"/></svg><span>Histórico</span><span class="nav-count" id="history-count" hidden>0</span></button>
         <button class="nav-item" data-view="settings"><svg class="icon"><use href="#i-nav-settings"/></svg><span>Configurações</span></button>
+        <button type="button" class="nav-item" data-view="app-updates"><svg class="icon" aria-hidden="true"><use href="#i-nav-updates"/></svg><span>Novidades do App</span><span class="nav-new-dot" id="somon-changelog-dot" hidden aria-label="Novidades não lidas"></span><span class="nav-active-dot" aria-hidden="true"></span></button>
       </nav>
-      <div class="sidebar-footer"><span class="local-dot"></span><span>Executado neste PC</span><span class="version" id="app-version">v1.2.0</span></div>
+      <div class="sidebar-footer"><span class="local-dot"></span><span>Executado neste PC</span><button type="button" class="version" id="app-version" title="Ver novidades e roadmap do SOMON">v1.3.0</button></div>
     </aside>
     <main class="workspace" id="main-content">
+      <aside id="app-update-banner" class="app-update-banner" aria-labelledby="app-update-banner-title" hidden>
+        <div class="app-update-copy">
+          <strong id="app-update-banner-title"></strong>
+          <p id="app-update-banner-notes" hidden></p>
+          <p id="app-update-banner-status" class="app-update-status" role="status" hidden></p>
+        </div>
+        <div class="app-update-actions">
+          <button type="button" class="button button-primary button-small" data-app-update-action="download" hidden>Baixar atualização</button>
+          <button type="button" class="button button-primary button-small" data-app-update-action="apply" hidden>Instalar e reiniciar</button>
+          <div class="app-update-progress" data-app-update-progress hidden>
+            <progress max="100" aria-label="Progresso do download do SOMON"></progress>
+            <small></small>
+          </div>
+        </div>
+        <button type="button" class="button button-quiet app-update-dismiss" id="app-update-dismiss" aria-label="Dispensar aviso de atualização">×</button>
+      </aside>
       <aside id="patch-banner" class="patch-banner" aria-label="Atualização do catálogo do LoL" hidden><div><strong id="patch-banner-message"></strong><p id="patch-editorial-note" hidden></p></div><button type="button" id="patch-update" class="button button-outline button-small" hidden>Atualizar catálogo</button><button type="button" id="patch-dismiss" class="button button-quiet" aria-label="Dispensar aviso deste patch">×</button></aside>
       <aside id="match-global-status" class="match-global-status" role="status" hidden><span id="match-global-label"></span><button type="button" id="match-global-go" class="text-button">Voltar para a partida →</button></aside>
       <div class="connection-error" id="connection-error" hidden role="alert"><svg class="icon"><use href="#i-info"/></svg><div><strong id="connection-error-title">Não foi possível conectar ao Coach</strong><p id="connection-error-text"></p></div><button class="button button-small button-outline" id="retry-connection">Tentar novamente</button></div>
@@ -133,6 +168,94 @@
               <article class="home-stat-card panel dv-stat dv-kpi-compact dv-kpi-visual"><div class="dv-kpi-copy dv-kpi-main"><span class="dv-kpi-label">KDA agregado</span><strong id="home-kda">—</strong><small id="home-kda-caption">Sem amostra válida</small></div><div id="home-kda-bars" class="dv-mini-chart" aria-label="Médias por partida de abates, mortes e assistências"></div></article>
               <article class="home-stat-card panel dv-stat dv-kpi-compact dv-kpi-visual"><div class="dv-kpi-copy dv-kpi-main"><span class="dv-kpi-label">Volume de partidas</span><strong id="home-total">—</strong><small id="home-total-caption">Duração indisponível</small></div><div class="dv-kpi-chart"><div id="home-volume-chart" class="dv-mini-chart" aria-label="Distribuição por fila"></div><small id="home-volume-coverage" class="dv-chart-coverage"></small></div></article>
               <article class="home-stat-card panel dv-stat dv-kpi-role dv-kpi-compact dv-kpi-visual"><div class="dv-kpi-copy dv-kpi-main"><span id="home-role-label" class="dv-kpi-label">Posição / Modo</span><div class="dv-role-heading"><svg id="home-role-icon" class="icon dv-role-icon" aria-hidden="true" hidden><use id="home-role-icon-use" href="#i-target"/></svg><span id="home-role-fallback" aria-hidden="true">◇</span><strong id="home-role-name">Indisponível</strong></div><small id="home-role-sample">Sem posição disponível</small></div><div class="dv-kpi-chart"><div id="home-lane-chart" class="dv-lane-chart" aria-label="Distribuição das cinco posições conhecidas"></div><div id="home-aram-detail" class="dv-aram-detail" hidden></div><small id="home-lane-coverage" class="dv-chart-coverage"></small></div></article>
+            </div>
+          </section>
+          <section class="home-panel panel dv-panel somon-performance" aria-labelledby="home-somon-title">
+            <header class="dv-section-heading">
+              <h2 id="home-somon-title">SOMON Score &amp; Elo de Desempenho</h2>
+              <span id="home-somon-sample">Até 20 partidas com placar completo</span>
+            </header>
+            <div class="somon-performance-body">
+              <div class="somon-performance-average">
+                <span class="dv-kpi-label">Média SOMON Score</span>
+                <div><strong id="home-somon-average">—</strong> <span>/ 100</span></div>
+                <progress id="home-somon-progress" max="100" value="0" aria-label="Média SOMON Score" hidden></progress>
+                <figure id="home-somon-evolution" class="somon-performance-evolution" hidden>
+                  <figcaption>Evolução recente</figcaption>
+                  <ol id="home-somon-bars" class="somon-performance-bars" aria-label="Notas da partida mais antiga à mais recente"></ol>
+                </figure>
+              </div>
+              <div>
+                <h3 class="somon-performance-label">Destaques</h3>
+                <dl class="somon-performance-counts">
+                  <div><dt>MVPs</dt><dd><strong id="home-somon-mvp">—</strong><small>Melhor do time vencedor</small></dd></div>
+                  <div><dt>ACEs</dt><dd><strong id="home-somon-ace">—</strong><small>Melhor do time perdedor</small></dd></div>
+                  <div><dt>Top 3</dt><dd><strong id="home-somon-top3">—</strong><small>Entre os 3 melhores do jogo</small></dd></div>
+                </dl>
+              </div>
+              <div class="somon-performance-insight">
+                <h3 class="somon-performance-label">Elo de Desempenho</h3>
+                <span id="home-somon-tier" class="somon-performance-tier">Sem amostra</span>
+                <strong id="home-somon-rank" hidden></strong>
+                <p id="home-somon-headline" role="status">Aguardando placares completos.</p>
+                <small id="home-somon-disclaimer">Estimativa local do SOMON baseada nas suas estatísticas reais.</small>
+              </div>
+            </div>
+            <details class="somon-calculation">
+              <summary><strong>Como é calculado?</strong> <span>(Entenda o SOMON Score e o Elo de Desempenho)</span></summary>
+              <div class="somon-calculation-grid">
+                <section class="somon-calculation-card">
+                  <h3>SOMON Score de 0 a 100</h3>
+                  <p>Compara os dez jogadores por KDA, participação em abates (KP), sobrevivência e dano, ouro, CS e visão por minuto.</p>
+                </section>
+                <section class="somon-calculation-card">
+                  <h3>Elo de Desempenho</h3>
+                  <p>70% da média SOMON + 30% da taxa de vitórias. Estima o ritmo a partir de cinco partidas e com elo de referência.</p>
+                </section>
+                <section class="somon-calculation-wide">
+                  <h3>Pesos por modo e rota</h3>
+                  <div class="somon-calculation-weights">
+                    <div class="somon-calculation-card">
+                      <h4>ARAM</h4>
+                      <p>Dano 29% · KDA 25% · KP 24% · Ouro 15% · Sobrevivência 7% · Sem CS e visão.</p>
+                    </div>
+                    <div class="somon-calculation-card">
+                      <h4>Suporte</h4>
+                      <p>Visão 27% · KP 25% · Sobrevivência 22% · KDA 12% · Dano 8% · Ouro 6% · Sem CS.</p>
+                    </div>
+                    <div class="somon-calculation-card">
+                      <h4>Topo, Selva, Meio e Atirador</h4>
+                      <p>Topo equilibra dano, CS e sobrevivência · Selva prioriza KP · Meio e Atirador focam dano, KDA, CS e ouro.</p>
+                    </div>
+                  </div>
+                </section>
+                <section class="somon-calculation-wide">
+                  <h3>Faixas de nota</h3>
+                  <ul class="somon-calculation-bands">
+                    <li class="is-gold"><strong>80–100</strong> Dominante</li>
+                    <li class="is-cyan"><strong>65–79</strong> Muito bom</li>
+                    <li class="is-blue"><strong>50–64</strong> Na média</li>
+                    <li class="is-low"><strong>&lt; 50</strong> Abaixo da média</li>
+                  </ul>
+                </section>
+              </div>
+            </details>
+          </section>
+          <section class="home-panel panel dv-panel somon-radar" aria-labelledby="home-radar-title">
+            <div class="dv-section-heading">
+              <h2 id="home-radar-title">Radar de Desempenho &amp; Metas</h2>
+              <span id="home-radar-sample" hidden></span>
+            </div>
+            <p class="somon-radar-empty" id="home-radar-empty" role="status">Aguardando placares completos.</p>
+            <div id="home-radar-content" class="somon-radar-content" hidden>
+              <div class="somon-radar-graph">
+                <svg id="home-radar-svg" viewBox="0 0 380 280" role="img"></svg>
+                <ul id="home-radar-insights" class="somon-radar-insights" aria-label="Destaques do radar"></ul>
+              </div>
+              <section class="somon-radar-goals" aria-labelledby="home-radar-goals-title">
+                <h3 id="home-radar-goals-title">Metas Pessoais Automáticas</h3>
+                <ul id="home-radar-goals"></ul>
+              </section>
             </div>
           </section>
           <div class="home-content-grid dv-content">
@@ -214,6 +337,7 @@
           </div>
           <div id="draft-profile"></div>
           <section id="draft-quick-build" class="d085-quick-build" aria-label="Preparação rápida no Draft" hidden></section>
+          <section id="draft-champion-combos" class="panel champion-combos champion-combos-compact" aria-label="Combos do campeão no Draft" hidden></section>
           <div id="draft-plan-preview"></div>
           <div class="draft-pick-detail" id="draft-pick-detail" aria-live="polite"></div>
         </aside>
@@ -303,7 +427,38 @@
           <div id="offmeta-import-box" hidden><label for="offmeta-json">Cole a build em JSON recebida da IA</label><textarea id="offmeta-json" rows="6" maxlength="12000" spellcheck="false"></textarea><button type="button" class="button button-primary" id="offmeta-import">Importar build</button></div>
           <p id="offmeta-status" role="status"></p>
         </div></template>
+        <template id="champion-change-template">
+          <div class="champion-change-strip" hidden>
+            <div class="champion-change-badges"></div>
+            <p class="champion-change-summary"></p>
+            <button type="button" class="text-button champion-change-link">Ver no Patch Notes →</button>
+          </div>
+        </template>
+        <template id="build-matchup-template">
+          <section class="build-matchup" hidden>
+            <div class="build-matchup-controls">
+              <label>vs Matchup <select aria-label="Campeão oponente"></select></label>
+              <button type="button" class="text-button" hidden>Limpar matchup</button>
+            </div>
+            <div class="build-matchup-result" hidden></div>
+          </section>
+        </template>
+        <template id="champion-otps-template">
+          <section class="champion-otps" hidden>
+            <h4>Top Players</h4>
+            <div class="champion-player-tabs" role="tablist" aria-label="Tipo de jogador" hidden>
+              <button type="button" role="tab" data-kind="otp" aria-selected="true">OTPs (Mono-Champs)</button>
+              <button type="button" role="tab" data-kind="pro" aria-selected="false" tabindex="-1">Pro Players</button>
+            </div>
+            <div class="champion-player-panel" role="tabpanel">
+              <p class="champion-player-source d07-muted"></p>
+              <div class="champion-otps-list" role="group" aria-label="Selecionar jogador"></div>
+              <div class="champion-otps-detail" hidden></div>
+            </div>
+          </section>
+        </template>
         <section id="preparation-quick-build" class="d085-quick-build" aria-label="Preparação editorial" hidden></section>
+        <section id="preparation-champion-combos" class="panel champion-combos" aria-label="Combos na ficha do campeão" hidden></section>
 
         <div id="preparation-legacy" hidden inert>
         <details class="panel" aria-labelledby="personal-title">
@@ -465,7 +620,42 @@
             <button type="button" class="button button-quiet button-small" id="unified-reset">Restaurar padrão do Painel Único</button>
             <p class="field-help">Prévia ilustrativa · demonstração. O texto pode ser cortado conforme o tamanho e a escala do monitor.</p>
             <div id="unified-preview-stage" class="unified-preview-stage" aria-label="Prévia ilustrativa do monitor"><div id="unified-preview" class="unified-preview"><b>SETUP COACH · DEMONSTRAÇÃO · 18:42</b><strong>DESEMPENHO PESSOAL</strong><span>Vida 72%　 Nível 11　 KDA 3/2/5</span><span>Farm 128　 CS/min 6,8　 Ouro 1.240</span><strong>BUILD ESCOLHIDA E INVENTÁRIO</strong><span>Build: Item A, Item B</span><span>Inventário: Item A, Item C</span><strong>EVENTOS RECENTES</strong><span>17:32　Objetivo registrado</span><span>15:08　Abate registrado</span></div></div>
-          </section></section></section><section id="settings-panel-system" class="settings-tab-panel" data-settings-panel="system" role="tabpanel" aria-labelledby="settings-tab-system" hidden><section class="performance-settings panel" aria-labelledby="performance-title"><div class="section-heading"><div><h2 id="performance-title">Modo de desempenho</h2><p class="section-description">Jogo reduz animações e atualizações da interface. A leitura da partida, gravação e avisos continuam ativos.</p></div><span class="small-label" id="performance-current">Normal</span></div><div class="performance-mode-options"><label class="performance-mode-option"><input type="radio" name="performance_mode" id="performance-complete" value="complete"><span><strong>Completo</strong><small>Serviços disponíveis também durante a partida.</small></span></label><label class="performance-mode-option"><input type="radio" name="performance_mode" id="performance-normal" value="normal"><span><strong>Normal</strong><small>Interface atualizada a cada 2 segundos.</small></span></label><label class="performance-mode-option"><input type="radio" name="performance_mode" id="performance-game" value="game"><span><strong>Jogo</strong><small>Menos animações e atualização visual reduzida.</small></span></label></div><label class="performance-auto"><input type="checkbox" id="performance-auto"> Ativar Jogo automaticamente ao detectar uma partida (exceto no modo Completo)</label></section><section class="panel patch-settings" aria-labelledby="patch-title"><div><h2 id="patch-title">Patch do LoL</h2><p id="patch-local">Catálogo: verificando…</p><p id="patch-editorial">Builds editoriais: verificando…</p><p id="patch-status" role="status">Aguardando verificação.</p></div><button type="button" id="patch-check" class="button button-outline">Verificar patch agora</button></section><div class="settings-two-columns settings-system-details"><section class="panel settings-diagnostics" aria-labelledby="settings-diagnostics-title"><h2 id="settings-diagnostics-title">Diagnóstico local</h2><p id="coach-resource-usage" class="coach-resource-usage">Consumo do motor: aguardando medição.</p><details class="settings-hud-help"><summary>Detalhes do painel de itens</summary><p class="purchase-note">HUD compacto de itens (244 × 118 px lógicos) no canto inferior esquerdo do monitor escolhido, sem tomar foco ou bloquear cliques. Cabeçalho com ouro e até três linhas com ícones de 24 px, nome e custo. Verde: saldo suficiente; dourado: saldo insuficiente; cinza: Sem vaga. Os detalhes permanecem neste painel. Oculta após 5 segundos sem dados atuais. Você decide e compra no jogo.</p></details><p><button type="button" class="button button-outline button-small" id="export-diagnostics">Salvar diagnóstico local</button></p><p class="performance-metrics" id="performance-metrics" role="status">CPU do Companion: — · Memória: —</p><p class="performance-comparison" id="performance-comparison">A comparação medida aparece conforme o Companion passa por cada modo.</p></section><section class="settings-section privacy-permissions" aria-labelledby="privacy-permissions-title"><h2 id="privacy-permissions-title">Permissões e privacidade</h2><p>O Coach funciona neste computador e não exige cadastro. Em Jogo real, consulta dados locais que o cliente do LoL disponibiliza; a API do cliente não tem suporte oficial da Riot e pode mudar sem aviso.</p><p>Preferências, histórico e banco SQLite ficam em <code>%LOCALAPPDATA%\SetupCoach</code>. Diagnósticos são opcionais e salvos somente quando você solicita. Dados não são enviados a um servidor próprio. Recursos que consultam fontes externas mostram essa atividade no painel.</p><p>O Coach não lê memória do jogo nem captura a tela. Alertas e guias são contextuais; confirme as informações e decida por conta própria. Nenhuma aprovação ou registro da Riot foi verificado.</p></section></div><div class="onboarding-setting"><p>Veja novamente os primeiros passos do Coach.</p><button type="button" class="button button-outline button-small" id="reopen-onboarding">Mostrar primeiros passos</button></div><div class="settings-notice"><svg class="icon"><use href="#i-info"/></svg><p>Os avisos usam os dados disponíveis. Não revelam posições ocultas nem executam ações dentro do jogo.</p></div></section><div class="settings-savebar" hidden><p id="save-status"><svg class="icon"><use href="#i-check"/></svg><span>Preferências salvas neste computador.</span></p><div><button type="button" class="button button-quiet" id="discard-settings" disabled>Descartar</button><button type="submit" class="button button-primary" id="save-settings" disabled><svg class="icon"><use href="#i-check"/></svg>Salvar preferências</button></div></div></fieldset></form></section>
+          </section></section></section><section id="settings-panel-system" class="settings-tab-panel" data-settings-panel="system" role="tabpanel" aria-labelledby="settings-tab-system" hidden><section class="performance-settings panel" aria-labelledby="performance-title"><div class="section-heading"><div><h2 id="performance-title">Modo de desempenho</h2><p class="section-description">Jogo reduz animações e atualizações da interface. A leitura da partida, gravação e avisos continuam ativos.</p></div><span class="small-label" id="performance-current">Normal</span></div><div class="performance-mode-options"><label class="performance-mode-option"><input type="radio" name="performance_mode" id="performance-complete" value="complete"><span><strong>Completo</strong><small>Serviços disponíveis também durante a partida.</small></span></label><label class="performance-mode-option"><input type="radio" name="performance_mode" id="performance-normal" value="normal"><span><strong>Normal</strong><small>Interface atualizada a cada 2 segundos.</small></span></label><label class="performance-mode-option"><input type="radio" name="performance_mode" id="performance-game" value="game"><span><strong>Jogo</strong><small>Menos animações e atualização visual reduzida.</small></span></label></div><label class="performance-auto"><input type="checkbox" id="performance-auto"> Ativar Jogo automaticamente ao detectar uma partida (exceto no modo Completo)</label></section><section class="panel patch-settings" aria-labelledby="patch-title"><div><h2 id="patch-title">Patch do LoL</h2><p id="patch-local">Catálogo: verificando…</p><p id="patch-editorial">Builds editoriais: verificando…</p><p id="patch-status" role="status">Aguardando verificação.</p></div><button type="button" id="patch-check" class="button button-outline">Verificar patch agora</button></section><section class="panel meta-sync-settings" aria-labelledby="meta-sync-title">
+              <div>
+                <h2 id="meta-sync-title">Atualização Automática de Meta (Summoner's Rift)</h2>
+                <p class="section-description">Atualiza a tier list, builds e runas em segundo plano. Uma troca de patch também dispara a atualização.</p>
+                <p id="meta-sync-status" role="status">Aguardando consulta.</p>
+                <p id="meta-sync-next" hidden></p>
+              </div>
+              <div class="meta-sync-actions">
+                <label class="field-label" for="meta-sync-mode">Frequência</label>
+                <select id="meta-sync-mode">
+                  <option value="24h">Automático a cada 24h (Recomendado)</option>
+                  <option value="48h">Automático a cada 48h</option>
+                  <option value="manual">Somente manual</option>
+                </select>
+                <button type="button" class="button button-outline" id="meta-sync-run" disabled>Atualizar meta agora</button>
+              </div>
+            </section>
+            <section class="panel app-update-settings" aria-labelledby="app-update-settings-title">
+              <div class="app-update-copy">
+                <h2 id="app-update-settings-title">Atualizações do SOMON</h2>
+                <p class="section-description">Versão atual <strong id="app-update-current">—</strong></p>
+                <p id="app-update-settings-status" class="app-update-status" role="status">Aguardando verificação.</p>
+                <p id="app-update-last-check" class="section-description" hidden></p>
+                <p id="app-update-settings-notes" class="section-description" hidden></p>
+              </div>
+              <div class="app-update-actions">
+                <button type="button" class="button button-outline" data-app-update-action="check" disabled>Verificar atualizações</button>
+                <button type="button" class="button button-primary" data-app-update-action="download" hidden>Baixar atualização</button>
+                <button type="button" class="button button-primary" data-app-update-action="apply" hidden>Instalar e reiniciar</button>
+                <div class="app-update-progress" data-app-update-progress hidden>
+                  <progress max="100" aria-label="Progresso do download do SOMON"></progress>
+                  <small></small>
+                </div>
+              </div>
+            </section>
+            <div class="settings-two-columns settings-system-details"><section class="panel settings-diagnostics" aria-labelledby="settings-diagnostics-title"><h2 id="settings-diagnostics-title">Diagnóstico local</h2><p id="coach-resource-usage" class="coach-resource-usage">Consumo do motor: aguardando medição.</p><details class="settings-hud-help"><summary>Detalhes do painel de itens</summary><p class="purchase-note">HUD compacto de itens (244 × 118 px lógicos) no canto inferior esquerdo do monitor escolhido, sem tomar foco ou bloquear cliques. Cabeçalho com ouro e até três linhas com ícones de 24 px, nome e custo. Verde: saldo suficiente; dourado: saldo insuficiente; cinza: Sem vaga. Os detalhes permanecem neste painel. Oculta após 5 segundos sem dados atuais. Você decide e compra no jogo.</p></details><p><button type="button" class="button button-outline button-small" id="export-diagnostics">Salvar diagnóstico local</button></p><p class="performance-metrics" id="performance-metrics" role="status">CPU do Companion: — · Memória: —</p><p class="performance-comparison" id="performance-comparison">A comparação medida aparece conforme o Companion passa por cada modo.</p></section><section class="settings-section privacy-permissions" aria-labelledby="privacy-permissions-title"><h2 id="privacy-permissions-title">Permissões e privacidade</h2><p>O Coach funciona neste computador e não exige cadastro. Em Jogo real, consulta dados locais que o cliente do LoL disponibiliza; a API do cliente não tem suporte oficial da Riot e pode mudar sem aviso.</p><p>Preferências, histórico e banco SQLite ficam em <code>%LOCALAPPDATA%\SetupCoach</code>. Diagnósticos são opcionais e salvos somente quando você solicita. Dados não são enviados a um servidor próprio. Recursos que consultam fontes externas mostram essa atividade no painel.</p><p>O Coach não lê memória do jogo nem captura a tela. Alertas e guias são contextuais; confirme as informações e decida por conta própria. Nenhuma aprovação ou registro da Riot foi verificado.</p></section></div><div class="onboarding-setting"><p>Veja novamente os primeiros passos do Coach.</p><button type="button" class="button button-outline button-small" id="reopen-onboarding">Mostrar primeiros passos</button></div><div class="settings-notice"><svg class="icon"><use href="#i-info"/></svg><p>Os avisos usam os dados disponíveis. Não revelam posições ocultas nem executam ações dentro do jogo.</p></div></section><div class="settings-savebar" hidden><p id="save-status"><svg class="icon"><use href="#i-check"/></svg><span>Preferências salvas neste computador.</span></p><div><button type="button" class="button button-quiet" id="discard-settings" disabled>Descartar</button><button type="submit" class="button button-primary" id="save-settings" disabled><svg class="icon"><use href="#i-check"/></svg>Salvar preferências</button></div></div></fieldset></form></section>
       <section class="view" id="view-items" aria-labelledby="items-title" hidden>
         <header class="page-heading">
           <div><h1 id="items-title">Itens</h1><p id="items-patch">Data Dragon · Patch 16.23.1</p></div>
@@ -514,8 +704,22 @@
             <button type="button" class="button button-outline" id="patch-notes-copy">Copiar link da Riot</button>
           </div>
         </header>
+        <section id="patch-calendar" class="panel patch-calendar" aria-labelledby="patch-calendar-title" hidden>
+          <h2 id="patch-calendar-title">Calendário do Patch</h2>
+          <div class="patch-calendar-grid">
+            <div><span>Patch atual</span><strong id="patch-calendar-current"></strong><time id="patch-calendar-start"></time></div>
+            <div><span>Próximo patch</span><strong id="patch-calendar-next"></strong><time id="patch-calendar-date"></time></div>
+            <div><span>Contagem regressiva</span><strong id="patch-calendar-countdown"></strong><progress id="patch-calendar-progress" max="100" aria-label="Progresso do ciclo do patch"></progress></div>
+          </div>
+          <p id="patch-calendar-disclaimer"></p>
+        </section>
+        <div id="patch-notes-tabs" class="somon-changelog-tabs" role="tablist" aria-label="Conteúdo de Patch Notes">
+          <button type="button" id="patch-tab-notes" role="tab" aria-selected="true" aria-controls="patch-notes-panel">Notas do Patch</button>
+          <button type="button" id="patch-tab-news" role="tab" aria-selected="false" aria-controls="patch-news-panel" tabindex="-1">Novidades &amp; Vídeos</button>
+        </div>
         <p id="patch-notes-status" class="patch-notes-status" role="status"></p>
         <button type="button" class="button button-outline" id="patch-notes-retry" hidden>Tentar novamente</button>
+        <section id="patch-notes-panel" role="tabpanel" aria-labelledby="patch-tab-notes" tabindex="0">
         <div id="patch-notes-content" hidden>
           <section class="patch-notes-impact panel" aria-labelledby="patch-notes-impact-title">
             <h2 id="patch-notes-impact-title">O que afeta você</h2>
@@ -535,6 +739,36 @@
           <p id="patch-notes-count" class="patch-notes-status" role="status"></p>
           <div id="patch-notes-groups"></div>
         </div>
+        </section>
+        <section id="patch-news-panel" role="tabpanel" aria-labelledby="patch-tab-news" tabindex="0" hidden>
+          <div id="patch-news-content" hidden>
+            <section class="panel patch-news-section" aria-labelledby="patch-news-title">
+              <h2 id="patch-news-title">Previsão do Próximo Update</h2>
+              <ul id="patch-news-highlights" class="patch-news-grid"></ul>
+              <a id="patch-news-official" class="button button-outline" target="_blank" rel="noopener noreferrer">Abrir notícias oficiais da Riot ↗</a>
+            </section>
+            <section class="panel patch-news-section" aria-labelledby="patch-riot-news-title">
+              <header class="patch-riot-news-header">
+                <h2 id="patch-riot-news-title">Últimas Notícias Oficiais (Riot Brasil)</h2>
+                <a class="button button-outline" href="https://www.leagueoflegends.com/pt-br/news/" target="_blank" rel="noopener noreferrer">Ver todas na Riot ↗</a>
+              </header>
+              <div id="patch-riot-articles" class="patch-riot-news-grid"></div>
+              <p id="patch-riot-news-empty" hidden>As notícias oficiais não puderam ser carregadas agora.</p>
+            </section>
+            <section class="panel patch-news-section" aria-labelledby="patch-archive-title">
+              <h2 id="patch-archive-title">Notas Oficiais por Patch (Atual e Anteriores)</h2>
+              <ul id="patch-archive-links" class="patch-archive-links"></ul>
+            </section>
+            <section class="panel patch-news-section" aria-labelledby="patch-videos-title">
+              <h2 id="patch-videos-title">Vídeos do YouTube</h2>
+              <form id="patch-youtube-search" class="patch-youtube-search">
+                <label for="patch-youtube-term">Busca rápida no YouTube<input type="search" id="patch-youtube-term" placeholder="Campeão ou tema" maxlength="120" required></label>
+                <button type="submit" class="button button-outline">Buscar no YouTube ↗</button>
+              </form>
+              <div id="patch-youtube-cards" class="patch-news-grid" role="group" aria-label="Vídeos e buscas do YouTube"></div>
+            </section>
+          </div>
+        </section>
       </section>
       <section class="view" id="view-aram" aria-labelledby="aram-title" hidden>
         <div class="page-heading"><div><p class="eyebrow">PONTE DOS LAMENTOS</p><h1 id="aram-title">ARAM</h1><p>Consulte campeões e aprimoramentos do ARAM Caos.</p></div></div>
@@ -553,11 +787,48 @@
         <section id="summary-section" class="summary-section" hidden aria-labelledby="summary-title"><div class="section-heading"><div><p class="eyebrow" id="summary-eyebrow">ANÁLISE DA SESSÃO</p><h2 id="summary-title">Sua partida</h2></div><span class="result-badge" id="summary-result">Resultado não informado</span></div><div class="summary-grid"><div class="summary-observations"><div class="summary-stats" id="summary-stats"></div><button type="button" id="toggle-compare-match" class="button button-outline">Adicionar à comparação</button><h3>O que ficou registrado</h3><ul id="summary-highlights" class="reflection-list"></ul><h3>Pontos para refletir</h3><ul id="summary-reflections" class="reflection-list"></ul><p class="summary-caveat">Estatísticas descrevem a sessão. Elas não explicam sozinhas o motivo de uma vitória ou derrota.</p></div><div class="ai-panel panel"><div class="ai-heading"><div class="ai-icon"><svg class="icon"><use href="#i-spark"/></svg></div><div><span class="small-label">OPCIONAL · OLLAMA</span><h3>Uma leitura a mais</h3></div><span class="local-label">Local</span></div><p class="ai-description">Gere uma reflexão com um modelo que já está instalado neste computador.</p><div class="ollama-status" id="ollama-status">Verificando o Ollama.</div><div class="ai-controls" id="ai-controls"><label for="ollama-model" class="field-label">Modelo local</label><div class="model-picker"><select id="ollama-model" disabled><option value="">Nenhum modelo disponível</option></select><button class="icon-button" id="refresh-ollama" aria-label="Atualizar modelos locais" title="Atualizar modelos locais"><svg class="icon"><use href="#i-reset"/></svg></button></div><label class="ai-consent"><input type="checkbox" id="ai-consent">Concordo em enviar este resumo agregado ao modelo selecionado, somente no Ollama local.</label><button class="button button-primary" id="analyze-summary" disabled><svg class="icon"><use href="#i-spark"/></svg>Gerar análise local</button></div><div class="analysis-progress" id="analysis-progress" hidden role="status"><span class="spinner"></span><p>O modelo está lendo esta sessão.<br><span>Pode levar até 90 segundos.</span></p><button class="text-button" id="cancel-analysis">Cancelar espera</button></div><div id="analysis-error" class="analysis-error" hidden role="alert"></div><div class="analysis-text" id="analysis-text" hidden></div><p class="ai-privacy"><svg class="icon"><use href="#i-shield"/></svg>Processamento no Ollama local. A interpretação pode conter erros.</p></div></div></section>
         </div>
       </section>
+      <section class="view" id="view-app-updates" aria-labelledby="app-updates-title" hidden>
+        <header class="page-heading">
+          <div>
+            <p class="eyebrow">SOMON</p>
+            <div class="somon-updates-heading"><h1 id="app-updates-title">Novidades do App</h1><span class="somon-changelog-badge" id="somon-changelog-version">v1.3.0</span></div>
+            <p class="page-subtitle">Histórico de versões e próximos passos planejados para o aplicativo.</p>
+          </div>
+          <div class="app-updates-check">
+            <button type="button" class="button button-outline button-small" data-app-update-action="check" disabled>Verificar atualizações</button>
+            <p id="app-updates-check-status" class="app-update-status" role="status" hidden></p>
+          </div>
+        </header>
+        <div class="somon-changelog-tabs" role="tablist" aria-label="Novidades do SOMON">
+          <button type="button" role="tab" id="somon-releases-tab" aria-selected="true" aria-controls="somon-releases">Notas de Atualização</button>
+          <button type="button" role="tab" id="somon-roadmap-tab" aria-selected="false" aria-controls="somon-roadmap" tabindex="-1">Próximos Passos (Roadmap)</button>
+        </div>
+        <p id="somon-changelog-status" role="status" hidden></p>
+        <section id="somon-releases" class="somon-changelog-panel" role="tabpanel" aria-labelledby="somon-releases-tab" tabindex="0"></section>
+        <section id="somon-roadmap" class="somon-changelog-panel" role="tabpanel" aria-labelledby="somon-roadmap-tab" tabindex="0" hidden></section>
+      </section>
       <footer class="workspace-footer"><span>SETUP PRO <i>×</i> JOGUE COM MAIS ATENÇÃO</span><span>Independente · Sem endosso da Riot Games</span><button class="text-button" id="shutdown-app" disabled>Encerrar aplicativo</button></footer>
     </main>
   </div>
   <div class="toast-region" id="toast-region" aria-live="polite" aria-atomic="true"></div>
   <dialog id="match-ready-popup" class="match-ready-popup" aria-labelledby="match-ready-title" aria-describedby="match-ready-description match-ready-source"><div class="match-ready-emblem"><svg aria-hidden="true" viewBox="0 0 120 120" class="match-ready-ring"><defs><linearGradient id="match-ready-gradient" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#FFE27A"/><stop offset="50%" stop-color="#F5B301"/><stop offset="100%" stop-color="#29D3FF"/></linearGradient></defs><circle class="match-ready-track" cx="60" cy="60" r="52"/><circle id="match-ready-arc" cx="60" cy="60" r="52" pathLength="100" stroke-dasharray="100" stroke-dashoffset="0" transform="rotate(-90 60 60)"/></svg><div class="match-ready-numeral" role="timer" aria-live="off" aria-label="Tempo restante"><strong id="match-ready-count">12</strong><small id="match-ready-unit">segundos</small></div></div><h2 id="match-ready-title">Partida encontrada!</h2><p id="match-ready-description">Confirme no cliente do LoL para entrar na seleção.</p><strong id="match-ready-role" class="match-ready-role" hidden></strong><small id="match-ready-source">Contagem local estimada · 12 segundos</small><div class="match-ready-actions"><button type="button" id="match-ready-go" class="button button-primary" autofocus>Ir para a partida →</button><button type="button" id="match-ready-close" class="text-button">Fechar</button></div></dialog>
+  <dialog id="multi-search-dialog" aria-labelledby="multi-search-title">
+    <header class="multi-search-head">
+      <h2 id="multi-search-title">Multi-Search</h2>
+      <form method="dialog"><button class="button button-outline" aria-label="Fechar Multi-Search">×</button></form>
+    </header>
+    <form id="multi-search-form">
+      <label for="multi-search-query">Riot IDs ou chat do saguão</label>
+      <textarea id="multi-search-query" maxlength="4000" rows="3" placeholder="Nome#TAG entrou no saguão" required autofocus></textarea>
+      <div class="multi-search-actions">
+        <label for="multi-search-region">Região</label>
+        <select id="multi-search-region"></select>
+        <button type="submit" class="button button-primary" id="multi-search-submit">Analisar Lobby</button>
+      </div>
+    </form>
+    <p id="multi-search-status" role="status"></p>
+    <div id="multi-search-players" class="multi-search-players"></div>
+  </dialog>
   <dialog id="confirm-dialog"><form method="dialog"><div class="dialog-icon"><svg class="icon"><use href="#i-trash"/></svg></div><h2>Limpar o histórico deste PC?</h2><p>As partidas salvas serão removidas. Você pode exportar seus dados antes de continuar. Esta ação não pode ser desfeita.</p><div class="dialog-actions"><button class="button button-outline" value="cancel" autofocus>Manter histórico</button><button class="button button-danger" value="clear">Sim, limpar</button></div></form></dialog>
   <dialog id="shutdown-dialog"><form method="dialog"><div class="dialog-icon"><svg class="icon"><use href="#i-monitor"/></svg></div><h2>Encerrar o Setup Coach?</h2><p>O acompanhamento e os avisos serão interrompidos. Para abrir novamente, use o atalho Setup Coach. O X recolhe a janela e mantém o acompanhamento ativo.</p><div class="dialog-actions"><button class="button button-outline" value="cancel" autofocus>Continuar acompanhando</button><button class="button button-danger" value="shutdown">Encerrar aplicativo</button></div></form></dialog>
   <dialog id="desktop-close-dialog" aria-labelledby="desktop-close-title">

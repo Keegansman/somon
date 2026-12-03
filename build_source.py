@@ -78,6 +78,10 @@ def _invalid():
     return BuildSourceError("A fonte retornou dados de build incompletos ou em formato não reconhecido.")
 
 
+class BuildSourcePaused(Exception):
+    """A real match interrupted a background read."""
+
+
 def _retry_after(headers):
     """Honor a server delay without storing or exposing other HTTP headers."""
     value = headers.get("Retry-After") if headers is not None else None
@@ -295,9 +299,57 @@ def _site_runes(raw, champion_key, expected_patch=None):
     return []
 
 
+def _rift_tier_data(raw, champions, expected_patch):
+    if len(raw) > SITE_MAX_PAYLOAD:
+        raise _invalid()
+    html = raw.decode('utf-8', 'replace')
+    title = re.search(r'<title[^>]*>[^<]{0,250}?\bPatch\s+([0-9]{1,3}\.[0-9]{1,3})', html, re.I)
+    if not title:
+        raise _invalid()
+    patch = title[1]
+    if expected_patch and patch != expected_patch:
+        raise BuildSourceError('A tier list do Rift ainda não está disponível para o patch detectado.',
+                               transient=True)
+    ids = {champion['key'].casefold(): champion['id'] for champion in champions}
+    decoder = json.JSONDecoder()
+    for frame in re.finditer(r'<script[^>]*>\s*self\.__next_f\.push\((\[.*?)\);?\s*</script>', html, re.S):
+        if 'positionTierData' not in frame[1]:
+            continue
+        payload = json.loads(frame[1])
+        if len(payload) != 2 or not isinstance(payload[1], str):
+            continue
+        start = payload[1].find('[{"key":')
+        if start < 0:
+            continue
+        rows, _ = decoder.raw_decode(payload[1], start)
+        if not 5 <= len(rows) <= 1000:
+            continue
+        result = []
+        for row in rows:
+            if not isinstance(row, dict) or not isinstance(row.get('key'), str):
+                continue
+            champion = ids.get(row['key'].casefold())
+            role = row.get('positionName')
+            if champion is None or not isinstance(role, str) or role not in _ROLES:
+                continue
+            counters = row.get('positionCounters')
+            if not isinstance(counters, list):
+                counters = []
+            result.append({'champion_id': champion, 'role': role, 'source_tier': row.get('positionTier'),
+                           'rank': row.get('positionRank'), 'win_rate': row.get('positionWinRate'),
+                           'pick_rate': row.get('positionPickRate'), 'ban_rate': row.get('positionBanRate'),
+                           'counters': [{'champion_id': counter.get('champion_id'), 'games': counter.get('play'),
+                                         'wins': counter.get('win')} for counter in counters[:3] if isinstance(counter, dict)]})
+        if {row['role'] for row in result} == _ROLES:
+            return {'patch': patch, 'retrieved_at': datetime.now(timezone.utc).isoformat(),
+                    'source': 'OP.GG', 'region': 'global', 'rank': 'emerald_plus', 'rows': result}
+    raise _invalid()
+
+
 class BuildSource:
     def __init__(self, site_enabled=False):
         self.site_enabled = site_enabled
+        self.request_guard = None
         self._lock = threading.RLock()
         self._catalog_cache = None
         self._availability_cache = None
@@ -306,6 +358,36 @@ class BuildSource:
             urllib.request.ProxyHandler({}), _NoRedirect(),
             urllib.request.HTTPSHandler(context=ssl.create_default_context()),
         )
+
+    def invalidate_rift_meta(self):
+        with self._lock:
+            self._catalog_cache = self._availability_cache = None
+            self._build_cache.clear()
+
+    def _check_request(self):
+        if self.request_guard is not None:
+            self.request_guard()
+
+    def rift_tier_list(self, champions, expected_patch):
+        """Read the published Global/Emerald+ tier list for all five Rift roles."""
+        url = 'https://op.gg/lol/champions?region=global&tier=emerald_plus'
+        request = urllib.request.Request(url, headers={'Accept': 'text/html', 'User-Agent': 'SetupCoach/1.3'})
+        try:
+            self._check_request()
+            with self._opener.open(request, timeout=5) as response:
+                if response.geturl() != url or response.headers.get_content_type() != 'text/html':
+                    raise _invalid()
+                raw = response.read(SITE_MAX_PAYLOAD + 1)
+            return _rift_tier_data(raw, champions, expected_patch)
+        except urllib.error.HTTPError as exc:
+            retry_after = _retry_after(exc.headers) if exc.code in (429, 503) else None
+            exc.close()
+            raise BuildSourceError('Não foi possível consultar a tier list do Rift agora.',
+                                   transient=True, retry_after=retry_after) from None
+        except (urllib.error.URLError, http.client.HTTPException, OSError,
+                ValueError, TypeError, RecursionError):
+            raise BuildSourceError('Não foi possível consultar a tier list do Rift agora.',
+                                   transient=True) from None
 
     def _fetch_site_runes(self, champion, role, expected_patch):
         if expected_patch is not None and not re.fullmatch(r'[0-9]{1,3}\.[0-9]{1,3}', expected_patch):
@@ -317,6 +399,7 @@ class BuildSource:
         url += '?' + query
         request = urllib.request.Request(url, headers={'Accept': 'text/html', 'User-Agent': 'SetupCoach/0.21'})
         try:
+            self._check_request()
             with self._opener.open(request, timeout=5) as response:
                 if response.geturl() != url or response.headers.get('Content-Type', '').split(';', 1)[0].lower() != 'text/html':
                     return []
@@ -333,6 +416,7 @@ class BuildSource:
         deadline = time.monotonic() + TIMEOUT
 
         def request(payload):
+            self._check_request()
             remaining = deadline - time.monotonic()
             if remaining <= 0:
                 raise TimeoutError()

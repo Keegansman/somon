@@ -217,6 +217,30 @@ class HistoryStore:
             if 'no such table: official_match_details' in str(exc).lower(): return {}
             raise
 
+    def recent_participant_names(self, profile_id, identity_key, region):
+        """Read names from at most 100 saved scoreboards for this identity."""
+        if not profile_id or not identity_key or not self.path.is_file():
+            return
+        with closing(self._connect(readonly=True)) as con:
+            rows = con.execute(
+                'SELECT d.payload FROM official_matches m JOIN official_match_details d '
+                'ON d.profile_id=m.profile_id AND d.match_id=m.match_id '
+                'WHERE m.profile_id=? AND d.identity_key=? AND m.match_id GLOB ? '
+                'ORDER BY m.created_at DESC LIMIT 100',
+                (profile_id, identity_key, region + '_[0-9]*'))
+            for (payload,) in rows:
+                try:
+                    data = json.loads(payload)
+                except (ValueError, TypeError):
+                    continue
+                board = data.get('scoreboard') if isinstance(data, dict) else None
+                players = board.get('participants') if isinstance(board, dict) else None
+                if not isinstance(players, list) or len(players) > 10:
+                    continue
+                for player in players:
+                    if isinstance(player, dict) and player.get('selected') is not True and isinstance(player.get('name'), str):
+                        yield player['name']
+
     def cached_teammates(self, profile_id, identity_key):
         """Read a minimal same-team summary; never migrate/write or query Riot."""
         if not profile_id or not identity_key or not self.path.is_file(): return {}

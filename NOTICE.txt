@@ -172,6 +172,17 @@ substituir página pessoal continua uma ação explícita com backup e validaç�
 Referência oficial ao recurso de recomendações do cliente:
 https://www.leagueoflegends.com/en-gb/news/game-updates/patch-13-4-notes/
 
+Top Players (OTPs): ranking e configurações por campeão consultados nas páginas
+públicas do OneTricks.gg, sob demanda e com cache local de 12 horas. O painel
+usa IDs e ícones já disponíveis no SOMON. Nenhum ativo do OneTricks.gg é
+incorporado ao aplicativo.
+https://www.onetricks.gg/champions/ranking/Jhin
+
+Pro Players: partidas ranqueadas recentes e configurações públicas por rota
+e patch do Probuild.gg, com cache local independente de 12 horas. Nenhum
+ativo dessa fonte é incorporado ao aplicativo.
+https://www.probuild.gg/champions/builds/Jhin
+
 Mobalytics e Porofessor são referências externas para consulta pelo usuário,
 sem coleta automatizada de páginas, integração de dados ou ativos incorporados.
 As páginas verificadas oferecem outras opções/rotas, mas não foi encontrada

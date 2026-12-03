@@ -1,0 +1,102 @@
+{
+  "58": [
+    {"title":"Troca curta com Fúria","difficulty":"Médio","steps":["E","AA","W","Q","E"],"tip":"Atravesse uma unidade no primeiro E, reserve a Fúria para o W e use o segundo E para recuar."},
+    {"title":"All-in com Dominus","difficulty":"Fácil","steps":["R","E","W","Q","AA","E"],"tip":"Ative R cedo na luta e guarde o segundo E para acompanhar a fuga se acertar uma unidade no primeiro."}
+  ],
+  "82": [
+    {"title":"Ativar a aura","difficulty":"Fácil","steps":["E","Q","AA","Passiva"],"tip":"Puxe com E e acerte Q e ataque básico para ativar a aura em um campeão."},
+    {"title":"Duelo no Reino da Morte","difficulty":"Médio","steps":["R","E","Q","AA","W"],"tip":"Enfrente um alvo isolado e guarde o escudo para absorver o dano da resposta."}
+  ],
+  "41": [
+    {"title":"Corrente de dois barris","difficulty":"Médio","steps":["E","E","Q"],"tip":"Conecte o segundo barril ao primeiro e dispare no primeiro quando ele estiver com um ponto de vida."},
+    {"title":"Reaplicar o incêndio","difficulty":"Avançado","steps":["E","AA","Q","AA"],"tip":"Aplique a passiva no campeão, destrua com Q o barril a um ponto de vida e use o ataque seguinte para reaplicar."}
+  ],
+  "64": [
+    {"title":"Aproximação e lentidão","difficulty":"Médio","steps":["Q","Q","E","AA","E"],"tip":"Reative Q após acertar, use E perto do alvo e reative E para dificultar a fuga."},
+    {"title":"Insec com Flash","difficulty":"Avançado","steps":["Q","Q","Flash","R"],"tip":"Após chegar com Q, use Flash para ficar atrás do alvo e chute-o na direção dos aliados."}
+  ],
+  "121": [
+    {"title":"Caçada a alvo isolado","difficulty":"Fácil","steps":["E","Q","AA","W"],"tip":"Salte quando o alvo estiver separado e use W de perto para recuperar vida se estiver no raio da explosão."},
+    {"title":"Aproximação furtiva","difficulty":"Médio","steps":["R","AA","Q","R","AA"],"tip":"Use a furtividade para se aproximar e o segundo R para reaplicar a passiva no próximo ataque."}
+  ],
+  "202": [
+    {"title":"Raiz após o disparo","difficulty":"Fácil","steps":["AA","W","Q"],"tip":"Marque o alvo com o ataque básico e acerte o W antes que a marca expire."},
+    {"title":"Granada e quarto tiro","difficulty":"Médio","steps":["Q","AA"],"tip":"Com o quarto disparo carregado, use a granada primeiro quando o inimigo estiver ao alcance de um rebote."}
+  ],
+  "22": [
+    {"title":"Iniciação com flecha","difficulty":"Fácil","steps":["R","W","AA"],"tip":"Depois de acertar R, aplique lentidão com W e ataque apenas se estiver em alcance seguro."},
+    {"title":"Pressão com Foco","difficulty":"Médio","steps":["W","AA","Q","AA"],"tip":"Use Q quando já tiver acumulado as quatro cargas de Foco com ataques."}
+  ],
+  "53": [
+    {"title":"Puxão e levantamento","difficulty":"Fácil","steps":["Q","E","AA"],"tip":"Puxe um alvo exposto e prepare o E para que o próximo ataque o levante assim que chegar."},
+    {"title":"Silêncio após o puxão","difficulty":"Médio","steps":["Q","R","E","AA"],"tip":"Use o silêncio quando precisar atrasar uma resposta imediata antes de levantar o alvo."}
+  ],
+  "412": [
+    {"title":"Esfolar para acertar o gancho","difficulty":"Fácil","steps":["E","Q","AA"],"tip":"Use E em curta distância para facilitar o gancho e confirme que pode se aproximar antes de atacar."},
+    {"title":"Entrada com lanterna","difficulty":"Avançado","steps":["Q","W","Q","R","E"],"tip":"Depois de acertar Q, deixe W ao alcance de um aliado, reative o gancho e empurre o alvo contra a caixa."}
+  ],
+  "12": [
+    {"title":"Cabeçada e Pulverizar","difficulty":"Médio","steps":["W","Q","E","AA"],"tip":"Use Q durante o avanço do W e só ataque para atordoar depois de completar as cargas do E."},
+    {"title":"Jogar para trás","difficulty":"Avançado","steps":["Flash","Q","W"],"tip":"Acerte Q após o Flash e reposicione-se para usar W na direção da sua equipe."}
+  ],
+  "103": [
+    {"title":"Charme de alcance","difficulty":"Fácil","steps":["E","Q","W"],"tip":"Inicie com E por uma linha sem tropas e use Q enquanto o alvo está encantado."},
+    {"title":"Flanco com Ímpeto","difficulty":"Médio","steps":["R","E","Q","W","R"],"tip":"Mude o ângulo com R para acertar E e guarde um avanço para reposicionar."}
+  ],
+  "157": [
+    {"title":"Tornado e ultimate","difficulty":"Fácil","steps":["Q","R","AA","Q"],"tip":"Comece com Q3 pronto e use R apenas se o tornado levantar um campeão."},
+    {"title":"Tornado circular","difficulty":"Médio","steps":["E","Q","R"],"tip":"Com Q3 pronto, use Q durante o avanço do E para levantar em área e habilitar R."}
+  ],
+  "99": [
+    {"title":"Controle e explosão","difficulty":"Fácil","steps":["Q","E","R","E"],"tip":"Imobilize com Q, posicione E e acerte R antes de detonar E."},
+    {"title":"Troca com Iluminação","difficulty":"Fácil","steps":["E","E","AA"],"tip":"Detone E e consuma a marca com ataque básico quando puder se aproximar em segurança."}
+  ],
+  "238": [
+    {"title":"Poke com a sombra","difficulty":"Médio","steps":["W","E","Q"],"tip":"Deixe a sombra alcançar o alvo com E para facilitar o acerto dos shurikens."},
+    {"title":"Marca e saída","difficulty":"Avançado","steps":["R","W","E","Q","AA","R"],"tip":"Coloque W em um ângulo que favoreça os shurikens e use a reativação de R para sair."}
+  ],
+  "81": [
+    {"title":"Marca à distância","difficulty":"Fácil","steps":["W","Q"],"tip":"Use W seguido de Q com caminho livre para o projétil atingir o alvo marcado."},
+    {"title":"Detonação com translocação","difficulty":"Médio","steps":["W","E","Q"],"tip":"Use E para detonar a marca e acertar Q de outro ângulo quando puder abrir mão da fuga."}
+  ],
+  "145": [
+    {"title":"Plasma em alvo isolado","difficulty":"Médio","steps":["AA","Q","AA","W"],"tip":"Procure um alvo sem tropas ao redor para concentrar os mísseis de Q e acumule Plasma com ataques."},
+    {"title":"Aproximação após a marca","difficulty":"Médio","steps":["W","R","AA","Q"],"tip":"Acerte W para habilitar R e escolha um ponto de chegada onde possa atacar sem se expor demais."}
+  ],
+  "51": [
+    {"title":"Armadilha convertida em dano","difficulty":"Fácil","steps":["W","Q","AA"],"tip":"Quando o alvo pisar na armadilha, use Q e aproveite o ataque de Precisão."},
+    {"title":"Rede com disparo","difficulty":"Médio","steps":["E","Q","AA"],"tip":"Lance Q durante a animação da rede e use o disparo fortalecido se acertar E."}
+  ],
+  "122": [
+    {"title":"Puxão com reset de ataque","difficulty":"Fácil","steps":["E","AA","W","Q"],"tip":"Use W logo após o ataque e ajuste a distância para acertar o alvo com a lâmina externa do Q."},
+    {"title":"Execução com cinco acúmulos","difficulty":"Médio","steps":["E","AA","W","Q","AA","AA","R"],"tip":"Confirme os cinco acúmulos de Hemorragia antes de usar R se o alvo ainda tiver vida para resistir."}
+  ],
+  "86": [
+    {"title":"Troca curta com silêncio","difficulty":"Fácil","steps":["AA","Q","E"],"tip":"Reinicie o ataque com Q e use E enquanto o alvo está silenciado."},
+    {"title":"Finalização com Justiça","difficulty":"Fácil","steps":["Q","E","R"],"tip":"Silencie, desgaste com E e reserve R para quando o alvo estiver com pouca vida."}
+  ],
+  "875": [
+    {"title":"Quatro socos","difficulty":"Médio","steps":["E","AA","AA","Q","AA","AA"],"tip":"Complete os dois ataques da passiva antes de ativar Q para reiniciar o ataque."},
+    {"title":"Queda e resposta com W","difficulty":"Médio","steps":["R","E","W"],"tip":"Use E com inimigos dos dois lados para atordoar e mire o centro do W quando tiver acumulado Ousadia."}
+  ],
+  "254": [
+    {"title":"Investida e quebra de armadura","difficulty":"Médio","steps":["Q","AA","E"],"tip":"Acerte Q e use E logo após o ataque para completar os três acertos da passiva do W."},
+    {"title":"Iniciação com ultimate","difficulty":"Médio","steps":["R","AA","E","Q"],"tip":"Use R para chegar e guarde Q para acompanhar a fuga ou se reposicionar."}
+  ],
+  "134": [
+    {"title":"Atordoamento com esfera","difficulty":"Médio","steps":["Q","E","W"],"tip":"Alinhe a esfera de Q entre você e o alvo para que E a empurre e atordoe."},
+    {"title":"Espalhar esferas do ultimate","difficulty":"Avançado","steps":["R","E"],"tip":"Após R, empurre as esferas no chão para tentar atordoar vários inimigos alinhados."}
+  ],
+  "89": [
+    {"title":"Corrente de controle","difficulty":"Fácil","steps":["W","E","Q","R"],"tip":"Ative W antes de avançar e encadeie Q e o centro de R sem sobrepor todo o controle."},
+    {"title":"Entrada à distância","difficulty":"Médio","steps":["R","E","Q"],"tip":"Use o centro de R para facilitar o avanço do E e reserve Q para estender o controle."}
+  ],
+  "111": [
+    {"title":"Gancho e imobilização","difficulty":"Fácil","steps":["Q","AA","W","AA","E"],"tip":"Imobilize com a passiva no primeiro ataque e use W para reiniciar o ataque básico."},
+    {"title":"Iniciação confirmada","difficulty":"Médio","steps":["R","Q","AA","E"],"tip":"Acompanhe a trajetória de R e lance Q quando a abertura estiver livre de obstáculos."}
+  ],
+  "25": [
+    {"title":"Prisão sobre o solo","difficulty":"Fácil","steps":["Q","W"],"tip":"Posicione W sob o alvo imobilizado para aproveitar o tempo da prisão."},
+    {"title":"Ultimate com Flash","difficulty":"Avançado","steps":["E","Flash","R","Q","W"],"tip":"Proteja a aproximação com E e reserve Q para estender o controle quando o vínculo de R completar."}
+  ]
+}

@@ -166,7 +166,7 @@ def _label(value, fallback, limit=64):
     return value or fallback
 
 
-def _discover_lockfiles():
+def _discover_lockfiles(*, check_process=True):
     """Paths de instalação; nunca lê CommandLine, memória ou captura de tela."""
     candidates = []
     drive = os.environ.get('SystemDrive', 'C:')
@@ -193,7 +193,7 @@ def _discover_lockfiles():
     if existing:
         return list(dict.fromkeys(existing))
     # ExecutablePath contém somente o caminho do executável; CommandLine pode conter segredos.
-    if os.name == 'nt':
+    if check_process and os.name == 'nt':
         try:
             result = subprocess.run(
                 ['powershell.exe', '-NoLogo', '-NoProfile', '-NonInteractive', '-Command',
@@ -232,9 +232,9 @@ class LeagueClient:
         self._scout_identity_loading = False
         self._scout_identity_at = 0.0
 
-    def _credentials(self):
+    def _credentials(self, discovery=None):
         try:
-            paths = self._discovery()
+            paths = (discovery or self._discovery)()
             if isinstance(paths, (str, os.PathLike)):
                 paths = [paths]
             for candidate in list(paths)[:40]:
@@ -258,7 +258,7 @@ class LeagueClient:
             pass
         raise LeagueClientError('Cliente do LoL indisponível. Abra o cliente para continuar.')
 
-    def _request(self, method, path, payload=None):
+    def _request(self, method, path, payload=None, *, discovery=None):
         allowed = ((method == 'GET' and (path in _READ_PATHS or _ITEMSETS_PATH.fullmatch(path)
                                          or _RECOMMENDED_PAGE_PATH.fullmatch(path)
                                          or _PLAYER_LOOKUP_PATH.fullmatch(path)
@@ -267,7 +267,7 @@ class LeagueClient:
                    or (method == 'PUT' and (_ITEMSETS_PATH.fullmatch(path) or _RUNE_PAGE_PATH.fullmatch(path))))
         if not allowed:
             raise LeagueClientError('Operação local não permitida.')
-        port, authorization = self._credentials()
+        port, authorization = self._credentials(discovery) if discovery else self._credentials()
         connection = http.client.HTTPSConnection('127.0.0.1', port, context=self._tls, timeout=2)
         try:
             headers = {'Authorization': authorization, 'Accept': 'application/json'}
@@ -506,8 +506,11 @@ class LeagueClient:
                               if isinstance(row, dict) and _positive(row.get('championId'), 10000)]
         return draft
 
-    def player_phase(self):
-        return self._request('GET', '/lol-gameflow/v1/gameflow-phase')
+    def player_phase(self, *, check_process=True):
+        path = '/lol-gameflow/v1/gameflow-phase'
+        if not check_process and self._discovery is _discover_lockfiles:
+            return self._request('GET', path, discovery=lambda: _discover_lockfiles(check_process=False))
+        return self._request('GET', path)
 
     def queue_state(self):
         """Fila, draft e scouting público em RAM, sem PUUID no resultado ou escrita."""
@@ -634,22 +637,37 @@ class LeagueClient:
             raise LeagueClientError('Identidade pública do jogador indisponível.')
         return self._request('GET', '/lol-summoner/v1/summoners?name=' + quote(riot_id, safe=''))
 
+    def _friend_rows(self):
+        rows = self._request('GET', '/lol-chat/v1/friends')
+        if not isinstance(rows, list) or len(rows) > 2000 or any(not isinstance(row, dict) for row in rows):
+            raise LeagueClientError('A lista de amigos não pôde ser confirmada agora.')
+        return [row for row in rows if row.get('relationshipOnRiot') == 'friend']
+
     def friend_puuids(self):
         """Internal account identifiers for exact matching; never a public DTO."""
-        rows = self._request('GET', '/lol-chat/v1/friends')
-        if not isinstance(rows, list) or len(rows) > 2000:
-            raise LeagueClientError('A lista de amigos não pôde ser confirmada agora.')
         result = set()
-        for row in rows:
-            if not isinstance(row, dict):
-                raise LeagueClientError('A lista de amigos não pôde ser confirmada agora.')
-            if row.get('relationshipOnRiot') != 'friend':
-                continue
+        for row in self._friend_rows():
             identifier = row.get('puuid')
             if not isinstance(identifier, str) or not re.fullmatch(r'[A-Za-z0-9_-]{20,128}', identifier):
                 raise LeagueClientError('A lista de amigos não pôde ser confirmada agora.')
             result.add(identifier)
         return frozenset(result)
+
+    def friend_riot_ids(self):
+        """Return display identities without exporting presence or account identifiers."""
+        names = []
+        for row in self._friend_rows():
+            riot_id = self._public_riot_id(row)
+            if not riot_id:
+                name = scout_label(row.get('gameName'), 48)
+                tag = scout_label(row.get('gameTag'), 16)
+                if name and tag and '#' not in name + tag:
+                    riot_id = f'{name}#{tag}'
+                elif isinstance(row.get('name'), str) and row['name'].count('#') == 1:
+                    riot_id = row['name']
+            if riot_id:
+                names.append(riot_id)
+        return names
 
     def current_account(self):
         """Read only the signed-in account from the authenticated local client."""

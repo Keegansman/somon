@@ -2,6 +2,8 @@
 
 (() => {
   if (window.chrome?.webview) document.documentElement.classList.add("native-window");
+  const nativeWebHeader = Boolean(window.chrome?.webview && window.somonNativeWebHeader);
+  if (nativeWebHeader) document.documentElement.classList.add("native-web-header");
   const $ = (id) => document.getElementById(id);
   const token = new URLSearchParams(window.location.hash.slice(1)).get("token") || "";
   const moduleNames = ["health", "gold", "vision", "objectives", "milestones"];
@@ -16,6 +18,8 @@
   let matchPanelReceivedAt = 0;
   let matchPanelExpiryTimer = null;
   let stopped = false;
+  let championPatchChanges = new Map(), championBuildChanges = new Map();
+  let championChangesRequest = null, championChangesNextRead = 0;
   let polling = false;
   const pollWaiters = [];
   let pollTimer = null;
@@ -71,6 +75,7 @@
   let homeChampionCriterion = "most", homeChampionExplorerContext = null, homeChampionHistoryRequest = null;
   let homeQueueSelection = "all";
   let homeYearSelection = "all", homeYearKey = "";
+  let homePerformanceRequest, homePerformanceKey = "", homePerformanceNextRead = 0, homePerformanceTimer;
   let homeRankProfile = null, homeRankData = null, homeRankSerial = 0, homeRankTimer = null, homeRankLoading = false, homeRankNextCheck = 0;
   let officialTimer = null;
   let riotSyncPollTimer = null, riotSyncPollSerial = 0, riotSyncPollProfile = null, riotSyncPollBusy = false;
@@ -104,6 +109,7 @@
   let preparationClientOrder = 0;
   let preparationClientRequest = 0;
   let preparationCatalog = [];
+  let championCombos, championCombosRequest;
   let preparationCatalogLoaded = false;
   let preparationCatalogLoading = false;
   let preparationPreview = null;
@@ -283,13 +289,14 @@
     if (view === "matchups") view = "dashboard";
     if (view !== "history" && typeof refreshOfficialHistoryCache === "function") refreshOfficialHistoryCache.cancel?.();
     if (view !== "home" && homeScoreboard) closeHomeScoreboard(false);
-    if (!["home", "dashboard", "builds", "aram", "items", "patch-notes", "settings", "history", "riot-profile"].includes(view)) return;
+    if (!["home", "dashboard", "builds", "aram", "items", "patch-notes", "settings", "history", "riot-profile", "app-updates"].includes(view)) return;
     if (currentView === "matchups" && view !== "matchups") {
       matchupGuideRequest?.abort();
       clearMatchupStatistics();
     }
     if (currentView === "builds" && view !== "builds") {
       const shell = quickBuildViews.get($("preparation-quick-build"))?.shell;
+      cancelChampionOtpRequest(shell?.otps);
       shell?.show("build");
       shell?.personal.showSample(false);
       clearPreparationPersonal(shell?.personal);
@@ -306,9 +313,10 @@
     if (view !== "history" && typeof homeChampionHistoryRequest !== "undefined") homeChampionHistoryRequest=null;
     if(view!=="history" && typeof renderOfficialHistory==="function")renderOfficialHistory.focus=null;
     if(view!=="home" && $("home-trend-explorer")?.open)closeHomeTrendExplorer(false);
+    if (nativeWebHeader && currentView !== view) $("main-content").scrollTop = 0;
     currentView = view;
     if (view === "home") syncHomeMatches(true);
-    for (const name of ["home", "dashboard", "builds", "aram", "items", "patch-notes", "matchups", "settings", "history"]) $("view-" + name).hidden = name !== view;
+    for (const name of ["home", "dashboard", "builds", "aram", "items", "patch-notes", "matchups", "settings", "history", "app-updates"]) $("view-" + name).hidden = name !== view;
     document.querySelectorAll("[data-view]").forEach((button) => {
       const active = button.dataset.view === view;
       button.classList.toggle("active", active);
@@ -324,6 +332,7 @@
     if (view === "aram") loadAramHub();
     if (view === "items") loadItemsHub();
     if (view === "patch-notes") loadPatchNotes();
+    if (view === "app-updates") loadAppUpdates();
     if (view === "settings") {selectSettingsTab(settingsTab || $("settings-tabs")?.dataset.selection || "account");loadRiotAccounts();}
     if (view === "history") { loadOfficialHistory(); }
     else stopPreparationPolling();
@@ -331,6 +340,7 @@
     renderPlayers();
     if (view === "dashboard") { renderDraft(); renderSmartTab(); }
     else renderMatchStage();
+    loadChampionChanges();
   }
 
   function selectSettingsTab(key, focus=false) {
@@ -343,6 +353,7 @@
     document.querySelectorAll("[data-settings-panel]").forEach(panel=>{panel.hidden=panel.dataset.settingsPanel!==key;});
     const bar=document.querySelector("#settings-form .settings-savebar");if(bar)bar.hidden=key==="account";
     if(key==="overlay" && typeof renderOverlayStudio==="function")renderOverlayStudio();
+    if(key==="system"){refreshMetaSync();refreshAppUpdate();}
   }
 
   async function loadMatchupCatalog() {
@@ -514,6 +525,7 @@
     }
     renderPreparationShortcuts();
     refreshPreparationFavorite();
+    syncMetaFavorites(true);
   }
 
   function matchupStatsContext() {
@@ -991,8 +1003,10 @@
     api("/api/riot/rank").then(result=>{
       if (serial!==homeRankSerial || selectedRiotProfile(riotAccounts)?.id!==id) return;
       homeRankLoading=false;
+      const previousEntries = JSON.stringify(homeRankData?.entries || {});
       if (result.profile_id!==id) { homeRankData={state:"error",error:"unavailable",has_cache:false}; }
       else {homeRankData=result;if(typeof captureHomeRankSnapshots==="function")captureHomeRankSnapshots(id,result);}
+      if (previousEntries !== JSON.stringify(homeRankData.entries || {})) loadHomePerformance(true);
       homeRankNextCheck=Date.now()+(result.state === "ready" ? 21600000 : Math.max(300000,(Number(result.retry_after_seconds) || 0)*1000));
       refreshHomeSituation();
       if (homeRankTimer) clearTimeout(homeRankTimer);
@@ -1262,6 +1276,13 @@
     homeChampionHistoryRequest={profileId:context.profileId,name:entry.historyName || entry.name,year:context.year,queue:context.queue};
     closeHomeChampionsExplorer(false);showView("history",{focus:true});
   }
+  function openHomeMatchHistory(row, profileId) {
+    if (!row.match_id || !profileId || selectedRiotProfile(riotAccounts)?.id !== profileId) return;
+    homeChampionHistoryRequest = {profileId, name: row.champion || "", matchId: row.match_id,
+      year: homeYearSelection, queue: homeQueueSelection};
+    closeHomeScoreboard(false);
+    showView("history", {focus: true});
+  }
   function applyHomeChampionHistoryRequest() {
     const pending=homeChampionHistoryRequest;if(!pending)return;
     homeChampionHistoryRequest=null;
@@ -1453,6 +1474,11 @@
     if (homeDetailsTimer) clearTimeout(homeDetailsTimer);
     homeDetailsTimer = null; homeDetails = {}; homeDetailsState = ""; homeDetailsRequested = ""; homeExpandedMatch = null;
     refreshHomeDetails.task=null;
+    clearTimeout(homePerformanceTimer);
+    homePerformanceRequest?.abort();
+    homePerformanceRequest = null;
+    homePerformanceKey = "";
+    renderHomePerformance(null, "Selecione um perfil Riot.");
     if (homeMatchTimer) clearTimeout(homeMatchTimer);
     homeMatchTimer = null; homeMatchProfile = null; homeMatchData = null; homeMatchLoading = false;
     homeFullHistory = null; homeBackfill = null; homeFullHistoryAt = 0;
@@ -1531,6 +1557,46 @@
   function homeMatchGradeBadge(row,board) {
     const grade=matchPerformanceGrade(homeMatchGradeInput(row,board)),badge=element("span",`hc-grade match-local-grade hc-grade-${grade.tier}`,grade.label);badge.setAttribute("data-grade",grade.label);badge.title=grade.tooltip;badge.setAttribute("aria-label",grade.tooltip);return badge;
   }
+  function somonScoreCriteria(player, row) {
+    if (homeQueueCategory(row) === "aram") {
+      return "Nota local de impacto no ARAM. Pesa dano, KDA, participação em abates, ouro e sobrevivência, sem CS nem visão.";
+    }
+    const route = typeof player.role === "string" ? player.role.toUpperCase() : "";
+    const role = ({MIDDLE: "MID", BOTTOM: "ADC", UTILITY: "SUPPORT"})[route] || route;
+    const weights = {
+      TOP: "dano, CS, sobrevivência, KDA, ouro, participação em abates e visão",
+      JUNGLE: "participação em abates, dano, sobrevivência, KDA, ouro, visão e CS",
+      MID: "dano, KDA, ouro, CS, participação em abates, sobrevivência e visão",
+      ADC: "dano, KDA, CS, ouro, participação em abates, sobrevivência e visão",
+      SUPPORT: "visão, participação em abates, sobrevivência, KDA, dano e ouro, sem CS",
+    }[role];
+    if (weights) return `Nota local de impacto na rota ${roleNames[role]}. Pesa ${weights}.`;
+    return "Nota local de impacto com pesos equilibrados. Pesa dano, KDA, participação em abates, ouro, CS, visão e sobrevivência.";
+  }
+  function somonScoreBand(score) {
+    return score >= 80 ? "gold" : score >= 65 ? "cyan" : score >= 50 ? "blue" : "low";
+  }
+  function somonScoreBadge(player, row, placementTarget = null) {
+    const score = player?.somon_score, rank = player?.rank, badge = player?.badge;
+    if (!Number.isInteger(score) || score < 0 || score > 100 || !Number.isInteger(rank) || rank < 1 || rank > 10) return null;
+    const band = somonScoreBand(score);
+    const number = element("span", `somon-score-number is-${band}`, String(score));
+    number.title = `SOMON Score ${score}/100 (${rank}º de 10) · ${somonScoreCriteria(player, row)} Métricas ausentes ficam fora da nota.`;
+    number.dataset.helpTitle = "SOMON Score";
+    const group = element("span", placementTarget ? "match-card-placement" : "somon-score-badges");
+    if (!placementTarget) group.append(number);
+    group.append(element("span", "somon-score-position", `${rank}º`));
+    if (badge === "MVP" || badge === "ACE") group.append(element("span", `somon-score-award is-${badge.toLowerCase()}`, badge));
+    if (placementTarget) {
+      placementTarget.append(group);
+      return number;
+    }
+    return group;
+  }
+  function homeMatchRating(row, board, placementTarget = null) {
+    const selected = board?.participants?.find(player => player.selected === true);
+    return somonScoreBadge(selected, row, placementTarget) || homeMatchGradeBadge(row, board);
+  }
   function homeMatchGradeInput(row,board) {
     const players=Array.isArray(board?.participants) ? board.participants : [],selected=players.filter(p=>p.selected===true);
     if(selected.length!==1 || ![100,200].includes(selected[0].team))return row;
@@ -1592,7 +1658,7 @@
     const top = $("riot-key-connection");
     if (!top?.classList) return;
     const workspace = $("main-content");
-    if (document.documentElement?.classList?.contains?.("native-window") && workspace?.prepend && top.parentElement !== workspace) workspace.prepend(top);
+    if (!nativeWebHeader && document.documentElement?.classList?.contains?.("native-window") && workspace?.prepend && top.parentElement !== workspace) workspace.prepend(top);
     const status = top.dataset.syncState;
     const running = status === "running", notice = top.dataset.syncNotice === "true";
     const nav = $("nav-history");
@@ -1722,22 +1788,6 @@
     button.disabled = !history?.profile_id || Boolean(history?.sync?.running && !own) || history?.sync?.phase === "cancelling";
     button.textContent = running ? "Cancelar sincronização" : "Sincronizar via Riot API";
   }
-  function matchPlacementRank(scoreboard) {
-    const players=scoreboard?.participants;
-    if(!Array.isArray(players)||players.length!==10||players.some(p=>!p || ![100,200].includes(p.team) || typeof p.win!=="boolean" || ![p.kills,p.deaths,p.assists].every(v=>Number.isSafeInteger(v)&&v>=0)))return [];
-    const teams=[100,200].map(team=>players.filter(p=>p.team===team));
-    if(teams.some(group=>group.length!==5 || group.some(p=>p.win!==group[0].win)) || teams[0][0].win===teams[1][0].win)return [];
-    const known=value=>Number.isSafeInteger(value)&&value>=0;
-    const metrics=[{name:"dano",weight:25,values:players.map(p=>p.damage)},{name:"CS",weight:15,values:players.map(p=>known(p.lane_cs)&&known(p.jungle_cs) ? p.lane_cs+p.jungle_cs : null)},{name:"visão",weight:10,values:players.map(p=>p.vision)}].filter(metric=>metric.values.every(known));
-    const total=50+metrics.reduce((sum,m)=>sum+m.weight,0);
-    const ranks=players.map((p,index)=>{const kda=(p.kills+p.assists)/Math.max(1,p.deaths);let score=45*Math.min(8,kda)/8+(p.win ? 5 : 0);for(const metric of metrics)score+=metric.weight*metric.values[index]/Math.max(1,...metric.values);return {index,score:100*score/total,kda,win:p.win};}).sort((a,b)=>b.score-a.score||b.kda-a.kda||a.index-b.index);
-    const mvp=ranks.find(p=>p.win),ace=ranks.find(p=>!p.win);
-    return ranks.map((p,index)=>({...p,rank:index+1,label:p===mvp ? "MVP" : p===ace ? "ACE" : `${index+1}º`,tier:p===mvp ? "mvp" : p===ace ? "ace" : "neutral",tooltip:`Colocação estatística local #${index+1} de 10 na partida · ${p.score.toFixed(1).replace(".",",")}/100 · KDA 45, resultado 5${metrics.map(m=>`, ${m.name} ${m.weight}`).join("")} (pesos normalizados). KDA limitado a 8; zero mortes usa divisor 1. Métricas incompletas são omitidas para todos; empate por KDA e posição original. MVP: melhor do time vencedor; ACE: melhor do perdedor. Cálculo local, não oficial da Riot.`}));
-  }
-  function matchPlacementBadge(entry) {
-    if(!entry)return null;
-    const badge=element("span",`match-placement is-${entry.tier}`,entry.label);badge.title=entry.tooltip;badge.setAttribute("aria-label",`${entry.label} · ${entry.tooltip}`);return badge;
-  }
   function scoreboardHighlights(scoreboard) {
     const players=Array.isArray(scoreboard?.participants) ? scoreboard.participants : [],result=players.map(()=>[]);
     const known=value=>Number.isSafeInteger(value)&&value>=0;
@@ -1806,10 +1856,12 @@
     for(const tag of tags){const item=element("li",`is-${tag.tone}`),icon=element("span","achievement-symbol",tag.tone==="alert" ? "!" : "✓"),text=element("div");icon.setAttribute("aria-hidden","true");text.append(element("strong","",tag.label),element("p","",tag.tooltip));item.append(icon,text);list.append(item);}
     section.append(list);return section;
   }
-  function scoreboardRating(player,team,placement) {
-    const group=element("span","scoreboard-rating"),grade=matchPerformanceGrade({...player,result:player.win===true ? "win" : player.win===false ? "loss" : "unknown",team_kills:team.kills});
-    const badge=element("span",`hc-grade match-local-grade hc-grade-${grade.tier}`,grade.label);badge.dataset.grade=grade.label;badge.title=grade.tooltip;badge.setAttribute("aria-label",grade.tooltip);group.append(badge);
-    const position=matchPlacementBadge(placement);if(position)group.append(position);return group;
+  function scoreboardRating(player, row) {
+    const badge = somonScoreBadge(player, row);
+    if (badge) return badge;
+    const empty = element("span", "d07-muted", "—");
+    empty.title = "SOMON Score indisponível para este placar.";
+    return empty;
   }
   function homeMatchTeams(scoreboard,loading=false,issue="",duration=null) {
     const holder=element("div","dv-match-teams"),teams=scoreboard ? scoreboardTeams(scoreboard) : [],ready=Boolean(scoreboard && homeHasScoreboard({scoreboard}) && teams.every(team=>team.players.length===5));
@@ -1967,7 +2019,7 @@
     });
   }
   function scoreboardContent(container,row,scoreboard) {
-    const placements=matchPlacementRank(scoreboard),highlights=scoreboardAchievements(scoreboard,row);
+    const highlights=scoreboardAchievements(scoreboard,row);
     const content=element("div","scoreboard-content"),teams=scoreboardTeams(scoreboard),players=teams.flatMap(team=>team.players),maxDamage=Math.max(0,...players.map(p=>Number.isInteger(p.damage)&&p.damage>=0 ? p.damage : 0));
     const number=value=>Number.isSafeInteger(value)&&value>=0 ? value.toLocaleString("pt-BR") : "—",compact=value=>Number.isSafeInteger(value)&&value>=0 ? value>=1000 ? `${(value/1000).toFixed(1).replace(".",",")}k` : String(value) : "—";
     const patch=typeof row.patch==="string" && /^\d{1,3}\.\d{1,3}/.test(row.patch) ? row.patch.match(/^\d{1,3}\.\d{1,3}/)[0] : "current";
@@ -1978,7 +2030,7 @@
       section.append(element("h3","",`${team.label} · ${team.win===true ? "Vitória" : team.win===false ? "Derrota" : "Resultado indisponível"} · Abates: ${number(team.kills)}`));
       const table=element("table","scoreboard-table");table.setAttribute("aria-label",team.label);
       const columns=element("colgroup");for(const name of ["player","performance","kda","damage","numbers","items"])columns.append(element("col",`sb-col-${name}`));table.append(columns);
-      const head=element("thead"),labels=element("tr");for(const title of ["Jogador","Nota / Posição","KDA","Dano","CS / Ouro / Visão","Itens"]){const th=element("th","",title);th.setAttribute("scope","col");labels.append(th);}head.append(labels);table.append(head);
+      const head=element("thead"),labels=element("tr");for(const title of ["Jogador","SOMON Score","KDA","Dano","CS / Ouro / Visão","Itens"]){const th=element("th","",title);th.setAttribute("scope","col");labels.append(th);}head.append(labels);table.append(head);
       const body=element("tbody");
       for(const player of team.players){
         const tr=element("tr",`scoreboard-player${player.selected ? " is-selected" : ""}`),identity=element("td","scoreboard-identity"),wrap=element("div","scoreboard-player-info");
@@ -1992,7 +2044,7 @@
         wrap.append(icons);
         const name=element("div","scoreboard-player-name"),fullName=`${player.name || "Jogador indisponível"}${player.selected ? " · Você" : ""}`,title=element("strong","",fullName);title.title=fullName;
         const sub=element("small","",`${player.champion || "Campeão indisponível"} · ${roleNames[player.role] || "Rota —"}`);sub.title=sub.textContent;name.append(title,sub);const badges=scoreboardHighlightBadges(highlights[scoreboard.participants.indexOf(player)]);if(badges)name.append(badges);wrap.append(name);identity.append(wrap);
-        const performance=element("td","scoreboard-performance");performance.append(scoreboardRating(player,team,placements.find(entry=>scoreboard.participants[entry.index]===player)));
+        const performance=element("td","scoreboard-performance");performance.append(scoreboardRating(player,row));
         const kda=element("td",`scoreboard-score${homeScoreboardKdaClass(player)}`);kda.append(element("strong","",[player.kills,player.deaths,player.assists].map(number).join(" / ")),element("small","",homeMatchKda(player)));
         const damage=element("td",`scoreboard-damage${maxDamage>0 && player.damage===maxDamage ? " is-max-damage" : ""}`),track=element("div","scoreboard-damage-track"),fill=element("i");fill.style.width=Number.isInteger(player.damage)&&player.damage>=0 ? `${100*player.damage/Math.max(1,maxDamage)}%` : "0%";track.append(fill);damage.append(element("strong","",number(player.damage)),track);
         const numbers=element("td","scoreboard-numbers"),cs=Number.isInteger(player.lane_cs)&&player.lane_cs>=0 && Number.isInteger(player.jungle_cs)&&player.jungle_cs>=0 ? player.lane_cs+player.jungle_cs : null;
@@ -2015,15 +2067,15 @@
     const result=$("home-match-result");result.textContent=row.result==="win" ? "VITÓRIA" : row.result==="loss" ? "DERROTA" : "RESULTADO —";result.className=`home-match-result is-${row.result}`;
     $("home-match-portrait").replaceChildren(homeScoreboardPortrait({champion:row.champion,champion_id:row.champion_id}));
     setText("home-match-title",row.champion || "Placar da partida");setText("home-match-meta",`${homeMatchQueue(row)} · ${homeMatchDuration(row.duration)} · ${homeMatchDate(row.created_at)}`);
-    $("home-match-grade").replaceChildren(homeMatchGradeBadge(row,homeDetails[row.match_id]?.scoreboard));setText("home-match-kills","— × —");
+    $("home-match-grade").replaceChildren(homeMatchRating(row,homeDetails[row.match_id]?.scoreboard));setText("home-match-kills","— × —");
     const valid=()=>homeScoreboard===dialog && homeScoreboardSerial===serial && dialog.open && selectedRiotProfile(riotAccounts)?.id===profileId;
     $("home-match-close").onclick=()=>closeHomeScoreboard();
-    $("home-match-history").onclick=()=>{if(!valid())return;homeChampionHistoryRequest={profileId,name:row.champion,year:typeof homeYearSelection==="undefined" ? "all" : homeYearSelection,queue:typeof homeQueueSelection==="undefined" ? "all" : homeQueueSelection,matchId:row.match_id};closeHomeScoreboard(false);showView("history",{focus:true});};
+    $("home-match-history").onclick=()=>{if(valid())openHomeMatchHistory(row,profileId);};
     dialog.oncancel=event=>{event.preventDefault();closeHomeScoreboard();};
     dialog.onclick=event=>{const box=dialog.getBoundingClientRect();if(event.target===dialog && (event.clientX<box.left||event.clientX>box.right||event.clientY<box.top||event.clientY>box.bottom))closeHomeScoreboard();};
     dialog.onclose=()=>{if(!dialog.open && homeScoreboard===dialog)closeHomeScoreboard();};
     dialog.showModal();$("home-match-close").focus();
-    const display=data=>{if(!valid())return;for(const group of body.querySelectorAll?.(".scoreboard-assets-group") || [])group._scoreboardAssetsCancel?.();body.replaceChildren();scoreboardContent(body,row,data.scoreboard);const teams=scoreboardTeams(data.scoreboard);renderHomeScoreboardKills(teams);$("home-match-grade").replaceChildren(homeMatchGradeBadge(row,data.scoreboard));const trigger=Array.from($("home-match-list")?.children || []).find(node=>node.getAttribute?.("data-match-key")===row.match_id);if(trigger?.replaceWith)trigger.replaceWith(renderHomeMatchButton(row,profileId));};
+    const display=data=>{if(!valid())return;for(const group of body.querySelectorAll?.(".scoreboard-assets-group") || [])group._scoreboardAssetsCancel?.();body.replaceChildren();scoreboardContent(body,row,data.scoreboard);const teams=scoreboardTeams(data.scoreboard);renderHomeScoreboardKills(teams);$("home-match-grade").replaceChildren(homeMatchRating(row,data.scoreboard));const trigger=Array.from($("home-match-list")?.children || []).find(node=>node.getAttribute?.("data-match-key")===row.match_id);if(trigger?.replaceWith)trigger.replaceWith(renderHomeMatchButton(row,profileId));};
     loadHomeScoreboard(row,{profileId,valid,display,status,cacheOnly:options.cacheOnly});
   }
   function scoreboardFailure(result,matchId) {
@@ -2052,7 +2104,7 @@
       if (!valid()) return;
       if(result.profile_id!==profileId){status.textContent="Placar indisponível para a conta selecionada.";return;}
       const data = result.details?.[row.match_id];
-      if (hasScoreboard(data)) { cache[row.match_id] = {...cache[row.match_id],...data}; display(data);if(onUpdate)onUpdate();else renderFrequentTeammates(); }
+      if (hasScoreboard(data)) { cache[row.match_id] = {...cache[row.match_id],...data}; display(data);if(onUpdate)onUpdate();else renderFrequentTeammates();if(cache===homeDetails)queueHomePerformance(); }
       else if(result.state==="loading" || result.state==="busy")setTimeout(poll,1500);
       else if(cacheOnly)status.textContent="Placar completo indisponível no cache local.";
       else fail(result);
@@ -2077,7 +2129,7 @@
     if(!valid())return;
     const visible=()=>typeof homeMatchData!=="undefined" && Array.isArray(homeMatchData?.matches) ? homeMatchRows(homeMatchData.matches,id) : task.rows;
     const repaint=ids=>{for(const row of visible().filter(row=>ids.includes(row.match_id))){const old=Array.from($("home-match-list")?.children || []).find(node=>node.getAttribute?.("data-match-key")===row.match_id);if(old?.replaceWith){const focus=old.matches?.(":focus"),next=renderHomeMatchButton(row,id);old.replaceWith(next);if(focus)next.focus({preventScroll:true});}}};
-    const accept=result=>{if(!valid() || result.profile_id!==id)return false;const changed=[];for(const [key,incoming] of Object.entries(result.details || {})){const previous=homeDetails[key],merged={...previous,...incoming,...(homeHasScoreboard(previous)&&!homeHasScoreboard(incoming) ? {scoreboard:previous.scoreboard} : {})};if(JSON.stringify(previous)!==JSON.stringify(merged))changed.push(key);homeDetails[key]=merged;if(homeHasScoreboard(merged))task.issues.delete(key);}homeDetailsState=result.error || result.state;repaint(changed);if(typeof renderFrequentTeammates==="function")renderFrequentTeammates();return true;};
+    const accept=result=>{if(!valid() || result.profile_id!==id)return false;const changed=[];for(const [key,incoming] of Object.entries(result.details || {})){const previous=homeDetails[key],merged={...previous,...incoming,...(homeHasScoreboard(previous)&&!homeHasScoreboard(incoming) ? {scoreboard:previous.scoreboard} : {})};if(JSON.stringify(previous)!==JSON.stringify(merged))changed.push(key);homeDetails[key]=merged;if(homeHasScoreboard(merged))task.issues.delete(key);}homeDetailsState=result.error || result.state;repaint(changed);if(changed.length)queueHomePerformance();if(typeof renderFrequentTeammates==="function")renderFrequentTeammates();return true;};
     const finish=(follow=false)=>{if(!valid())return;task.running=false;const pending=Array.from(task.pending);task.pending.clear();repaint(pending);if(follow && visible().slice(0,10).some(row=>!homeHasScoreboard(homeDetails[row.match_id]) && !task.attempted.has(`true:${row.match_id}`)))refreshHomeDetails(id,visible(),true);};
     const schedule=(fn,delay=3000)=>{if(!valid())return;homeDetailsTimer=setTimeout(()=>{homeDetailsTimer=null;if(valid())fn();},delay);};
     const fatal=result=>["missing_key","invalid_key","client_blocked","missing_identity","storage"].includes(result?.error);
@@ -2130,7 +2182,168 @@
       if(delay)schedule(next,delay);else next();
     }).catch(()=>{if(valid()){homeDetailsState="unavailable";finish();}});
   }
+  function renderHomePerformance(data, message) {
+    const sample = data?.sample_size || 0;
+    const progress = $("home-somon-progress");
+    progress.hidden = !sample;
+    progress.value = sample ? data.avg_score : 0;
+    const scores = data?.recent_scores || [];
+    $("home-somon-evolution").hidden = !scores.length;
+    $("home-somon-bars").replaceChildren(...scores.map((match, index) => {
+      const score = typeof match === "number" ? match : match.somon_score;
+      const entry = element("li", `is-${somonScoreBand(score)}`);
+      const button = element("button");
+      button.type = "button";
+      button.disabled = !match.match_id;
+      const details = [match.champion || `Partida ${index + 1}`,
+        match.created_at && homeMatchDate(match.created_at), `SOMON Score ${score}/100`].filter(Boolean).join(" · ");
+      button.title = details;
+      button.setAttribute("aria-label", button.disabled ? details : `Abrir no Histórico · ${details}`);
+      const bar = element("span");
+      bar.style.height = `${score}%`;
+      button.append(bar);
+      button.addEventListener("click", () => openHomeMatchHistory(match, data.profile_id));
+      entry.append(button);
+      return entry;
+    }));
+    setText("home-somon-average", sample ? data.avg_score.toLocaleString("pt-BR") : "—");
+    setText("home-somon-sample", sample ? `${sample} de até 20 partidas · ${data.win_rate.toLocaleString("pt-BR")}% de vitórias` : "Até 20 partidas com placar completo");
+    setText("home-somon-mvp", sample ? data.mvp_count : "—");
+    setText("home-somon-ace", sample ? data.ace_count : "—");
+    setText("home-somon-top3", sample ? data.top3_count : "—");
+    setText("home-somon-tier", data?.performance_tier || "Sem amostra");
+    setText("home-somon-rank", data?.estimated_rank || "");
+    $("home-somon-rank").hidden = !data?.estimated_rank;
+    setText("home-somon-headline", data?.headline || message);
+    if (data?.disclaimer) setText("home-somon-disclaimer", data.disclaimer);
+    renderHomeRadar(data?.radar_goals, message);
+  }
+
+  function renderHomeRadar(radar, message) {
+    const ready = radar?.sample_size >= 3;
+    $("home-radar-content").hidden = !ready;
+    $("home-radar-sample").hidden = !ready;
+    $("home-radar-empty").hidden = ready;
+    if (!ready) {
+      setText("home-radar-empty", message || "São necessárias pelo menos 3 partidas completas com placar neste recorte.");
+      return;
+    }
+    setText("home-radar-sample", `${radar.sample_size} de até 20 partidas`);
+    renderHomeRadarChart(radar.pillars);
+
+    const insights = [];
+    for (const [label, kind, pillar] of [
+      ["Ponto forte", "is-strong", radar.strongest], ["Foco de melhoria", "is-focus", radar.weakest]
+    ]) {
+      if (!pillar) continue;
+      const insight = element("li", kind);
+      insight.append(element("span", "", label),
+        element("strong", "", `${pillar.label} ${pillar.score.toLocaleString("pt-BR")}`));
+      insights.push(insight);
+    }
+    $("home-radar-insights").replaceChildren(...insights);
+
+    const labels = new Map(radar.pillars.map(pillar => [pillar.key, pillar.label]));
+    $("home-radar-goals").replaceChildren(...radar.goals.map(goal => {
+      const card = element("li", `somon-radar-goal${goal.completed ? " is-complete" : ""}`);
+      const top = element("div", "somon-radar-goal-top");
+      top.append(element("span", "somon-radar-goal-tag", labels.get(goal.pillar)),
+        element("strong", "somon-radar-goal-count", goal.completed ? "Concluída ✓" : `${goal.current} / ${goal.target}`));
+      const progress = element("progress", "somon-radar-goal-progress");
+      progress.max = 100;
+      progress.value = goal.progress_pct;
+      progress.setAttribute("aria-label", goal.title);
+      const target = goal.sample_size === 5 ? goal.target_label
+        : `${goal.target_label} · ${goal.sample_size} ${goal.sample_size === 1 ? "avaliada" : "avaliadas"}`;
+      card.append(top, element("h4", "", goal.title),
+        element("p", "", target), progress);
+      return card;
+    }));
+  }
+
+  function renderHomeRadarChart(pillars) {
+    const svg = $("home-radar-svg");
+    const cx = 190, cy = 140, radius = 93;
+    const axes = pillars.map((pillar, index) => {
+      const angle = -Math.PI / 2 + index * 2 * Math.PI / pillars.length;
+      const dx = Math.cos(angle), dy = Math.sin(angle);
+      const rated = Number.isFinite(pillar.score);
+      const valueLabel = rated ? pillar.score.toLocaleString("pt-BR") : pillar.na ? "N/A" : "—";
+      const rating = rated ? `${valueLabel}/100` : pillar.na ? "N/A" : "Sem nota";
+      const tooltip = [`${pillar.label} · ${rating}`, pillar.detail].filter(Boolean).join(" — ");
+      return {...pillar, dx, point: distance => [cx + dx * distance, cy + dy * distance],
+        rated, valueLabel, tooltip};
+    });
+    const rings = [25, 50, 75, 100].map(step => {
+      const distance = radius * step / 100;
+      const ring = trendSvg("g");
+      ring.append(
+        trendSvg("polygon", {class: "somon-radar-ring", points: axes.map(axis => axis.point(distance)).join(" ")}),
+        trendSvg("text", {class: "somon-radar-scale", x: cx + 17, y: cy - distance - 3}, String(step))
+      );
+      return ring;
+    });
+    const spokes = axes.map(axis => {
+      const [x2, y2] = axis.point(radius);
+      return trendSvg("line", {class: "somon-radar-spoke", x1: cx, y1: cy, x2, y2});
+    });
+    const vertices = axes.filter(axis => axis.rated)
+      .map(axis => ({point: axis.point(radius * axis.score / 100), tooltip: axis.tooltip}));
+    const polygon = trendSvg("polygon", {class: "somon-radar-profile", points: vertices.map(vertex => vertex.point).join(" ")});
+    const dots = vertices.map(({point: [x, y], tooltip}) => {
+      const dot = trendSvg("g", {class: "somon-radar-target"});
+      dot.append(trendSvg("title", {}, tooltip),
+        trendSvg("circle", {class: "somon-radar-hit", cx: x, cy: y, r: 12}),
+        trendSvg("circle", {class: "somon-radar-dot", cx: x, cy: y, r: 3}));
+      return dot;
+    });
+    const labels = axes.map((axis, index) => {
+      const [x, y] = axis.point(111);
+      const anchor = axis.dx > .2 ? "start" : axis.dx < -.2 ? "end" : "middle";
+      const group = trendSvg("g", {class: "somon-radar-target"});
+      const label = trendSvg("text", {class: "somon-radar-axis", x, y: y - (index === 0 ? 7 : 3), "text-anchor": anchor});
+      label.append(trendSvg("tspan", {}, axis.label), trendSvg("tspan", {
+        class: axis.rated ? "somon-radar-value" : "somon-radar-unavailable", x, dy: 15
+      }, axis.valueLabel));
+      group.append(trendSvg("title", {}, axis.tooltip), label);
+      return group;
+    });
+    svg.setAttribute("aria-label", `Radar de 0 a 100. ${axes.map(axis => `${axis.label} ${axis.valueLabel}`).join(", ")}.`);
+    svg.replaceChildren(...spokes, ...rings, polygon, ...dots, ...labels);
+  }
+
+  function queueHomePerformance() {
+    if (currentView !== "home") return;
+    clearTimeout(homePerformanceTimer);
+    homePerformanceTimer = setTimeout(() => loadHomePerformance(true), 400);
+  }
+
+  async function loadHomePerformance(force = false) {
+    const id = selectedRiotProfile(riotAccounts)?.id;
+    if (!id || currentView !== "home") return;
+    const params = new URLSearchParams({queue: homeQueueSelection, year: homeYearSelection});
+    const key = `${id}:${params}`;
+    if (!force && key === homePerformanceKey && (homePerformanceRequest || Date.now() < homePerformanceNextRead)) return;
+    if (key !== homePerformanceKey) renderHomePerformance(null, "Consultando placares salvos…");
+    homePerformanceRequest?.abort();
+    const request = new AbortController();
+    homePerformanceRequest = request;
+    homePerformanceKey = key;
+    try {
+      const result = await api(`/api/riot/dashboard-performance?${params}`, {signal: request.signal});
+      if (!request.signal.aborted && result.profile_id === id) renderHomePerformance(result, "");
+    } catch {
+      if (!request.signal.aborted) renderHomePerformance(null, "Não foi possível consultar os placares agora.");
+    } finally {
+      if (homePerformanceRequest === request) {
+        homePerformanceRequest = null;
+        homePerformanceNextRead = Date.now() + 30000;
+      }
+    }
+  }
+
   function renderHomeMatches() {
+    loadHomePerformance();
     refreshHomeProfileRole();
     renderHomeAggregates();
     renderFrequentTeammates();
@@ -2181,10 +2394,11 @@
     const subject=element("div","dv-match-champion"),portrait=championPortrait({champion,champion_id:row.champion_id});subject.append(portrait);subject.title=champion;subject.setAttribute("aria-label",champion);
     const role=Object.prototype.hasOwnProperty.call(roleNames,row.role) ? row.role : metrics.player?.role;if(!metrics.aram && Object.prototype.hasOwnProperty.call(roleNames,role))subject.append(element("small","dv-match-role",roleNames[role]));
     const kda=element("div",`dv-match-kda${homeScoreboardKdaClass(row)}`),score=[row.kills,row.deaths,row.assists].map(value=>Number.isInteger(value)&&value>=0 ? value : "—").join(" / "),line=element("div","dv-match-score");line.append(element("strong","",score),element("small","",homeMatchKda(row)));kda.append(line);
-    const badges=element("div","dv-match-badges");badges.append(homeMatchGradeBadge(row,board));const placement=matchPlacementBadge(matchPlacementRank(board).find(entry=>board.participants[entry.index].selected===true));if(placement)badges.append(placement);kda.append(badges);
+    const rating = element("div", "match-card-rating");
+    rating.append(homeMatchRating(row, board, kda));
     const detail=element("div","dv-match-detail");detail.append(homeMatchBuild(row,metrics.player || data,{recent:true}));
     const task=typeof refreshHomeDetails==="function" ? refreshHomeDetails.task : null,teams=homeMatchTeams(board,task?.id===profileId && task.pending.has(row.match_id),task?.id===profileId ? task.issues?.get(row.match_id) : "",row.duration);
-    match.append(outcome,subject,kda,detail,teams);return match;
+    match.append(outcome,subject,kda,rating,detail,teams);return match;
   }
 
   function syncHomeMatches(force = false) {
@@ -2908,18 +3122,26 @@
     const riotId = selected?.riot_id || "";
     const region = selected?.region || "";
     const version = state?.app?.version || "";
-    setText("topbar-version", version ? `v${version}` : "v—");
-    setText("topbar-riot-id", riotId || "Nenhuma conta selecionada");
-    setText("topbar-riot-region", riotId ? region : "Perfil Riot local");
+    const tagIndex = riotId.lastIndexOf("#");
+    const gameName = tagIndex > 0 ? riotId.slice(0, tagIndex) : riotId;
+    const tag = tagIndex > 0 ? riotId.slice(tagIndex) : "";
+    setText("topbar-version-label", version ? `v${version}` : "v—");
+    setText("topbar-riot-id", gameName || "Nenhuma conta selecionada");
+    setText("topbar-riot-region", riotId ? [tag, region].filter(Boolean).join(" · ") : "Perfil Riot local");
     $("topbar-player").setAttribute("aria-label", riotId ? `Conta Riot selecionada ${riotId}` : "Nenhuma conta Riot selecionada");
     const fields = [version, riotId, region].map(value => encodeURIComponent(String(value || "").slice(0, 120)));
     window.chrome?.webview?.postMessage("header-identity:" + fields.join("|"));
-    const image = selected?.profile_icon?.image || "";
+    const icon = selected?.profile_icon?.image;
+    const image = typeof icon === "string" && icon.startsWith("data:image/png;base64,") ? icon : "";
     const avatarKey = riotId + "|" + region + "|" + image;
     if (avatarKey !== publishedAvatar) {
       publishedAvatar = avatarKey;
-      const data = image.startsWith("data:image/png;base64,") ? image.slice(22) : "";
-      window.chrome?.webview?.postMessage("header-avatar:" + encodeURIComponent(riotId) + "|" + encodeURIComponent(region) + "|" + data);
+      const avatar = $("topbar-riot-avatar");
+      avatar.hidden = true;
+      if (image) avatar.src = image;
+      else avatar.removeAttribute("src");
+      if (!nativeWebHeader)
+        window.chrome?.webview?.postMessage("header-avatar:" + encodeURIComponent(riotId) + "|" + encodeURIComponent(region) + "|" + image.slice(22));
     }
   }
   async function loadNativeRiotIdentity() {
@@ -3088,6 +3310,7 @@
       $("connection-error").hidden = true;
       setOperational(true);
       renderState();
+      syncMetaFavorites();
     } catch (error) {
       document.body.classList.remove('welcome-checking');
       if (!stopped) showConnectionError(error.message);
@@ -3147,7 +3370,8 @@
     $("connection-pill").dataset.status = app.connection;
     setText("connection-label", clientSessionConnectionLabel() || connectionLabels[app.connection] || "Aplicativo conectado");
     publishNativeHeaderIndicators();
-    setText("app-version", `v${app.version || "1.2.0"}`);
+    setText("app-version", `v${app.version || "1.3.0"}`);
+    updateSidebarNews(app.version);
     publishNativeHeaderIdentity();
     $("demo-banner").hidden = !isDemo;
     $("pause-banner").hidden = !app.paused;
@@ -3199,6 +3423,7 @@
     const homeCatalogSignature = `${homeCatalog?.version || ""}|${homeCatalog?.available ? 1 : 0}|${homeCatalog?.total || 0}`;
     if (homeCatalogSignature !== homeChampionCatalogSignature) { homeChampionCatalogSignature = homeCatalogSignature; renderHomeAggregates(); if (homeMasteryData) renderHomeMastery(); }
     if (currentView === "builds") openPreparation();
+    loadChampionChanges();
   }
 
   function renderOnboarding(app) {
@@ -3755,7 +3980,7 @@
     return {role, roles};
   }
 
-  function renderDraftQuickPreparation(panel,subject,enemies = [],roleOptions = subject && resolveDraftRole(subject)) {
+  function renderDraftQuickPreparation(panel,subject,enemies = [],roleOptions = subject && resolveDraftRole(subject), opponents = enemies) {
     if(!subject?.id){renderQuickBuild(panel,null);return;}
     panel.hidden=false;
     const {role, roles} = roleOptions;
@@ -3766,10 +3991,14 @@
     const card=build && subject.mode==="RIFT" ? preparationChampionCard({id:subject.id}) : null;
     const needs=situationalEnemyNeeds(enemies);
     const key=JSON.stringify([subject,role,roles,build,choices.options,card,quickBuildRevision,needs,subject.mode === "ARAM" ? currentAramVariant() : null]);
+    view.matchup = previous?.matchup || createBuildMatchup();
+    updateBuildMatchup(view.matchup, subject, choices.role || role, build, opponents);
     if(previous?.draftKey===key){paintChampionLoadoutActions(previous);return;}
     view.draftKey=key;
     // The selected variant is the same catalog row used by Champions; actions keep their existing guards.
-    quickBuildViews.set(panel,view);panel.replaceChildren(element("h4","","Preparação rápida"));
+    const changes = createChampionChangeStrip();
+    setChampionChangeSubject(changes, subject, choices.role || role);
+    quickBuildViews.set(panel,view);panel.replaceChildren(element("h4","","Preparação rápida"), changes, view.matchup.root);
     if(subject.mode === "ARAM"){const context=element("div","aram-context");panel.append(context);aramBalanceBadges(subject.id,context,currentAramVariant() === "CAOS");}
     if (roles.length > 1) {
       const lanes = element("div", "draft-prep-variants");
@@ -3780,7 +4009,7 @@
           if (lane === role) return;
           draftRoleChoices.set(draftRoleKey(subject), lane);
           if (panel.id === "draft-quick-build") renderDraft();
-          else renderDraftQuickPreparation(panel, subject, enemies);
+          else renderDraftQuickPreparation(panel, subject, enemies, resolveDraftRole(subject), opponents);
           panel.querySelector(`[data-draft-role="${lane}"]`)?.focus({preventScroll:true});
         }, false, "draft-prep-variant");
         button.dataset.draftRole = lane;
@@ -3797,7 +4026,7 @@
       const button=quickEquipmentButton(row.name,()=>{
         if(subject.self)preparationBuildVariants.set(choices.context,row.id);
         else view.build=row.id;
-        renderDraftQuickPreparation(panel,subject,enemies,roleOptions);
+        renderDraftQuickPreparation(panel,subject,enemies,roleOptions,opponents);
         Array.from(panel.querySelectorAll("[data-draft-variant]")).find(node=>node.dataset.draftVariant===row.id)?.focus({preventScroll:true});
       },false,"draft-prep-variant");
       button.dataset.draftVariant=row.id;button.setAttribute("aria-pressed",String(row.id===build.id));
@@ -4396,7 +4625,11 @@
     setText("draft-advisor-preview-name",`Prévia · ${pick.name}`);
     if (quickBuildCatalog === undefined) loadQuickBuildCatalog();
     if (!offmetaLoaded && !offmetaLoading) loadOffmeta();
-    renderDraftQuickPreparation(panel,{id:pick.id,name:pick.name,role:pick.role,self:true,mode:"RIFT",session:`advisor:${pick.role}`,demo:Boolean(draftAdvisorData.demo),phase:"Prévia de sugestão"},draftAdvisorData.demo ? [] : state?.client_session?.draft?.enemies || []);
+    const scene = draftAdvisorData.demo ? draftDemoSceneFor(draftDemoScene) : null;
+    const enemies = draftAdvisorData.demo
+      ? scene?.opponent ? d07DemoDraftTeam(scene.opponent, "enemies", scene.role) : []
+      : inferDraftEnemyRoles(state?.client_session?.draft?.enemies || []);
+    renderDraftQuickPreparation(panel,{id:pick.id,name:pick.name,role:pick.role,self:true,mode:"RIFT",session:`advisor:${pick.role}`,demo:Boolean(draftAdvisorData.demo),phase:"Prévia de sugestão"},enemies);
   }
 
   function paintDraftAdvisor() {
@@ -4710,6 +4943,7 @@
     const demoCandidates = demo ? countersByOpponent.get(scene?.opponent?.champion_id) || [] : [];
     $("draft-demo-counter-label").hidden = !demoCandidates.length;
     if (demoCandidates.length) setText("draft-demo-counter-label", `${draftCandidateLabel(demoCandidates).toLocaleUpperCase("pt-BR")} · ${scene.statistics ? "DEMONSTRAÇÃO" : "SEM RANKING"}`);
+    renderChampionCombos("draft-champion-combos", selecting ? focus.subject?.id : null);
     if (!selecting) {
       draftRoleChoices.clear();
       $("draft-counter-note").hidden = true;
@@ -4735,7 +4969,8 @@
     }
     renderDraftTeam("allies", valid ? draft.allies : [], demo, countersByOpponent);
     renderDraftTeam("enemies", enemySlots, demo, countersByOpponent);
-    renderDraftQuickPreparation($("draft-quick-build"), focus.subject, enemySlots, roleOptions);
+    renderDraftQuickPreparation($("draft-quick-build"), focus.subject, enemySlots, roleOptions,
+      focus.enemy ? draft?.allies || [] : enemySlots);
     if (focus.subject && quickBuildCatalog === undefined) loadQuickBuildCatalog();
     loadTabChampionProfiles();
     renderDraftComposition(valid ? draft : null);
@@ -4980,6 +5215,124 @@
       .map(([key,row])=>({key,label:row.label}));
   }
 
+  function createBuildMatchup() {
+    const root = $("build-matchup-template").content.firstElementChild.cloneNode(true);
+    const model = {root, select:root.querySelector("select"), clear:root.querySelector("button"),
+      result:root.querySelector(".build-matchup-result"), chosen:""};
+    model.select.addEventListener("change", () => {
+      model.manual = true;
+      model.chosen = model.select.value;
+      paintBuildMatchup(model);
+    });
+    model.clear.addEventListener("click", () => {
+      model.manual = true;
+      model.chosen = "";
+      paintBuildMatchup(model);
+      model.select.focus({preventScroll:true});
+    });
+    return model;
+  }
+
+  function updateBuildMatchup(model, subject, lane, build, opponents = []) {
+    model.root.hidden = subject.mode !== "RIFT";
+    if (model.root.hidden) return;
+    const context = JSON.stringify([subject.session, subject.id, lane]);
+    if (context !== model.context) {
+      model.context = context;
+      model.chosen = "";
+      model.manual = false;
+    }
+    if (model.champions !== quickBuildChampions || model.profiles !== tabChampionProfiles ||
+        model.preparation !== preparationCatalog) {
+      model.champions = quickBuildChampions;
+      model.profiles = tabChampionProfiles;
+      model.preparation = preparationCatalog;
+      const names = new Map(Object.entries(tabChampionProfiles?.champions || {}).map(([id, row]) => [id, row.name]));
+      for (const row of [...quickBuildChampions, ...preparationCatalog]) names.set(String(row.id), row.name);
+      const placeholder = element("option", "", "Escolher oponente");
+      placeholder.value = "";
+      model.select.replaceChildren(placeholder, ...Array.from(names).sort((a, b) => a[1].localeCompare(b[1], "pt-BR"))
+        .map(([id, name]) => {
+          const option = element("option", "", name);
+          option.value = id;
+          return option;
+        }));
+    }
+    const direct = lane ? opponents.filter(row => row?.champion_id > 0 && !row.provisional && row.role === lane) : [];
+    model.inferred = !model.manual && direct.length === 1 && Boolean(direct[0].role_inferred);
+    if (!model.manual) model.chosen = direct.length === 1 ? String(direct[0].champion_id) : "";
+    model.build = build;
+    paintBuildMatchup(model);
+  }
+
+  function matchupItemReasons(profile, id) {
+    const comp = profile.comp;
+    const tags = new Set(situationalItemTags(id).map(tag => tag.key));
+    const reasons = [];
+    if (comp?.damage === "ad" && tags.has("ad")) reasons.push("Armadura");
+    if (comp?.damage === "ap" && tags.has("ap")) reasons.push("Resistência mágica");
+    if (comp?.tank && tags.has("tank")) reasons.push("Anti-tanque / Penetração");
+    if (comp && comp.cc !== "low" && (tags.has("cc") || [3140, 3139].includes(id))) {
+      reasons.push(id === 3140 || id === 3139 ? "Purificação contra controles removíveis" : "Tenacidade");
+    }
+    if (comp?.auto_attack && comp.range === "ranged" && [3143, 3110, 3075, 3047].includes(id)) {
+      reasons.push("Contra ataques básicos");
+    }
+    if (tags.has("heal") && /\b(?:cura|curas|curar|curando|regenera(?:ção)?|roubo de vida)\b/i.test(`${profile.strength} ${profile.threat}`)) {
+      reasons.push("Corta-cura");
+    }
+    return reasons;
+  }
+
+  function paintBuildMatchup(model) {
+    const {select, clear, result, chosen, build} = model;
+    select.value = chosen;
+    clear.hidden = !chosen;
+    result.hidden = !chosen;
+    if (!chosen) return;
+    const profile = tabChampionProfile({champion_id:Number(chosen)});
+    const name = select.selectedOptions[0]?.textContent || profile?.name;
+    const items = [...new Set([...(build?.items?.situational || []), ...(build?.items?.complement || [])])];
+    const guidance = quickBuildCatalog?.guidance?.[build?.id];
+    const signature = JSON.stringify([chosen, name, profile, items, guidance, model.manual ? false : model.inferred]);
+    if (result.dataset.rendered === signature) return;
+    result.dataset.rendered = signature;
+    result.replaceChildren(element("h5", "", `Adaptação vs ${name || "oponente"}`));
+    if (model.inferred && !model.manual) result.append(element("small", "d07-muted", "Oponente provável da rota"));
+    if (!profile) {
+      result.append(element("p", "d07-muted", "Perfil local indisponível para este oponente."));
+      return;
+    }
+    if (profile.comp) {
+      const {damage, tank, cc, range} = profile.comp;
+      const tags = element("div", "build-matchup-tags");
+      for (const label of [({ad:"Dano físico", ap:"Dano mágico", mixed:"Dano misto"})[damage],
+        tank ? "Linha de frente" : null, `CC ${{low:"baixo", med:"médio", high:"alto"}[cc]}`,
+        range === "ranged" ? "À distância" : "Corpo a corpo"].filter(Boolean)) tags.append(element("span", "", label));
+      result.append(tags);
+    }
+    const notes = element("dl", "build-matchup-notes");
+    for (const [label, text] of [["Ameaça", profile.threat], ["Janela de punição", profile.window], ["Pico de poder", profile.power_spike]]) {
+      notes.append(element("dt", "", label), element("dd", "", text));
+    }
+    result.append(notes);
+    const recommendations = items.map(id => ({id, reasons:matchupItemReasons(profile, id)}))
+      .filter(row => row.reasons.length);
+    if (!recommendations.length) {
+      result.append(element("p", "d07-muted", "A build ativa não tem itens situacionais para este perfil."));
+      return;
+    }
+    const list = element("ul", "build-matchup-items");
+    for (const {id, reasons} of recommendations) {
+      const name = quickItemName(id), item = element("li");
+      item.append(gameIcon(`/assets/game/item/${id}.png`, name),
+        element("span", "", name), element("small", "", reasons.join(" · ")));
+      if (guidance?.[id]?.when) item.title = guidance[id].when;
+      list.append(item);
+    }
+    result.append(list);
+  }
+
   function situationalEnemyNeeds(enemies) {
     if (typeof draftComposition !== "function") return [];
     const rows = (enemies || []).map(row => row?.champion_id > 0 || typeof tabBuildChampionId !== "function" ? row :
@@ -5110,7 +5463,7 @@
   function refreshPreparedCardImages(status) {
     if (!status?.recent?.length) return;
     const ready = new Map(status.recent);
-    for (const image of document.querySelectorAll("#preparation-quick-build img[data-card-pending], #preparation-champion-options img[data-card-pending], .patch-note-skill img[data-card-pending]")) {
+    for (const image of document.querySelectorAll("#preparation-quick-build img[data-card-pending], #preparation-champion-options img[data-card-pending], .patch-note-skill img[data-card-pending], .champion-combos img[data-card-pending]")) {
       const event = ready.get(image.dataset.cardRoute);
       if (!event || image.dataset.cardReadyEvent === String(event)) continue;
       image.dataset.cardReadyEvent = String(event);
@@ -5166,6 +5519,7 @@
     const previous = quickBuildViews.get(panel);
     if (!subject) {
       clearPreparationPersonal(previous?.shell?.personal);
+      cancelChampionOtpRequest(previous?.shell?.otps);
       if (!retain && quickBuildViews.delete(panel)) {
         previous.shell?.art?.dispose();
         panel.replaceChildren();
@@ -5212,6 +5566,11 @@
     view.championCard = championCard;
     view.orderPending = subject.orderPending;
     if (stable && !view.shell) view.shell = createPreparationCardShell(panel);
+    if (stable) {
+      setChampionChangeSubject(view.shell.changes, subject, choices.role || role);
+      updateBuildMatchup(view.shell.matchup, subject, choices.role || role, build);
+      updateChampionOtps(view.shell.otps, subject, choices.role || role);
+    }
     if (bodyChanged) {
       view.cardKey = cardKey;
       view.inventoryKey = "";
@@ -5371,6 +5730,11 @@
 
   function createPreparationCardShell(panel) {
     const surface = element("div", "d085-card-surface");
+    const changes = createChampionChangeStrip();
+    const matchup = createBuildMatchup(), matchupSlot = element("div");
+    matchupSlot.append(matchup.root);
+    const otps = createChampionOtps(), otpSlot = element("div");
+    otpSlot.append(otps.root);
     const heading = element("div", "d085-quick-heading d085-card-hero");
     const backdrop = element("div", "d085-card-art");
     const artAction = element("div", "d085-card-art-action");
@@ -5407,11 +5771,11 @@
     menu.setAttribute("role", "tablist");
     menu.setAttribute("aria-label", "Seções da ficha");
     main.append(menu, personal.links);
-    surface.append(backdrop, heading, skinPanel, controls, personal.section, body);
+    surface.append(backdrop, changes, heading, skinPanel, controls, personal.section, matchupSlot, body, otpSlot);
     panel.replaceChildren(surface, purchaseHost, reference, inventory, matchups);
     const exportView = quickBuildExport(panel, true);
     const sections = [
-      ["build", "Build", [body, personal.section, purchaseHost, reference]],
+      ["build", "Build", [body, personal.section, matchupSlot, otpSlot, purchaseHost, reference]],
       ["matchups", "Confrontos", [matchups]],
       ["skins", "Skins", [skinPanel]],
     ];
@@ -5446,8 +5810,417 @@
       menu.children[next].focus({preventScroll:true});
     });
     show("build");
-    return {heading, backdrop, artAction, portrait, title, heroExtras, skills, skins, controls, body, purchaseHost,
+    return {heading, changes, matchup, otps, backdrop, artAction, portrait, title, heroExtras, skills, skins, controls, body, purchaseHost,
       reference, matchups, personal, loadoutHost, skillOrder, inventory, offmetaTools, show, skinPanel, skinStage, export:exportView};
+  }
+
+  const championOtpRequests = new Map();
+  const noChampionPlayers = [];
+  let championPlayerPanelId = 0;
+
+  function createChampionOtps() {
+    const root = $("champion-otps-template").content.firstElementChild.cloneNode(true);
+    const tabs = root.querySelector(".champion-player-tabs");
+    const tabSlot = element("div", "champion-player-tab-slot");
+    tabs.before(tabSlot);
+    tabSlot.append(tabs);
+    const buttons = Array.from(tabs.querySelectorAll("button"));
+    const panel = root.querySelector(".champion-player-panel");
+    panel.id = `champion-player-panel-${++championPlayerPanelId}`;
+    const skeleton = element("div", "champion-otp-build champion-otp-build-skeleton");
+    skeleton.setAttribute("aria-hidden", "true");
+    for (let index = 0; index < 3; index++) {
+      const card = element("div", "champion-otp-build-card champion-otp-skeleton");
+      if (index === 2) card.classList.add("champion-otp-items");
+      skeleton.append(card);
+    }
+    const model = {root, tabs, tabSlot, buttons, panel, source:root.querySelector(".champion-player-source"),
+      list:root.querySelector(".champion-otps-list"), detail:root.querySelector(".champion-otps-detail"),
+      skeleton, context:"", requestId:0};
+    model.source.setAttribute("role", "status");
+    for (const button of buttons) {
+      button.id = `${panel.id}-${button.dataset.kind}`;
+      button.setAttribute("aria-controls", panel.id);
+      button.addEventListener("click", () => {
+        model.kind = button.dataset.kind;
+        paintChampionOtps(model);
+      });
+    }
+    tabs.addEventListener("keydown", event => {
+      const index = buttons.indexOf(event.target);
+      if (index < 0 || !["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
+      event.preventDefault();
+      const target = buttons[event.key === "Home" ? 0 : event.key === "End" ? 1 : 1 - index];
+      target.click();
+      target.focus();
+    });
+    return model;
+  }
+
+  function cancelChampionOtpRequest(model) {
+    if (!model) return;
+    window.clearTimeout(model.pollTimer);
+    model.request?.abort();
+    model.request = null;
+  }
+
+  function updateChampionOtps(model, subject, role) {
+    const championId = subject.id;
+    const lookupRole = subject.mode === "ARAM" || !preparationRoles.includes(role) ? "AUTO" : role;
+    const cacheKey = `${championId}:${lookupRole}`;
+    const context = currentView === "builds" && ["RIFT", "ARAM"].includes(subject.mode) &&
+      Number.isInteger(championId) && championId > 0 ? `${subject.mode}:${cacheKey}` : "";
+    if (context !== model.context) {
+      cancelChampionOtpRequest(model);
+      model.context = context;
+      model.record = null;
+      model.kind = null;
+      model.paintedKind = null;
+      model.rows = null;
+      model.selected = null;
+      model.list.replaceChildren();
+      model.detail.replaceChildren();
+    }
+    model.root.hidden = !context;
+    if (!context) return;
+    model.subject = subject;
+    model.role = lookupRole;
+    if (!model.request) {
+      model.record = championOtpRequests.get(cacheKey);
+      if (connected && !stopped && (!model.record || Date.now() >= model.record.next)) {
+        model.request = new AbortController();
+        model.record = {...model.record, loading:true};
+        const query = new URLSearchParams({champion_id:championId, role:lookupRole});
+        requestChampionOtps(model, cacheKey, championId, lookupRole, query, ++model.requestId, model.request.signal);
+      }
+    }
+    paintChampionOtps(model);
+  }
+
+  async function requestChampionOtps(model, cacheKey, championId, role, query, requestId, signal) {
+    const data = await api(`/api/champion-otps?${query}`, {signal, timeout:4000}).catch(() => null);
+    if (signal.aborted || model.requestId !== requestId || currentView !== "builds" || !model.root.isConnected) return;
+    if (data?.champion_id === championId && data.role === role && typeof data.loading === "boolean") {
+      const record = model.record;
+      const now = Date.now();
+      const roster = (available, rows, expiresAt, resolvedRole, kind, previous) => {
+        const until = expiresAt * 1000;
+        if (available && preparationRoles.includes(resolvedRole) && Array.isArray(rows) && rows.length &&
+            Number.isFinite(until) && until > now &&
+            rows.every(row => row?.champion_id === championId && row.role === resolvedRole && row.kind === kind)) {
+          rows = rows.slice(0, 5);
+          if (previous?.rows.length === rows.length && rows.every((row, index) =>
+            row.key === previous.rows[index].key && row.role === previous.rows[index].role &&
+            row.team_logo === previous.rows[index].team_logo && row.riot_id === previous.rows[index].riot_id))
+            rows = previous.rows;
+          return {rows, until};
+        }
+        return {rows:noChampionPlayers, until:now + 20000};
+      };
+      const otp = roster(data.available, data.otps, data.expires_at, data.otp_role, "otp", record?.otp);
+      const pro = roster(data.pros_available, data.pros, data.pros_expires_at, data.pro_role, "pro", record?.pro);
+      model.record = {otp, pro, loading:data.loading, next:Math.min(otp.until, pro.until)};
+      if (!data.loading) {
+        championOtpRequests.set(cacheKey, model.record);
+        model.request = null;
+      }
+      paintChampionOtps(model);
+      if (!data.loading) return;
+    }
+    model.pollTimer = window.setTimeout(() =>
+      requestChampionOtps(model, cacheKey, championId, role, query, requestId, signal), 700);
+  }
+
+  function paintChampionOtps(model) {
+    const now = Date.now();
+    const otp = model.record?.otp?.until > now ? model.record.otp.rows : noChampionPlayers;
+    const pro = model.record?.pro?.until > now ? model.record.pro.rows : noChampionPlayers;
+    const hasPlayers = Boolean(otp.length || pro.length);
+    const fetching = model.record?.loading === true;
+    if (pro.length && !model.kind) model.kind = otp.length ? "otp" : "pro";
+    if (!pro.length && !fetching) model.kind = otp.length ? "otp" : null;
+    const kind = pro.length ? model.kind : "otp";
+    const isPro = kind === "pro";
+    const rows = isPro ? pro : otp;
+    const loading = fetching && !rows.length;
+    const empty = model.record?.loading === false && !rows.length;
+    model.tabs.hidden = !pro.length;
+    model.tabSlot.hidden = empty && !pro.length;
+    model.list.hidden = model.detail.hidden = empty;
+    for (const button of model.buttons) {
+      const active = button.dataset.kind === kind;
+      button.setAttribute("aria-selected", String(active));
+      button.tabIndex = active ? 0 : -1;
+      if (active && pro.length) model.panel.setAttribute("aria-labelledby", button.id);
+    }
+    if (!pro.length) {
+      model.panel.removeAttribute("aria-labelledby");
+      model.panel.setAttribute("aria-label", "Top Players");
+    } else model.panel.removeAttribute("aria-label");
+    let source = "";
+    if (loading) source = "Buscando Top Players e Pro Players...";
+    else if (rows.length && rows[0].role !== model.role)
+      source = `Referência de ${roleNames[rows[0].role]} no Summoner’s Rift · ${isPro ? "Probuild.gg" : "OneTricks.gg"}`;
+    else if (isPro) source = "Builds mais usadas no patch e resultado da partida recente na rota · Probuild.gg";
+    else if (rows.length) source = "Configurações mais usadas na amostra pública de cada jogador · OneTricks.gg";
+    else if (empty) source = hasPlayers ? "Nenhum OTP disponível para esta rota." : "Nenhum jogador disponível para esta rota.";
+    if (model.source.textContent !== source) {
+      model.source.textContent = source;
+      model.source.title = source;
+    }
+    model.root.classList.toggle("is-loading", loading);
+    model.root.classList.toggle("is-empty", empty);
+    const changedTab = model.paintedKind !== kind;
+    if (rows !== model.rows || changedTab) {
+      const previousSelection = changedTab ? -1 : rows.findIndex(row => row.key === model.selected);
+      model.rows = rows;
+      model.paintedKind = kind;
+      model.selected = null;
+      const buttons = rows.map(row => {
+        const button = element("button", "champion-otp-player");
+        button.type = "button";
+        button.setAttribute("aria-pressed", "false");
+        const title = element("span", "champion-otp-name");
+        const badge = element("span", "champion-otp-badge", isPro ? "PRO" : "OTP");
+        badge.dataset.kind = kind;
+        const name = element("strong", "", row.name);
+        name.title = row.name;
+        title.append(name, badge);
+        const stats = element("span", "champion-otp-stats");
+        if (isPro) {
+          const won = row.result === "win";
+          const result = element("strong", "champion-pro-result", won ? "Vitória" : "Derrota");
+          result.dataset.result = row.result;
+          stats.append(result, element("small", "", "Partida recente"));
+        } else {
+          const winRate = element("span", "champion-otp-win-rate");
+          winRate.append(element("strong", "", `${row.win_rate.toLocaleString("pt-BR")}%`), element("small", "", "de vitórias"));
+          stats.append(winRate, element("small", "", `${formatNumber.format(row.games)} partidas`));
+        }
+        button.append(title, championPlayerInfo(row), stats);
+        button.addEventListener("click", () => selectChampionOtp(model, row, button));
+        return button;
+      });
+      const slots = Array.from({length:5 - buttons.length}, () => {
+        const slot = element("span", "champion-otp-placeholder champion-otp-skeleton");
+        slot.setAttribute("aria-hidden", "true");
+        return slot;
+      });
+      model.list.replaceChildren(...buttons, ...slots);
+      if (rows.length) {
+        const index = Math.max(0, previousSelection);
+        selectChampionOtp(model, rows[index], buttons[index]);
+      }
+    }
+    if (!rows.length) {
+      const skeleton = loading ? model.skeleton : null;
+      if (model.detail.firstElementChild !== skeleton) {
+        if (skeleton) model.detail.replaceChildren(skeleton);
+        else model.detail.replaceChildren();
+      }
+    }
+    refreshChampionOtpActions(model);
+  }
+
+  function selectChampionOtp(model, row, button) {
+    if (model.selected === row.key) return;
+    model.selected = row.key;
+    for (const entry of model.list.querySelectorAll(".champion-otp-player")) {
+      entry.setAttribute("aria-pressed", String(entry === button));
+    }
+    renderChampionOtpBuild(model, model.subject, model.role, row);
+  }
+
+  function refreshChampionOtpActions(model) {
+    const referenceOnly = model.subject?.mode === "ARAM";
+    const referenceTitle = "Build de referência do Summoner’s Rift.";
+    if (model.guide?.isConnected) {
+      model.guide.disabled = referenceOnly || model.loading || preparationPlanning || state?.app?.mode !== "live" || state.app.paused;
+      model.guide.title = referenceOnly ? referenceTitle : state?.app?.mode !== "live" ? "Ative Jogo real para usar o Guia de Compras."
+        : state.app.paused ? "Retome o Coach para usar o Guia de Compras." : "";
+    }
+    if (model.editor?.isConnected) {
+      model.editor.disabled = referenceOnly || model.loading || preparationApplying;
+      model.editor.title = referenceOnly ? referenceTitle : "";
+    }
+  }
+
+  function championOtpRank(row) {
+    if (!row.tier && !row.region && row.lp == null) return null;
+    const line = element("span", "champion-otp-player-rank");
+    if (row.tier || row.region) {
+      const rank = element("span", "champion-otp-rank");
+      const label = element("span", "champion-otp-tier-label");
+      if (row.tier) {
+        rank.dataset.tier = row.tier.toLowerCase();
+        const emblem = element("img", "champion-otp-emblem");
+        emblem.alt = "";
+        emblem.addEventListener("load", () => emblem.classList.add("is-loaded"));
+        emblem.src = `/assets/game/rank-emblem/${row.tier.toUpperCase()}.png`;
+        rank.append(emblem);
+        label.append(element("strong", "", row.tier));
+      }
+      if (row.region) label.append(element("span", "", row.region));
+      rank.append(label);
+      line.append(rank);
+    }
+    if (row.lp != null) line.append(element("small", "champion-otp-pdl", `${formatNumber.format(row.lp)} PDL`));
+    return line;
+  }
+
+  function championTeamBadge(row) {
+    const name = typeof row.team === "string" ? row.team.trim() : "";
+    if (!name || /^(none|null|n\/a)$/i.test(name)) return null;
+    const team = element("span", "champion-pro-team");
+    team.title = name;
+    const crest = element("span", "champion-pro-crest");
+    const words = name.match(/[\p{L}\p{N}]+/gu) || [];
+    const abbreviation = words.find(word => /^[A-Z0-9]{2,4}$/.test(word))
+      || (words.length > 1 ? words.slice(0, 3).map(word => Array.from(word)[0]).join("") : Array.from(words[0] || name).slice(0, 3).join(""));
+    const monogram = element("span", "champion-pro-monogram", abbreviation.toLocaleUpperCase("pt-BR"));
+    crest.setAttribute("aria-hidden", "true");
+    crest.append(monogram);
+    if (typeof row.team_logo === "string" && /^\/api\/pro-team-logo\/[a-z0-9][a-z0-9_-]{0,95}\.png$/.test(row.team_logo)) {
+      const logo = element("img");
+      logo.alt = "";
+      logo.hidden = true;
+      logo.addEventListener("load", () => { logo.hidden = false; monogram.hidden = true; });
+      logo.addEventListener("error", () => { logo.hidden = true; monogram.hidden = false; });
+      logo.src = row.team_logo;
+      crest.append(logo);
+    }
+    team.append(crest, element("span", "", name));
+    return team;
+  }
+
+  function championPlayerInfo(row, className = "champion-player-info") {
+    const info = element("span", className);
+    const affiliation = element("span", "champion-player-affiliation");
+    const team = row.kind === "pro" ? championTeamBadge(row) : null;
+    if (team) affiliation.append(team);
+    if (preparationRoles.includes(row.role)) {
+      const lane = element("span", "champion-player-lane");
+      lane.append(icon(`role-${row.role.toLowerCase()}`), document.createTextNode(roleNames[row.role]));
+      affiliation.append(lane);
+    }
+    if (affiliation.childElementCount) info.append(affiliation);
+    const rank = championOtpRank(row);
+    if (rank) info.append(rank);
+    return info;
+  }
+
+  function championPlayerProfileButton(row) {
+    const publishedId = row.riot_id || (row.kind === "otp" ? row.name : "");
+    const parts = publishedId.split("#").map(part => part.trim());
+    const [name, tag] = parts;
+    const riotId = parts.length === 2 && /^[^,\r\n]{1,48}$/.test(name) && /^[\p{L}\p{N}]{1,16}$/u.test(tag)
+      ? `${name}#${tag}` : "";
+    const canSearch = riotId && searchRegions.includes(row.region);
+    const button = quickEquipmentButton("Ver perfil", () => openMultiSearch(riotId, true, row.region),
+      !canSearch, "button button-outline champion-player-profile");
+    button.title = canSearch ? `Abrir ${riotId} no Raio-X (${row.region})`
+      : riotId ? "Região indisponível no Raio-X."
+        : row.kind === "pro" ? "Tela completa de perfil do invocador em breve" : "Riot ID completo indisponível.";
+    return button;
+  }
+
+  function renderChampionOtpBuild(model, subject, role, row) {
+    const detail = model.detail;
+    const header = element("header", "champion-otp-detail-header");
+    const identity = element("div", "champion-otp-identity");
+    const title = element("h5", "", `Build de ${subject.name}`);
+    title.append(element("span", "champion-otp-author", ` · por ${row.name}`));
+    title.title = title.textContent;
+    identity.append(title, championPlayerInfo(row, "champion-player-header-info"));
+    const actions = element("div", "champion-otp-actions");
+    const status = element("p", "d07-muted champion-otp-status");
+    status.setAttribute("role", "status");
+    model.guide = quickEquipmentButton("Usar no Guia de Compras",
+      () => useChampionOtp(model, subject, role, row, status, "guide"), false, "button button-primary");
+    model.editor = quickEquipmentButton("Carregar no Editor de Runas",
+      () => useChampionOtp(model, subject, role, row, status, "runes"), false, "button button-outline");
+    actions.append(model.guide, model.editor, championPlayerProfileButton(row));
+    header.append(identity, actions);
+
+    const grid = element("div", "champion-otp-build");
+    const runes = element("section", "champion-otp-build-card");
+    const abilities = element("section", "champion-otp-build-card");
+    const items = element("section", "champion-otp-build-card champion-otp-items");
+    runes.append(element("h6", "", "Runas"));
+    abilities.append(element("h6", "", "Feitiços & Habilidades"));
+    items.append(element("h6", "", "Itens"));
+    grid.append(runes, abilities, items);
+    const addGroup = (card, label, nodes, layout = "") => {
+      const group = element("div", `champion-otp-group ${layout}`.trim());
+      const icons = element("div", "champion-otp-icons");
+      icons.append(...nodes);
+      group.append(element("strong", "", label), icons);
+      card.append(group);
+    };
+    const perks = row.runes.selected_perk_ids;
+    const runeIcons = ids => ids.map(id => gameIcon(`/assets/game/perk/${id}.png`,
+      quickBuildCatalog?.rune_names?.[id] || EDITORIAL_NAMES[id] || `Runa ${id}`));
+    addGroup(runes, "Primárias", runeIcons(perks.slice(0, 4)), "is-wide");
+    addGroup(runes, "Secundárias", runeIcons(perks.slice(4, 6)), "is-second-row");
+    addGroup(runes, "Fragmentos", runeIcons(perks.slice(6, 9)), "is-second-row");
+    addGroup(abilities, "Feitiços de invocador", row.spells.map(id => gameIcon(`/assets/game/match-spell/current/${id}.png`,
+      quickBuildCatalog?.spell_names?.[id] || spellNames[id] || `Feitiço ${id}`)), "is-wide");
+    const priority = row.skill_order.flatMap((slot, index) => {
+      const icon = gameIcon(`/assets/game/champion-card/${subject.id}/skill/${slot}`, slot, "champion-otp-skill", slot);
+      icon.setAttribute("role", "img");
+      icon.setAttribute("aria-label", slot);
+      const key = element("small", "champion-otp-skill-key", slot);
+      key.setAttribute("aria-hidden", "true");
+      icon.append(key);
+      if (!index) return [icon];
+      const arrow = element("span", "champion-otp-skill-arrow", "›");
+      arrow.setAttribute("aria-hidden", "true");
+      return [arrow, icon];
+    });
+    addGroup(abilities, "Prioridade de habilidades", priority, "is-wide is-second-row");
+    for (const [key, label] of [["starter_ids", "Itens iniciais"], ["boots_ids", "Botas"], ["core_ids", "Itens principais"]]) {
+      addGroup(items, label, row.items[key].map(id => gameIcon(`/assets/game/item/${id}.png`, quickItemName(id))),
+        key === "core_ids" ? "is-wide is-second-row" : "");
+    }
+    detail.replaceChildren(header, grid, status);
+    detail.scrollTop = 0;
+    refreshChampionOtpActions(model);
+  }
+
+  async function useChampionOtp(model, subject, role, row, status, action) {
+    if (subject.mode === "ARAM" || model.loading || stopped || !connected || preparationApplying || preparationPlanning) return;
+    if (action === "guide" && (state?.app?.mode !== "live" || state.app.paused)) return;
+    const context = model.context;
+    model.loading = true;
+    if (action === "guide") preparationPlanning = true;
+    model.guide.disabled = model.editor.disabled = true;
+    const body = {otp_champion_id:subject.id, otp_role:role, otp_key:row.key};
+    try {
+      if (action === "guide") {
+        const result = await api("/api/preparation/plan", {method:"POST", body});
+        status.textContent = result.message;
+        toast(result.message);
+        await refreshState();
+      } else {
+        const {preview} = await api("/api/champion-otps/runes", {method:"POST", body});
+        if (currentView !== "builds" || context !== model.context || model.selected !== row.key) return;
+        setPreparationFollowing(false, {query:false});
+        if (preparationSelection().role !== row.role) {
+          tabPreparationContext = null;
+          preparationBuildPreferences.set(subject.id, row.role);
+        }
+        $("preparation-role").value = row.role;
+        await showLocalRunePreview(preview);
+      }
+    } catch (error) {
+      status.textContent = error.message;
+      toast(error.message, true);
+    } finally {
+      model.loading = false;
+      if (action === "guide") preparationPlanning = false;
+      if (model.rows) paintChampionOtps(model);
+      refreshPreparationControls();
+    }
   }
 
   function createPreparationPersonal(panel) {
@@ -5710,12 +6483,22 @@
       }
       $("preparation-champion").value=String(build.champion_id);
       const response=await api("/api/offmeta-builds/runes",{method:"POST",body:{id:build.id}});
-      preparationPreview=response.preview;preparationRuneIndex=0;preparationRuneDrafts.clear();preparationItemDrafts.clear();preparationApplied.clear();preparationApplyBlocked=false;editorialView=false;
-      $("preparation-preview").dataset.collapsed="false";renderPreparationPreview();await loadRuneEditor();
-      $("preparation-preview").scrollIntoView({behavior:"smooth",block:"start"});
-      setText("preparation-search-status","Runas carregadas. Confira a página e escolha o destino antes de aplicar ao LoL.");
+      await showLocalRunePreview(response.preview);
     } catch(error) {toast(error.message,true);}
     finally {button.disabled=build.mode === "ARAM" && currentAramVariant() === "CAOS";}
+  }
+
+  async function showLocalRunePreview(preview) {
+    preparationSearchSerial++;
+    preparationSearchController?.abort();
+    preparationSearchController = null;
+    preparationSearching = false;
+    preparationPreview=preview;preparationRuneIndex=0;preparationRuneDrafts.clear();preparationItemDrafts.clear();
+    preparationApplied.clear();preparationApplyBlocked=false;editorialView=false;
+    $("preparation-preview").dataset.collapsed="false";renderPreparationPreview();await loadRuneEditor();
+    if (preparationPreview !== preview || currentView !== "builds") return;
+    $("preparation-preview").scrollIntoView({behavior:"smooth",block:"start"});
+    setText("preparation-search-status","Runas carregadas. Confira a página e escolha o destino antes de aplicar ao LoL.");
   }
 
   function quickRuneDestination(panel, view, build, localRunes) {
@@ -10705,6 +11488,7 @@
     refreshPreparationFavorite();
     renderPreparationShortcuts();
     renderPreparationGallery();
+    syncMetaFavorites(true);
   }
 
   function renderPreparationShortcuts() {
@@ -10814,7 +11598,10 @@
     button.setAttribute("aria-pressed", "false");
     const frame = preparationPortraitFrame(champion.name);
     const favorite=element("span","preparation-tile-favorite","★");favorite.hidden=true;favorite.setAttribute("aria-hidden","true");
-    button.append(frame, element("span", "preparation-tile-name", champion.name),favorite);
+    const change = element("span", "champion-change-chip champion-change-tile-chip");
+    change.id = `champion-change-${champion.id}`;
+    change.hidden = true;
+    button.append(frame, element("span", "preparation-tile-name", champion.name), favorite, change);
     const tier = preparationGlobalTier(champion);
     if (tier) {
       frame.append(preparationTierBadge(tier));
@@ -10833,7 +11620,7 @@
     }
     if (preparationGalleryObserver) preparationGalleryObserver.observe(button);
     else loadPreparationPortrait(frame, champion.id, true, state?.champion_card_assets?.version);
-    return {button, favorite, name:champion.name, search:championNameKey(champion.name)};
+    return {button, favorite, change, name:champion.name, search:championNameKey(champion.name)};
   }
 
   function setPreparationGalleryTabStop(tile) {
@@ -10864,6 +11651,7 @@
           tile = preparationGalleryTile(champion, grid);
           preparationGalleryTiles.set(champion.id, tile);
         }
+        paintChampionTileChange(tile, champion.id);
         return tile.button;
       });
       tilesChanged = grid.children.length !== buttons.length || buttons.some((button, index) => grid.children[index] !== button);
@@ -11143,6 +11931,7 @@
   }
 
   function renderPreparationQuickBuild(champion) {
+    renderChampionCombos("preparation-champion-combos", connected && !stopped ? champion?.id : null);
     if (champion && typeof tabChampionProfilesStatus !== "undefined" && tabChampionProfilesStatus === "idle") {
       loadTabChampionProfiles();
     }
@@ -11162,6 +11951,70 @@
       mode, self:true, demo:state?.app?.mode === "demo", preparation:true, championCard,
       assetVersion, orderPending:Boolean(assetVersion && championCardRequests.get(champion.id)?.pending),
       session:`preparacao:${mode}:${role}`}, {});
+  }
+
+  function renderChampionCombos(panelId, championId) {
+    const panel = $(panelId);
+    panel.dataset.championId = championId || "";
+    panel.hidden = !championId;
+    if (!championId) return;
+    const assetVersion = state?.champion_card_assets?.version || "";
+    const key = `${championId}:${championCombos !== undefined}:${assetVersion}`;
+    if (panel.dataset.rendered === key) return;
+    panel.dataset.rendered = key;
+    panel.replaceChildren(element(panelId.startsWith("draft") ? "h4" : "h3", "", "Combos Principais"));
+    if (championCombos === undefined) {
+      panel.append(element("p", "", "Carregando combos…"));
+      if (!championCombosRequest) {
+        championCombosRequest = api("/api/champion-combos")
+          .then(({combos}) => { championCombos = combos || {}; })
+          .catch(() => { championCombos = null; })
+          .finally(() => {
+            for (const id of ["preparation-champion-combos", "draft-champion-combos"]) {
+              renderChampionCombos(id, Number($(id).dataset.championId));
+            }
+          });
+      }
+      return;
+    }
+    const combos = championCombos?.[championId];
+    if (!combos?.length) {
+      panel.append(element("p", "", championCombos ? "Ainda não há combos curados para este campeão." : "Não foi possível carregar os combos."));
+      return;
+    }
+    const grid = element("div", "champion-combo-grid");
+    for (const combo of combos) {
+      const card = element("article", "champion-combo");
+      const title = element("header");
+      title.append(element("strong", "", combo.title), element("span", "champion-combo-level", combo.difficulty));
+      const steps = element("div", "champion-combo-steps");
+      for (const step of combo.steps) {
+        if (steps.childElementCount) {
+          const arrow = element("span", "", "›");
+          arrow.setAttribute("aria-hidden", "true");
+          steps.append(arrow);
+        }
+        const flash = step === "Flash";
+        const slot = step === "Passiva" ? "P" : step;
+        const keycap = element("kbd", "champion-combo-key");
+        keycap.title = step === "AA" ? "Ataque básico" : step;
+        const icon = flash ? championCardImage("/assets/game/match-spell/current/4.png", "", false)
+          : /^[PQWER]$/.test(slot)
+            ? championCardImage(`/assets/game/champion-card/${championId}/skill/${slot}`, "", false, assetVersion)
+            : null;
+        if (icon) {
+          // Keep the key visible until decoding succeeds, including retry after cache warm-up.
+          icon.addEventListener("load", () => keycap.classList.add("has-icon"));
+          icon.addEventListener("error", () => keycap.classList.remove("has-icon"));
+          keycap.append(icon);
+        }
+        keycap.append(element("span", "", flash ? "F" : slot));
+        steps.append(keycap);
+      }
+      card.append(title, steps, element("p", "", combo.tip));
+      grid.append(card);
+    }
+    panel.append(grid);
   }
 
   function preparationChampionCard(champion) {
@@ -13300,7 +14153,7 @@
   function historyKitNumber(value) {return Number.isFinite(value) && value>=0 ? value.toLocaleString("pt-BR",{maximumFractionDigits:1}) : "—";}
 
   function historyKitTable(container,row,board,profileId) {
-    const teams=scoreboardTeams(board),placements=matchPlacementRank(board),highlights=scoreboardAchievements(board,row),maxDamage=Math.max(0,...board.participants.map(p=>Number.isFinite(p.damage)&&p.damage>=0 ? p.damage : 0));
+    const teams=scoreboardTeams(board),highlights=scoreboardAchievements(board,row),maxDamage=Math.max(0,...board.participants.map(p=>Number.isFinite(p.damage)&&p.damage>=0 ? p.damage : 0));
     const patch=typeof row.patch==="string" ? row.patch.match(/^\d{1,3}\.\d{1,3}(?=\.|$)/)?.[0] || "current" : "current";
     for(const team of teams){
       const section=element("section",`history-kit-team ${team.win===true ? "is-win" : team.win===false ? "is-loss" : "is-unknown"}`),gold=team.players.every(p=>Number.isFinite(p.gold)&&p.gold>=0) ? team.players.reduce((sum,p)=>sum+p.gold,0) : null;
@@ -13313,7 +14166,7 @@
       }
       if(goals.children.length)heading.append(goals);section.append(heading);
       const table=element("table","history-kit-table");table.setAttribute("aria-label",team.label);
-      const head=element("thead"),labels=element("tr");for(const label of ["Jogador","Nota / Posição","KDA","Dano","CS","Ouro / Visão","Itens"]){const th=element("th","",label);th.scope="col";labels.append(th);}head.append(labels);table.append(head);
+      const head=element("thead"),labels=element("tr");for(const label of ["Jogador","SOMON Score","KDA","Dano","CS","Ouro / Visão","Itens"]){const th=element("th","",label);th.scope="col";labels.append(th);}head.append(labels);table.append(head);
       const body=element("tbody");
       for(const player of team.players){
         const tr=element("tr",player.selected ? "is-self" : ""),identity=element("td","history-kit-identity"),portrait=element("span","history-kit-face"),identityContent=element("div","history-kit-player");
@@ -13327,7 +14180,7 @@
         }identityContent.append(icons);
         const name=element("span","history-kit-name"),nick=element("strong","",`${player.name || "Jogador indisponível"}${player.selected ? " · Você" : ""}`);nick.title=nick.textContent;
         name.append(nick,element("small","",player.champion || "Campeão indisponível"));const badges=scoreboardHighlightBadges(highlights[board.participants.indexOf(player)]);if(badges)name.append(badges);identityContent.append(name);identity.append(identityContent);
-        const performance=element("td","history-kit-performance");performance.append(scoreboardRating(player,team,placements.find(p=>board.participants[p.index]===player)));
+        const performance=element("td","history-kit-performance");performance.append(scoreboardRating(player,row));
         const kda=element("td",`history-kit-kda${homeScoreboardKdaClass(player)}`);kda.append(element("strong","",[player.kills,player.deaths,player.assists].map(historyKitNumber).join(" / ")),element("small","",homeMatchKda(player)));
         const damage=element("td",`history-kit-damage${maxDamage>0 && player.damage===maxDamage ? " is-max" : ""}`),track=element("span","history-kit-track"),fill=element("i");fill.style.width=Number.isFinite(player.damage)&&player.damage>=0 ? `${100*player.damage/Math.max(1,maxDamage)}%` : "0%";track.append(fill);damage.append(element("strong","",historyKitNumber(player.damage)),track);
         const metrics=homeRecentMetrics(player.selected ? row : {duration:row.duration},{participants:[{...player,selected:true}]}),cs=element("td","history-kit-cs");cs.append(element("strong","",`${historyKitNumber(metrics.cs)} CS`),element("small","",`${historyKitNumber(metrics.csPerMin)}/min`));
@@ -13426,12 +14279,13 @@
     }
     if(loadout.children.length)identity.append(loadout);
     const name=element("strong","",row.champion || player?.champion || "Campeão indisponível");name.title=name.textContent;identity.append(name);
-    champion.append(identity,homeMatchBuild(row,player || data,{historyProfile:profileId}));
+    champion.append(identity);
     const kdaData=homeMatchGradeInput(row,board),kda=element("div",`official-match-kda${homeScoreboardKdaClass(kdaData)}`);
     kda.append(element("strong","",[kdaData.kills,kdaData.deaths,kdaData.assists].map(value=>Number.isInteger(value)&&value>=0 ? value : "—").join(" / ")),
       element("span","official-kda-ratio",homeMatchKda(kdaData)),element("small","",`${metrics.cs===null ? "CS indisponível" : `${Math.round(metrics.cs)} CS`} · ${metrics.csPerMin===null ? "CS/min indisponível" : `${metrics.csPerMin.toFixed(1).replace(".",",")}/min`}`));
-    const performance=element("div","official-match-performance");performance.append(homeMatchGradeBadge(row,board));
-    if(complete){const placement=matchPlacementBadge(matchPlacementRank(board).find(entry=>board.participants[entry.index].selected===true));if(placement){if(placement.textContent==="MVP")placement.textContent="👑 MVP";performance.append(placement);}}
+    const performance=element("div","official-match-performance match-card-rating");performance.append(homeMatchRating(row,board,kda));
+    const items = element("div", "official-match-items");
+    items.append(homeMatchBuild(row, player || data, {historyProfile:profileId}));
     const rosters=element("div","official-match-teams");
     if(complete)for(const team of teams){
       const group=element("div","official-history-team");group.setAttribute("aria-label",team.label);
@@ -13440,7 +14294,7 @@
         line.append(championPortrait({champion:member.champion,champion_id:member.champion_id}),element("span","",member.name || "Jogador indisponível"));group.append(line);
       }rosters.append(group);
     }else {rosters.className+=" is-unavailable";rosters.append(element("span","","Ver placar ▾"));rosters.title="Abra a partida para consultar os detalhes disponíveis. Os times aparecem quando o placar estiver salvo localmente.";}
-    header.replaceChildren(outcome,champion,kda,performance,rosters);
+    header.replaceChildren(outcome,champion,kda,performance,items,rosters);
     const achievements=ownMatchAchievements(row,complete ? board : null);
     if(achievements.length){const strip=element("div","official-match-achievements"),ordered=[...achievements.filter(tag=>tag.tone==="alert"),...achievements.filter(tag=>tag.tone!=="alert")];strip.setAttribute("aria-label","Suas conquistas e alertas da partida");const tags=scoreboardHighlightBadges(ordered.slice(0,4),4);tags.title=achievements.map(tag=>`${tag.label}: ${tag.tooltip}`).join("\n");strip.append(tags);header.append(strip);}
   }
@@ -13499,12 +14353,11 @@
     options("official-champion", [...new Set(rows.map(r=>r.champion).filter(x=>typeof x === "string" && x))].sort((a,b)=>a.localeCompare(b,"pt-BR")), "Todos");
     const queue = $("official-queue")?.value || "all";
     const mode = $("official-mode").value, year=$("official-year").value, season=$("official-season").value, champion=$("official-champion").value;
-    let visible = rows.filter(row => {
+    let visible = focusMatchId ? rows.filter(row => row.match_id === focusMatchId) : rows.filter(row => {
       const actualYear=localYear(row.created_at);
       return (mode === "all" || row.game_mode === mode) && (queue === "all" || homeQueueCategory(row) === queue) && (!year || year === actualYear) &&
         (!season || (row.season || "unknown") === season) && (!champion || row.champion === champion || typeof homeChampionKey === "function" && homeChampionKey(row.champion)===homeChampionKey(champion));
     });
-    if(focusMatchId)visible=visible.filter(row=>row.match_id===focusMatchId);
     const limit=$("official-limit").value; if (limit !== "all") visible=visible.slice(0, Number(limit));
     const known=visible.filter(row=>row.result === "win" || row.result === "loss"), wins=known.filter(row=>row.result === "win").length;
     const kdaRows=visible.filter(row=>[row.kills,row.deaths,row.assists].every(value=>Number.isInteger(value) && value>=0));
@@ -13738,10 +14591,236 @@
   let patchNotesData = null, patchNotesRequest = 0, patchNoteCategory = "all";
   let patchNoteHighlight = null, patchNoteHighlightTimer;
 
+  function loadChampionChanges() {
+    if (stopped || !connected || document.hidden || !["builds", "dashboard"].includes(currentView) ||
+        championChangesRequest || Date.now() < championChangesNextRead) return;
+    championChangesRequest = api("/api/patch-notes?view=champions").then(data => {
+      championPatchChanges = new Map(data.champion_changes.map(row => [row.champion_id, {...row, patch:data.patch}]));
+      championBuildChanges = new Map();
+      for (const row of data.build_changes) {
+        const changes = championBuildChanges.get(row.champion_id) || [];
+        changes.push(row);
+        championBuildChanges.set(row.champion_id, changes);
+      }
+      for (const changes of championBuildChanges.values()) {
+        changes.sort((a, b) => Date.parse(b.build_changed_at) - Date.parse(a.build_changed_at));
+      }
+      for (const [id, tile] of preparationGalleryTiles) paintChampionTileChange(tile, id);
+      document.querySelectorAll(".champion-change-strip").forEach(paintChampionChangeStrip);
+      championChangesNextRead = Date.now() + 45000;
+    }).catch(() => { championChangesNextRead = Date.now() + 15000; })
+      .finally(() => { championChangesRequest = null; });
+  }
+
+  function paintChampionTileChange(tile, id) {
+    const patch = preparationMode() === "RIFT" ? championPatchChanges.get(id) : null;
+    const label = patchNoteKinds[patch?.kind]?.[0];
+    tile.change.hidden = !label;
+    if (!label) {
+      tile.button.removeAttribute("aria-describedby");
+      return;
+    }
+    tile.change.dataset.kind = patch.kind;
+    tile.change.textContent = label;
+    tile.change.title = `${label} ${patch.patch} · ${patch.summary}`;
+    tile.button.setAttribute("aria-describedby", tile.change.id);
+  }
+
+  function createChampionChangeStrip() {
+    const strip = $("champion-change-template").content.firstElementChild.cloneNode(true);
+    strip.querySelector(".champion-change-link").addEventListener("click", () => {
+      const id = Number(strip.dataset.championId);
+      openChampionPatchNotes(championPatchChanges.get(id)?.name || strip.dataset.championName);
+    });
+    return strip;
+  }
+
+  function setChampionChangeSubject(strip, subject, role) {
+    strip.dataset.championId = subject.mode === "RIFT" ? subject.id : "";
+    strip.dataset.championName = subject.name;
+    strip.dataset.role = role || "";
+    paintChampionChangeStrip(strip);
+  }
+
+  function paintChampionChangeStrip(strip) {
+    const id = Number(strip.dataset.championId);
+    const patch = championPatchChanges.get(id);
+    const builds = championBuildChanges.get(id) || [];
+    const build = builds.find(row => row.role === strip.dataset.role) || builds[0];
+    const label = patchNoteKinds[patch?.kind]?.[0];
+    const key = JSON.stringify([id, patch, build]);
+    if (key === strip.dataset.rendered) return;
+    strip.dataset.rendered = key;
+    strip.hidden = !label && !build;
+    if (strip.hidden) return;
+    const badges = strip.querySelector(".champion-change-badges");
+    const summary = strip.querySelector(".champion-change-summary");
+    badges.replaceChildren();
+    if (label) {
+      const badge = element("span", "champion-change-chip", `${label} ${patch.patch}`);
+      badge.dataset.kind = patch.kind;
+      badges.append(badge);
+    }
+    if (build) {
+      const badge = element("span", "champion-change-chip", "Build atualizada");
+      badge.dataset.kind = "build";
+      badge.title = `${build.build_change_summary} · ${roleNames[build.role]} · ${createdDate(build.build_changed_at)}`;
+      badges.append(badge);
+    }
+    summary.textContent = label ? patch.summary : `${build.build_change_summary} · ${roleNames[build.role]}`;
+    summary.title = summary.textContent;
+  }
+
+  function openChampionPatchNotes(name) {
+    $("patch-notes-search").value = name;
+    selectPatchTab($("patch-tab-notes"));
+    selectPatchNoteCategory("all");
+    showView("patch-notes", {focus: true});
+  }
+
+  function bindTwoContentTabs(tabs) {
+    function select(selected) {
+      for (const tab of tabs) {
+        const active = tab === selected;
+        tab.setAttribute("aria-selected", String(active));
+        tab.tabIndex = active ? 0 : -1;
+        $(tab.getAttribute("aria-controls")).hidden = !active;
+      }
+    }
+    for (const tab of tabs) {
+      tab.addEventListener("click", () => select(tab));
+      tab.addEventListener("keydown", event => {
+        if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
+        event.preventDefault();
+        const next = event.key === "Home" ? tabs[0]
+          : event.key === "End" ? tabs[1] : tabs.find(other => other !== tab);
+        select(next);
+        next.focus();
+      });
+    }
+    return select;
+  }
+
+  const selectPatchTab = bindTwoContentTabs([$("patch-tab-notes"), $("patch-tab-news")]);
+
+  function renderPatchCalendar(data) {
+    const {schedule, news} = data;
+    if (!schedule || !news) return;
+    setText("patch-calendar-current", schedule.current_patch);
+    setText("patch-calendar-next", schedule.next_patch);
+    for (const [id, date] of [["patch-calendar-start", schedule.started_at], ["patch-calendar-date", schedule.next_patch_at]]) {
+      $(id).dateTime = date;
+      setText(id, date.split("-").reverse().join("/"));
+    }
+    setText("patch-calendar-countdown", schedule.status_label);
+    setText("patch-calendar-disclaimer", schedule.disclaimer);
+    $("patch-calendar-progress").value = schedule.progress_pct;
+    $("patch-news-official").href = news.official_news_url;
+    $("patch-news-highlights").replaceChildren(...news.highlights.map(({title, description}) => {
+      const item = element("li");
+      item.append(element("strong", "", title), element("p", "", description));
+      return item;
+    }));
+    const articles = news.riot_articles || [];
+    $("patch-riot-news-empty").hidden = articles.length > 0;
+    $("patch-riot-articles").replaceChildren(...articles.map(article => {
+      const link = element("a", "patch-riot-article");
+      link.href = article.url;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      const meta = element("div", "patch-riot-article-meta");
+      meta.append(element("span", "", article.category));
+      if (article.published_at) {
+        const time = element("time", "", article.published_at.slice(0, 10).split("-").reverse().join("/"));
+        time.dateTime = article.published_at;
+        meta.append(time);
+      }
+      const arrow = element("span", "patch-riot-article-arrow", "↗");
+      arrow.setAttribute("aria-hidden", "true");
+      link.append(meta, arrow, element("h3", "", article.title));
+      if (article.description) link.append(element("p", "", article.description));
+      return link;
+    }));
+    $("patch-archive-links").replaceChildren(...(news.previous_patches || []).map(patch => {
+      const item = element("li");
+      const label = patch.is_current ? `Patch ${patch.patch} · Atual` : patch.label;
+      const link = element("a", "patch-archive-link", `${label} ↗`);
+      link.href = patch.url;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      if (patch.is_current) link.setAttribute("aria-current", "true");
+      item.append(link);
+      return item;
+    }));
+    const cards = news.videos?.length ? news.videos : news.youtube_cards;
+    $("patch-youtube-cards").replaceChildren(...cards.map(card => {
+      const link = element("a", card.official ? "patch-video-card patch-video-official" : "patch-video-card");
+      link.href = card.url;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      const cover = element("div", "patch-video-cover");
+      cover.dataset.theme = card.theme || "";
+      if (card.video_id) {
+        link.classList.add("patch-video-real");
+        const thumbnail = element("img", "patch-video-thumbnail");
+        thumbnail.alt = "";
+        thumbnail.loading = "lazy";
+        thumbnail.decoding = "async";
+        thumbnail.addEventListener("error", () => thumbnail.remove(), {once: true});
+        thumbnail.src = card.thumb_url;
+        cover.append(thumbnail);
+      }
+      const play = element("span", "patch-video-play");
+      play.setAttribute("aria-hidden", "true");
+      cover.append(element("span", "patch-video-category", card.channel || card.category), play);
+      const body = element("div", "patch-video-body");
+      body.append(element("strong", "patch-video-title", card.title));
+      if (card.published_at) {
+        const date = new Date(card.published_at);
+        const time = element("time", "patch-video-date", date.toLocaleDateString("pt-BR"));
+        time.dateTime = card.published_at;
+        body.append(time);
+      }
+      if (card.description) body.append(element("p", "", card.description));
+      link.append(cover, body);
+      return link;
+    }));
+    $("patch-calendar").hidden = false;
+    $("patch-news-content").hidden = false;
+  }
+
+  async function openExternalUrl(url) {
+    try {
+      await api("/api/open-external", {method: "POST", body: {url}});
+    } catch (error) {
+      toast(error.message || "Não foi possível abrir o navegador.", true);
+    }
+  }
+
+  function openPatchLink(event) {
+    const link = event.target.closest("a[href]");
+    if (!link || (event.type === "auxclick" && event.button !== 1)) return;
+    event.preventDefault();
+    openExternalUrl(link.href);
+  }
+  $("view-patch-notes").addEventListener("click", openPatchLink);
+  $("view-patch-notes").addEventListener("auxclick", openPatchLink);
+
+  $("patch-youtube-search").addEventListener("submit", event => {
+    event.preventDefault();
+    const term = $("patch-youtube-term").value.trim();
+    const patch = patchNotesData?.schedule?.current_patch;
+    if (!term || !patch) return;
+    const query = new URLSearchParams({search_query: `LoL ${term} patch ${patch}`});
+    openExternalUrl(`https://www.youtube.com/results?${query}`);
+  });
+
   async function loadPatchNotes() {
     const request = ++patchNotesRequest;
     patchNotesData = null;
     $("patch-notes-content").hidden = true;
+    $("patch-calendar").hidden = true;
+    $("patch-news-content").hidden = true;
     $("patch-notes-source").hidden = true;
     $("patch-notes-retry").hidden = true;
     setText("patch-notes-version", "");
@@ -13758,6 +14837,7 @@
       renderPatchNotesImpact();
       renderPatchNotesQuick();
       renderPatchNoteGroups();
+      renderPatchCalendar(data);
       $("patch-notes-content").hidden = false;
     } catch (error) {
       if (request !== patchNotesRequest) return;
@@ -14981,30 +16061,35 @@
     $("shutdown-app").disabled = true;
     try {
       await api("/api/action", { method: "POST", body: { action: "shutdown" } });
-      stopped = true;
-      renderClientSession();
-      window.clearTimeout(pollTimer);
-      stopPreparationPolling();
-      clearPlayerProfiles();
-      renderPlayers();
-      renderLaneReading();
-      if (preparationSearchController) preparationSearchController.abort();
-      cancelAnalysis(false);
-      setOperational(false);
-      $("connection-error").hidden = false;
-      $("connection-error").classList.add("stopped-notice");
-      setText("connection-error-title", "Setup Coach encerrado");
-      setText("connection-error-text", "Você pode fechar esta janela. Para voltar, abra o Setup Coach pelo atalho do aplicativo.");
-      $("retry-connection").hidden = true;
-      $("connection-pill").dataset.status = "waiting";
-      setText("connection-label", "Aplicativo encerrado");
-      setText("coach-indicator", "ENCERRADO");
-      setText("notification-status", "Notificações encerradas");
-      setText("voice-status", "Acompanhamento e voz encerrados");
-      setText("match-state", "Sessão local encerrada");
-      $("pause-banner").hidden = true;
+      markApplicationStopped("Você pode fechar esta janela. Para voltar, abra o Setup Coach pelo atalho do aplicativo.");
     } catch (error) { toast(error.message, true); $("shutdown-app").disabled = !connected; }
   });
+
+  function markApplicationStopped(message) {
+    stopped = true;
+    renderClientSession();
+    window.clearTimeout(pollTimer);
+    window.clearTimeout(appUpdateTimer);
+    stopPreparationPolling();
+    clearPlayerProfiles();
+    renderPlayers();
+    renderLaneReading();
+    preparationSearchController?.abort();
+    cancelAnalysis(false);
+    setOperational(false);
+    $("connection-error").hidden = false;
+    $("connection-error").classList.add("stopped-notice");
+    setText("connection-error-title", "Setup Coach encerrado");
+    setText("connection-error-text", message);
+    $("retry-connection").hidden = true;
+    $("connection-pill").dataset.status = "waiting";
+    setText("connection-label", "Aplicativo encerrado");
+    setText("coach-indicator", "ENCERRADO");
+    setText("notification-status", "Notificações encerradas");
+    setText("voice-status", "Acompanhamento e voz encerrados");
+    setText("match-state", "Sessão local encerrada");
+    $("pause-banner").hidden = true;
+  }
   window.setupCoachShowCloseDialog = () => {
     const dialog = $("desktop-close-dialog");
     if (!dialog.open) { dialog.returnValue = "cancel"; dialog.showModal(); }
@@ -15087,6 +16172,96 @@
   }
   // End patch catalog.
 
+  let metaSyncStatus = null, metaSyncRequest = null, metaSyncTimer = null, metaSyncSaving = false;
+  let metaFavoritesLoaded = false, metaFavoritesWrite = Promise.resolve();
+
+  function syncMetaFavorites(explicit = false) {
+    if (!connected || stopped || !state?.settings || (!explicit && metaFavoritesLoaded)) return;
+    metaFavoritesLoaded = true;
+    if (!explicit) {
+      try { if (localStorage.getItem(matchupFavoritesKey) === null) return; }
+      catch { return; }
+    }
+    const favorites = loadMatchupFavorites().filter(id => id <= 10000);
+    metaFavoritesWrite = metaFavoritesWrite.then(async () => {
+      if (JSON.stringify(favorites) === JSON.stringify(state.settings.meta_sync_favorites)) return;
+      const result = await api("/api/settings", {method: "POST", body: {meta_sync_favorites: favorites}});
+      state.settings.meta_sync_favorites = result.settings.meta_sync_favorites;
+    }).catch(() => { metaFavoritesLoaded = false; });
+  }
+
+  function metaSyncTime(value) {
+    const date = new Date(value);
+    if (!value || !Number.isFinite(date.getTime())) return "";
+    return `${date.toLocaleDateString("pt-BR", {day: "2-digit", month: "2-digit"})} às ${date.toLocaleTimeString("pt-BR", {hour: "2-digit", minute: "2-digit"})}`;
+  }
+
+  function renderMetaSync(status, error = "") {
+    const select = $("meta-sync-mode"), run = $("meta-sync-run");
+    const statusLine = $("meta-sync-status"), next = $("meta-sync-next");
+    if (!metaSyncSaving) select.value = status?.mode || state?.settings?.meta_auto_sync || "24h";
+    select.disabled = metaSyncSaving;
+    run.disabled = Boolean(metaSyncRequest?.run || status?.paused_in_match || status?.state === "updating");
+    const updated = metaSyncTime(status?.last_sync_at);
+    const states = {paused: "Pausado durante partida real", updating: "Atualizando em segundo plano…"};
+    const stamp = updated ? `Atualizado em ${updated}${status?.last_sync_patch ? ` · Patch ${status.last_sync_patch}` : ""}` : "";
+    const message = error || states[status?.state] || [stamp, status?.last_error].filter(Boolean).join(" · ")
+      || "Aguardando a primeira atualização.";
+    if (statusLine.textContent !== message) statusLine.textContent = message;
+    statusLine.dataset.state = error ? "error" : status?.state || "waiting";
+    const due = metaSyncTime(status?.next_due_at);
+    next.hidden = !due || status?.state === "updating" || status?.paused_in_match;
+    next.textContent = next.hidden ? "" : `Próxima verificação em ${due}.`;
+  }
+
+  async function refreshMetaSync(run = false) {
+    if (stopped || metaSyncRequest && (!run || metaSyncRequest.run)) return;
+    clearTimeout(metaSyncTimer);
+    const previous = metaSyncRequest;
+    const controller = new AbortController();
+    const request = {controller, run};
+    if (previous) previous.controller.abort();
+    metaSyncRequest = request;
+    if (run) $("meta-sync-run").disabled = true;
+    let error = "";
+    try {
+      const action = run ? {method: "POST", body: {}} : {};
+      const status = await api(run ? "/api/meta-sync/run" : "/api/meta-sync/status", {...action, signal: controller.signal});
+      if (metaSyncRequest === request) metaSyncStatus = status;
+    } catch (failure) {
+      if (!controller.signal.aborted) error = run ? failure.message : "Não foi possível consultar o status da atualização.";
+    } finally {
+      if (metaSyncRequest === request) {
+        metaSyncRequest = null;
+        renderMetaSync(metaSyncStatus, error);
+        metaSyncTimer = setTimeout(() => {
+          if (currentView === "settings" && !$("settings-panel-system").hidden && !document.hidden) refreshMetaSync();
+        }, 3000);
+      }
+    }
+  }
+
+  $("meta-sync-run").addEventListener("click", () => refreshMetaSync(true));
+  $("meta-sync-mode").addEventListener("change", async event => {
+    const select = event.target;
+    metaSyncSaving = true;
+    select.disabled = true;
+    try {
+      const result = await api("/api/settings", {method: "POST", body: {meta_auto_sync: select.value}});
+      if (state?.settings) state.settings.meta_auto_sync = result.settings.meta_auto_sync;
+      if (metaSyncStatus) metaSyncStatus.mode = result.settings.meta_auto_sync;
+      metaSyncSaving = false;
+      renderMetaSync(metaSyncStatus);
+      refreshMetaSync();
+    } catch (error) {
+      metaSyncSaving = false;
+      renderMetaSync(metaSyncStatus, error.message);
+    }
+  });
+  document.addEventListener("visibilitychange", () => {
+    if (currentView === "settings" && !$("settings-panel-system").hidden && !document.hidden) refreshMetaSync();
+  });
+
   const welcomeTourKey = "setupCoachTourDone_v1";
   const welcomeTourSteps = [
     [".mode-switch", "Jogo real ou Demonstração", "Em Jogo real, o Coach acompanha o LoL automaticamente. Experimente os recursos na Demonstração sem alterar seu histórico real."],
@@ -15097,14 +16272,20 @@
     ['.nav-item[data-view="items"], .nav-item[data-view="patch-notes"]', "Itens e Patch Notes", "Compare itens e sua eficiência em ouro. Em Patch Notes, veja as mudanças do patch e o bloco “O que afeta você”."],
     ['.nav-item[data-view="settings"]', "Configurações", "Ajuste o Mini Overlay de compras, as notificações silenciosas e a voz opcional."]
   ];
+  const somonScoreHelp = "A nota de 0 a 100 resume o impacto individual e a posição compara os dez jogadores da partida. MVP é a maior nota do time vencedor. ACE é a maior nota do time perdedor. Em Summoner’s Rift, os pesos variam por rota e Suporte não usa CS. Em ARAM, o cálculo dispensa CS e visão.";
+  const somonPerformanceHelp = "O card resume até 20 placares completos na fila e no ano selecionados. A partir de cinco partidas, o Elo de Desempenho combina a média da nota e a taxa de vitória com o elo disponível para o recorte. A estimativa é local e não altera seu elo na Riot.";
+  const somonRadarHelp = "O radar resume até 20 placares da fila e do ano selecionados. Exige três partidas e mostra oito notas de 0 a 100. Consistência sobe quando suas notas variam menos. Farm fica fora das partidas de Suporte e do ARAM. Visão fica fora do ARAM. As metas partem dos menores pilares aplicáveis e acompanham as últimas cinco partidas.";
   const screenHelpSteps = {
     home: [
       ["#home-profile-card .dv-profile-left, #home-preview .home-profile-card", "Perfil e elo", "Veja a conta selecionada, os emblemas e os PDL disponíveis para suas filas ranqueadas."],
       ["#home-sync-cluster", "Sincronização", "Atualize o histórico oficial da conta selecionada e confira o andamento da consulta."],
       [".home-global-filters", "Filtros de fila e ano", "Escolha o recorte que alimenta os indicadores e a lista de partidas do Dashboard."],
       ["#home-stats-matrix, #home-preview .dv-kpi-matrix", "Taxa de vitória e KDA", "Confira a proporção de vitórias e o KDA agregado das partidas no recorte escolhido."],
+      [".somon-performance", "SOMON Score & Elo de Desempenho", `${somonPerformanceHelp} ${somonScoreHelp}`],
+      [".somon-radar", "Radar de Desempenho & Metas", somonRadarHelp],
       [".dv-current-chart, #home-preview .home-current", "Tendência", "Acompanhe a evolução recente. Em filas ranqueadas, o gráfico usa os registros de elo e PDL observados pelo app."],
-      [".home-panel:has(#home-match-list), #home-preview [aria-labelledby='home-matches-title']", "Partidas recentes", "Abra uma partida para ver o placar salvo ou consulte o histórico completo."]
+      [".home-panel:has(#home-match-list), #home-preview [aria-labelledby='home-matches-title']", "Partidas recentes", "Abra uma partida para ver o placar salvo ou consulte o histórico completo."],
+      ["#home-match-list .somon-score-number", "SOMON Score nas partidas recentes", somonScoreHelp]
     ],
     dashboard: [
       [".mode-switch", "Jogo real e Demonstração", "Acompanhe o LoL em Jogo real ou teste com dados simulados, separados do histórico real."],
@@ -15159,6 +16340,7 @@
     ],
     history: [
       [".riot-profile-panel", "Histórico oficial", "Consulte as partidas da conta selecionada e abra uma delas para ver os dados disponíveis."],
+      ["#official-history-list .somon-score-number", "SOMON Score no Histórico", somonScoreHelp],
       [".evolution", "Evolução", "Filtre seu desempenho por campeão e função para comparar partidas e amostras."],
       ["#demo-history", "Histórico de demonstração", "Abra uma sessão simulada para explorar a análise sem misturá-la ao histórico oficial."],
       ["#summary-section", "Resumo da sessão", "Confira o resultado, os indicadores e as observações da partida selecionada."]
@@ -15181,6 +16363,8 @@
     ...welcomeTourSteps.slice(1)
   ];
   const inspectionHelpDetails = [
+    [".somon-score-number, .somon-score-badges, .match-card-placement", "SOMON Score", somonScoreHelp],
+    [".somon-radar", "Radar de Desempenho & Metas", somonRadarHelp],
     [".home-stat-card:has(#home-win-ring), .home-stat-card:has(.dv-kpi-win)", "Taxa de vitória", "Divide as vitórias pelas partidas com resultado no recorte escolhido."],
     [".home-stat-card:has(#home-kda), .home-stat-card:has(.dv-kpi-kda)", "KDA agregado", "Relaciona abates e assistências a mortes no conjunto de partidas do recorte."],
     [".home-stat-card:has(#home-total), .home-stat-card:has(.dv-kpi-total)", "Volume de partidas", "Mostra quantas partidas entram no recorte e a duração disponível."],
@@ -15247,7 +16431,7 @@
   const helpToggle = $("screen-help-toggle");
   const helpMenu = $("screen-help-menu");
   const helpBar = $("screen-help-inspection");
-  const nativeHelp = document.documentElement.classList.contains("native-window");
+  const nativeHelp = !nativeWebHeader && document.documentElement.classList.contains("native-window");
   if (nativeHelp) document.querySelector(".app-shell").append(helpMenu,helpBar);
   let nativeHelpAnchor = 0;
   let helpTour = null, welcomeTourSeen = false, welcomeTourFrame = 0;
@@ -15537,6 +16721,281 @@
     startHelpTour("inspection",[step],$("screen-help-exit"));
   }
 
+  const changelogTabs = [$("somon-releases-tab"), $("somon-roadmap-tab")];
+  const changelogStatus = $("somon-changelog-status");
+  const changelogSeenKey = "somon_changelog_seen_version";
+  const changelogDots = [$("somon-changelog-dot"), $("somon-topbar-dot")];
+  let currentNewsVersion = "";
+  let changelogRequest;
+  let changelogTimer;
+  let changelogLoaded = false;
+
+  function getSeenVersion(key) {
+    try { return localStorage.getItem(key); } catch { return null; }
+  }
+
+  function saveSeenVersion(key, version) {
+    try { localStorage.setItem(key, version); } catch {}
+  }
+
+  // Use data-view or a stable id to remember each sidebar button independently.
+  const sidebarNews = [...document.querySelectorAll(".navigation button[data-new-in-version]")]
+    .filter(button => button.dataset.view || button.id)
+    .map(button => {
+      const version = button.dataset.newInVersion;
+      const key = `somon_sidebar_seen:${button.dataset.view || button.id}`;
+      const dot = button.querySelector(".nav-new-dot") || element("span", "nav-new-dot");
+      dot.hidden = true;
+      dot.setAttribute("aria-label", "Novidades não lidas");
+      if (!dot.parentNode) button.append(dot);
+      button.addEventListener("click", () => {
+        if (dot.hidden) return;
+        saveSeenVersion(key, version);
+        dot.hidden = true;
+      });
+      return {version, key, dot};
+    });
+
+  function updateSidebarNews(version) {
+    if (!version || version === currentNewsVersion) return;
+    currentNewsVersion = version;
+    setText("somon-changelog-version", `v${version}`);
+    if (currentView === "app-updates") markChangelogSeen(version);
+    const changelogSeen = getSeenVersion(changelogSeenKey) === version;
+    for (const dot of changelogDots) dot.hidden = changelogSeen || currentView === "app-updates";
+    for (const item of sidebarNews) {
+      item.dot.hidden = item.version !== version || getSeenVersion(item.key) === version;
+    }
+  }
+
+  function markChangelogSeen(version) {
+    for (const dot of changelogDots) dot.hidden = true;
+    if (version) saveSeenVersion(changelogSeenKey, version);
+  }
+
+  function changelogList(items) {
+    const list = element("ul");
+    for (const item of items) list.append(element("li", "", item));
+    return list;
+  }
+
+  function renderChangelog(data) {
+    const releases = $("somon-releases");
+    const roadmap = $("somon-roadmap");
+    releases.replaceChildren();
+    roadmap.replaceChildren();
+
+    for (const release of data.releases) {
+      const card = element("article", "somon-changelog-card");
+      const heading = element("header", "somon-changelog-card-head");
+      const date = element("time", "", release.date.split("-").reverse().join("/"));
+      date.dateTime = release.date;
+      heading.append(element("h3", "", `v${release.version}`), date);
+      const details = element("div", "somon-changelog-details");
+      for (const [key, label] of [
+        ["added", "Novidades (O que ganhou)"],
+        ["changed", "Melhorias e Remoções (O que mudou / saiu)"],
+      ]) {
+        const section = element("section", `somon-changelog-${key}`);
+        section.append(element("h4", "", label));
+        section.append(release[key].length ? changelogList(release[key]) : element("p", "", "Nenhum registro."));
+        details.append(section);
+      }
+      card.append(heading, element("p", "", release.highlight), details);
+      releases.append(card);
+    }
+    for (const group of data.roadmap) {
+      const section = element("section", "somon-roadmap-group");
+      section.dataset.status = group.status;
+      const heading = element("header", "somon-changelog-card-head");
+      const count = group.items.length;
+      heading.append(
+        element("h3", "", group.title),
+        element("span", "somon-changelog-badge", group.status),
+        element("span", "somon-roadmap-count", count === 1 ? "1 novidade planejada" : `${count} novidades planejadas`)
+      );
+      const grid = element("div", "somon-roadmap-grid");
+      for (const item of group.items) {
+        const card = element("article", "somon-roadmap-card");
+        if (typeof item === "string") {
+          card.append(element("h4", "", item));
+        } else {
+          const tags = element("div", "somon-roadmap-tags");
+          tags.append(element("span", "somon-roadmap-area", item.area));
+          if (item.status) {
+            card.dataset.status = item.status;
+            tags.append(element("span", "somon-changelog-badge", item.status));
+          }
+          card.append(tags,
+            element("h4", "", item.title),
+            element("p", "", item.description)
+          );
+        }
+        grid.append(card);
+      }
+      section.append(heading, grid);
+      roadmap.append(section);
+    }
+    if (!data.releases.length) releases.append(element("p", "", "Nenhuma nota de atualização disponível."));
+    if (!data.roadmap.length) roadmap.append(element("p", "", "Nenhum próximo passo disponível."));
+  }
+
+  let appUpdateStatus = null;
+  let appUpdateTimer = 0;
+  let appUpdateReading = false;
+  let appUpdateRevision = 0;
+  let appUpdateAction = "";
+  let appUpdateError = "";
+  let appUpdateDismissed = sessionStorage.getItem("somon_app_update_dismissed_version") || "";
+  const appUpdateButtons = [...document.querySelectorAll("[data-app-update-action]")];
+  const appUpdateProgress = [...document.querySelectorAll("[data-app-update-progress]")];
+  const appUpdateDate = new Intl.DateTimeFormat("pt-BR", {dateStyle:"short", timeStyle:"short"});
+
+  function renderAppUpdate() {
+    const update = appUpdateStatus || {};
+    const phase = {check:"checking", download:"downloading", apply:"applying"}[appUpdateAction] || update.state || "idle";
+    const version = update.latest_version || "";
+    const ready = phase === "ready_to_install";
+    const downloading = phase === "downloading";
+    const busy = ["checking", "downloading", "applying"].includes(phase);
+    const messages = {
+      idle:"Aguardando verificação.", checking:"Verificando atualizações…",
+      available:`Nova versão disponível (v${version}).`, up_to_date:"O SOMON está atualizado.",
+      downloading:"Baixando instalador…", ready_to_install:"Instalador verificado e pronto.",
+      applying:"Encerrando o SOMON para abrir o instalador…",
+    };
+    const error = appUpdateError || update.error || "";
+    const message = error || update.message || messages[phase] || "Aguardando verificação.";
+    const notes = version && update.update_available ? update.notes || "" : "";
+    const checked = Date.parse(update.checked_at);
+
+    $("app-update-banner").hidden = !version || appUpdateDismissed === version ||
+      !(update.update_available || downloading || ready);
+    setText("app-update-banner-title", version ? `Nova versão do SOMON disponível (v${version})` : "");
+    setText("app-update-current", update.current_version ? `v${update.current_version}` : "—");
+    $("app-update-last-check").hidden = !Number.isFinite(checked);
+    if (Number.isFinite(checked)) setText("app-update-last-check", `Última checagem em ${appUpdateDate.format(checked)}`);
+
+    for (const id of ["app-update-banner-notes", "app-update-settings-notes"]) {
+      $(id).hidden = !notes;
+      setText(id, notes);
+    }
+    $("app-update-banner-status").hidden = !error && !["checking", "applying"].includes(phase);
+    $("app-updates-check-status").hidden = phase === "idle" && !error;
+    for (const id of ["app-update-settings-status", "app-updates-check-status", "app-update-banner-status"]) {
+      $(id).dataset.state = error ? "error" : phase;
+      setText(id, message);
+    }
+    for (const button of appUpdateButtons) {
+      const action = button.dataset.appUpdateAction;
+      if (action === "download") button.hidden = !update.update_available || downloading || ready || phase === "applying";
+      if (action === "apply") button.hidden = !ready;
+      button.disabled = !token || !appUpdateStatus || stopped || busy || (action === "apply" && update.can_install === false);
+      if (action === "apply") button.title = update.can_install === false ? "Instalação disponível no Windows." : "";
+    }
+    const knownTotal = Number.isFinite(update.total_bytes) && update.total_bytes > 0;
+    const pct = Math.max(0, Math.min(100, Number(update.progress_pct) || 0));
+    const bytes = `${formatDecimal.format((Number(update.downloaded_bytes) || 0) / 1048576)} MB`;
+    for (const container of appUpdateProgress) {
+      container.hidden = !downloading;
+      const bar = container.querySelector("progress");
+      if (knownTotal) bar.value = pct;
+      else bar.removeAttribute("value");
+      container.querySelector("small").textContent = knownTotal ? `${pct}% · ${bytes}` : `${bytes} baixados`;
+    }
+  }
+
+  function scheduleAppUpdate() {
+    window.clearTimeout(appUpdateTimer);
+    if (!token || stopped) return;
+    const busy = ["checking", "downloading"].includes(appUpdateStatus?.state);
+    appUpdateTimer = window.setTimeout(refreshAppUpdate, busy ? 700 : 5000);
+  }
+
+  async function refreshAppUpdate() {
+    if (!token || stopped || appUpdateAction || appUpdateReading) return;
+    window.clearTimeout(appUpdateTimer);
+    appUpdateReading = true;
+    const revision = appUpdateRevision;
+    try {
+      const update = await api("/api/app-update/status", {timeout:4000});
+      if (!appUpdateAction && !stopped && revision === appUpdateRevision) {
+        appUpdateStatus = update;
+        renderAppUpdate();
+      }
+    } catch {
+      // Status polling is silent while the local connection recovers.
+    } finally {
+      appUpdateReading = false;
+      scheduleAppUpdate();
+    }
+  }
+
+  async function runAppUpdate(action) {
+    if (!token || stopped || appUpdateAction) return;
+    window.clearTimeout(appUpdateTimer);
+    appUpdateRevision++;
+    appUpdateAction = action;
+    appUpdateError = "";
+    renderAppUpdate();
+    try {
+      appUpdateStatus = await api(`/api/app-update/${action}`, {method:"POST", body:{}});
+      if (action === "apply" && appUpdateStatus.state === "applying")
+        markApplicationStopped("O instalador do SOMON será aberto após o encerramento.");
+    } catch (error) {
+      appUpdateError = error.message;
+      toast(appUpdateError, true);
+    } finally {
+      appUpdateAction = "";
+      renderAppUpdate();
+      scheduleAppUpdate();
+    }
+  }
+
+  for (const button of appUpdateButtons) {
+    button.addEventListener("click", () => runAppUpdate(button.dataset.appUpdateAction));
+  }
+  $("app-update-dismiss").addEventListener("click", () => {
+    appUpdateDismissed = appUpdateStatus?.latest_version || "";
+    sessionStorage.setItem("somon_app_update_dismissed_version", appUpdateDismissed);
+    renderAppUpdate();
+  });
+
+  async function loadAppUpdates() {
+    refreshAppUpdate();
+    markChangelogSeen(currentNewsVersion);
+    if (changelogRequest) return;
+    window.clearTimeout(changelogTimer);
+    if (!changelogLoaded) {
+      changelogStatus.textContent = "Carregando novidades…";
+      changelogStatus.hidden = false;
+    }
+    changelogRequest = api("/api/somon/changelog");
+    try {
+      const data = await changelogRequest;
+      updateSidebarNews(data.current_version);
+      markChangelogSeen(data.current_version);
+      renderChangelog(data);
+      changelogLoaded = true;
+      changelogStatus.hidden = true;
+    } catch {
+      if (!changelogLoaded)
+        changelogStatus.textContent = "Não foi possível carregar as novidades. Selecione Novidades do App novamente para tentar.";
+    } finally {
+      changelogRequest = null;
+      if (!stopped && currentView === "app-updates") {
+        changelogTimer = window.setTimeout(() => {
+          if (!stopped && currentView === "app-updates") loadAppUpdates();
+        }, 3 * 60 * 60 * 1000);
+      }
+    }
+  }
+
+  bindTwoContentTabs(changelogTabs);
+  for (const id of ["topbar-version", "app-version"]) {
+    $(id).addEventListener("click", () => showView("app-updates", {focus: true}));
+  }
+
   helpToggle.addEventListener("click",() => toggleHelpMenu(helpMenu.hidden));
   helpMenu.addEventListener("focusout",event => {
     if (nativeHelp && !event.relatedTarget) return;
@@ -15639,7 +17098,319 @@
   });
   window.addEventListener("scroll",placeWelcomeTour,{capture:true,passive:true});
 
+  const globalSearch = $("global-search");
+  const globalInput = $("global-search-input");
+  const globalResults = $("global-search-results");
+  const globalProfiles = $("global-search-profiles");
+  const globalChampions = $("global-search-champions");
+  const globalActions = $("global-search-actions");
+  const globalRegion = $("global-search-region");
+  const multiDialog = $("multi-search-dialog");
+  const multiQuery = $("multi-search-query");
+  const multiRegion = $("multi-search-region");
+  const recentSearchesKey = "somon_recent_searches";
+  const searchRegions = ["BR1", "NA1", "EUW1", "EUN1", "LA1", "LA2", "KR", "JP1", "OC1",
+    "TR1", "RU", "PH2", "SG2", "TH2", "TW2", "VN2"];
+  let globalSuggestionsRequest, globalSuggestionsTimer;
+  let globalSearchCatalog = [], globalSearchCatalogRequest;
+  for (const region of searchRegions) {
+    for (const select of [globalRegion, multiRegion]) select.add(new Option(region, region));
+  }
+
+  function closeGlobalSearch() {
+    globalResults.hidden = true;
+    clearTimeout(globalSuggestionsTimer);
+    globalSuggestionsRequest?.abort();
+  }
+
+  function openMultiSearch(query, submit = false, region = globalRegion.value) {
+    closeGlobalSearch();
+    multiQuery.value = query.slice(0, multiQuery.maxLength);
+    multiRegion.value = region;
+    $("multi-search-players").replaceChildren();
+    setText("multi-search-status", "");
+    multiDialog.showModal();
+    if (submit) $("multi-search-form").requestSubmit();
+  }
+
+  function normalizeGlobalSearch(value) {
+    return value.normalize("NFD").replace(/\p{M}/gu, "").toLocaleLowerCase("pt-BR").replace(/[^\p{L}\p{N}]/gu, "");
+  }
+
+  function recentSearches() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(recentSearchesKey) || "[]");
+      return Array.isArray(saved) ? saved.filter(row => searchRegions.includes(row?.region) &&
+        typeof row.riot_id === "string" && /^[^#\r\n]{1,48}#[\p{L}\p{N}]{1,16}$/u.test(row.riot_id)).slice(0, 8) : [];
+    } catch { return []; }
+  }
+
+  function saveRecentSearches(players) {
+    const unique = new Map();
+    for (const {riot_id, region} of [...players, ...recentSearches()]) {
+      const key = `${region}:${riot_id.toLocaleLowerCase("pt-BR")}`;
+      if (!unique.has(key)) unique.set(key, {riot_id, region});
+    }
+    try { localStorage.setItem(recentSearchesKey, JSON.stringify([...unique.values()].slice(0, 8))); } catch {}
+  }
+
+  function renderGlobalProfiles(remote = []) {
+    const region = globalRegion.value;
+    const needle = globalInput.value.trim().replace(/\s*#\s*/g, "#").toLocaleLowerCase("pt-BR");
+    const recent = recentSearches().filter(row => row.region === region &&
+      row.riot_id.toLocaleLowerCase("pt-BR").includes(needle)).map(row => {
+      const [game_name, tag_line] = row.riot_id.split("#");
+      return {...row, game_name, tag_line, source: "recente"};
+    });
+    const namesWithTag = new Set([...recent, ...remote].filter(row => row.riot_id)
+      .map(row => row.game_name.toLocaleLowerCase("pt-BR")));
+    const profiles = new Map();
+    for (const row of [...recent, ...remote]) {
+      if (!row.riot_id && namesWithTag.has(row.game_name.toLocaleLowerCase("pt-BR"))) continue;
+      const key = (row.riot_id || row.game_name).toLocaleLowerCase("pt-BR");
+      if (!profiles.has(key)) profiles.set(key, row);
+    }
+    globalProfiles.replaceChildren();
+    globalProfiles.hidden = !profiles.size;
+    if (!profiles.size) return;
+    globalProfiles.append(element("p", "global-search-label", "Perfis de invocador"));
+    const matches = [...profiles.values()];
+    const known = matches.filter(row => row.source !== "recente");
+    const instant = matches.filter(row => row.source === "recente");
+    const initial = instant.slice(0, known.length ? Math.max(3, 6 - known.length) : 6);
+    for (const profile of [...initial, ...known].slice(0, 6)) {
+      const button = element("button", "global-search-option");
+      button.type = "button";
+      const avatar = element("span", "global-search-avatar");
+      avatar.append(icon("nav-profile"));
+      const label = element("span", "global-search-copy");
+      label.append(element("strong", "", profile.game_name));
+      label.append(element("small", "", profile.tag_line ? `#${profile.tag_line}` : "Tentar tag padrão"));
+      const source = {amigo: "Amigo", histórico: "Histórico", recente: "Recente"}[profile.source];
+      button.append(avatar, label, element("span", "global-search-source", source));
+      button.addEventListener("click", () => openMultiSearch(profile.riot_id || `${profile.game_name}#${region}`, true, region));
+      globalProfiles.append(button);
+    }
+  }
+
+  function scheduleGlobalSuggestions(query, region) {
+    clearTimeout(globalSuggestionsTimer);
+    globalSuggestionsRequest?.abort();
+    if (!token || query.length < 2 || query.length > 80) return;
+    const request = new AbortController();
+    globalSuggestionsRequest = request;
+    const params = new URLSearchParams({q: query, region});
+    async function load(retries) {
+      try {
+        const result = await api(`/api/search-suggestions?${params}`, {signal: request.signal, timeout: 4000});
+        if (request.signal.aborted || globalResults.hidden) return;
+        if (!globalProfiles.contains(document.activeElement)) renderGlobalProfiles(result.suggestions || []);
+        if (result.friends_pending && retries > 0)
+          globalSuggestionsTimer = setTimeout(() => load(retries - 1), 850);
+      } catch { /* Local recent searches remain available. */ }
+    }
+    globalSuggestionsTimer = setTimeout(() => load(4), 180);
+  }
+
+  function renderGlobalSearch() {
+    globalResults.hidden = false;
+    const query = globalInput.value.trim();
+    renderGlobalProfiles();
+    globalChampions.replaceChildren();
+    globalChampions.hidden = true;
+    globalActions.replaceChildren();
+    const needle = normalizeGlobalSearch(query);
+    const catalog = new Map();
+    for (const row of [...(state?.champion_icons?.champions || []), ...preparationCatalog, ...globalSearchCatalog]) {
+      if (row?.id && row.name) catalog.set(row.id, row);
+    }
+    if (needle && !query.includes("#")) {
+      const matches = [...catalog.values()].filter(row => normalizeGlobalSearch(row.name).includes(needle))
+        .sort((a, b) => Number(!normalizeGlobalSearch(a.name).startsWith(needle)) - Number(!normalizeGlobalSearch(b.name).startsWith(needle))
+          || a.name.localeCompare(b.name, "pt-BR")).slice(0, 5);
+      globalChampions.hidden = !matches.length;
+      if (matches.length) globalChampions.append(element("p", "global-search-label", "Campeões"));
+      for (const champion of matches) {
+        const button = element("button", "global-search-option");
+        button.type = "button";
+        const routes = (champion.available_roles || []).map(role => d07RoleLabels[role]).filter(Boolean).join(" · ");
+        const label = element("span", "global-search-copy");
+        label.append(element("strong", "", champion.name), element("small", "", routes || "Rota indisponível"));
+        button.append(gameIcon(`/assets/game/champion/${champion.id}.png`, champion.name), label);
+        if (normalizeGlobalSearch(champion.name) === needle) button.dataset.exactMatch = "";
+        button.addEventListener("click", () => {
+          if (!connected || stopped || preparationApplying || preparationPlanning) {
+            toast("A ficha do campeão está indisponível agora.", true);
+            return;
+          }
+          showView("builds", {focus: true});
+          fillPreparationChampions([...preparationCatalog, champion]);
+          selectPreparationChampion(champion);
+          closeGlobalSearch();
+        });
+        globalChampions.append(button);
+      }
+    }
+    const region = globalRegion.value;
+    const hasTag = query.includes("#");
+    if (hasTag || (query.length >= 2 && query.length <= 48)) {
+      const label = hasTag ? `Buscar ${query} (${region})` : `Procurar ${query}#${region} (tentar tag padrão)`;
+      const primary = element("button", "global-search-option global-search-primary", label);
+      primary.type = "button";
+      primary.title = label;
+      primary.addEventListener("click", () => openMultiSearch(hasTag ? query : `${query}#${region}`, true, region));
+      globalActions.append(primary);
+    }
+    const lobby = element("button", "global-search-option", "Abrir Multi-Search (colar lobby)");
+    lobby.type = "button";
+    lobby.addEventListener("click", () => openMultiSearch(hasTag ? query : ""));
+    globalActions.append(lobby, element("small", "global-search-shortcuts", "Enter Abrir · Esc Fechar"));
+  }
+
+  function updateGlobalSearch() {
+    renderGlobalSearch();
+    scheduleGlobalSuggestions(globalInput.value.trim(), globalRegion.value);
+  }
+
+  globalInput.addEventListener("focus", () => {
+    updateGlobalSearch();
+    if (!token || globalSearchCatalogRequest) return;
+    globalSearchCatalogRequest = api("/api/preparation/catalog").then(({champions}) => {
+      globalSearchCatalog = Array.isArray(champions) ? champions : [];
+      if (!globalResults.hidden && document.activeElement === globalInput) updateGlobalSearch();
+    }).catch(() => { globalSearchCatalogRequest = null; });
+  });
+  globalInput.addEventListener("input", updateGlobalSearch);
+  globalRegion.addEventListener("change", updateGlobalSearch);
+  globalInput.addEventListener("paste", event => {
+    const text = event.clipboardData?.getData("text") || "";
+    if (text.includes("#") && /[\r\n]/.test(text.trim())) {
+      event.preventDefault();
+      openMultiSearch(text);
+    }
+  });
+  globalSearch.addEventListener("keydown", event => {
+    if (event.key === "Escape" && !globalResults.hidden) {
+      event.preventDefault();
+      globalInput.focus();
+      closeGlobalSearch();
+    }
+    if (["ArrowDown", "ArrowUp"].includes(event.key) && !globalResults.hidden &&
+        (event.target === globalInput || globalResults.contains(event.target))) {
+      event.preventDefault();
+      const buttons = [...globalResults.querySelectorAll("button")];
+      const index = buttons.indexOf(event.target);
+      const next = event.key === "ArrowDown" ? (index + 1) % buttons.length :
+        index <= 0 ? buttons.length - 1 : index - 1;
+      buttons[next]?.focus();
+    }
+    if (event.key === "Enter" && event.target === globalInput) {
+      event.preventDefault();
+      if (globalResults.hidden) updateGlobalSearch();
+      const next = globalChampions.querySelector("[data-exact-match]") || globalActions.querySelector(".global-search-primary")
+        || globalResults.querySelector("button");
+      next?.click();
+    }
+  });
+  globalSearch.addEventListener("focusout", event => {
+    if (!globalSearch.contains(event.relatedTarget)) closeGlobalSearch();
+  });
+  document.addEventListener("click", event => {
+    if (!globalSearch.contains(event.target)) closeGlobalSearch();
+  });
+
+  function multiSearchPlayer(player) {
+    const card = element("article", "multi-search-player");
+    card.append(element("h3", "", player.riot_id), element("small", "", player.region));
+    if (!player.found) {
+      card.append(element("p", "", player.error));
+      return card;
+    }
+    const {rank, overall, kda} = player;
+    const metrics = element("dl");
+    for (const [label, value] of [
+      ["Elo", rank ? `${rank.label}${rank.lp == null ? "" : ` · ${rank.lp} PDL`}` : null],
+      [overall?.source === "recent" ? "Winrate recente" : "Winrate", overall ? `${overall.rate.toLocaleString("pt-BR")}% · ${overall.wins} V / ${overall.losses} D` : null],
+      ["KDA recente", kda ? `${kda.rate.toLocaleString("pt-BR")} · ${kda.kills}/${kda.deaths}/${kda.assists}` : null],
+      ["Rota principal", player.main_role],
+    ]) metrics.append(element("dt", "", label), element("dd", "", value ?? "—"));
+    card.append(metrics);
+    if (player.top_champions.length) {
+      const champions = element("ul", "multi-search-champions");
+      for (const champion of player.top_champions) {
+        const item = element("li");
+        item.append(gameIcon(`/assets/game/champion/${champion.id}.png`, champion.name),
+          element("span", "", `${champion.name} · ${champion.games}`));
+        champions.append(item);
+      }
+      card.append(element("h4", "", "Campeões recentes"), champions);
+    }
+    if (player.tags.length) {
+      const tags = element("div", "multi-search-tags");
+      for (const tag of player.tags) {
+        const badge = element("span", "", tag.label);
+        badge.dataset.tone = tag.tone;
+        tags.append(badge);
+      }
+      card.append(tags);
+    }
+    return card;
+  }
+
+  let multiSearchRequest;
+  $("multi-search-form").addEventListener("submit", async event => {
+    event.preventDefault();
+    if (multiSearchRequest) return;
+    const button = $("multi-search-submit");
+    const request = new AbortController();
+    multiSearchRequest = request;
+    button.disabled = true;
+    $("multi-search-players").replaceChildren();
+    setText("multi-search-status", "Consultando os jogadores…");
+    try {
+      const {players} = await api("/api/multi-search", {method: "POST",
+        body: {query: multiQuery.value, region: multiRegion.value}, timeout: 100000, signal: request.signal});
+      if (request.signal.aborted) return;
+      saveRecentSearches(players);
+      $("multi-search-players").replaceChildren(...players.map(multiSearchPlayer));
+      setText("multi-search-status", "");
+    } catch (error) {
+      if (!request.signal.aborted) setText("multi-search-status", error.message);
+    } finally {
+      if (multiSearchRequest === request) {
+        multiSearchRequest = null;
+        button.disabled = false;
+      }
+    }
+  });
+  multiDialog.addEventListener("close", () => {
+    multiSearchRequest?.abort();
+    multiSearchRequest = null;
+    $("multi-search-submit").disabled = false;
+    globalInput.focus({preventScroll: true});
+    closeGlobalSearch();
+  });
+
+  const topbarAvatar = $("topbar-riot-avatar");
+  topbarAvatar.addEventListener("load", () => { topbarAvatar.hidden = false; });
+  topbarAvatar.addEventListener("error", () => { topbarAvatar.hidden = true; });
+  if (nativeWebHeader) {
+    const controls = $("native-window-controls");
+    for (const button of controls.querySelectorAll("[data-window-action]")) {
+      button.addEventListener("click", () => window.chrome.webview.postMessage(button.dataset.windowAction));
+    }
+    window.chrome.webview.addEventListener("message", ({data}) => {
+      if (data !== "window-state:maximized" && data !== "window-state:normal") return;
+      const maximized = data === "window-state:maximized";
+      const button = $("native-window-maximize");
+      button.classList.toggle("is-maximized", maximized);
+      button.title = maximized ? "Restaurar" : "Maximizar";
+      button.setAttribute("aria-label", button.title);
+    });
+    controls.hidden = false;
+    window.chrome.webview.postMessage("header-web-ready");
+  }
   initializeWelcome();
   if (!token) { dashboardAccountState = "error"; renderHomeDashboard(); showConnectionError("Abra o Setup Coach pelo atalho do aplicativo ou por ABRIR_APP.bat. A conexão é preparada automaticamente."); }
-  else { document.body.classList.add("welcome-checking"); loadRiotConnection(); loadNativeRiotIdentity(); pollState(); initializePatchStatus(); }
+  else { document.body.classList.add("welcome-checking"); loadRiotConnection(); loadNativeRiotIdentity(); pollState(); initializePatchStatus(); refreshAppUpdate(); }
 })();

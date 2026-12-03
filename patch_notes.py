@@ -1,11 +1,261 @@
 """Curadoria em PT-BR das notas oficiais. Atualize metadados e blocos juntos."""
 from collections import Counter
+from concurrent.futures import ThreadPoolExecutor
+from datetime import date, datetime, timedelta
+from functools import lru_cache
+from html import unescape
+from http.client import HTTPException
+import json
+import re
+from threading import Lock
+from time import monotonic
+from urllib.parse import urlencode, urljoin, urlsplit
+from urllib.request import HTTPRedirectHandler, Request, build_opener
+from xml.etree import ElementTree
 
 
 PATCH = '26.23'
 CLIENT_PATCH = '16.23'
 PUBLISHED_AT = '2026-11-17'
-SOURCE_URL = f'https://www.leagueoflegends.com/pt-br/news/game-updates/league-of-legends-patch-{PATCH.replace(".", "-")}-notes/'
+PATCH_SCHEDULE_START = date(2026, 11, 18)
+PATCH_26_24_START = date(2026, 12, 9)
+PATCH_CYCLE_DAYS = 14
+OFFICIAL_NEWS_URL = 'https://www.leagueoflegends.com/pt-br/news/game-updates/'
+RIOT_NEWS_URL = 'https://www.leagueoflegends.com/pt-br/news/'
+RIOT_ARTICLES_CACHE_SECONDS = 3 * 60 * 60
+_riot_articles_lock = Lock()
+_riot_articles_cache = []
+_riot_articles_retry_at = 0
+YOUTUBE_CHANNELS = (
+    ('UC6Xqz2pm50gDCORYztqhDpg', 'League of Legends Brasil'),
+    ('UC2t5bjwHdUX4vM2g8TRDq5g', 'League of Legends'),
+)
+YOUTUBE_VIDEO_ID = r'[A-Za-z0-9_-]{11}'
+YOUTUBE_CACHE_SECONDS = 3 * 60 * 60
+_YOUTUBE_NAMESPACES = {'atom': 'http://www.w3.org/2005/Atom', 'yt': 'http://www.youtube.com/xml/schemas/2015'}
+_youtube_feed_lock = Lock()
+_youtube_feed_cache = {}
+_youtube_feed_retry_at = 0
+
+
+class _NoEditorialRedirect(HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        return None
+
+
+def _download_editorial(url, maximum, accept, user_agent='SOMON'):
+    request = Request(url, headers={'Accept': accept, 'User-Agent': user_agent})
+    with build_opener(_NoEditorialRedirect()).open(request, timeout=4) as response:
+        data = response.read(maximum + 1)
+        if len(data) > maximum:
+            raise ValueError('Resposta excede o limite.')
+        return response.headers.get_content_type(), data
+
+
+def _read_riot_articles():
+    _, content = _download_editorial(RIOT_NEWS_URL, 2 * 1024 * 1024, 'text/html', 'Mozilla/5.0')
+    embedded = re.search(r"""<script\b[^>]*\bid=["']__NEXT_DATA__["'][^>]*>(.*?)</script\s*>""",
+                         content.decode('utf-8'), re.DOTALL)
+    if not embedded:
+        raise ValueError('Dados de notícias da Riot ausentes.')
+    blades = json.loads(embedded[1])['props']['pageProps']['page']['blades']
+    articles = {}
+    for blade in blades:
+        for row in blade.get('items', []):
+            if not isinstance(row, dict):
+                continue
+            title = row.get('title')
+            action = row.get('action') or {}
+            link = (action.get('payload') or {}).get('url')
+            if not isinstance(title, str) or not title.strip() or not isinstance(link, str):
+                continue
+            url = urljoin(RIOT_NEWS_URL, link)
+            try:
+                target = urlsplit(url)
+            except ValueError:
+                continue
+            if (target.scheme != 'https' or target.netloc not in {'leagueoflegends.com', 'www.leagueoflegends.com'}
+                    or not target.path.startswith('/pt-br/news/') or target.path == '/pt-br/news/'):
+                continue
+            category = (row.get('category') or {}).get('title') or 'Notícias'
+            summary = (row.get('description') or {}).get('body') or ''
+            description = ' '.join(unescape(re.sub(r'<[^>]+>', ' ', summary)).split())
+            published = row.get('publishedAt') or ''
+            try:
+                published = datetime.fromisoformat(published).isoformat()
+            except ValueError:
+                published = ''
+            articles.setdefault(url, {'title': title.strip(), 'category': category,
+                                      'description': description, 'published_at': published, 'url': url})
+    return sorted(articles.values(), key=lambda row: row['published_at'], reverse=True)[:6]
+
+
+def riot_articles():
+    global _riot_articles_cache, _riot_articles_retry_at
+    with _riot_articles_lock:
+        if monotonic() >= _riot_articles_retry_at:
+            try:
+                articles = _read_riot_articles()
+            except (OSError, HTTPException, ValueError, KeyError, TypeError, AttributeError):
+                articles = []
+            if articles:
+                _riot_articles_cache = articles
+            _riot_articles_retry_at = monotonic() + (RIOT_ARTICLES_CACHE_SECONDS if articles else 60)
+        return list(_riot_articles_cache)
+
+
+def _youtube_channel_videos(channel):
+    channel_id, name = channel
+    _, xml = _download_editorial(f'https://www.youtube.com/feeds/videos.xml?channel_id={channel_id}',
+                               512 * 1024, 'application/atom+xml')
+    if b'<!DOCTYPE' in xml.upper() or b'\x00' in xml:
+        raise ValueError('Feed do YouTube inválido.')
+    feed = ElementTree.fromstring(xml)
+    if feed.tag != '{http://www.w3.org/2005/Atom}feed':
+        raise ValueError('Feed do YouTube inválido.')
+    videos = []
+    for entry in feed.findall('atom:entry', _YOUTUBE_NAMESPACES):
+        video_id = entry.findtext('yt:videoId', '', _YOUTUBE_NAMESPACES)
+        title = entry.findtext('atom:title', '', _YOUTUBE_NAMESPACES).strip()
+        published_at = entry.findtext('atom:published', '', _YOUTUBE_NAMESPACES)
+        link = entry.find('atom:link[@rel="alternate"]', _YOUTUBE_NAMESPACES)
+        if not re.fullmatch(YOUTUBE_VIDEO_ID, video_id) or not title:
+            continue
+        if '#shorts' in title.casefold() or (link is not None and '/shorts/' in link.get('href', '')):
+            continue
+        try:
+            published = datetime.fromisoformat(published_at)
+        except ValueError:
+            continue
+        if published.utcoffset() is None:
+            continue
+        videos.append((published, {
+            'video_id': video_id, 'title': title, 'channel': name, 'published_at': published_at,
+            'url': f'https://www.youtube.com/watch?v={video_id}',
+            'thumb_url': f'/api/youtube-thumb/{video_id}.jpg',
+        }))
+    return videos
+
+
+def youtube_videos():
+    """Serve até oito vídeos e conserva a última resposta de cada canal."""
+    global _youtube_feed_retry_at
+    with _youtube_feed_lock:
+        if monotonic() >= _youtube_feed_retry_at:
+            failed = False
+            with ThreadPoolExecutor(max_workers=len(YOUTUBE_CHANNELS)) as pool:
+                jobs = {channel: pool.submit(_youtube_channel_videos, channel) for channel in YOUTUBE_CHANNELS}
+                for channel, job in jobs.items():
+                    try:
+                        _youtube_feed_cache[channel] = job.result()
+                    except (OSError, HTTPException, ElementTree.ParseError, ValueError):
+                        failed = True
+            _youtube_feed_retry_at = monotonic() + (60 if failed else YOUTUBE_CACHE_SECONDS)
+        ranked = sorted((entry for rows in _youtube_feed_cache.values() for entry in rows),
+                        key=lambda entry: entry[0], reverse=True)
+        unique = {}
+        for _, video in ranked:
+            unique.setdefault(video['video_id'], video)
+        return list(unique.values())[:8]
+
+
+@lru_cache(maxsize=64)
+def youtube_thumbnail(video_id):
+    if not re.fullmatch(YOUTUBE_VIDEO_ID, video_id):
+        raise ValueError('Vídeo inválido.')
+    content_type, data = _download_editorial(f'https://i.ytimg.com/vi/{video_id}/hqdefault.jpg',
+                                           256 * 1024, 'image/jpeg')
+    if content_type != 'image/jpeg' or not data.startswith(b'\xff\xd8\xff'):
+        raise ValueError('Miniatura inválida.')
+    return data
+
+
+def _official_notes_url(patch):
+    return f'{OFFICIAL_NEWS_URL}league-of-legends-patch-{patch.replace(".", "-")}-notes/'
+
+
+SOURCE_URL = _official_notes_url(PATCH)
+
+
+def patch_schedule(client_patch=None, now=None):
+    """Projeta o calendário a partir da janela de 26.23."""
+    today = date.today() if now is None else now.date() if isinstance(now, datetime) else now
+    if today < PATCH_26_24_START:
+        started, next_date = PATCH_SCHEDULE_START, PATCH_26_24_START
+    else:
+        windows = (today - PATCH_26_24_START).days // PATCH_CYCLE_DAYS
+        started = PATCH_26_24_START + timedelta(days=windows * PATCH_CYCLE_DAYS)
+        next_date = started + timedelta(days=PATCH_CYCLE_DAYS)
+
+    def patch_for(start):
+        if start == PATCH_SCHEDULE_START:
+            return PATCH
+        if start.year == PATCH_26_24_START.year:
+            number = 24 + (start - PATCH_26_24_START).days // PATCH_CYCLE_DAYS
+        else:
+            number = (start - date(start.year, 1, 1)).days // PATCH_CYCLE_DAYS + 1
+        return f'{start.year % 100:02}.{number:02}'
+
+    next_patch = patch_for(next_date)
+    elapsed = max(0, (today - started).days)
+    remaining = (next_date - today).days
+    cycle_days = (next_date - started).days
+    if today == started and started != PATCH_SCHEDULE_START:
+        status = 'Troca prevista hoje'
+    elif remaining == 1:
+        status = 'Troca amanhã'
+    else:
+        status = f'Faltam {remaining} dias para o patch {next_patch}'
+    return {
+        'current_patch': patch_for(started),
+        'client_patch': '.'.join((client_patch or CLIENT_PATCH or PATCH).split('.')[:2]),
+        'next_patch': next_patch, 'started_at': started.isoformat(), 'next_patch_at': next_date.isoformat(),
+        'days_remaining': remaining, 'days_elapsed': elapsed, 'cycle_days': cycle_days,
+        'progress_pct': round(elapsed / cycle_days * 100),
+        'status_label': status,
+        'disclaimer': ('Data do patch 26.24 publicada pela Riot.' if started == PATCH_SCHEDULE_START
+                       else 'Estimativa baseada no ciclo quinzenal da Riot às quartas-feiras.'),
+    }
+
+
+def patch_news(schedule):
+    current, upcoming = schedule['current_patch'], schedule['next_patch']
+    day, month, year = schedule['next_patch_at'].split('-')[::-1]
+    cards = [{
+        'title': 'League of Legends Brasil (Riot Brasil)', 'category': 'Canal Oficial · Riot Brasil',
+        'description': 'Atualizações em vídeo, Dev Updates, trailers e novidades oficiais.',
+        'url': 'https://www.youtube.com/@leagueoflegends_br/videos', 'official': True, 'theme': 'official',
+    }]
+    for title, category, theme, description in [
+        (f'Resumo do Patch {current}', 'Resumo do Patch', 'summary', 'Confira as principais mudanças do patch.'),
+        (f'Análise de Buffs e Nerfs {current}', 'Buffs e Nerfs', 'balance', 'Veja quais campeões e itens ganharam ou perderam força.'),
+        (f'Tier List e Meta do Patch {current}', 'Tier List / Meta', 'meta', 'Explore tendências de picks e builds.'),
+        (f'Novidades do PBE · Patch {upcoming}', 'PBE / Próximo Patch', 'pbe', 'Acompanhe o que está em teste para a próxima atualização.'),
+    ]:
+        query = urlencode({'search_query': f'LoL {title}'})
+        cards.append({'title': title, 'category': category, 'theme': theme, 'description': description,
+                      'url': f'https://www.youtube.com/results?{query}'})
+    year, number = map(int, current.split('.'))
+    previous = []
+    for index in range(6):
+        if number == 0:
+            year -= 1
+            last = patch_schedule(now=date(2000 + year, 12, 31))['current_patch']
+            number = int(last.split('.')[1])
+        patch = f'{year:02}.{number:02}'
+        previous.append({'patch': patch, 'label': f'Patch {patch}' + (' (Atual)' if index == 0 else ''),
+                         'is_current': index == 0, 'url': _official_notes_url(patch)})
+        number -= 1
+    return {
+        'official_news_url': OFFICIAL_NEWS_URL,
+        'highlights': [
+            {'title': 'Patch atual', 'description': f'Patch {current} no calendário estimado.'},
+            {'title': 'Próximo patch', 'description': f'Patch {upcoming} previsto para {day}/{month}/{year}.'},
+            {'title': 'Notícias oficiais', 'description': 'Confira notas, anúncios e atualizações da Riot em português.'},
+        ],
+        'youtube_cards': cards,
+        'previous_patches': previous,
+    }
 
 
 def _entry(name, kind, mode, summary, *changes, champion_id=None, item_id=None, rune_id=None):
@@ -203,6 +453,23 @@ def notes():
             _entry('Axioma Arcano', 'adjusted', 'CAOS', 'O aprimoramento só restitui tempo de ultimates que já entraram em recarga.',
                    'Corrigida a restituição para ultimates que ainda estavam disponíveis.'),
         ],
+    }
+
+
+def rift_champion_changes(detected_patch=None):
+    """Project the current curated notes without loading news or history."""
+    data = notes()
+    if detected_patch:
+        current = '.'.join(detected_patch.split('.')[:2]) in (data['patch'], data['client_patch'])
+    else:
+        current = patch_schedule()['current_patch'] == data['patch']
+    return {
+        'patch': data['patch'] if current else None,
+        'champion_changes': [
+            {key: row[key] for key in ('champion_id', 'name', 'kind', 'summary')}
+            for group in ('buffs', 'nerfs', 'adjusted') for row in data[group]
+            if row.get('champion_id') and row['mode'] == 'RIFT'
+        ] if current else [],
     }
 
 

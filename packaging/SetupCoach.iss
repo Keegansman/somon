@@ -5,13 +5,13 @@
 #error Bootstrapper required
 #endif
 #ifndef PackageVersion
-#define PackageVersion "1.2.0"
+#define PackageVersion "1.3.0"
 #endif
 #ifndef PackageFileVersion
-#define PackageFileVersion "1.2.0.0"
+#define PackageFileVersion "1.3.0.0"
 #endif
 #ifndef PackageFileName
-#define PackageFileName "SetupCoach-1.2.0-Windows-x64-Setup"
+#define PackageFileName "SetupCoach-1.3.0-Windows-x64-Setup"
 #endif
 #ifndef ProductName
 #define ProductName "SOMON"
@@ -20,7 +20,7 @@
 #define InstallDirectory "{localappdata}\Programs\SetupCoach"
 #endif
 #ifndef StartMenuGroup
-#define StartMenuGroup "Setup Coach"
+#define StartMenuGroup "SOMON"
 #endif
 
 [Setup]
@@ -69,10 +69,11 @@ Name: "desktopicon"; Description: "Criar um atalho na área de trabalho"; GroupD
 [Files]
 Source: "{#Bootstrapper}"; Flags: dontcopy
 Source: "{#StageDir}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
+Source: "{#StageDir}\web\icon.ico"; DestDir: "{app}\desktop"; DestName: "SOMON.ico"; Flags: ignoreversion
 
 [Icons]
-Name: "{userprograms}\{#StartMenuGroup}"; Filename: "{app}\desktop\SetupCoach.exe"; WorkingDir: "{app}"; AppUserModelID: "SetupPro.SetupCoach"
-Name: "{userdesktop}\{#StartMenuGroup}"; Filename: "{app}\desktop\SetupCoach.exe"; WorkingDir: "{app}"; Tasks: desktopicon; AppUserModelID: "SetupPro.SetupCoach"
+Name: "{userprograms}\{#StartMenuGroup}"; Filename: "{app}\desktop\SetupCoach.exe"; WorkingDir: "{app}"; IconFilename: "{app}\desktop\SOMON.ico"; AppUserModelID: "SetupPro.SetupCoach"; Check: CanWriteLaunchShortcut(ExpandConstant('{userprograms}'))
+Name: "{userdesktop}\{#StartMenuGroup}"; Filename: "{app}\desktop\SetupCoach.exe"; WorkingDir: "{app}"; IconFilename: "{app}\desktop\SOMON.ico"; AppUserModelID: "SetupPro.SetupCoach"; Check: ShouldCreateDesktopShortcut
 
 [Run]
 Filename: "{app}\desktop\SetupCoach.exe"; Description: "Abrir {#ProductName}"; Flags: nowait postinstall skipifsilent
@@ -172,9 +173,67 @@ begin
   end;
 end;
 
+function ShortcutTargets(const ShortcutPath, ExpectedTarget: String): Boolean;
+var
+  Shell, Shortcut: Variant;
+  TargetPath, Arguments: String;
+begin
+  Result := False;
+  if not FileExists(ShortcutPath) then exit;
+  try
+    Shell := CreateOleObject('WScript.Shell');
+    Shortcut := Shell.CreateShortcut(ShortcutPath);
+    TargetPath := Shortcut.TargetPath;
+    Arguments := Shortcut.Arguments;
+    Result := (Arguments = '') and
+      (CompareText(ExpandFileName(TargetPath), ExpandFileName(ExpectedTarget)) = 0);
+  except
+    Log('Não foi possível verificar o destino do atalho. Atalho preservado.');
+  end;
+end;
+
+function CanWriteLaunchShortcut(const Directory: String): Boolean;
+var
+  ShortcutPath: String;
+begin
+  ShortcutPath := AddBackslash(Directory) + '{#StartMenuGroup}.lnk';
+  Result := not FileExists(ShortcutPath) or
+    ShortcutTargets(ShortcutPath, ExpandConstant('{app}\desktop\SetupCoach.exe'));
+end;
+
+function ShouldCreateDesktopShortcut: Boolean;
+begin
+  Result := CanWriteLaunchShortcut(ExpandConstant('{userdesktop}')) and
+    (WizardIsTaskSelected('desktopicon') or
+      ((CompareText('{#StartMenuGroup}', 'SOMON') = 0) and
+       ShortcutTargets(ExpandConstant('{userdesktop}\Setup Coach.lnk'),
+         ExpandConstant('{app}\desktop\SetupCoach.exe'))));
+end;
+
+procedure RetireLegacyLaunchShortcut(const Directory: String);
+var
+  OldPath, NewPath, Launcher: String;
+begin
+  Launcher := ExpandConstant('{app}\desktop\SetupCoach.exe');
+  OldPath := AddBackslash(Directory) + 'Setup Coach.lnk';
+  NewPath := AddBackslash(Directory) + 'SOMON.lnk';
+  if ShortcutTargets(OldPath, Launcher) and ShortcutTargets(NewPath, Launcher) then
+    if not DeleteFile(OldPath) then
+      Log('Não foi possível remover o atalho antigo do Setup Coach.');
+end;
+
 procedure CurStepChanged(CurStep: TSetupStep);
 begin
-  if CurStep = ssPostInstall then ReleaseCoachLock;
+  if CurStep = ssPostInstall then begin
+    try
+      if CompareText('{#StartMenuGroup}', 'SOMON') = 0 then begin
+        RetireLegacyLaunchShortcut(ExpandConstant('{userdesktop}'));
+        RetireLegacyLaunchShortcut(ExpandConstant('{userprograms}'));
+      end;
+    finally
+      ReleaseCoachLock;
+    end;
+  end;
 end;
 
 procedure DeinitializeSetup;

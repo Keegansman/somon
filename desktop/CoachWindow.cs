@@ -22,9 +22,9 @@ using Microsoft.Web.WebView2.WinForms;
 [assembly: AssemblyTitle("SOMON")]
 [assembly: AssemblyProduct("SOMON")]
 [assembly: AssemblyCompany("Setup Pro")]
-[assembly: AssemblyVersion("1.2.0.0")]
-[assembly: AssemblyFileVersion("1.2.0.0")]
-[assembly: AssemblyInformationalVersion("1.2.0")]
+[assembly: AssemblyVersion("1.3.0.0")]
+[assembly: AssemblyFileVersion("1.3.0.0")]
+[assembly: AssemblyInformationalVersion("1.3.0")]
 
 static class CoachWindow
 {
@@ -46,10 +46,14 @@ static class CoachWindow
         // The installer detects this public mutex while any native window exists.
         using (Mutex installedApp = new Mutex(false, @"Local\SetupCoach.Desktop"))
         {
-            string identity;
+            string identity, updateIdentity;
             using (SHA256 hash = SHA256.Create())
+            {
                 identity = BitConverter.ToString(hash.ComputeHash(Encoding.UTF8.GetBytes(
                     profile.ToUpperInvariant() + "\n" + target.AbsoluteUri))).Replace("-", "");
+                updateIdentity = BitConverter.ToString(hash.ComputeHash(Encoding.ASCII.GetBytes(
+                    target.Fragment.Substring("#token=".Length)))).Replace("-", "");
+            }
             bool created;
             using (Mutex mutex = new Mutex(true, @"Local\SetupCoach.Window." + identity, out created))
             {
@@ -72,7 +76,9 @@ static class CoachWindow
                 {
                     using (EventWaitHandle signal = new EventWaitHandle(false,
                             EventResetMode.AutoReset, eventName))
-                    using (CoachForm window = new CoachForm(target, profile, signal))
+                    using (EventWaitHandle update = new EventWaitHandle(false,
+                            EventResetMode.ManualReset, @"Local\SetupCoach.Update." + updateIdentity))
+                    using (CoachForm window = new CoachForm(target, profile, signal, update))
                         Application.Run(window);
                 }
                 finally { mutex.ReleaseMutex(); }
@@ -645,11 +651,12 @@ sealed class HeaderWindowButton : Button
         this.kind = kind;
         FlatStyle = FlatStyle.Flat;
         FlatAppearance.BorderSize = 0;
-        BackColor = NativeHeaderPalette.Surface;
         ForeColor = Color.FromArgb(190, 218, 235);
         UseVisualStyleBackColor = false;
         TabStop = false;
-        SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw, true);
+        SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer |
+            ControlStyles.ResizeRedraw | ControlStyles.SupportsTransparentBackColor, true);
+        BackColor = Color.Transparent;
         hoverTransition = new System.Windows.Forms.Timer { Interval = 16 };
         hoverTransition.Tick += (sender, args) => {
             int target = hovered ? 100 : 0;
@@ -672,7 +679,6 @@ sealed class HeaderWindowButton : Button
 
     protected override void OnPaint(PaintEventArgs e)
     {
-        e.Graphics.Clear(BackColor);
         e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
         float scale = Math.Max(1, NativeFrame.WindowDpi(this)) / 96f;
         float cx = ClientSize.Width / 2f, cy = ClientSize.Height / 2f;
@@ -681,7 +687,7 @@ sealed class HeaderWindowButton : Button
             Rectangle hoverBounds = Rectangle.Inflate(ClientRectangle, -1, -1);
             Color hoverColor = kind == HeaderWindowButtonKind.Close ? Color.FromArgb(90, 35, 48) : Color.FromArgb(36, 54, 73);
             NativeHeaderPainter.DrawCard(e.Graphics, hoverBounds, NativeFrame.WindowDpi(this),
-                Blend(BackColor, hoverColor, emphasis), Color.Transparent);
+                Color.FromArgb((int)(180 * emphasis), hoverColor), Color.Transparent);
         }
         Color highlight = kind == HeaderWindowButtonKind.Close ? Color.FromArgb(254, 202, 202) : NativeHeaderPalette.Text;
         Color glyphColor = Blend(ForeColor, highlight, emphasis);
@@ -812,6 +818,7 @@ sealed class CoachForm : Form
     readonly string token;
     readonly string profile;
     readonly EventWaitHandle activation;
+    readonly EventWaitHandle updateExit;
     readonly WebView2 view;
     readonly NotifyIcon tray;
     readonly System.Windows.Forms.Timer timer;
@@ -865,18 +872,21 @@ sealed class CoachForm : Form
     }
     bool pollBusy;
     bool ready;
+    bool webHeaderActive;
+    bool? webWindowMaximized;
     bool shuttingDown;
     int ticks;
 
-    internal CoachForm(Uri target, string profile, EventWaitHandle activation)
+    internal CoachForm(Uri target, string profile, EventWaitHandle activation, EventWaitHandle updateExit)
     {
         this.target = target;
         this.origin = target.GetLeftPart(UriPartial.Authority);
         this.token = target.Fragment.Substring("#token=".Length);
         this.profile = profile;
         this.activation = activation;
+        this.updateExit = updateExit;
         SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw, true);
-        Text = "Setup Coach";
+        Text = "SOMON";
         try { Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath); }
         catch { Icon = SystemIcons.Application; }
         BackColor = Color.FromArgb(10, 13, 18);
@@ -911,6 +921,7 @@ sealed class CoachForm : Form
         Controls.Add(minimizeWindowButton);
         Controls.Add(maximizeWindowButton);
         Controls.Add(closeWindowButton);
+        view.SendToBack();
         testNotificationButton.Click += async (s, e) => await InvokeHeaderAction("test-notification");
         pauseCoachButton.Click += async (s, e) => await InvokeHeaderAction("pause-coach");
         helpButton.Click += (s, e) => ToggleHeaderHelp();
@@ -927,12 +938,13 @@ sealed class CoachForm : Form
         ToolStripItem closeWindow = menu.Items.Add("Fechar somente a janela", null, (s, e) => ExitWindow());
         closeWindow.ToolTipText = "O acompanhamento continuará até ser encerrado pelo painel.";
         tray = new NotifyIcon {
-            Icon = Icon, Text = "Setup Coach - acompanhamento local", Visible = true,
+            Icon = Icon, Text = "SOMON - acompanhamento local", Visible = true,
             ContextMenuStrip = menu
         };
         tray.DoubleClick += (s, e) => RestoreWindow();
         timer = new System.Windows.Forms.Timer { Interval = 250 };
         timer.Tick += async (s, e) => {
+            if (updateExit.WaitOne(0)) { ExitWindow(); return; }
             if (activation.WaitOne(0)) RestoreWindow();
             if (!ready || pollBusy || ++ticks < 8) return;
             ticks = 0;
@@ -1098,6 +1110,17 @@ sealed class CoachForm : Form
         } catch (InvalidOperationException) { }
     }
 
+    void PublishWebWindowState()
+    {
+        if (!webHeaderActive || IsDisposed || !IsHandleCreated || view.CoreWebView2 == null) return;
+        bool maximized = NativeFrame.IsZoomed(Handle);
+        if (webWindowMaximized == maximized) return;
+        try {
+            view.CoreWebView2.PostWebMessageAsString(maximized ? "window-state:maximized" : "window-state:normal");
+            webWindowMaximized = maximized;
+        } catch (InvalidOperationException) { }
+    }
+
     void LayoutNativeHeader()
     {
         // Controls.Add(view) can synchronously raise OnLayout before the native
@@ -1105,11 +1128,12 @@ sealed class CoachForm : Form
         if (view == null || testNotificationButton == null || pauseCoachButton == null || helpButton == null ||
                 minimizeWindowButton == null || maximizeWindowButton == null || closeWindowButton == null) return;
         int edge = WindowState == FormWindowState.Maximized ? 0 : FrameEdge;
-        view.Bounds = NativeFrame.WebViewBounds(ClientSize, FrameHeaderHeight);
+        int contentTop = webHeaderActive ? edge : FrameHeaderHeight;
+        view.Bounds = NativeFrame.WebViewBounds(ClientSize, contentTop);
         double scale = FrameDpi / 96.0;
         int gap = (int)Math.Round(8 * scale);
         int blockHeight = (int)Math.Round(38 * scale);
-        int top = (FrameHeaderHeight - blockHeight) / 2;
+        int top = (FrameHeaderHeight - blockHeight) / 2 + (webHeaderActive ? edge : 0);
         int left = edge + (int)Math.Round(18 * scale);
         brandBounds = new Rectangle(left, (FrameHeaderHeight - 34) / 2, 177, 34);
         int windowButtonWidth = (int)Math.Round(38 * scale);
@@ -1146,6 +1170,7 @@ sealed class CoachForm : Form
     protected override void OnPaint(PaintEventArgs e)
     {
         base.OnPaint(e);
+        if (webHeaderActive) return;
         NativeHeaderPainter.DrawBrand(e.Graphics, brandBounds, brandImage);
         NativeHeaderPainter.DrawVersion(e.Graphics, versionBounds, appVersion);
         NativeHeaderPainter.DrawPlayerIdentity(e.Graphics, accountBounds, selectedRiotId, selectedRiotRegion, FrameDpi, profileAvatar);
@@ -1199,6 +1224,7 @@ sealed class CoachForm : Form
         if (m.Msg == 0x0047) { // WM_WINDOWPOSCHANGED
             base.WndProc(ref m);
             FitActualMaximizedBounds(m.HWnd);
+            PublishWebWindowState();
             return;
         }
         if (m.Msg == 0x83 && m.LParam != IntPtr.Zero) { // WM_NCCALCSIZE
@@ -1229,7 +1255,8 @@ sealed class CoachForm : Form
             }
             int hit = NativeFrame.HitTest(local, ClientSize, FrameEdge, FrameHeaderHeight,
                 NativeFrame.IsZoomed(m.HWnd));
-            if (hit == 2 && GetChildAtPoint(local, GetChildAtPointSkip.Invisible) is Button) hit = 1;
+            if (hit == 2 && ((webHeaderActive && view.Bounds.Contains(local)) ||
+                    GetChildAtPoint(local, GetChildAtPointSkip.Invisible) is Button)) hit = 1;
             m.Result = (IntPtr)hit;
             return;
         }
@@ -1299,6 +1326,33 @@ sealed class CoachForm : Form
                 if (message.Source != origin + "/" + target.Fragment) return;
                 string choice;
                 try { choice = message.TryGetWebMessageAsString(); } catch { return; }
+                if (choice == "header-web-ready") {
+                    if (!webHeaderActive) {
+                        webHeaderActive = true;
+                        helpButton.Visible = false;
+                        minimizeWindowButton.Visible = false;
+                        maximizeWindowButton.Visible = false;
+                        closeWindowButton.Visible = false;
+                        LayoutNativeHeader();
+                    }
+                    webWindowMaximized = null;
+                    PublishWebWindowState();
+                    return;
+                }
+                if (webHeaderActive && !closePromptOpen && !shuttingDown) {
+                    if (choice == "window-minimize") {
+                        RunWindowButtonCommand(NativeFrame.SwMinimize);
+                        return;
+                    }
+                    if (choice == "window-toggle-maximize") {
+                        RunWindowButtonCommand(NativeFrame.MaximizeOrRestoreCommand(NativeFrame.IsZoomed(Handle)));
+                        return;
+                    }
+                    if (choice == "window-close") {
+                        Close();
+                        return;
+                    }
+                }
                 if (choice == "header-help-focus") {
                     if (!closePromptOpen && helpButton.CanFocus) helpButton.Focus();
                     return;
@@ -1352,6 +1406,11 @@ sealed class CoachForm : Form
                 e.Response = environment.CreateWebResourceResponse(
                     new MemoryStream(new byte[0]), 403, "Forbidden", "Content-Type: text/plain");
             };
+            try {
+                core.Settings.IsNonClientRegionSupportEnabled = true;
+                await core.AddScriptToExecuteOnDocumentCreatedAsync("window.somonNativeWebHeader = true;");
+            } catch (NotImplementedException) { }
+            if (IsDisposed) return;
             core.Navigate(target.AbsoluteUri);
             ready = true;
             return;
@@ -1402,6 +1461,8 @@ sealed class CoachForm : Form
                 Uri.UnescapeDataString(value).IndexOf(token, StringComparison.Ordinal) >= 0 ||
                 Uri.UnescapeDataString(value).IndexOf("token=", StringComparison.OrdinalIgnoreCase) >= 0)
             return false;
+        if (uri.Host == "www.youtube.com" || uri.Host == "www.leagueoflegends.com")
+            return true;
         string[] sources = { "op.gg", "mobalytics.gg", "porofessor.gg", "developer.riotgames.com",
             "static.developer.riotgames.com", "ollama.com", "docs.ollama.com", "github.com" };
         foreach (string source in sources)

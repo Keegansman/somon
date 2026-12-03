@@ -4,9 +4,12 @@ from __future__ import annotations
 
 import argparse
 import copy
+from collections import Counter
 from contextlib import closing
 from draft_advisor import DraftAdvisor, different_account
-from patch_notes import most_played as patch_most_played, notes as patch_notes
+from patch_notes import (YOUTUBE_CACHE_SECONDS, YOUTUBE_VIDEO_ID, most_played as patch_most_played,
+                         notes as patch_notes, patch_news, patch_schedule, riot_articles, rift_champion_changes,
+                         youtube_thumbnail, youtube_videos)
 import hashlib
 import ctypes
 from datetime import datetime, timezone, timedelta
@@ -25,11 +28,18 @@ import sys
 import platform
 import threading
 import time
-from urllib.parse import parse_qs, urlsplit
+from urllib.parse import parse_qs, unquote, urlsplit
+import webbrowser
 import desktop_launcher
+from app_updater import AppUpdater
 from history_store import HistoryStore
 
 from engine import DEFAULT_SETTINGS, Engine, comparison_brief
+from build_cache import ROLES as RIFT_META_ROLES
+from build_source import BuildSourceError
+from otp_builds import (
+    OtpBuildCache, PRO_SOURCE, SOURCE as OTP_SOURCE, TEAM_LOGO_FILENAME, normalize_otp_role, team_logo_filename,
+)
 from demo import DemoSource
 from speech import WindowsSpeech
 from notifications import WindowsNotifications
@@ -50,6 +60,7 @@ from item_assets import ItemAssets
 from items_hub import ItemsHub, ItemsHubError, PATCH as ITEMS_HUB_PATCH, build_usage, personal_usage
 from personal_configurations import PersonalConfigurations
 from league_client import LeagueClientError
+from scouting import MULTI_SEARCH_REGIONS, label as scout_label, multi_search
 from purchase_plans import SavedPurchasePlans, CustomBuildsStore, custom_build, champion_key
 from offmeta_builds import catalog as offmeta_catalog
 from aram_fun_builds import catalog as aram_fun_catalog
@@ -75,7 +86,10 @@ from local_scoreboard import lcu_game_details
 from riot_api import RiotAPI, RiotAPIError, load_saved_key, save_key
 from legacy_import import LegacyImport
 
-VERSION = '1.2.0'
+VERSION = '1.3.0'
+SOMON_CHANGELOG_URL = 'https://raw.githubusercontent.com/Keegansman/somon/main/somon_changelog.json'
+SOMON_CHANGELOG_TTL = 3 * 3600
+SOMON_CHANGELOG_MAX_BYTES = 512 * 1024
 # Recortes legados de confronto permanecem sem fontes configuradas.
 COUNTER_AUTHORIZED_SOURCES = frozenset()
 BASE = Path(__file__).resolve().parent
@@ -246,6 +260,12 @@ def validate_settings(previous, patch):
             raise ValueError('Modo inválido.')
         elif key == 'performance_mode' and value not in {'complete', 'normal', 'game'}:
             raise ValueError('Modo de desempenho inválido.')
+        elif key == 'meta_auto_sync' and value not in ('24h', '48h', 'manual'):
+            raise ValueError('Escolha uma frequência válida para a atualização de meta.')
+        elif key == 'meta_sync_favorites':
+            if not isinstance(value, list) or len(value) > 500 or any(type(cid) is not int or not 1 <= cid <= 10000 for cid in value):
+                raise ValueError('Favoritos inválidos para a atualização de meta.')
+            value = list(dict.fromkeys(value))
         elif key == 'role' and value not in ROLES:
             raise ValueError('Função inválida.')
         elif key == 'overlay_monitor' and (not isinstance(value, str) or value not in {'primary', 'active', 'secondary'}):
@@ -360,6 +380,102 @@ class LocalStore:
             return False
 
 
+class SomonChangelog:
+    def __init__(self, directory, in_match):
+        self._cache_path = Path(directory) / 'somon-changelog-cache.json'
+        self._in_match = in_match
+        self._lock = threading.Lock()
+        self._retry_after = 0
+        self._cache = None
+        try:
+            envelope = self._read(self._cache_path)
+            if isinstance(envelope, dict) and type(envelope.get('saved_at')) in (int, float):
+                data = self._validate(envelope.get('data'))
+                if data is not None:
+                    self._cache = (envelope['saved_at'], data)
+        except (OSError, ValueError, RecursionError):
+            pass
+
+    @staticmethod
+    def _decode(raw):
+        if len(raw) > SOMON_CHANGELOG_MAX_BYTES:
+            raise ValueError('Changelog acima do limite.')
+        return json.loads(raw)
+
+    @classmethod
+    def _read(cls, path):
+        with path.open('rb') as stream:
+            return cls._decode(stream.read(SOMON_CHANGELOG_MAX_BYTES + 1))
+
+    @staticmethod
+    def _validate(data):
+        if not isinstance(data, dict):
+            return None
+        releases, roadmap = data.get('releases'), data.get('roadmap')
+        if not isinstance(releases, list) or not isinstance(roadmap, list):
+            return None
+        for release in releases:
+            if (not isinstance(release, dict)
+                    or not all(isinstance(release.get(key), str) for key in ('version', 'date', 'highlight'))
+                    or not all(isinstance(release.get(key), list)
+                               and all(isinstance(item, str) for item in release[key]) for key in ('added', 'changed'))):
+                return None
+        for group in roadmap:
+            if (not isinstance(group, dict) or not all(isinstance(group.get(key), str) for key in ('title', 'status'))
+                    or not isinstance(group.get('items'), list)):
+                return None
+            for item in group['items']:
+                if isinstance(item, str):
+                    continue
+                if (not isinstance(item, dict)
+                        or not all(isinstance(item.get(key), str) for key in ('title', 'area', 'description'))
+                        or not isinstance(item.get('status', ''), str)):
+                    return None
+        return {'releases': releases, 'roadmap': roadmap}
+
+    def _fetch(self):
+        target = urlsplit(SOMON_CHANGELOG_URL)
+        with closing(http.client.HTTPSConnection(target.hostname, timeout=4)) as connection:
+            connection.request('GET', target.path, headers={'Accept': 'application/json', 'User-Agent': f'SOMON/{VERSION}'})
+            with connection.getresponse() as response:
+                if response.status == 200:
+                    return self._validate(self._decode(response.read(SOMON_CHANGELOG_MAX_BYTES + 1)))
+        return None
+
+    def _fresh(self):
+        cached = self._cache
+        return cached[1] if cached and 0 <= time.time() - cached[0] < SOMON_CHANGELOG_TTL else None
+
+    def _refresh(self):
+        self._retry_after = time.monotonic() + 300
+        try:
+            data = self._fetch()
+            if data is not None:
+                saved_at = time.time()
+                self._cache = (saved_at, data)
+                temporary = self._cache_path.with_suffix('.tmp')
+                with temporary.open('w', encoding='utf-8') as out:
+                    json.dump({'saved_at': saved_at, 'data': data}, out, ensure_ascii=False)
+                temporary.replace(self._cache_path)
+        except (OSError, http.client.HTTPException, ValueError, RecursionError):
+            pass
+
+    def payload(self):
+        if self._fresh() is None and time.monotonic() >= self._retry_after and self._lock.acquire(blocking=False):
+            try:
+                if self._fresh() is None and time.monotonic() >= self._retry_after and not self._in_match():
+                    self._refresh()
+            finally:
+                self._lock.release()
+        data = self._fresh()
+        if data is None:
+            try:
+                data = self._validate(self._read(BASE / 'somon_changelog.json'))
+            except (OSError, ValueError, RecursionError):
+                pass
+        return {'current_version': VERSION, **(data or {'releases': [], 'roadmap': []})}
+
+
 class CoachApp:
     def __init__(self, directory=None, no_voice=False, no_notifications=False, no_overlay=False):
         self.lock = threading.RLock()
@@ -378,6 +494,9 @@ class CoachApp:
         self._official_sync = {'running': False, 'message': 'Sincronização não iniciada.', 'processed': 0, 'total': 0}
         self._official_sync_cancel = threading.Event()
         self.preparation = Preparation(self.store.directory)
+        self._search_friends_lock = threading.Lock()
+        self._search_friends_cache = (None, ())
+        self._search_friends_refresh_at = 0.0
         self.offline_builds = load_current()
         self.draft_advisor = DraftAdvisor((self.offline_builds or {}).get('champions',[]) or
                                          [{'id':i,'name':n} for i,n in ARAM_CHAMPIONS.items()])
@@ -493,6 +612,15 @@ class CoachApp:
                                           self._lcu_commit, lambda: self.champion_assets.status().get('champions', []),
                                           lambda: self.settings['mode'] == 'live' and not self.settings['paused'], self.stop_event,
                                           allow_in_game=lambda: self.settings['performance_mode'] == 'complete', capture_details=self._lcu_capture_details)
+        self._rift_advisor_revision = None
+        self._rift_advisor_lock = threading.Lock()
+        self.rift_meta = self.preparation.source
+        self.rift_meta.enable_meta_sync(lambda: self.settings['meta_auto_sync'], self._meta_current_patch,
+                                       self._meta_in_real_match, self._meta_priorities)
+        self.otp_builds = OtpBuildCache(self.store.directory)
+        self.app_updater = AppUpdater(VERSION, self.store.directory, in_match=self._meta_in_real_match,
+                                      stop_event=self.stop_event)
+        self.somon_changelog = SomonChangelog(self.store.directory, self._meta_in_real_match)
 
     def _merge_duplicate_profile_history(self, aliases):
         """Idempotently expose duplicate histories under the surviving account; retain originals."""
@@ -601,6 +729,74 @@ class CoachApp:
                 and self.last_good_at is not None
                 and 0 <= time.monotonic() - self.last_good_at <= 5)
 
+    def _meta_current_patch(self):
+        status = self.patch_catalog.status()
+        return status['latest_patch'] or status['local_patch']
+
+    def _meta_in_real_match(self):
+        active_phases = ('GameStart', 'InProgress', 'Reconnect')
+        if self.stop_event.is_set():
+            return False
+        with self.lock:
+            if self.settings['mode'] == 'live':
+                if not self.current_complete and self.snapshot is not None and self.last_good_at is not None:
+                    if 0 <= time.monotonic() - self.last_good_at <= 5:
+                        return True
+                flow = self.queue_status.status()
+                if flow.get('fresh'):
+                    if flow['phase'] in active_phases:
+                        return True
+                    if flow['phase'] in ('WaitingForStats', 'PreEndOfGame', 'EndOfGame'):
+                        return False
+        # The fixed local Live Client endpoint also detects real games while Demo is selected.
+        try:
+            events = self.live.fetch().get('events', {})
+        except LiveDataError:
+            try:
+                return self.preparation.client.player_phase(check_process=False) in active_phases
+            except LeagueClientError:
+                return False
+        events = events.get('Events', []) if isinstance(events, dict) else []
+        return not isinstance(events, list) or not any(
+            isinstance(event, dict) and event.get('EventName') == 'GameEnd' for event in events)
+
+    def _meta_priorities(self):
+        with self.lock:
+            favorites = self.settings['meta_sync_favorites']
+            profile = self._details_profile()
+        if not profile:
+            return favorites, []
+        counts, totals = Counter(), Counter()
+        for match in self.history_store.official_matches(profile['id']):
+            if not isinstance(match, dict):
+                continue
+            champion, role = match.get('champion_id'), match.get('role')
+            if (match.get('completed') is not True or match.get('completeness') == 'partial'
+                    or match.get('queue_id') not in (400, 420, 430, 440, 490)
+                    or type(champion) is not int):
+                continue
+            if isinstance(role, str):
+                role = {'MIDDLE': 'MID', 'BOTTOM': 'ADC', 'UTILITY': 'SUPPORT'}.get(role, role)
+            totals[champion] += 1
+            for lane in (role,) if role in RIFT_META_ROLES else RIFT_META_ROLES:
+                counts[champion, lane] += 1
+        return favorites, sorted(counts, key=lambda pair: (-totals[pair[0]], -counts[pair], pair))
+
+    def _rift_draft_advisor(self):
+        cache = getattr(self, 'rift_meta', None)
+        if cache is None:
+            return self.draft_advisor
+        with self._rift_advisor_lock:
+            tier_list = cache.tier_list(self._rift_advisor_revision)
+            if tier_list:
+                try:
+                    champions = cache.catalog()
+                except (ValueError, BuildSourceError):
+                    champions = [{'id': cid, 'name': name} for cid, name in self.draft_advisor.champions.items()]
+                self.draft_advisor = DraftAdvisor(champions, meta=tier_list, profiles=self.draft_advisor.profiles)
+                self._rift_advisor_revision = tier_list['retrieved_at']
+            return self.draft_advisor
+
     def preparation_client(self, mode='RIFT'):
         if mode not in {'RIFT', 'ARAM'}:
             raise PreparationError('Escolha Summoner’s Rift ou ARAM.')
@@ -652,7 +848,7 @@ class CoachApp:
     def preparation_editorial_catalog(self):
         package = copy.deepcopy(self.complete_builds) if self.complete_builds else {'patch':'16.23.1','builds':[],'item_names':{},'item_details':{}}
         package['builds'] = aram_main_editorial() + package['builds']
-        advisor = getattr(self, 'draft_advisor', None)
+        advisor = self._rift_draft_advisor() if hasattr(self, 'draft_advisor') else None
         meta = getattr(advisor, 'meta', {})
         rift_roles = {(row['champion_id'], row['role']) for row in package['builds'] if row['mode'] == 'RIFT'}
         default_roles = {}
@@ -867,11 +1063,17 @@ class CoachApp:
         page = row.get('runes')
         if not page:
             raise ValueError('Esta build não possui runas para carregar.')
-        preview = {'id': secrets.token_urlsafe(24), 'champion': {'id': row['champion_id'], 'name': row['champion_name']},
-                   'role': row['role'], 'mode': row['mode'], 'source': 'Build off-meta escolhida',
+        return self._local_rune_preview(row['champion_id'], row['champion_name'], row['role'], row['mode'],
+                                        'Build off-meta escolhida', {
+            'primary_style_id': page['primaryStyleId'], 'sub_style_id': page['subStyleId'],
+            'selected_perk_ids': page['selectedPerkIds'],
+        })
+
+    def _local_rune_preview(self, champion_id, name, role, mode, source, page):
+        preview = {'id': secrets.token_urlsafe(24), 'champion': {'id': champion_id, 'name': name},
+                   'role': role, 'mode': mode, 'source': source,
                    'expires_at': (datetime.now(timezone.utc) + timedelta(seconds=PREVIEW_SECONDS)).isoformat(timespec='seconds'),
-                   'rune_pages': [{'primary_style_id': page['primaryStyleId'], 'sub_style_id': page['subStyleId'],
-                                   'selected_perk_ids': page['selectedPerkIds'], 'source': 'Build off-meta escolhida'}],
+                   'rune_pages': [{**page, 'source': source}],
                    'item_builds': [], 'complete_builds': []}
         with self.preparation.lock:
             now = self.preparation.clock()
@@ -881,12 +1083,65 @@ class CoachApp:
             self.preparation.previews[preview['id']] = {'data': copy.deepcopy(preview), 'deadline': now + PREVIEW_SECONDS, 'applied': set(), 'uncertain': set()}
         return preview
 
+    def _otp_champion(self, champion_id):
+        if type(champion_id) is not int or not 1 <= champion_id <= 10000:
+            raise PreparationError('Escolha um campeão para consultar Top Players.')
+        rows = (self.offline_builds or {}).get('champions', [])
+        champion = next((row for row in rows if row['id'] == champion_id), None)
+        if champion is None:
+            rows = self.champion_assets.status().get('champions', [])
+            champion = next((row for row in rows if row['id'] == champion_id), None)
+        if not champion or not isinstance(champion.get('key'), str):
+            raise PreparationError('Campeão indisponível no catálogo local.')
+        return champion
+
+    def champion_otps(self, champion_id, role):
+        role = normalize_otp_role(role)
+        if role is None:
+            raise PreparationError('Rota inválida para consultar Top Players.')
+        champion = self._otp_champion(champion_id)
+        result = self.otp_builds.get(champion_id, champion['key'], role, self._otp_external_allowed, wait=False)
+        pros = []
+        for row in result['pros']:
+            filename = team_logo_filename(row.get('team_logo'))
+            pros.append({**row, 'team_logo': f'/api/pro-team-logo/{filename}' if filename else None})
+        result['pros'] = pros
+        return result
+
+    def _otp_external_allowed(self):
+        return not self.stop_event.is_set() and not self._meta_in_real_match()
+
+    def _otp_selection(self, data):
+        error = 'Escolha uma build de Top Players exibida.'
+        if set(data) != {'otp_champion_id', 'otp_role', 'otp_key'}:
+            raise PreparationError(error)
+        champion_id, role, key = (data[field] for field in ('otp_champion_id', 'otp_role', 'otp_key'))
+        if (not isinstance(role, str) or (role != 'AUTO' and role not in RIFT_META_ROLES)
+                or not isinstance(key, str) or not re.fullmatch(r'[a-f0-9]{24}', key)):
+            raise PreparationError(error)
+        champion = self._otp_champion(champion_id)
+        entries = f'{champion_id}-{role}'
+        row = next((row for kind in ('otp', 'pro') for row in self.otp_builds.cached(entries, kind)
+                    if row['key'] == key), None)
+        if not row:
+            raise PreparationError('A referência de Top Players expirou. Abra a ficha para consultar novamente.')
+        return champion, row['role'], row
+
+    def otp_rune_preview(self, data):
+        champion, role, row = self._otp_selection(data)
+        source = PRO_SOURCE if row['kind'] == 'pro' else OTP_SOURCE
+        return self._local_rune_preview(champion['id'], champion['name'], role, 'RIFT', source, row['runes'])
+
     def preparation_plan(self, data):
         if set(data) == {'offmeta_build_id'}:
             row = self.offmeta_find(data['offmeta_build_id'])
             plan = {key: copy.deepcopy(row[key]) for key in ('mode', 'champion_id', 'champion_name', 'role', 'build')}
         elif set(data) == {'preview_id', 'index'}:
             plan = self.preparation.build_plan(data['preview_id'], data['index'])
+        elif set(data) == {'otp_champion_id', 'otp_role', 'otp_key'}:
+            champion, role, row = self._otp_selection(data)
+            plan = {'mode': 'RIFT', 'champion_id': champion['id'], 'champion_name': champion['name'],
+                    'role': role, 'build': copy.deepcopy(row['items'])}
         elif set(data) in ({'editorial_id', 'champion_id', 'role', 'mode'},
                           {'editorial_id', 'champion_id', 'role', 'mode', 'final_item_ids', 'purchase_order'}):
             identifier, role, mode = data['champion_id'], data['role'], data['mode']
@@ -1184,6 +1439,7 @@ class CoachApp:
             self.configure({'mode': 'live'})
 
     def start(self):
+        self.app_updater.check_after_start()
         self.patch_catalog.start()
         self.prepare_first_access()
         self.preparation.start()
@@ -1916,7 +2172,13 @@ class CoachApp:
                 ids = requested_ids
             else:
                 ids = [row['match_id'] for row in rows[:7] if isinstance(row.get('match_id'),str)]
-            return {'ok':True, 'profile_id':profile['id'], **self.match_details.status(profile,ids)}
+            result = self.match_details.status(profile, ids)
+            if result.get('details'):
+                try:
+                    result['details'] = self.dashboard_history.scored_details(profile['id'], result['details'], rows)
+                except (sqlite3.Error, OSError, ValueError, TypeError):
+                    pass  # The saved placar remains available when score enrichment cannot read its context.
+            return {'ok':True, 'profile_id':profile['id'], **result}
 
     def start_details(self, data):
         with self.lock:
@@ -1977,7 +2239,7 @@ class CoachApp:
             current = self.player_profiles.accounts()
             if current['selected_id'] != identifier or self.settings['mode']!='live' or self.settings['paused']:
                 return {'ok':True,'available':False,'message':'Conta ou modo alterado; atualizando sugestões.'}
-        result = self.draft_advisor.recommend(matches,details,identifier,lane,draft)
+        result = self._rift_draft_advisor().recommend(matches,details,identifier,lane,draft)
         return {'ok':True,'available':True,**result,'history_message':history_message,
                 'profile_name':profile.get('riot_id') if profile else None}
 
@@ -2002,6 +2264,72 @@ class CoachApp:
                 'items':[{**row, 'top_champions':usage.get(identifier, []), 'personal':personal.get(identifier)}
                          for identifier, row in items.items()]}
 
+    def _refresh_search_friends(self):
+        client = self.preparation.client
+        region, ids = None, ()
+        try:
+            region = client.current_region()
+            if region in MULTI_SEARCH_REGIONS:
+                ids = tuple(client.friend_riot_ids())
+        except (LeagueClientError, OSError):
+            region = None
+        finally:
+            with self._search_friends_lock:
+                self._search_friends_cache = (region, ids)
+                self._search_friends_refresh_at = time.monotonic() + (45 if region else 12)
+
+    def search_suggestions(self, query, region):
+        if region not in MULTI_SEARCH_REGIONS or len(query) > 80 or not all(c.isprintable() for c in query):
+            raise ValueError('Informe uma busca de até 80 caracteres e uma região válida.')
+        needle = re.sub(r'\s*#\s*', '#', query.strip()).casefold()
+        if len(needle) < 2:
+            return {'suggestions': [], 'friends_pending': False}
+        with self._search_friends_lock:
+            if time.monotonic() >= self._search_friends_refresh_at and not self.stop_event.is_set():
+                self._search_friends_refresh_at = float('inf')
+                threading.Thread(target=self._refresh_search_friends, name='lcu-search-friends', daemon=True).start()
+            friends_region, friends = self._search_friends_cache
+            pending = self._search_friends_refresh_at == float('inf')
+        accounts = self.player_profiles.accounts()
+        profiles = sorted((profile for profile in accounts['profiles'] if profile['region'] == region),
+                          key=lambda profile: profile['id'] != accounts['selected_id'])
+        candidates = {}
+
+        def add(value, source):
+            name, _, tag = (part.strip() for part in value.partition('#'))
+            if (not name or scout_label(name, 48) != name
+                    or tag and not re.fullmatch(r'[^\W_]{1,16}', tag)):
+                return
+            if source == 'amigo' and not tag:
+                return
+            riot_id = f'{name}#{tag}' if tag else None
+            key = (riot_id or name).casefold()
+            if needle not in key:
+                return
+            candidates.setdefault(key, {'riot_id': riot_id, 'game_name': name, 'tag_line': tag,
+                                        'region': region, 'source': source, 'label': f'{name} #{tag}' if tag else name})
+
+        if friends_region == region:
+            for riot_id in friends:
+                add(riot_id, 'amigo')
+        try:
+            for profile in profiles[:5]:
+                for name in self.history_store.recent_participant_names(profile['id'], identity_key(profile), region):
+                    add(name, 'histórico')
+        except (sqlite3.Error, OSError):
+            pass
+        tagged_names = {row['game_name'].casefold() for row in candidates.values() if row['riot_id']}
+        ordered = sorted(candidates.items(), key=lambda item: (item[1]['riot_id'] is None, not item[0].startswith(needle)))
+        return {'suggestions': [row for _, row in ordered
+                                if row['riot_id'] or row['game_name'].casefold() not in tagged_names][:6],
+                'friends_pending': pending}
+
+    def patch_champion_status(self):
+        detected = self._meta_current_patch() if getattr(self, 'patch_catalog', None) else None
+        cache = getattr(self, 'rift_meta', None)
+        return {'ok': True, **rift_champion_changes(detected),
+                'build_changes': cache.recent_build_changes() if cache else []}
+
     def patch_notes_status(self):
         with self.lock:
             profile_id = self.player_profiles.accounts()['selected_id']
@@ -2021,7 +2349,12 @@ class CoachApp:
         aliases = {champion_key(name): cid for cid, name in ARAM_CHAMPIONS.items()}
         aliases.update({champion_key(row[field]): row['id'] for row in catalog
                         for field in ('name', 'key') if row.get(field)})
+        patch_catalog = getattr(self, 'patch_catalog', None)
+        catalog_status = patch_catalog.status() if patch_catalog else {}
+        schedule = patch_schedule(catalog_status.get('latest_patch') or catalog_status.get('local_patch'))
         return {'ok': True, **patch_notes(), 'history_available': history_available,
+                'schedule': schedule, 'news': {**patch_news(schedule), 'videos': youtube_videos(),
+                                               'riot_articles': riot_articles()},
                 'most_played': patch_most_played(matches, ARAM_CHAMPIONS, aliases, champion_key)}
 
     def official_status(self):
@@ -2078,6 +2411,24 @@ class CoachApp:
         result=self.dashboard_history.evolution(profile['id'],queue,period)
         if not self._details_current(profile):return {'ok':True,'profile_id':None}
         return {'ok':True,'profile_id':profile['id'],**result}
+
+    def dashboard_performance_status(self, queue, year):
+        if queue not in ('all', 'solo', 'flex', 'normal', 'aram', 'other') or not re.fullmatch(r'all|[0-9]{4}', year):
+            raise ValueError('Filtro inválido.')
+        with self.lock:
+            profile = self._details_profile()
+        if not profile:
+            return {'ok': True, 'profile_id': None}
+        key = identity_key(profile)
+        cached = self.ranked_cache.read(key) if queue in ('all', 'solo', 'flex') else None
+        entries = cached.get('entries', {}) if cached else {}
+        rank = entries.get('RANKED_FLEX_SR' if queue == 'flex' else 'RANKED_SOLO_5x5')
+        if queue == 'all' and not rank:
+            rank = entries.get('RANKED_FLEX_SR')
+        summary = self.dashboard_history.performance(profile['id'], key, queue, year, rank)
+        if not self._details_current(profile):
+            return {'ok': True, 'profile_id': None}
+        return {'ok': True, 'profile_id': profile['id'], **summary}
 
     def dashboard_explorer_status(self,queue,sample,start,end):
         with self.lock:profile=self._details_profile()
@@ -2455,6 +2806,7 @@ class CoachApp:
         self.champion_assets.close()
         self.player_profiles.close()
         self.friend_highlights.close()
+        self.otp_builds.close()
         self.preparation.close()
         self.purchase_guide.close()
         if self.worker and threading.current_thread() != self.worker:
@@ -2478,6 +2830,33 @@ class LocalHTTPServer(ThreadingHTTPServer):
         self.expected_host = '127.0.0.1:' + str(self.server_port)
         self.origin = 'http://' + self.expected_host
         app.shutdown_callback = self.shutdown
+
+
+EXTERNAL_HOSTS = {
+    'leagueoflegends.com', 'www.leagueoflegends.com', 'support-leagueoflegends.riotgames.com',
+    'youtube.com', 'www.youtube.com', 'youtu.be',
+}
+
+
+def open_external_url(url, token):
+    message = 'Escolha um link HTTPS da Riot ou do YouTube.'
+    if not isinstance(url, str) or any(character.isspace() or ord(character) < 32 or ord(character) == 127
+                                       for character in url) or '\\' in url:
+        raise ValueError(message)
+    parsed = urlsplit(url)
+    decoded = unquote(url)
+    if (parsed.scheme != 'https' or parsed.netloc.lower() not in EXTERNAL_HOSTS
+            or (token and token in decoded) or 'token=' in decoded.lower()):
+        raise ValueError(message)
+    try:
+        if webbrowser.open(url):
+            return
+    except (OSError, webbrowser.Error):
+        pass
+    if hasattr(os, 'startfile'):
+        os.startfile(url)
+        return
+    raise OSError('Não foi possível abrir o navegador.')
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -2525,18 +2904,74 @@ class Handler(BaseHTTPRequestHandler):
         return True
 
     def do_GET(self):
-        path = urlsplit(self.path).path
-        if not self._authorized(path.startswith('/api/')):
+        target = urlsplit(self.path)
+        path = target.path
+        thumbnail = re.fullmatch(rf'/api/youtube-thumb/({YOUTUBE_VIDEO_ID})\.jpg', path)
+        team_logo = re.fullmatch(rf'/api/pro-team-logo/({TEAM_LOGO_FILENAME})', path)
+        # Native img requests have no session header. Only fixed image routes are exempt.
+        if not self._authorized(path.startswith('/api/') and not (thumbnail or team_logo)):
             return
-        if path == '/api/aram-hub':
+        if thumbnail:
+            if target.query or self.headers.get('Sec-Fetch-Site', 'same-origin') != 'same-origin':
+                self._write(403, {'ok': False, 'error': 'Origem não permitida.'})
+                return
+            try:
+                data = youtube_thumbnail(thumbnail[1])
+            except (OSError, http.client.HTTPException, ValueError):
+                self._write(502, {'ok': False, 'error': 'Miniatura indisponível.'})
+                return
+            self._write(200, data, 'image/jpeg', cache_control=f'private, max-age={YOUTUBE_CACHE_SECONDS}')
+        elif team_logo:
+            if target.query or self.headers.get('Sec-Fetch-Site', 'same-origin') != 'same-origin':
+                self._write(403, {'ok': False, 'error': 'Origem não permitida.'})
+                return
+            app = self.server.app
+            try:
+                data = app.otp_builds.team_logo_image(team_logo[1], app._otp_external_allowed)
+            except FileNotFoundError:
+                self._write(404, {'ok': False, 'error': 'Escudo indisponível.'})
+                return
+            except (OSError, http.client.HTTPException, ValueError):
+                self._write(502, {'ok': False, 'error': 'Escudo indisponível.'})
+                return
+            self._write(200, data, 'image/png', cache_control='private, max-age=43200')
+        elif path == '/api/aram-hub':
             self._write(200, {'ok': True, **aram_hub()})
         elif path == '/api/items-hub':
             try:
                 self._write(200, self.server.app.items_hub_status())
             except ItemsHubError as exc:
                 self._write(503, {'ok': False, 'error': str(exc)})
+        elif path == '/api/search-suggestions':
+            query = parse_qs(target.query, keep_blank_values=True)
+            try:
+                if set(query) != {'q', 'region'} or any(len(values) != 1 for values in query.values()):
+                    raise ValueError('Informe o texto e a região da busca.')
+                self._write(200, {'ok': True, **self.server.app.search_suggestions(query['q'][0], query['region'][0])})
+            except ValueError as exc:
+                self._write(400, {'ok': False, 'error': str(exc)})
         elif path == '/api/patch-notes':
-            self._write(200, self.server.app.patch_notes_status())
+            if parse_qs(target.query).get('view') == ['champions']:
+                self._write(200, self.server.app.patch_champion_status())
+            else:
+                self._write(200, self.server.app.patch_notes_status())
+        elif path == '/api/champion-combos':
+            try:
+                combos = json.loads((BASE / 'champion_combos.json').read_text(encoding='utf-8'))
+            except (OSError, ValueError):
+                combos = {}
+            self._write(200, {'ok': True, 'combos': combos})
+        elif path == '/api/champion-otps':
+            query = parse_qs(target.query, keep_blank_values=True)
+            try:
+                if (set(query) not in ({'champion_id'}, {'champion_id', 'role'}) or any(len(values) != 1 for values in query.values())
+                        or not re.fullmatch(r'[1-9][0-9]{0,4}', query['champion_id'][0])):
+                    raise PreparationError('Escolha um campeão para consultar Top Players.')
+                self._write(200, self.server.app.champion_otps(int(query['champion_id'][0]), query.get('role', [''])[0]))
+            except PreparationError as exc:
+                self._write(400, {'ok': False, 'error': str(exc)})
+        elif path == '/api/somon/changelog':
+            self._write(200, self.server.app.somon_changelog.payload())
         elif path == '/api/aram-balance':
             query = parse_qs(urlsplit(self.path).query, keep_blank_values=True)
             try:
@@ -2581,6 +3016,10 @@ class Handler(BaseHTTPRequestHandler):
             self._write(200, self.server.app.account_status())
         elif path == '/api/patch/status':
             self._write(200, {'ok': True, **self.server.app.patch_catalog.status()})
+        elif path == '/api/meta-sync/status':
+            self._write(200, {'ok': True, **self.server.app.rift_meta.meta_status()})
+        elif path == '/api/app-update/status':
+            self._write(200, {'ok': True, **self.server.app.app_updater.status()})
         elif path == '/api/lcu/current-account':
             self._write(200, self.server.app.lcu_current_account())
         elif path == '/api/riot/connection':
@@ -2594,6 +3033,16 @@ class Handler(BaseHTTPRequestHandler):
         elif path == '/api/riot/dashboard-history':
             try: self._write(200, self.server.app.dashboard_history_status())
             except (sqlite3.Error, OSError, ValueError, TypeError): self._write(503, {'ok':False,'error':'Histórico local indisponível.'})
+        elif path == '/api/riot/dashboard-performance':
+            query = parse_qs(target.query, keep_blank_values=True)
+            try:
+                if set(query) != {'queue', 'year'} or any(len(values) != 1 for values in query.values()):
+                    raise ValueError('Filtro inválido.')
+                self._write(200, self.server.app.dashboard_performance_status(query['queue'][0], query['year'][0]))
+            except (ValueError, TypeError):
+                self._write(400, {'ok': False, 'error': 'Filtro inválido.'})
+            except (sqlite3.Error, OSError):
+                self._write(503, {'ok': False, 'error': 'Histórico local indisponível.'})
         elif path == '/api/riot/dashboard-evolution':
             query=parse_qs(urlsplit(self.path).query,keep_blank_values=True)
             try:
@@ -2812,13 +3261,40 @@ class Handler(BaseHTTPRequestHandler):
             path = urlsplit(self.path).path
             if not isinstance(data, dict) and not (path == '/api/offmeta-builds/import' and isinstance(data, (list, str))):
                 raise ValueError('Envie um objeto JSON.')
-            if path == '/api/offmeta-builds/import':
+            if path == '/api/multi-search':
+                app = self.server.app
+                result = {'ok': True, 'players': multi_search(
+                    data.get('query'), data.get('region'), app.preparation.client,
+                    app.riot_api, ARAM_CHAMPIONS, app.stop_event)}
+            elif path == '/api/open-external':
+                open_external_url(data.get('url'), self.server.token)
+                result = {'ok': True}
+            elif path == '/api/offmeta-builds/import':
                 result = {'ok': True, 'builds': self.server.app.offmeta_import(data)}
             elif path == '/api/offmeta-builds/runes':
                 if set(data) != {'id'}: raise ValueError('Escolha uma build.')
                 result = {'ok': True, 'preview': self.server.app.offmeta_rune_preview(data['id'])}
+            elif path == '/api/champion-otps/runes':
+                result = {'ok': True, 'preview': self.server.app.otp_rune_preview(data)}
             elif path == '/api/settings':
                 result = {'ok': True, 'settings': self.server.app.configure(data)}
+            elif path == '/api/meta-sync/run':
+                if data:
+                    raise ValueError('Envie um objeto vazio para atualizar o meta.')
+                result = {'ok': True, **self.server.app.rift_meta.request_meta_sync()}
+            elif path in ('/api/app-update/check', '/api/app-update/download', '/api/app-update/apply'):
+                if data:
+                    raise ValueError('Envie um objeto vazio para atualizar o SOMON.')
+                app = self.server.app
+                if path.endswith('/check'):
+                    update = app.app_updater.start_check()
+                elif path.endswith('/download'):
+                    update = app.app_updater.start_download()
+                else:
+                    event_name = 'Local\\SetupCoach.Update.' + hashlib.sha256(
+                        self.server.token.encode('ascii')).hexdigest().upper()
+                    update = app.app_updater.apply_update(lambda: app.action('shutdown'), desktop_event=event_name)
+                result = {'ok': True, **update}
             elif path == '/api/riot-profiles':
                 result = self.server.app.account_action(data)
             elif path == '/api/welcome/account':

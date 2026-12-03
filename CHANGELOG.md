@@ -2,6 +2,24 @@
 
 As mudanças do Setup Coach Local são registradas aqui. Notas, colocações e recomendações locais não são avaliações oficiais da Riot.
 
+## [1.3.0] — 2026-12-03
+
+### Novidades (O que ganhou)
+
+- Página **Novidades do App** com histórico de versões, roadmap sincronizado pelo GitHub e indicador pulsante de novidades.
+- **Calendário de Patch do LoL** e aba **Novidades & Vídeos** com vídeos do YouTube via RSS, notícias oficiais da Riot Brasil e links dos patches anteriores.
+- **Busca Global** na topbar com autocomplete de campeões e invocadores, Multi-Search para até cinco jogadores e **Guia Visual de Combos** com ícones reais de habilidades.
+- **SOMON Score (0–100)** ponderado por rota e ARAM, com selos **MVP/ACE** e **Elo de Desempenho** com gráfico clicável das últimas 20 partidas e explicação do cálculo.
+- **Radar de 8 Pilares** com explicações dos resultados e **Metas Pessoais Automáticas** no Dashboard.
+- **Auto-Sync de Meta de Summoner’s Rift** a cada 24h ou 48h e na troca de patch, com pausa em partida real. Selos de **Buff, Nerf e Ajuste** nas fichas levam direto ao Patch Notes.
+- **Top Players** com OTPs e Pro Players, emblemas de Elo, escudos de times, rotas e builds clicáveis. O filtro **vs Matchup** cruza o perfil do oponente com os itens situacionais.
+- **Auto-Updater do SOMON** com verificação no GitHub, download com barra de progresso e validação SHA-256 do instalador.
+
+### Melhorias e Remoções (O que mudou / saiu)
+
+- Barra superior do Windows com controles transparentes, rolagem restrita à área de conteúdo e busca centralizada.
+- Cards de Partidas Recentes reorganizados com ícones de itens maiores e SOMON Score em coluna própria.
+
 ## [1.2.0] — 2026-11-30
 
 - Marca SOMON e símbolo Portal na topbar web, no host Windows, no favicon e no ícone do aplicativo.

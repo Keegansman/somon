@@ -56,6 +56,18 @@ class PackagingPolicyTests(unittest.TestCase):
         self.assertIn('AppId={{F7B32957-7D3D-41E5-9D90-220000000022}',iss)
         self.assertIn('AppId={{C7391640-1DB0-4D85-A7EA-5C25C6430FA4}',iss)
 
+    def test_main_installer_uses_somon_shortcuts_and_portal_icon(self):
+        iss = (ROOT / 'packaging/SetupCoach.iss').read_text(encoding='utf-8')
+        build = (ROOT / 'packaging/build.ps1').read_text(encoding='utf-8')
+        self.assertIn('#define StartMenuGroup "SOMON"', iss)
+        self.assertIn("$startMenuGroup = 'SOMON'", build)
+        self.assertIn(r'Source: "{#StageDir}\web\icon.ico"; DestDir: "{app}\desktop"; DestName: "SOMON.ico"', iss)
+        icons = iss.split('[Icons]', 1)[1].split('[Run]', 1)[0]
+        self.assertEqual(icons.count(r'IconFilename: "{app}\desktop\SOMON.ico"'), 2)
+        self.assertEqual(icons.count('AppUserModelID: "SetupPro.SetupCoach"'), 2)
+        self.assertIn("WizardIsTaskSelected('desktopicon')", iss)
+        self.assertIn('ShortcutTargets(OldPath, Launcher) and ShortcutTargets(NewPath, Launcher)', iss)
+
     def test_privacy_explanation_is_visible_in_setup_and_settings(self):
         iss=(ROOT/'packaging/SetupCoach.iss').read_text(encoding='utf-8')
         html=(ROOT/'web/index.html').read_text(encoding='utf-8')

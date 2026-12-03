@@ -24,6 +24,7 @@ DEFAULT_SETTINGS = {
     "onboarding_dismissed": False,
     "notification_enabled": True, "overlay_enabled": False, "overlay_monitor": "primary",
     "performance_mode": "complete", "performance_auto": False,
+    "meta_auto_sync": "24h", "meta_sync_favorites": [],
     "overlay_layouts": DEFAULT_OVERLAY_LAYOUTS,
     "overlay_custom_layouts": DEFAULT_OVERLAY_LAYOUTS,
     "purchase_overlay_enabled": False, "unified_overlay_enabled": False,
@@ -296,6 +297,8 @@ class Engine:
             str(self.settings["role"]).upper(), "AUTO")
         profile = self.settings["coach_profile"]
         self.settings["coach_profile"] = profile if isinstance(profile, str) and profile in {"custom", "focused"} else "custom"
+        if self.settings["meta_auto_sync"] not in ("24h", "48h", "manual"):
+            self.settings["meta_auto_sync"] = DEFAULT_SETTINGS["meta_auto_sync"]
         if not isinstance(self.settings["opponent_comparison_enabled"], bool):
             self.settings["opponent_comparison_enabled"] = False
         if not isinstance(self.settings["lane_deficit_enabled"], bool):

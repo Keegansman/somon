@@ -15,7 +15,7 @@ import threading
 import time
 import uuid
 
-from build_source import BuildSource, BuildSourceError
+from build_source import BuildSource, BuildSourceError, BuildSourcePaused
 from purchase_plans import champion_key
 
 
@@ -28,6 +28,12 @@ MAX_ATTEMPTS = 3
 _ENTRY_FILE = re.compile(r'([1-9][0-9]{0,4})-(TOP|JUNGLE|MID|ADC|SUPPORT)\.json\Z')
 _SAFE_ERROR = 'Não foi possível atualizar estas sugestões agora.'
 _FILTERS = {'game_mode': 'ranked', 'tier': 'emerald_plus', 'locale': 'pt_BR'}
+_META_INTERVALS = {'24h': 24 * 3600, '48h': 48 * 3600}
+_META_RETRY = 30 * 60
+_META_STATE = 'meta-sync-state.json'
+_TIER_FILE = 'rift-tier-list.json'
+_BUILD_CHANGE_WINDOW = 7 * 24 * 60 * 60
+_BUILD_CHANGE_FIELDS = ('build_changed_at', 'build_change_summary')
 
 
 def _integer(value, minimum=1, maximum=1_000_000):
@@ -79,6 +85,119 @@ def _timestamp(value):
     if not math.isfinite(result) or result < 0:
         raise ValueError('invalid_timestamp')
     return result
+
+
+def _meta_patch(value):
+    if isinstance(value, str) and re.fullmatch(r'[0-9]{1,3}\.[0-9]{1,3}(?:\.[0-9]{1,6}){0,2}', value):
+        return '.'.join(value.split('.')[:2])
+    return None
+
+
+def _tier_list(value):
+    _fields(value, ('patch', 'retrieved_at', 'source', 'region', 'rank', 'rows'))
+    _timestamp(value['retrieved_at'])
+    if (not _meta_patch(value['patch']) or _meta_patch(value['patch']) != value['patch']
+            or (value['source'], value['region'], value['rank']) != ('OP.GG', 'global', 'emerald_plus')):
+        raise ValueError('invalid_tier_metadata')
+    rows = value['rows']
+    if not isinstance(rows, list) or not 5 <= len(rows) <= MAX_ENTRIES:
+        raise ValueError('invalid_tier_rows')
+    pairs = set()
+    for row in rows:
+        _fields(row, ('champion_id', 'role', 'source_tier', 'rank', 'win_rate', 'pick_rate', 'ban_rate', 'counters'))
+        pair = _key(row['champion_id'], row['role'])
+        _integer(row['source_tier'], minimum=0, maximum=5)
+        _integer(row['rank'], maximum=300)
+        if pair in pairs or any(type(row[name]) not in (int, float) or not 0 <= row[name] <= 100
+                                for name in ('win_rate', 'pick_rate', 'ban_rate')):
+            raise ValueError('invalid_tier_row')
+        pairs.add(pair)
+        counters = row['counters']
+        if not isinstance(counters, list) or len(counters) > 3:
+            raise ValueError('invalid_tier_counters')
+        for counter in counters:
+            _fields(counter, ('champion_id', 'games', 'wins'))
+            _integer(counter['champion_id'], maximum=10_000)
+            games = _integer(counter['games'], maximum=100_000_000)
+            _integer(counter['wins'], minimum=0, maximum=games)
+    if {role for _, role in pairs} != set(ROLES):
+        raise ValueError('missing_tier_roles')
+    return value
+
+
+class RiftMetaSchedule:
+    """Wall-clock policy and persisted result for the existing Rift worker."""
+    def __init__(self, saved, first_check):
+        saved = saved if isinstance(saved, dict) else {}
+        self.first_check = first_check
+        self.mode = '24h'
+        self.patch = self.round_patch = None
+        self.started = self.requested = self.paused = False
+        self.record = {
+            'last_sync_at': self._date(saved.get('last_sync_at')),
+            'last_sync_patch': _meta_patch(saved.get('last_sync_patch')),
+            'last_attempt_at': self._date(saved.get('last_attempt_at')),
+            'last_attempt_patch': _meta_patch(saved.get('last_attempt_patch')),
+            'last_result': saved.get('last_result') if saved.get('last_result') in ('ok', 'partial', 'error') else None,
+            'retry_at': self._date(saved.get('retry_at')),
+        }
+
+    @staticmethod
+    def _date(value):
+        try:
+            return _iso(_timestamp(value))
+        except (ValueError, OSError, OverflowError):
+            return None
+
+    def next_due(self):
+        previous = self.record['last_sync_patch']
+        last_sync = self.record['last_sync_at']
+        interval = _META_INTERVALS.get(self.mode)
+        if self.patch and previous and self.patch != previous:
+            due = self.first_check
+        elif interval:
+            due = _timestamp(last_sync) + interval if last_sync else self.first_check
+        else:
+            due = None
+        if self.record['retry_at'] and self.record['last_attempt_patch'] == self.patch:
+            retry = _timestamp(self.record['retry_at'])
+            if self.record['last_result'] == 'partial':
+                return retry
+            if due is not None:
+                due = max(due, retry)
+        return due
+
+    def should_start(self, now):
+        due = self.next_due()
+        return not self.paused and not self.started and (
+            self.requested or (due is not None and now >= max(self.first_check, due)))
+
+    def begin(self):
+        self.started, self.requested = True, False
+        self.round_patch = self.patch
+
+    def finish(self, now, result, synced_patch=None, retry_at=None):
+        self.started = False
+        retry_at = retry_at or (now + _META_RETRY if result == 'error' else None)
+        self.record.update(last_attempt_at=_iso(now), last_attempt_patch=self.round_patch, last_result=result,
+                           retry_at=_iso(retry_at) if retry_at else None)
+        if synced_patch:
+            self.record.update(last_sync_at=_iso(now), last_sync_patch=synced_patch)
+
+    def document(self):
+        due = self.next_due()
+        return {**self.record, 'next_due_at': _iso(due) if due is not None else None}
+
+    def status(self):
+        status = self.document()
+        result = status['last_result']
+        state = ('paused' if self.paused else 'updating' if self.started or self.requested
+                 else result if result in ('error', 'partial') else 'ready' if status['last_sync_at'] else 'waiting')
+        error = {'error': 'Não foi possível atualizar o meta do Rift agora. O cache local continua disponível.',
+                 'partial': 'Parte do meta foi atualizada. As sugestões anteriores continuam disponíveis.'}.get(result)
+        visible = {key: status[key] for key in ('last_sync_at', 'last_sync_patch', 'last_result', 'next_due_at')}
+        return {**visible, 'mode': self.mode, 'current_patch': self.patch,
+                'state': state, 'paused_in_match': self.paused, 'last_error': error}
 
 
 def _catalog(value):
@@ -145,7 +264,12 @@ def _build(value, key):
               'source_trend_version', 'retrieved_at', 'rune_pages', 'item_builds'}
     if isinstance(value, dict) and 'available_roles' in value:
         fields.add('available_roles')
+    if isinstance(value, dict) and any(field in value for field in _BUILD_CHANGE_FIELDS):
+        fields.update(_BUILD_CHANGE_FIELDS)
     _fields(value, fields)
+    if 'build_changed_at' in value:
+        _timestamp(value['build_changed_at'])
+        _text(value['build_change_summary'])
     _roles(value.get('available_roles', []))
     champion = _catalog([value['champion']])[0]
     if (champion['id'] != key[0] or value['role'] != key[1] or value['source'] != 'OP.GG'
@@ -189,6 +313,26 @@ def _build(value, key):
     return result
 
 
+def _build_change(previous, current, stamp, detect):
+    if not previous:
+        return {}
+    if detect:
+        old_items, new_items = previous['item_builds'], current['item_builds']
+        old_runes, new_runes = previous['rune_pages'], current['rune_pages']
+        items_changed = (bool(old_items and new_items)
+                         and sorted(old_items[0]['core_ids']) != sorted(new_items[0]['core_ids']))
+        rune_changed = (bool(old_runes and new_runes)
+                        and old_runes[0]['selected_perk_ids'][0] != new_runes[0]['selected_perk_ids'][0])
+        summary = {
+            (True, True): 'Itens principais e runa essencial atualizados pelo Auto-Sync.',
+            (True, False): 'Itens principais atualizados pelo Auto-Sync.',
+            (False, True): 'Runa essencial atualizada pelo Auto-Sync.',
+        }.get((items_changed, rune_changed))
+        if summary:
+            return {'build_changed_at': stamp, 'build_change_summary': summary}
+    return {field: previous[field] for field in _BUILD_CHANGE_FIELDS if field in previous}
+
+
 class BuildCache:
     def __init__(self, directory, source=None, interval=2.0, clock=None, wall_clock=None):
         self.directory = Path(directory) / 'build-cache'
@@ -205,6 +349,8 @@ class BuildCache:
         self._thread = None
         self._catalog = []
         self._catalog_at = None
+        self._tier_meta = None
+        self._meta = None
         self._availability = None
         self._availability_at = None
         self._entries = {}
@@ -300,6 +446,9 @@ class BuildCache:
         catalog = self._load_resource('catalog.json', _catalog, 128 * 1024)
         if catalog:
             self._catalog, self._catalog_at = catalog
+        tiers = self._load_resource(_TIER_FILE, _tier_list, 512 * 1024)
+        if tiers:
+            self._tier_meta = tiers[0]
         availability = self._load_resource('availability.json', self._validate_availability, 128 * 1024)
         if availability:
             self._availability, self._availability_at = availability
@@ -348,7 +497,7 @@ class BuildCache:
                     _fields(row, ('champion_id', 'role', 'failure'))
                     failures[_key(row['champion_id'], row['role'])] = self._failure(row['failure'])
                 controls = progress['control_failed']
-                if not isinstance(controls, dict) or not set(controls).issubset({'catalog', 'availability'}):
+                if not isinstance(controls, dict) or not set(controls).issubset({'catalog', 'availability', 'tier'}):
                     raise ValueError('invalid_control_failure')
                 controls = {name: self._failure(value) for name, value in controls.items()}
                 if any(type(progress[name]) is not bool for name in ('catalog_completed', 'availability_completed')):
@@ -413,7 +562,96 @@ class BuildCache:
             with self._lock:
                 self._persistence_error = True
 
+    def enable_meta_sync(self, mode, current_patch, in_match, priorities):
+        """Use one guarded worker for scheduled Rift refreshes and build requests."""
+        self._meta_mode = mode
+        self._meta_patch = current_patch
+        self._meta_in_match = in_match
+        self._meta_priorities = priorities
+        self._meta = RiftMetaSchedule(self._read(self.directory / _META_STATE, 4096), self._wall() + 12)
+        self._meta_saved = None
+        self._meta_probe_after = 0
+        self._meta_pairs = []
+        self._meta_pending = set()
+        self._tier_due = False
+        self._priority.clear()
+        self._done.clear()
+        self._failed.clear()
+        self._control_failed.clear()
+        self._catalog_due, self._availability_due = not self._catalog, False
+        self._rebuild_plan()
+        if isinstance(self.source, BuildSource):
+            self.source.request_guard = self._guard_meta_request
+        self.meta_status()
+
+    def _poll_meta_pause(self):
+        if self._clock() >= self._meta_probe_after:
+            paused = bool(self._meta_in_match())
+            with self._lock:
+                self._meta.paused = paused
+                self._meta_probe_after = self._clock() + 1
+
+    def _guard_meta_request(self):
+        if self._stop.is_set():
+            raise BuildSourcePaused()
+        self._poll_meta_pause()
+        if self._meta.paused:
+            raise BuildSourcePaused()
+
+    def _persist_meta(self):
+        if self._meta is None:
+            return
+        with self._lock:
+            document = self._meta.document()
+            if document == self._meta_saved:
+                return
+        try:
+            self._atomic(_META_STATE, document)
+            with self._lock:
+                self._meta_saved = document
+        except (OSError, ValueError, OverflowError):
+            with self._lock:
+                self._persistence_error = True
+
+    def meta_status(self):
+        mode, patch = self._meta_mode(), _meta_patch(self._meta_patch())
+        with self._lock:
+            self._meta.mode = mode
+            self._meta.patch = patch or (self._tier_meta['patch'] if self._tier_meta else None)
+            return self._meta.status()
+
+    def request_meta_sync(self):
+        paused = bool(self._meta_in_match())
+        with self._lock:
+            self._meta.paused = paused
+            if paused:
+                raise ValueError('A atualização de meta fica pausada durante a partida real.')
+            if not self._meta.started:
+                self._meta.requested = True
+            self._wake.set()
+        return self.meta_status()
+
+    def tier_list(self, previous=None):
+        with self._lock:
+            if self._tier_meta and self._tier_meta['retrieved_at'] != previous:
+                return copy.deepcopy(self._tier_meta)
+            return None
+
+    def recent_build_changes(self):
+        with self._lock:
+            now = self._wall()
+            changes = []
+            for (champion_id, role), entry in self._entries.items():
+                data = entry['data']
+                stamp = data.get('build_changed_at')
+                if stamp and 0 <= now - _timestamp(stamp) <= _BUILD_CHANGE_WINDOW:
+                    changes.append({'champion_id': champion_id, 'role': role,
+                                    **{field: data[field] for field in _BUILD_CHANGE_FIELDS}})
+            return changes
+
     def _add_initial(self):
+        if self._meta is not None:
+            return
         if any(champion['id'] == 238 for champion in self._catalog):
             if (238, 'MID') not in self._manual:
                 self._generation += 1
@@ -422,6 +660,9 @@ class BuildCache:
             self._prioritize((238, 'MID'))
 
     def _rebuild_plan(self):
+        if self._meta is not None:
+            self._planned = set(self._meta_pairs) | self._meta_pending
+            return
         identifiers = {champion['id'] for champion in self._catalog}
         self._planned = {key for key in self._manual if key[0] in identifiers}
         if self._availability is not None and not self._availability_due:
@@ -437,6 +678,8 @@ class BuildCache:
         if day != self._day:
             self._generation += 1
             self._day = day
+            if self._meta is not None:
+                return
             self._done.clear()
             self._failed.clear()
             self._control_failed.clear()
@@ -454,6 +697,14 @@ class BuildCache:
     def request(self, champion_id=None, role=None, force=False):
         if type(force) is not bool:
             raise BuildSourceError('Escolha uma atualização válida para o cache.')
+        if self._meta is not None and champion_id is None and role is None and force:
+            if role is not None:
+                raise BuildSourceError('Escolha um campeão e uma função válidos.')
+            try:
+                self.request_meta_sync()
+            except ValueError as exc:
+                raise BuildSourceError(str(exc)) from None
+            return self.status()
         with self._lock:
             self._roll_day()
             if champion_id is None:
@@ -480,7 +731,11 @@ class BuildCache:
                 if force:
                     self._done.discard(key)
                     self._failed.pop(key, None)
-                self._prioritize(key)
+                if self._meta is None:
+                    self._prioritize(key)
+                elif force or (key not in self._entries and key not in self._failed):
+                    self._meta_pending.add(key)
+                    self._prioritize(key)
             self._rebuild_plan()
             self._wake.set()
             return self._status()
@@ -494,6 +749,8 @@ class BuildCache:
                 raise BuildSourceError('Preparando o catálogo local. Aguarde a atualização em segundo plano.')
             result = copy.deepcopy(self._catalog)
             published = set(self._availability or [])
+            if self._tier_meta:
+                published.update((row['champion_id'], row['role']) for row in self._tier_meta['rows'])
             for key, entry in self._entries.items():
                 published.add(key)
                 published.update((key[0], role) for role in entry['data'].get('available_roles', []))
@@ -555,7 +812,8 @@ class BuildCache:
             failed = key in self._failed
             value['cache'] = {'stale': self._local_day(stamp) != self._day,
                               'refreshing': self._current == ('build', key) or
-                              (key not in self._done and not self._failed.get(key, {}).get('terminal', False)),
+                              ((self._meta is None or key in self._planned)
+                               and key not in self._done and not self._failed.get(key, {}).get('terminal', False)),
                               'cached_at': entry['cached_at'], 'age_seconds': max(0, int(self._wall() - stamp)),
                               'last_error': _SAFE_ERROR if failed else None}
             return value
@@ -563,6 +821,8 @@ class BuildCache:
     def start(self):
         with self._lock:
             if self._thread is None or not self._thread.is_alive():
+                if self._meta is not None:
+                    self._meta.first_check = self._wall() + 12
                 self._stop.clear()
                 self._thread = threading.Thread(target=self._run, name='build-cache', daemon=True)
                 self._thread.start()
@@ -613,6 +873,8 @@ class BuildCache:
 
     def _next_task(self):
         self._roll_day()
+        if self._meta is not None:
+            return self._next_meta_task()
         now = self._clock()
         if now < max(self._next_start, self._breaker_until):
             return None
@@ -631,21 +893,101 @@ class BuildCache:
                 return 'build', key
         return None
 
+    def _next_meta_task(self):
+        meta = self._meta
+        if meta.paused:
+            return None
+        can_query = self._clock() >= max(self._next_start, self._breaker_until)
+        if meta.started and meta.patch and meta.round_patch and meta.patch != meta.round_patch:
+            meta.started, meta.requested = False, True
+        if meta.should_start(self._wall()):
+            if not can_query:
+                return None
+            meta.begin()
+            self._catalog_due = self._tier_due = True
+            self._meta_reset_source = True
+            self._meta_transport_failures = 0
+            self._meta_pairs = []
+            self._done.clear()
+            self._failed.clear()
+            self._control_failed.clear()
+            self._rebuild_plan()
+        if self._catalog_due:
+            failure = self._control_failed.get('catalog')
+            if can_query and self._eligible(failure) and (meta.started or self._wall() >= meta.first_check):
+                return 'catalog', None
+            if not failure or not failure['terminal']:
+                return None
+            if not self._catalog and meta.started:
+                meta.finish(self._wall(), 'error')
+            if not self._catalog:
+                return None
+        if meta.started and self._tier_due:
+            failure = self._control_failed.get('tier')
+            if can_query and self._eligible(failure):
+                return 'tier', None
+            if failure and failure['terminal']:
+                meta.finish(self._wall(), 'error')
+            else:
+                return None
+        pairs = list(dict.fromkeys([*self._priority, *self._meta_pairs])) if meta.started else list(self._priority)
+        for key in pairs:
+            if (can_query and key in self._planned and key not in self._done and self._eligible(self._failed.get(key))
+                    and (meta.started or key in self._meta_pending)):
+                return 'build', key
+        if meta.started and all(key in self._done or self._failed.get(key, {}).get('terminal')
+                                for key in self._meta_pairs):
+            partial = bool(self._control_failed or set(self._meta_pairs) & self._failed.keys())
+            meta.finish(self._wall(), 'partial' if partial else 'ok', self._tier_meta['patch'])
+        return None
+
+    def _rank_meta_pairs(self, tier_list):
+        favorites, most_played = self._meta_priorities()
+        favorite_order = {champion: index for index, champion in enumerate(favorites)}
+        played_order = {pair: index for index, pair in enumerate(most_played)}
+        rows = tier_list['rows']
+        return [(row['champion_id'], row['role']) for row in sorted(rows, key=lambda row: (
+            favorite_order.get(row['champion_id'], len(favorite_order)),
+            played_order.get((row['champion_id'], row['role']), len(played_order)), row['rank']))]
+
     def _perform(self, task):
         kind, key = task
+        if self._meta is not None:
+            self._guard_meta_request()
         if kind == 'catalog':
+            if self._meta is not None and self._meta.started and self._meta_reset_source:
+                if isinstance(self.source, BuildSource):
+                    self.source.invalidate_rift_meta()
+                self._meta_reset_source = False
             value = _catalog(self.source.catalog())
         elif kind == 'availability':
             value = self._validate_availability(self.source.availability())
+        elif kind == 'tier':
+            value = _tier_list(self.source.rift_tier_list(self._catalog, self._meta.round_patch))
+            pairs = self._rank_meta_pairs(value)
         else:
             value = _build(self.source.fetch(*key), key)
+            if self._meta is not None and self._meta.started:
+                patch = _meta_patch(value['source_trend_version'])
+                if (patch and patch != self._tier_meta['patch']) or not (value['item_builds'] and value['rune_pages']):
+                    raise BuildSourceError(_SAFE_ERROR)
+        if self._meta is not None:
+            self._guard_meta_request()
         if self._stop.is_set():
             return
         stamp = _iso(self._wall())
+        if kind == 'build':
+            with self._lock:
+                previous = self._entries.get(key, {}).get('data')
+                detect = self._meta is not None and self._meta.started
+                value.update(_build_change(previous, value, stamp, detect))
         data = [_pair_data(pair) for pair in value] if kind == 'availability' else value
-        filename = kind + '.json' if kind != 'build' else f'entries/{key[0]}-{key[1]}.json'
+        filename = (_TIER_FILE if kind == 'tier' else kind + '.json' if kind != 'build'
+                    else f'entries/{key[0]}-{key[1]}.json')
         self._atomic(filename, self._wrap(data, stamp))
         with self._lock:
+            if self._meta is not None and self._meta.started:
+                self._meta_transport_failures = 0
             if kind == 'catalog':
                 self._catalog, self._catalog_at, self._catalog_due = value, stamp, False
                 self._control_failed.pop(kind, None)
@@ -655,10 +997,19 @@ class BuildCache:
                 self._availability, self._availability_at, self._availability_due = value, stamp, False
                 self._control_failed.pop(kind, None)
                 self._rebuild_plan()
+            elif kind == 'tier':
+                self._tier_meta, self._tier_due, self._meta_pairs = value, False, pairs
+                self._meta.round_patch = value['patch']
+                self._control_failed.pop(kind, None)
+                self._rebuild_plan()
             else:
                 self._entries[key] = {'data': value, 'cached_at': stamp}
                 self._done.add(key)
                 self._failed.pop(key, None)
+                if self._meta is not None:
+                    self._meta_pending.discard(key)
+                    if key in self._priority:
+                        self._priority.remove(key)
                 self._rebuild_plan()
             self._generation += 1
 
@@ -679,20 +1030,34 @@ class BuildCache:
             if retry_after is not None:
                 self._breaker_until = max(self._breaker_until, self._clock() + delay)
                 self._breaker_wall = max(self._breaker_wall, self._wall() + delay)
+            if self._meta is not None and self._meta.started and kind == 'build':
+                self._meta_transport_failures = self._meta_transport_failures + 1 if transient else 0
+                if self._meta_transport_failures >= MAX_ATTEMPTS:
+                    now = self._wall()
+                    self._meta.finish(now, 'partial', self._tier_meta['patch'],
+                                      retry_at=max(now + _META_RETRY, self._breaker_wall))
+                    self._meta_pairs = [pair for pair in self._meta_pairs if pair in self._done or pair in self._failed]
+                    self._rebuild_plan()
 
     def _run(self):
         try:
             while not self._stop.is_set():
+                if self._meta is not None:
+                    self.meta_status()
+                    self._poll_meta_pause()
                 with self._lock:
                     task = self._next_task()
                     self._current = task
                 if task is None:
                     self._persist_progress()
+                    self._persist_meta()
                     self._wake.wait(timeout=1)
                     self._wake.clear()
                     continue
                 try:
                     self._perform(task)
+                except BuildSourcePaused:
+                    pass
                 except Exception as exc:
                     if not self._stop.is_set():
                         self._record_failure(task, exc)
@@ -701,7 +1066,9 @@ class BuildCache:
                         self._current = None
                         self._next_start = self._clock() + self._interval
                     self._persist_progress()
+                    self._persist_meta()
         finally:
             with self._lock:
                 self._current = None
             self._persist_progress()
+            self._persist_meta()
