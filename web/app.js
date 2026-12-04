@@ -204,6 +204,19 @@
     if (node.textContent !== text) node.textContent = text;
   }
 
+  function setLoadingSkeleton(container, visible, rows = 3) {
+    const current = container.querySelector(":scope > .ui-skeleton-list");
+    if (!visible) {
+      current?.remove();
+      return;
+    }
+    if (current) return;
+    const skeleton = element("div", "ui-skeleton-list");
+    skeleton.setAttribute("aria-hidden", "true");
+    for (let index = 0; index < rows; index++) skeleton.append(element("span", "ui-skeleton"));
+    container.append(skeleton);
+  }
+
   function setValue(id, value) {
     const node = $(id);
     const next = String(value ?? "");
@@ -1441,11 +1454,20 @@
     setText("home-rank-target-label", target);
     setText("home-rank-progression-source", ranked ? `${ranked[1]} · Riot${ranks.state === "cached" || ranks.error ? " · cache" : ""}` : "Classificação atual");
     const src = entry ? `/assets/game/rank-emblem/${entry.tier}.png` : "";
-    if ((image.getAttribute("src") || "") === src) { showArtwork(Boolean(src && !image.hidden)); return; }
-    showArtwork(false);
-    image.onload = () => { if (image.getAttribute("src") === src && src) { showArtwork(true); } };
+    if (!src) {
+      image.onload = image.onerror = null;
+      image.removeAttribute("src");
+      showArtwork(false);
+      return;
+    }
+    if (image.getAttribute("src") === src) {
+      if (image.complete && image.naturalWidth > 0) showArtwork(true);
+      return;
+    }
+    image.onload = () => { if (image.getAttribute("src") === src) { showArtwork(true); } };
     image.onerror = () => { if (image.getAttribute("src") === src) { showArtwork(false); } };
-    if (src) image.src = src; else image.removeAttribute("src");
+    image.src = src;
+    if (image.complete && image.naturalWidth > 0) showArtwork(true);
   }
   function clearHomeMatches() {
     if(typeof closeHomeTrendExplorer === "function")closeHomeTrendExplorer(false);
@@ -1999,15 +2021,19 @@
     return list;
   }
   function closeHomeScoreboard(restore=true) {
-    homeScoreboardSerial++;
+    const serial = ++homeScoreboardSerial;
     const dialog=homeScoreboard;homeScoreboard=null;
     if(!dialog)return;
     const trigger=dialog._matchTrigger,key=dialog._matchKey;
     for(const timer of dialog._imageRetries || [])clearTimeout(timer);dialog._imageRetries?.clear();
     dialog._matchTrigger=null;dialog._matchKey=null;
     if(dialog.open)dialog.close();
-    for(const group of $("home-match-body").querySelectorAll?.(".scoreboard-assets-group") || [])group._scoreboardAssetsCancel?.();
-    $("home-match-body").replaceChildren();
+    const body = $("home-match-body");
+    for(const group of body.querySelectorAll(".scoreboard-assets-group"))group._scoreboardAssetsCancel?.();
+    const clear = () => { if (homeScoreboardSerial === serial && !dialog.open) body.replaceChildren(); };
+    const closing = somonMotionAllowed() ? dialog.getAnimations().filter(animation => animation.transitionProperty === "opacity") : [];
+    if (closing.length) Promise.allSettled(closing.map(animation => animation.finished)).then(clear);
+    else clear();
     trigger?.setAttribute?.("aria-expanded","false");
     if(restore){const target=trigger?.isConnected ? trigger : Array.from($("home-match-list")?.children || []).find(node=>node.getAttribute?.("data-match-key")===key);target?.setAttribute?.("aria-expanded","false");target?.focus?.({preventScroll:true});}
   }
@@ -2182,6 +2208,14 @@
       if(delay)schedule(next,delay);else next();
     }).catch(()=>{if(valid()){homeDetailsState="unavailable";finish();}});
   }
+  const homeRadarPoints = new Map();
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+  let homeRadarFrame = 0, homeRadarChartKey = "", homeRadarKey = "";
+
+  function somonMotionAllowed() {
+    return !reducedMotion.matches && !document.body.classList.contains("performance-game");
+  }
+
   function renderHomePerformance(data, message) {
     const sample = data?.sample_size || 0;
     const progress = $("home-somon-progress");
@@ -2220,15 +2254,23 @@
   }
 
   function renderHomeRadar(radar, message) {
+    const content = $("home-radar-content");
     const ready = radar?.sample_size >= 3;
-    $("home-radar-content").hidden = !ready;
+    content.removeAttribute("aria-busy");
+    content.hidden = !ready;
     $("home-radar-sample").hidden = !ready;
     $("home-radar-empty").hidden = ready;
     if (!ready) {
+      cancelAnimationFrame(homeRadarFrame);
+      homeRadarPoints.clear();
+      homeRadarChartKey = homeRadarKey = "";
       setText("home-radar-empty", message || "São necessárias pelo menos 3 partidas completas com placar neste recorte.");
       return;
     }
     setText("home-radar-sample", `${radar.sample_size} de até 20 partidas`);
+    const key = JSON.stringify(radar);
+    if (key === homeRadarKey) return;
+    homeRadarKey = key;
     renderHomeRadarChart(radar.pillars);
 
     const insights = [];
@@ -2253,16 +2295,59 @@
       progress.max = 100;
       progress.value = goal.progress_pct;
       progress.setAttribute("aria-label", goal.title);
+      const track = element("div", "somon-radar-goal-track");
+      const fill = element("span", "somon-radar-goal-fill");
+      const ratio = progress.value / progress.max;
+      fill.style.transform = `scaleX(${ratio})`;
+      fill.setAttribute("aria-hidden", "true");
+      track.append(progress, fill);
       const target = goal.sample_size === 5 ? goal.target_label
         : `${goal.target_label} · ${goal.sample_size} ${goal.sample_size === 1 ? "avaliada" : "avaliadas"}`;
       card.append(top, element("h4", "", goal.title),
-        element("p", "", target), progress);
+        element("p", "", target), track);
       return card;
     }));
   }
 
   function renderHomeRadarChart(pillars) {
+    const key = JSON.stringify(pillars);
+    if (key === homeRadarChartKey) return;
+    homeRadarChartKey = key;
+    cancelAnimationFrame(homeRadarFrame);
     const svg = $("home-radar-svg");
+    const graph = svg.parentElement;
+    const tooltip = graph.querySelector(".somon-radar-tooltip") || element("div", "somon-radar-tooltip");
+    tooltip.hidden = true;
+    tooltip.setAttribute("role", "tooltip");
+    if (!tooltip.isConnected) svg.after(tooltip);
+    let tooltipTarget;
+    const bindTooltip = (target, text) => {
+      target.setAttribute("aria-label", text);
+      const show = () => {
+        tooltipTarget = target;
+        tooltip.textContent = text;
+        const frame = graph.getBoundingClientRect(), point = target.getBoundingClientRect();
+        const width = Math.min(260, frame.width - 16);
+        const center = point.left + point.width / 2 - frame.left;
+        tooltip.style.left = `${Math.max(8, Math.min(frame.width - width - 8, center - width / 2))}px`;
+        tooltip.style.top = `${point.bottom - frame.top + 7}px`;
+        tooltip.hidden = false;
+      };
+      const hide = () => {
+        if (tooltipTarget === target && document.activeElement !== target && !target.matches(":hover"))
+          tooltip.hidden = true;
+      };
+      target.addEventListener("pointerenter", show);
+      target.addEventListener("focus", show);
+      target.addEventListener("pointerleave", hide);
+      target.addEventListener("blur", hide);
+      target.addEventListener("keydown", event => {
+        if (event.key === "Escape" && tooltipTarget === target && !tooltip.hidden) {
+          tooltip.hidden = true;
+          event.stopPropagation();
+        }
+      });
+    };
     const cx = 190, cy = 140, radius = 93;
     const axes = pillars.map((pillar, index) => {
       const angle = -Math.PI / 2 + index * 2 * Math.PI / pillars.length;
@@ -2287,29 +2372,51 @@
       const [x2, y2] = axis.point(radius);
       return trendSvg("line", {class: "somon-radar-spoke", x1: cx, y1: cy, x2, y2});
     });
-    const vertices = axes.filter(axis => axis.rated)
-      .map(axis => ({point: axis.point(radius * axis.score / 100), tooltip: axis.tooltip}));
-    const polygon = trendSvg("polygon", {class: "somon-radar-profile", points: vertices.map(vertex => vertex.point).join(" ")});
-    const dots = vertices.map(({point: [x, y], tooltip}) => {
+    const vertices = axes.filter(axis => axis.rated).map(axis => {
       const dot = trendSvg("g", {class: "somon-radar-target"});
-      dot.append(trendSvg("title", {}, tooltip),
-        trendSvg("circle", {class: "somon-radar-hit", cx: x, cy: y, r: 12}),
-        trendSvg("circle", {class: "somon-radar-dot", cx: x, cy: y, r: 3}));
-      return dot;
+      dot.append(trendSvg("circle", {class: "somon-radar-hit", r: 12}),
+        trendSvg("circle", {class: "somon-radar-dot", r: 3}));
+      bindTooltip(dot, axis.tooltip);
+      return {axis, dot, from:homeRadarPoints.get(axis.key) ?? 0, to:radius * axis.score / 100};
     });
+    const polygon = trendSvg("polygon", {class: "somon-radar-profile"});
     const labels = axes.map((axis, index) => {
       const [x, y] = axis.point(111);
       const anchor = axis.dx > .2 ? "start" : axis.dx < -.2 ? "end" : "middle";
-      const group = trendSvg("g", {class: "somon-radar-target"});
+      const group = trendSvg("g", {class: "somon-radar-target", tabindex:0});
       const label = trendSvg("text", {class: "somon-radar-axis", x, y: y - (index === 0 ? 7 : 3), "text-anchor": anchor});
       label.append(trendSvg("tspan", {}, axis.label), trendSvg("tspan", {
         class: axis.rated ? "somon-radar-value" : "somon-radar-unavailable", x, dy: 15
       }, axis.valueLabel));
-      group.append(trendSvg("title", {}, axis.tooltip), label);
+      group.append(label);
+      bindTooltip(group, axis.tooltip);
       return group;
     });
     svg.setAttribute("aria-label", `Radar de 0 a 100. ${axes.map(axis => `${axis.label} ${axis.valueLabel}`).join(", ")}.`);
-    svg.replaceChildren(...spokes, ...rings, polygon, ...dots, ...labels);
+    svg.replaceChildren(...spokes, ...rings, polygon, ...vertices.map(vertex => vertex.dot), ...labels);
+    const draw = progress => {
+      homeRadarPoints.clear();
+      const points = vertices.map(({axis, dot, from, to}) => {
+        const distance = from + (to - from) * progress;
+        const [x, y] = axis.point(distance).map(value => value.toFixed(2));
+        homeRadarPoints.set(axis.key, distance);
+        dot.setAttribute("transform", `translate(${x} ${y})`);
+        return `${x},${y}`;
+      });
+      polygon.setAttribute("points", points.join(" "));
+    };
+    if (!somonMotionAllowed() || vertices.every(({from, to}) => from === to)) {
+      draw(1);
+      return;
+    }
+    draw(0);
+    const start = performance.now();
+    const step = now => {
+      const progress = somonMotionAllowed() ? Math.max(0, Math.min(1, (now - start) / 360)) : 1;
+      draw(1 - (1 - progress) ** 3);
+      if (progress < 1) homeRadarFrame = requestAnimationFrame(step);
+    };
+    homeRadarFrame = requestAnimationFrame(step);
   }
 
   function queueHomePerformance() {
@@ -2324,7 +2431,16 @@
     const params = new URLSearchParams({queue: homeQueueSelection, year: homeYearSelection});
     const key = `${id}:${params}`;
     if (!force && key === homePerformanceKey && (homePerformanceRequest || Date.now() < homePerformanceNextRead)) return;
-    if (key !== homePerformanceKey) renderHomePerformance(null, "Consultando placares salvos…");
+    const keepPerformance = homePerformanceKey.startsWith(`${id}:`) && !$("home-somon-progress").hidden;
+    if (key !== homePerformanceKey) {
+      if (keepPerformance) {
+        setText("home-somon-sample", "Atualizando o recorte…");
+        if (!$("home-radar-content").hidden) {
+          $("home-radar-content").setAttribute("aria-busy", "true");
+          setText("home-radar-sample", "Atualizando o recorte…");
+        }
+      } else renderHomePerformance(null, "Consultando placares salvos…");
+    }
     homePerformanceRequest?.abort();
     const request = new AbortController();
     homePerformanceRequest = request;
@@ -2333,7 +2449,14 @@
       const result = await api(`/api/riot/dashboard-performance?${params}`, {signal: request.signal});
       if (!request.signal.aborted && result.profile_id === id) renderHomePerformance(result, "");
     } catch {
-      if (!request.signal.aborted) renderHomePerformance(null, "Não foi possível consultar os placares agora.");
+      if (!request.signal.aborted) {
+        if (keepPerformance) {
+          const message = "Recorte indisponível · exibindo os dados anteriores";
+          setText("home-somon-sample", message);
+          $("home-radar-content").removeAttribute("aria-busy");
+          if (!$("home-radar-content").hidden) setText("home-radar-sample", message);
+        } else renderHomePerformance(null, "Não foi possível consultar os placares agora.");
+      }
     } finally {
       if (homePerformanceRequest === request) {
         homePerformanceRequest = null;
@@ -2354,6 +2477,7 @@
       setText("home-match-status", "Selecione um perfil para consultar o histórico local."); return;
     }
     if (!homeMatchData) {
+      setLoadingSkeleton(holder, homeMatchLoading);
       setText("home-match-status", homeMatchLoading ? "Carregando histórico local…" : "Histórico local indisponível."); return;
     }
     const rows = homeMatchRows(homeMatchData.matches, selected.id);
@@ -4547,7 +4671,11 @@
     if (key === matchScoutingKey) return;
     matchScoutingKey = key;
     const teams = $("match-scouting-teams");teams.replaceChildren();
-    if (!scout) {setText("match-scouting-status","Aguardando jogadores informados pelo cliente…");return;}
+    if (!scout) {
+      setText("match-scouting-status","Aguardando jogadores informados pelo cliente…");
+      setLoadingSkeleton(teams, true, 2);
+      return;
+    }
     setText("match-scouting-title",scout.perspective_confirmed ? "Jogadores da partida · Aliados vs Inimigos" : "Jogadores da partida · Equipe Azul vs Vermelha");
     let ready = 0,visible = 0;
     for (const [side,title] of [["allies",scout.perspective_confirmed ? "Aliados" : "Equipe Azul"],["enemies",scout.perspective_confirmed ? "Inimigos" : "Equipe Vermelha"]]) {
@@ -5638,6 +5766,7 @@
       if (!shell) panel.replaceChildren(heading, controls, card, view.inventory);
       if (quickBuildCatalog === undefined) {
         card.append(element("p", "d07-muted", "Carregando a curadoria local…"));
+        setLoadingSkeleton(card, true, 2);
         loadQuickBuildCatalog();
       } else if (!quickBuildCatalog) {
         card.append(element("p", "d07-muted", "Catálogo editorial local indisponível."));
@@ -5903,22 +6032,22 @@
     if (data?.champion_id === championId && data.role === role && typeof data.loading === "boolean") {
       const record = model.record;
       const now = Date.now();
-      const roster = (available, rows, expiresAt, resolvedRole, kind, previous) => {
-        const until = expiresAt * 1000;
+      const roster = (available, rows, expiresAt, stale, resolvedRole, kind, previous) => {
+        const expires = expiresAt * 1000;
         if (available && preparationRoles.includes(resolvedRole) && Array.isArray(rows) && rows.length &&
-            Number.isFinite(until) && until > now &&
+            Number.isFinite(expires) && (stale === true || expires > now) &&
             rows.every(row => row?.champion_id === championId && row.role === resolvedRole && row.kind === kind)) {
           rows = rows.slice(0, 5);
           if (previous?.rows.length === rows.length && rows.every((row, index) =>
             row.key === previous.rows[index].key && row.role === previous.rows[index].role &&
             row.team_logo === previous.rows[index].team_logo && row.riot_id === previous.rows[index].riot_id))
             rows = previous.rows;
-          return {rows, until};
+          return {rows, until:stale === true ? now + 20000 : expires};
         }
         return {rows:noChampionPlayers, until:now + 20000};
       };
-      const otp = roster(data.available, data.otps, data.expires_at, data.otp_role, "otp", record?.otp);
-      const pro = roster(data.pros_available, data.pros, data.pros_expires_at, data.pro_role, "pro", record?.pro);
+      const otp = roster(data.available, data.otps, data.expires_at, data.otp_stale, data.otp_role, "otp", record?.otp);
+      const pro = roster(data.pros_available, data.pros, data.pros_expires_at, data.pros_stale, data.pro_role, "pro", record?.pro);
       model.record = {otp, pro, loading:data.loading, next:Math.min(otp.until, pro.until)};
       if (!data.loading) {
         championOtpRequests.set(cacheKey, model.record);
@@ -5932,9 +6061,8 @@
   }
 
   function paintChampionOtps(model) {
-    const now = Date.now();
-    const otp = model.record?.otp?.until > now ? model.record.otp.rows : noChampionPlayers;
-    const pro = model.record?.pro?.until > now ? model.record.pro.rows : noChampionPlayers;
+    const otp = model.record?.otp?.rows || noChampionPlayers;
+    const pro = model.record?.pro?.rows || noChampionPlayers;
     const hasPlayers = Boolean(otp.length || pro.length);
     const fetching = model.record?.loading === true;
     if (pro.length && !model.kind) model.kind = otp.length ? "otp" : "pro";
@@ -9141,7 +9269,12 @@
     const heading=element("div","d07-equipment-heading"),tabs=element("div","d07-equipment-tabs");
     for(const [id,label] of [["balance","Balança"],["time","Ouro no tempo"],["farm","Seu farm"]]){
       const button=element("button","",label);button.type="button";button.setAttribute("aria-pressed",String(d07EquipmentView===id));
-      button.addEventListener("click",()=>{d07EquipmentView=id;d07OverviewKey="";d07TabEquipment(teams,prices,rift,history,demo,farmSamples);const buttons=$("tab-equipment").querySelectorAll(".d07-equipment-tabs button");Array.from(buttons).find(node=>node.textContent===label)?.focus();});tabs.append(button);
+      button.addEventListener("click",()=>{
+        if (d07EquipmentView === id) return;
+        d07EquipmentView=id;d07OverviewKey="";d07TabEquipment(teams,prices,rift,history,demo,farmSamples);
+        const panel=$("tab-equipment");
+        Array.from(panel.querySelectorAll(".d07-equipment-tabs button")).find(node=>node.textContent===label)?.focus();
+      });tabs.append(button);
     }
     heading.append(element("h4","","Balança de equipamentos"),tabs);context.append(heading);
     if(d07EquipmentView==="farm" && farm)context.append(farm);
@@ -11669,7 +11802,7 @@
         else if(preparationGalleryFilter!=="all")matches=Boolean(roleCatalog?.get(`RIFT:${id}`)?.has(preparationGalleryFilter));
         button.hidden = !search.includes(query) || !matches;
       }
-      preparationGalleryVisible = Array.from(grid.children).filter(button => !button.hidden);
+      preparationGalleryVisible = Array.from(grid.querySelectorAll(":scope > button:not([hidden])"));
       if (query !== preparationGalleryQuery) grid.scrollTop = 0;
       preparationGalleryQuery = query;
       preparationGalleryFilterStamp=stamp;preparationGalleryRoleCatalog=roleCatalog;
@@ -11696,6 +11829,7 @@
     setText("preparation-gallery-status", !preparationCatalog.length ?
       preparationCatalogLoaded ? "Catálogo local indisponível." : "Carregando catálogo local…" :
       count ? `${count} ${count === 1 ? "campeão" : "campeões"}` : "Nenhum campeão encontrado.");
+    setLoadingSkeleton(grid, !preparationCatalog.length && !preparationCatalogLoaded, 2);
     renderPreparationShortcuts();
   }
 
@@ -11965,6 +12099,7 @@
     panel.replaceChildren(element(panelId.startsWith("draft") ? "h4" : "h3", "", "Combos Principais"));
     if (championCombos === undefined) {
       panel.append(element("p", "", "Carregando combos…"));
+      setLoadingSkeleton(panel, true, 2);
       if (!championCombosRequest) {
         championCombosRequest = api("/api/champion-combos")
           .then(({combos}) => { championCombos = combos || {}; })
@@ -14133,7 +14268,7 @@
   function animateOfficialHistoryCard(entry,panel,opening,finish=()=>{}) {
     const previous=entry._historyAnimation,current=previous ? panel.getBoundingClientRect().height : null;
     previous?.cancel();entry._historyAnimation=null;
-    if(window.matchMedia("(prefers-reduced-motion: reduce)").matches || typeof panel.animate!=="function"){entry.classList.remove("is-animating");finish();return;}
+    if(!somonMotionAllowed() || typeof panel.animate!=="function"){entry.classList.remove("is-animating");finish();return;}
     const height=panel.getBoundingClientRect().height,style=getComputedStyle(panel);
     const collapsed={height:"0px",paddingTop:"0px",paddingBottom:"0px",opacity:0};
     const expanded={height:`${height}px`,paddingTop:style.paddingTop,paddingBottom:style.paddingBottom,opacity:1};
@@ -14430,12 +14565,15 @@
 
   async function loadOfficialHistory() {
     if (officialTimer) { clearTimeout(officialTimer); officialTimer = null; }
+    const list = $("official-history-list");
+    if (!officialHistory) setLoadingSkeleton(list, true);
     try {
       officialHistory = await api("/api/riot/history");
       renderOfficialHistory();
       if (typeof applyHomeChampionHistoryRequest === "function") applyHomeChampionHistoryRequest();
       if (currentView === "history") officialTimer = setTimeout(refreshHistoryWhenIdle, officialHistory.sync?.running ? 5000 : 15000);
     } catch (error) { $("official-history-status").textContent = error.message; }
+    finally { setLoadingSkeleton(list, false); }
   }
 
   function refreshHistoryWhenIdle() {
@@ -14825,6 +14963,8 @@
     $("patch-notes-retry").hidden = true;
     setText("patch-notes-version", "");
     setText("patch-notes-status", "Carregando as notas do patch…");
+    const panel = $("patch-notes-panel");
+    setLoadingSkeleton(panel, true);
     try {
       const data = await api("/api/patch-notes");
       if (request !== patchNotesRequest) return;
@@ -14844,6 +14984,8 @@
       patchNotesData = null;
       setText("patch-notes-status", error.message);
       $("patch-notes-retry").hidden = false;
+    } finally {
+      if (request === patchNotesRequest) setLoadingSkeleton(panel, false);
     }
   }
 
@@ -15143,7 +15285,11 @@
     if (itemsHubLoading) return;
     itemsHubLoading = true;
     $("items-retry").hidden = true;
-    if (!itemsHubItems.size) setText("items-status", "Carregando o catálogo do Data Dragon…");
+    const view = $("view-items");
+    if (!itemsHubItems.size) {
+      setText("items-status", "Carregando o catálogo do Data Dragon…");
+      setLoadingSkeleton(view, true);
+    }
     try {
       const data = await api("/api/items-hub");
       itemsHubPatch = data.patch;
@@ -15168,6 +15314,7 @@
       setText("items-status", error.message);
       $("items-retry").hidden = false;
     } finally {
+      setLoadingSkeleton(view, false);
       itemsHubLoading = false;
     }
   }
@@ -17411,6 +17558,7 @@
     window.chrome.webview.postMessage("header-web-ready");
   }
   initializeWelcome();
+  setLoadingSkeleton($("tab-loading"), true, 2);
   if (!token) { dashboardAccountState = "error"; renderHomeDashboard(); showConnectionError("Abra o Setup Coach pelo atalho do aplicativo ou por ABRIR_APP.bat. A conexão é preparada automaticamente."); }
   else { document.body.classList.add("welcome-checking"); loadRiotConnection(); loadNativeRiotIdentity(); pollState(); initializePatchStatus(); refreshAppUpdate(); }
 })();

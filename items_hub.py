@@ -5,6 +5,7 @@ import html
 import json
 import math
 import re
+import sqlite3
 import threading
 import time
 import unicodedata
@@ -285,7 +286,11 @@ class ItemsHub:
         self.store = store
         self.download = download
         self._lock = threading.Lock()
+        self._payload_lock = threading.Lock()
         self._catalog = None
+        self._payload_cache = None
+        self._history_db = None
+        self._closed = False
         self._retry_at = 0
 
     def catalog(self):
@@ -305,3 +310,53 @@ class ItemsHub:
                     self._retry_at = time.monotonic() + 10
                     raise ItemsHubError('Não foi possível carregar o catálogo 16.23.1 do Data Dragon.') from None
             return self._catalog
+
+    def _history_revision(self, path):
+        # SQLite's data_version also detects updates to existing matches (item slots, for example).
+        try:
+            if self._history_db is None:
+                self._history_db = sqlite3.connect(path.resolve().as_uri() + '?mode=ro', uri=True,
+                                                   timeout=2, check_same_thread=False)
+            return self._history_db.execute('PRAGMA data_version').fetchone()[0]
+        except (sqlite3.Error, OSError):
+            if self._history_db is not None:
+                self._history_db.close()
+                self._history_db = None
+            self._payload_cache = None
+            return None
+
+    def payload(self, profile_id, history, history_store, builds, names):
+        items, references = self.catalog()
+        with self._payload_lock:
+            if self._closed:
+                raise ItemsHubError('O SOMON está encerrando.')
+            revision = self._history_revision(history_store.path) if profile_id else 0
+            cached = self._payload_cache
+            if cached and cached[:2] == (profile_id, revision) and cached[2] is history:
+                return cached[3]
+            usage = build_usage(items, builds(), names)
+            matches = []
+            if profile_id:
+                try:
+                    matches = history_store.official_matches(profile_id, strict=True, all_rows=True)
+                except (sqlite3.Error, OSError, ValueError, TypeError):
+                    revision = None
+                matches += [row for row in history if row.get('profile_id') == profile_id]
+            personal = personal_usage(items, matches)
+            payload = {'ok': True, 'patch': PATCH, 'profile_id': profile_id, 'references': references,
+                       'items': [{**row, 'top_champions': usage.get(identifier, []), 'personal': personal.get(identifier)}
+                                 for identifier, row in items.items()]}
+            if revision is not None:
+                self._payload_cache = (profile_id, revision, history, payload)
+            return payload
+
+    def invalidate_payload(self):
+        with self._payload_lock:
+            self._payload_cache = None
+
+    def close(self):
+        with self._payload_lock:
+            self._closed = True
+            if self._history_db is not None:
+                self._history_db.close()
+                self._history_db = None

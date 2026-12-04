@@ -346,10 +346,19 @@ def collect_otps(champion_id, champion_key, role, *, allow_external=lambda: True
     def builds_for(lane):
         if not candidates[lane]:
             return []
-        with ThreadPoolExecutor(max_workers=7) as pool:
+        rows = []
+        pool = ThreadPoolExecutor(max_workers=7)
+        try:
             jobs = [pool.submit(player_build, *entry, lane) for entry in candidates[lane]]
-            rows = [row for job in jobs if (row := job.result()) is not None]
-        return rows[:5] if allow_external() else []
+            for job in jobs:
+                row = job.result()
+                if row is not None:
+                    rows.append(row)
+                    if len(rows) == 5:
+                        break
+        finally:
+            pool.shutdown(wait=False, cancel_futures=True)
+        return rows if allow_external() else []
 
     if role in candidates:
         rows = builds_for(role)
@@ -549,7 +558,7 @@ class OtpBuildCache:
                         record = _obj(json.loads(stream.read(32 * 1024 + 1)))
                     stamp, rows = record.get('saved_at'), record.get('otps')
                     resolved_role = record.get('resolved_role', role)
-                    if (type(stamp) not in (int, float) or not 0 <= time.time() - stamp < _TTL
+                    if (type(stamp) not in (int, float) or not 0 <= stamp <= time.time()
                             or type(record.get('champion_id')) is not int or record['champion_id'] != champion_id
                             or record.get('role') != role
                             or not isinstance(resolved_role, str) or resolved_role not in _ROLES
@@ -562,7 +571,7 @@ class OtpBuildCache:
                     self._remember(key, record)
                 except (OSError, ValueError, KeyError, TypeError, RecursionError):
                     return None
-            if 0 <= time.time() - record['saved_at'] < _TTL and (champion_key is None or champion_key == record['champion_key']):
+            if champion_key is None or champion_key == record['champion_key']:
                 return record
             return None
 
@@ -579,47 +588,50 @@ class OtpBuildCache:
         if not _valid_query(champion_id, champion_key, role):
             return result
         result.update(champion_id=champion_id, role=role)
-        can_fetch = allow_external()
         records, jobs = {}, []
+        now = time.time()
+        stale = {}
         with self._lock:
             for kind, pool in self._workers.items():
                 key = (kind, champion_id, role)
-                records[kind] = self._cached_record(key, champion_key)
+                record = records[kind] = self._cached_record(key, champion_key)
+                stale[kind] = bool(record and now >= record['saved_at'] + _TTL)
                 job = self._in_flight.get(key)
                 if job is not None:
                     jobs.append(job)
                     result['loading'] = True
-                elif (not records[kind] and can_fetch and not self._closed
+                elif ((record is None or stale[kind]) and not self._closed
                       and time.monotonic() >= self._retry.get(key, 0)):
                     result['loading'] = True
                     # Polling clients can try again once a slot opens, without queuing abandoned selections.
                     if sum(active[0] == kind for active in self._in_flight) < _SOURCE_WORKERS:
                         job = self._in_flight[key] = pool.submit(self._fetch, key, champion_key, allow_external)
                         jobs.append(job)
-        if wait and jobs:
+        if wait and jobs and not any(stale.values()):
             wait_futures(jobs)
             return self.get(champion_id, champion_key, role, allow_external, wait=False)
         otp, pro = records['otp'], records['pro']
         if otp:
             result.update(available=True, otps=otp['otps'], source=SOURCE, otp_role=otp['resolved_role'],
-                          expires_at=otp['saved_at'] + _TTL)
+                          expires_at=otp['saved_at'] + _TTL, otp_stale=stale['otp'])
         if pro:
             result.update(pros_available=True, pros=pro['otps'], pros_source=PRO_SOURCE, pro_role=pro['resolved_role'],
-                          pros_expires_at=pro['saved_at'] + _TTL)
+                          pros_expires_at=pro['saved_at'] + _TTL, pros_stale=stale['pro'])
         return result
 
     def _fetch(self, key, champion_key, allow_external):
         kind, champion_id, role = key
         try:
             if not allow_external():
+                with self._lock:
+                    self._retry[key] = time.monotonic() + _EMPTY_RETRY_SECONDS
                 return
             collect = collect_pros if kind == 'pro' else collect_otps
             rows = collect(champion_id, champion_key, role, allow_external=allow_external)
             resolved_role = rows[0]['role'] if rows else None
             if not resolved_role or not all(_valid_cached(row, kind, champion_id, resolved_role) for row in rows):
-                if allow_external():
-                    with self._lock:
-                        self._retry[key] = time.monotonic() + _EMPTY_RETRY_SECONDS
+                with self._lock:
+                    self._retry[key] = time.monotonic() + _EMPTY_RETRY_SECONDS
                 return None
             with self._lock:
                 record = {'saved_at': time.time(), 'champion_id': champion_id, 'champion_key': champion_key,
