@@ -20,7 +20,7 @@ class PackagingPolicyTests(unittest.TestCase):
         self.assertIn('não redistribuir a terceiros', local_branch.split('}', 1)[0])
         self.assertIn('BUILD_CHANNEL.txt', script)
         self.assertIn("$rcVersion = '0.22.0 RC1'", script)
-        self.assertIn("$stableVersion = '1.2.0'", script)
+        self.assertIn("$stableVersion = '1.3.1'", script)
 
     def test_packaging_preserves_sqlite_history_module_and_excludes_user_files(self):
         from packaging.build_portable import production_files

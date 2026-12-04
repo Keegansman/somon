@@ -2,6 +2,18 @@
 
 As mudanças do Setup Coach Local são registradas aqui. Notas, colocações e recomendações locais não são avaliações oficiais da Riot.
 
+## [1.3.1] — 2026-12-04
+
+### Novidades (O que ganhou)
+
+- Conexão integrada com a Riot API para consultar perfil, Elo, maestria e histórico. A chave manual continua disponível nas configurações.
+
+### Melhorias (O que mudou)
+
+- A aba Itens abre mais rápido com o catálogo preparado em segundo plano. A navegação pelos itens fica sem animações de entrada.
+- Top Players consulta builds em paralelo e mantém os resultados salvos visíveis enquanto atualiza o cache.
+- O Dashboard mantém os cards e o emblema de Elo estáveis ao trocar de fila. O Radar continua interpolando entre os resultados.
+
 ## [1.3.0] — 2026-12-03
 
 ### Novidades (O que ganhou)

@@ -1,4 +1,4 @@
-# SOMON · v1.2.0
+# SOMON · v1.3.1
 
 Assistente local para League of Legends no Windows. Reúne seu desempenho, preparação de campeões, leitura do Draft e acompanhamento da partida em uma interface própria, com avisos silenciosos e overlays opcionais.
 
@@ -21,13 +21,13 @@ Notas, MVP/ACE e sugestões são cálculos ou conteúdo editorial local; não s�
 - Windows 10/11 **x64**.
 - .NET Framework 4.6.2 ou superior e Microsoft WebView2 Evergreen. O instalador verifica os pré-requisitos e pode instalar o WebView2 com o bootstrapper Microsoft; esse passo requer internet.
 - Cliente do League of Legends aberto e autenticado para detecção LCU, Draft e recursos ao vivo.
-- Internet e chave Riot válida para as consultas que dependem da Riot API. A Demonstração e as builds locais podem ser consultadas sem essa chave; dados e imagens ainda não armazenados podem exigir rede.
+- Internet para consultas à Riot API. O SOMON usa a conexão integrada por padrão e aceita uma chave Riot manual nas configurações. A Demonstração e as builds locais continuam disponíveis sem chave.
 
 Python está incluído no pacote Windows. Não é necessário instalar pip, Node.js ou Ollama para usar o aplicativo. Ollama é opcional e local, com controles próprios para análises pós-partida.
 
 ## Instalar
 
-1. Use o instalador local `SetupCoach-1.2.0-Windows-x64-Setup.exe` e confira o SHA-256 que acompanha o arquivo.
+1. Use o instalador local `SetupCoach-1.3.1-Windows-x64-Setup.exe` e confira o SHA-256 que acompanha o arquivo.
 2. Encerre o Setup Coach pelo painel ou pela bandeja antes de atualizar; o X pode apenas recolher a janela.
 3. Execute o instalador e siga o assistente. O atalho da Área de Trabalho é opcional.
 4. Abra o LoL e faça login. No primeiro acesso, o Setup Coach identifica a conta pelo cliente; também é possível informar o Riot ID manualmente ou explorar a Demonstração.

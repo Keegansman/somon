@@ -67,7 +67,7 @@ class RiotAPITests(unittest.TestCase):
         self.assertEqual(seen[0][1], 'secret-test-only')
         self.assertNotIn('secret-test-only', str(api.status()))
         self.assertEqual(seen[0][2], 8)
-        self.assertEqual(seen[0][3], 'SetupCoach/1.2.0')
+        self.assertEqual(seen[0][3], 'SetupCoach/1.3.1')
 
     def test_cloudflare_1010_is_distinct_from_key_rejection(self):
         def blocked(request, timeout):

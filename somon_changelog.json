@@ -3,12 +3,14 @@
     {
       "version": "1.3.1",
       "date": "2026-12-04",
-      "highlight": "Conexão automática com a Riot API via proxy seguro, sem precisar colar chave manualmente.",
+      "highlight": "Conexão integrada com a Riot API, Itens mais rápidos e Dashboard mais estável.",
       "added": [
-        "Conexão automática com a Riot API integrada via proxy seguro na nuvem (Elo, perfil, maestria e histórico oficial funcionam direto após instalar)."
+        "Conexão integrada com a Riot API para consultar perfil, Elo, maestria e histórico. A chave manual continua disponível nas configurações."
       ],
       "changed": [
-        "Chave Riot manual continua opcional como alternativa avançada nas configurações."
+        "A aba Itens abre mais rápido com o catálogo preparado em segundo plano. A navegação pelos itens fica sem animações de entrada.",
+        "Top Players consulta builds em paralelo e mantém os resultados salvos visíveis enquanto atualiza o cache.",
+        "O Dashboard mantém os cards e o emblema de Elo estáveis ao trocar de fila. O Radar continua interpolando entre os resultados."
       ]
     },
     {
