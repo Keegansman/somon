@@ -97,6 +97,7 @@ class RiotAccountTests(unittest.TestCase):
     def test_session_key_endpoint_requires_token_and_never_returns_key(self):
         app = CoachApp(self.tmp.name, no_voice=True, no_notifications=True, no_overlay=True)
         app.riot_api.set_key('')
+        app.riot_api._proxy_url = ''
         server = LocalHTTPServer(('127.0.0.1', 0), app)
         thread = threading.Thread(target=server.serve_forever, daemon=True)
         thread.start()

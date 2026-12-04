@@ -57,7 +57,7 @@ from ranked_cache import RankedCache
 from mastery_cache import MasteryCache
 from ranked_emblems import RankedEmblems, EmblemError
 from item_assets import ItemAssets
-from items_hub import ItemsHub, ItemsHubError, PATCH as ITEMS_HUB_PATCH, build_usage, personal_usage
+from items_hub import ItemsHub, ItemsHubError
 from personal_configurations import PersonalConfigurations
 from league_client import LeagueClientError
 from scouting import MULTI_SEARCH_REGIONS, label as scout_label, multi_search
@@ -86,7 +86,7 @@ from local_scoreboard import lcu_game_details
 from riot_api import RiotAPI, RiotAPIError, load_saved_key, save_key
 from legacy_import import LegacyImport
 
-VERSION = '1.3.0'
+VERSION = '1.3.1'
 SOMON_CHANGELOG_URL = 'https://raw.githubusercontent.com/Keegansman/somon/main/somon_changelog.json'
 SOMON_CHANGELOG_TTL = 3 * 3600
 SOMON_CHANGELOG_MAX_BYTES = 512 * 1024
@@ -484,11 +484,12 @@ class CoachApp:
         self.store = LocalStore(directory or data_directory())
         self.performance_metrics = ProcessMetrics()
         self.riot_api = RiotAPI()
-        if not self.riot_api.status()['configured']:
+        if not self.riot_api.has_local_key():
             try:
                 saved_key = load_saved_key(self.store.directory)
-                self.riot_api.validate_key(saved_key)
-                self.riot_api.set_key(saved_key)
+                if saved_key:
+                    self.riot_api.validate_key(saved_key)
+                    self.riot_api.set_key(saved_key)
             except (OSError, ValueError):
                 self.store.warning = 'Não foi possível ler a chave Riot protegida; configure-a novamente.'
         self._official_sync = {'running': False, 'message': 'Sincronização não iniciada.', 'processed': 0, 'total': 0}
@@ -1056,7 +1057,9 @@ class CoachApp:
             if any(str(item) not in known for row in cleaned for group in row['build'].values() for item in group):
                 raise ValueError('Há IDs de itens ausentes no catálogo local do patch. Confira a resposta da IA.')
         # Um lote é validado integralmente antes de qualquer gravação.
-        return self.custom_builds.upsert(cleaned)
+        result = self.custom_builds.upsert(cleaned)
+        self.items_hub.invalidate_payload()
+        return result
 
     def offmeta_rune_preview(self, identifier):
         row = self.offmeta_find(identifier)
@@ -1453,6 +1456,7 @@ class CoachApp:
             self.purchase_guide.start()
         self.worker = threading.Thread(target=self._loop, daemon=True, name='setup-game-poll')
         self.worker.start()
+        threading.Thread(target=self._warm_items_hub, daemon=True, name='somon-items-warmup').start()
         accounts = self.player_profiles.accounts()
         if accounts.get('auto_sync') and accounts['selected_id'] and self.riot_api.status()['configured']:
             try: self.start_official_sync({'profile_id': accounts['selected_id']})
@@ -2243,26 +2247,28 @@ class CoachApp:
         return {'ok':True,'available':True,**result,'history_message':history_message,
                 'profile_name':profile.get('riot_id') if profile else None}
 
+    def _warm_items_hub(self):
+        if self.stop_event.wait(1):
+            return
+        try:
+            self.items_hub_status()
+        except (ItemsHubError, OSError, ValueError):
+            pass
+
     def items_hub_status(self):
-        items, references = self.items_hub.catalog()
-        editorial = (self.complete_builds or {}).get('builds', [])
-        usage = build_usage(items, [*editorial, *aram_main_editorial(), *self.offmeta_builds()], ARAM_CHAMPIONS)
         with self.lock:
             profile_id = self.player_profiles.accounts()['selected_id']
-            local = [row for row in self.history if profile_id and row.get('profile_id') == profile_id]
-        matches = local
-        if profile_id:
-            try:
-                matches = self.history_store.official_matches(profile_id, strict=True, all_rows=True) + local
-            except (sqlite3.Error, OSError, ValueError, TypeError):
-                pass
-        personal = personal_usage(items, matches)
+            history = self.history
+
+        def builds():
+            return [*(self.complete_builds or {}).get('builds', []),
+                    *aram_main_editorial(), *self.offmeta_builds()]
+
+        payload = self.items_hub.payload(profile_id, history, self.history_store, builds, ARAM_CHAMPIONS)
         with self.lock:
-            if self.player_profiles.accounts()['selected_id'] != profile_id:
-                personal, profile_id = {}, None
-        return {'ok':True, 'patch':ITEMS_HUB_PATCH, 'profile_id':profile_id, 'references':references,
-                'items':[{**row, 'top_champions':usage.get(identifier, []), 'personal':personal.get(identifier)}
-                         for identifier, row in items.items()]}
+            if self.player_profiles.accounts()['selected_id'] == profile_id:
+                return payload
+        return {**payload, 'profile_id': None, 'items': [{**row, 'personal': None} for row in payload['items']]}
 
     def _refresh_search_friends(self):
         client = self.preparation.client
@@ -2803,6 +2809,7 @@ class CoachApp:
         self.mastery_cache.close()
         self.queue_status.close()
         self.item_assets.close()
+        self.items_hub.close()
         self.champion_assets.close()
         self.player_profiles.close()
         self.friend_highlights.close()
@@ -3395,6 +3402,7 @@ class Handler(BaseHTTPRequestHandler):
             data = json.loads(self.rfile.read(length))
             if not isinstance(data, dict) or set(data) != {'id'} or not isinstance(data['id'], str): raise ValueError('Escolha uma build importada.')
             self.server.app.custom_builds.delete(data['id'])
+            self.server.app.items_hub.invalidate_payload()
             self._write(200, {'ok':True})
         except (ValueError, TypeError, RecursionError) as exc: self._write(400, {'ok':False, 'error':str(exc)[:400]})
         except OSError: self._write(500, {'ok':False, 'error':'Não foi possível excluir a build.'})

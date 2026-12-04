@@ -178,5 +178,17 @@ class RiotAPITests(unittest.TestCase):
         for _ in range(3): api.match_ids('p'*40, 'BR1')
         self.assertEqual(tokens, ['fixture-only'] * 3)
 
+    def test_proxy_fallback_without_local_key(self):
+        seen = []
+        def respond(request, timeout):
+            seen.append((request.full_url, request.get_header('X-riot-token')))
+            return Response({'puuid': 'p' * 40, 'gameName': 'Nome', 'tagLine': 'BR1'})
+        with patch.dict(os.environ, {'RIOT_API_KEY': ''}):
+            api = RiotAPI(opener=respond, proxy_url='https://proxy.example.workers.dev/')
+            self.assertTrue(api.status()['configured'])
+            self.assertEqual(api.account_by_riot_id('Nome#BR1', 'BR1')['puuid'], 'p' * 40)
+            self.assertEqual(seen[0][0], 'https://proxy.example.workers.dev/americas/riot/account/v1/accounts/by-riot-id/Nome/BR1')
+            self.assertIsNone(seen[0][1])
+
 
 if __name__ == '__main__': unittest.main()

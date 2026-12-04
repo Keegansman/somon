@@ -19,6 +19,7 @@ PLATFORM_ROUTE = {
 }
 _PUUID = re.compile(r'[A-Za-z0-9_-]{20,128}\Z')
 _MATCH_ID = re.compile(r'[A-Z0-9]+_[0-9]{1,20}\Z')
+DEFAULT_RIOT_PROXY_URL = 'https://setupcoach-riot-proxy.setup-pro.workers.dev'
 
 
 def _windows_protect(data, decrypt=False):
@@ -109,19 +110,29 @@ def safe_riot_message(value, api_key, path):
 
 
 class RiotAPI:
-    def __init__(self, key=None, opener=urlopen, clock=time.monotonic, timeout=8):
+    def __init__(self, key=None, opener=urlopen, clock=time.monotonic, timeout=8, proxy_url=None):
         self._key = key if key is not None else os.environ.get('RIOT_API_KEY', '')
+        if proxy_url is not None:
+            self._proxy_url = str(proxy_url).strip().rstrip('/')
+        elif key is None:
+            self._proxy_url = os.environ.get('RIOT_PROXY_URL', DEFAULT_RIOT_PROXY_URL).strip().rstrip('/')
+        else:
+            self._proxy_url = ''
         self._opener, self._clock, self._timeout = opener, clock, timeout
         self._cooldown_until = 0
         self._quotas = {}
         self._lock = threading.Lock()
+
+    def has_local_key(self):
+        with self._lock:
+            return bool(isinstance(self._key, str) and self._key.strip())
 
     def status(self):
         with self._lock:
             now = self._clock()
             remaining = max([0, self._cooldown_until - now] +
                             [reset - now for reset, limit, used in self._quotas.values() if used >= limit])
-            configured = bool(self._key)
+            configured = bool((isinstance(self._key, str) and self._key.strip()) or self._proxy_url)
         return {'configured': configured, 'available': configured and remaining == 0,
                 'retry_after_seconds': int(remaining + .999) if remaining else 0}
 
@@ -168,8 +179,10 @@ class RiotAPI:
     def _get(self, route, path, cancel=None):
         with self._lock:
             api_key = self._key
+            proxy_url = self._proxy_url
+        has_key = isinstance(api_key, str) and bool(api_key.strip())
         url = safe_riot_url(route, path)
-        if not isinstance(api_key, str) or not api_key.strip():
+        if not has_key and not proxy_url:
             raise RiotAPIError('missing_key', 'Configure a chave Riot API no aplicativo para consultar a Riot API.', url=url)
         if cancel is not None and cancel.is_set():
             raise RiotAPIError('cancelled', 'Consulta cancelada.', url=url)
@@ -187,8 +200,13 @@ class RiotAPI:
                     self._quotas[key] = (reset, limit, used + 1)
         if remaining > 0:
             raise RiotAPIError('rate_limit', 'Pausa local para respeitar o limite da Riot API.', int(remaining + .999), url=url)
-        request = Request('https://' + route + '.api.riotgames.com' + path,
-                          headers={'X-Riot-Token': api_key, 'Accept': 'application/json', 'User-Agent': 'SetupCoach/1.2.0'})
+        if has_key:
+            target_url = 'https://' + route + '.api.riotgames.com' + path
+            headers = {'X-Riot-Token': api_key, 'Accept': 'application/json', 'User-Agent': 'SetupCoach/1.2.0'}
+        else:
+            target_url = proxy_url + '/' + route + path
+            headers = {'Accept': 'application/json', 'User-Agent': 'SetupCoach/1.2.0'}
+        request = Request(target_url, headers=headers)
         try:
             with self._opener(request, timeout=self._timeout) as response:
                 self._observe_rates(route, path, getattr(response, 'headers', {}))

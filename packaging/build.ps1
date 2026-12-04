@@ -1,4 +1,4 @@
-param(
+﻿param(
     [ValidateSet('ThirdPartyRelease', 'LocalPersonal', 'LocalPersonalStableCandidate', 'LocalPersonalStable', 'LocalUpdate')]
     [string]$BuildType = 'ThirdPartyRelease',
     [string]$SdkDirectory = (Join-Path $PSScriptRoot '../build/tools/webview2-sdk'),
@@ -18,7 +18,7 @@ if ($BuildType -eq 'ThirdPartyRelease') {
     Write-Warning 'Build pessoal de validação: não redistribuir a terceiros; o gate de release permanece ativo.'
 }
 $rcVersion = '0.22.0 RC1'
-$stableVersion = '1.3.0'
+$stableVersion = '1.3.1'
 $isRcBuild = $BuildType -eq 'LocalPersonal'
 $version = if ($isRcBuild) { $rcVersion } else { $stableVersion }
 $versionSlug = if ($isRcBuild) { '0.22.0-RC1' } else { $stableVersion }
