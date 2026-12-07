@@ -1,9 +1,10 @@
 """Alternativas ARAM derivadas das escolhas editoriais por campeão."""
 import copy
 import re
+from build_sanitizer import clean_loadout
 
 
-def catalog(rift_builds):
+def catalog(rift_builds, rules=None):
     result, seen = [], set()
     for base in rift_builds:
         champion = base['champion_id']
@@ -23,5 +24,7 @@ def catalog(rift_builds):
                    mode='ARAM', role='ARAM', source='catalog')
         row['build']['starter_ids'] = starter
         row['build']['core_ids'] = core
-        result.append(row)
+        cleaned = clean_loadout(row, rules)
+        if cleaned is not None:
+            result.append(cleaned)
     return result

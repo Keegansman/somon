@@ -14,6 +14,7 @@ import time
 from typing import NotRequired, TypedDict
 
 from build_source import BuildSourceError
+from build_sanitizer import clean_preview
 from build_cache import BuildCache
 from aram_build_cache import AramBuildCache
 from league_client import LeagueClient, LeagueClientError
@@ -126,6 +127,7 @@ class Preparation:
         self.client = client if client is not None else LeagueClient(backup=self._backup, before_write=self._before_write)
         self.source = source if source is not None else BuildCache(self.directory)
         self.aram_source = AramBuildCache(self.directory)
+        self.rules_provider = None
         self.observed_matches = ObservedMatches()
         self.assets = GameAssets(self.directory, client=self.client)
         self.recommendations = (recommendations if recommendations is not None else
@@ -302,6 +304,14 @@ class Preparation:
                 break
         return result
 
+    def _current_build(self, data, mode):
+        if self.rules_provider is None:
+            return copy.deepcopy(data)
+        clean = clean_preview(data, mode, rules=self.rules_provider())
+        if not (clean['rune_pages'] or clean['item_builds']):
+            raise PreparationError('Sem recomendações válidas para o catálogo atual.')
+        return clean
+
     def search(self, champion_id, role, mode='RIFT'):
         if mode == 'ARAM':
             if type(champion_id) is not int or not 1 <= champion_id <= 10_000 or role != 'ARAM':
@@ -313,6 +323,7 @@ class Preparation:
             if (data.get('mode') != 'ARAM' or data.get('role') != 'ARAM'
                     or data.get('champion', {}).get('id') != champion_id):
                 raise PreparationError('A fonte não confirmou uma build própria de ARAM.')
+            data = self._current_build(data, mode)
             preview = copy.deepcopy(data)
             _classify_builds(preview)
             preview['configurations'] = _configuration_views(preview)
@@ -346,6 +357,7 @@ class Preparation:
             if (not isinstance(data, dict) or not isinstance(data.get('champion'), dict)
                     or data['champion'].get('id') != champion_id or data.get('role') != role):
                 raise PreparationError('A fonte não confirmou esse campeão e função. Consulte novamente.')
+            data = self._current_build(data, mode)
             preview = copy.deepcopy(data)
             _classify_builds(preview)
             preview['configurations'] = _configuration_views(preview)
@@ -397,7 +409,10 @@ class Preparation:
         data = source.cached_build(champion_name, role, champion_id)
         if data is None:
             return None
-        data = copy.deepcopy(data)
+        try:
+            data = self._current_build(data, mode)
+        except PreparationError:
+            return None
         _classify_builds(data)
         champion = data['champion']
         if (not isinstance(champion.get('name'), str) or not champion['name'].strip()

@@ -7,6 +7,7 @@ import os
 from pathlib import Path
 import re
 import tempfile
+from build_sanitizer import clean_complete
 
 MAX_BYTES = 8 * 1024 * 1024
 ROLES = {'TOP', 'JUNGLE', 'MID', 'ADC', 'SUPPORT'}
@@ -151,5 +152,8 @@ def load_package(directory, include_item_names=False):
     except (OSError,ValueError,TypeError,KeyError,RecursionError): return None
 
 
-def find_complete(package,champion_id,role,mode):
-    return copy.deepcopy([b for b in package['builds'] if (b['champion_id'],b['role'],b['mode'])==(champion_id,role,mode)]) if package else []
+def find_complete(package,champion_id,role,mode,rules=None):
+    if not package:
+        return []
+    return [clean for build in package['builds'] if (build['champion_id'], build['role'], build['mode']) == (champion_id, role, mode)
+            if (clean := clean_complete(build, rules)) is not None]

@@ -2,6 +2,21 @@
 
 As mudanças do Setup Coach Local são registradas aqui. Notas, colocações e recomendações locais não são avaliações oficiais da Riot.
 
+## [1.4.0] — 2026-12-07
+
+### Novidades
+
+- Aba Vídeos em Campeões com guias PT-BR e gameplays de High Elo no YouTube. Os cards mostram capas 16:9, título, canal e duração. As sugestões ficam em cache por 24 horas, e você pode salvar favoritos por campeão.
+- Perfil do Invocador pela busca global ou pelo menu Ver perfil / Copiar Nome#TAG. Consulte os elos de Solo/Duo e Flex, filtre por fila e amplie a amostra para 20, 40 ou 60 partidas. Veja maiores maestrias, distribuição de rotas, tempo médio de jogo, companheiros frequentes e placares expansíveis. Os dados consultados ficam separados do seu histórico pessoal.
+- Overlay no jogo com timers de Dragão, Vastilarvas, Arauto e Barão, barra de Ritmo de Farm e quatro switches independentes. O Estúdio único organiza os Avisos do Coach e o Painel Fixo. No ARAM e no Caos, os avisos de ouro aparecem quando o saldo cobre o próximo item completo da build.
+- Dashboard personalizável pelo painel Blocos visíveis, com opções para ocultar e reordenar cards. A barra de filas fica visível ao rolar, e Geral (Rift) reúne Solo/Duo, Flex e Normal. O ARAM tem recorte próprio.
+- Importação de runas em um clique para a página editável ativa do cliente do LoL, com backup antes da substituição. Na aba Skins, escolha uma arte como fundo da ficha daquele campeão.
+
+### Melhorias e Correções
+
+- Auditoria de builds e runas de Rift e ARAM. O saneador central filtra itens incompatíveis, como Hidras/Tiamat, grupos de penetração, Salva-Vidas e Lágrima, além de duplicatas, itens removidos e páginas de runas inválidas.
+- Polimento visual com transições de 180 ms nas trocas de abas, gaveta lateral em Itens que preserva a rolagem, filtros em pílulas e cards maiores no ARAM, painel de Buffs e Nerfs do patch, resumo lateral no Histórico e as áreas Status Riot Cloud e Sobre em Configurações.
+
 ## [1.3.1] — 2026-12-04
 
 ### Novidades (O que ganhou)

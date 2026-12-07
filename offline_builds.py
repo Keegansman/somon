@@ -6,6 +6,7 @@ import math
 from pathlib import Path
 import re
 from build_cache import _build, _catalog
+from build_sanitizer import clean_preview
 
 MAX_PACKAGE = 8 * 1024 * 1024
 PACKAGE_DIR = Path(__file__).resolve().parent / 'offline-data'
@@ -105,7 +106,7 @@ def draft_status(package, opponents=(), current_patch=None, authorized_sources=(
             'message': 'Sem dados comprovados e atuais de confrontos na base local.' if not matches else 'Confrontos disponíveis na base local.'}
 
 
-def find_builds(package, champion_id, role, mode, current_patch=None):
+def find_builds(package, champion_id, role, mode, current_patch=None, rules=None):
     """Retorna séries separadas, preservando fonte e patch desconhecido."""
     if not package or type(champion_id) is not int or mode != 'RIFT':
         return None
@@ -116,8 +117,10 @@ def find_builds(package, champion_id, role, mode, current_patch=None):
     patch = data.get('patch')
     status = ('não confirmado' if not patch or not current_patch else
               'atual' if patch.split('.')[:2] == current_patch.split('.')[:2] else 'desatualizado')
-    return {'mode': 'RIFT', 'patch_status': status, 'cached_at': row['cached_at'],
-            'data': copy.deepcopy(data)}
+    clean = clean_preview(data, rules=rules)
+    if not (clean['rune_pages'] or clean['item_builds']):
+        return None
+    return {'mode': 'RIFT', 'patch_status': status, 'cached_at': row['cached_at'], 'data': clean}
 
 
 def find_matchups(package, champion_id, role, mode, current_patch=None):

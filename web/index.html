@@ -129,7 +129,7 @@
         <button class="nav-item" data-view="settings"><svg class="icon"><use href="#i-nav-settings"/></svg><span>Configurações</span></button>
         <button type="button" class="nav-item" data-view="app-updates"><svg class="icon" aria-hidden="true"><use href="#i-nav-updates"/></svg><span>Novidades do App</span><span class="nav-new-dot" id="somon-changelog-dot" hidden aria-label="Novidades não lidas"></span><span class="nav-active-dot" aria-hidden="true"></span></button>
       </nav>
-      <div class="sidebar-footer"><span class="local-dot"></span><span>Executado neste PC</span><button type="button" class="version" id="app-version" title="Ver novidades e roadmap do SOMON">v1.3.1</button></div>
+      <div class="sidebar-footer"><span class="local-dot"></span><span>Executado neste PC</span><button type="button" class="version" id="app-version" title="Ver novidades e roadmap do SOMON">v1.4.0</button></div>
     </aside>
     <main class="workspace" id="main-content">
       <aside id="app-update-banner" class="app-update-banner" aria-labelledby="app-update-banner-title" hidden>
@@ -160,8 +160,19 @@
         <!-- DS-04B-01: identidade local real; prévia visual isolada e opcional. -->
         <header class="home-heading dv-heading"><div><h1 id="home-title">Visão geral</h1><p class="page-subtitle" id="home-subtitle">Seu desempenho no League of Legends</p></div><div class="home-sync-cluster" id="home-sync-cluster" data-state="idle"><div class="home-sync-copy" aria-live="polite"><details class="home-sync-info"><summary id="home-sync-label">● Aguardando atualização</summary><p id="home-refresh-detail" role="status" aria-live="polite">Selecione uma conta para consultar seus dados.</p></details><span class="dv-refresh-status" id="home-refresh-status">Última atualização: —</span></div><button type="button" class="dv-refresh-action" id="home-refresh" aria-describedby="home-refresh-status home-refresh-detail"><svg class="icon" aria-hidden="true"><use href="#i-reset"/></svg><span id="home-refresh-label">Atualizar agora</span></button></div></header>
         <div id="home-real" aria-busy="true">
-          <div class="home-global-filters"><div class="home-queue-selector dv-queue-tabs" id="home-queue-tabs" role="tablist" aria-label="Modo de jogo"><button type="button" role="tab" id="home-tab-all" data-home-queue="all" aria-controls="home-stats-matrix home-match-list home-queue-panel" aria-selected="true" tabindex="0">Geral (Tudo)</button><button type="button" role="tab" id="home-tab-solo" data-home-queue="solo" aria-controls="home-stats-matrix home-match-list home-queue-panel" aria-selected="false" tabindex="-1">Solo/Duo</button><button type="button" role="tab" id="home-tab-flex" data-home-queue="flex" aria-controls="home-stats-matrix home-match-list home-queue-panel" aria-selected="false" tabindex="-1">Flex</button><button type="button" role="tab" id="home-tab-normal" data-home-queue="normal" aria-controls="home-stats-matrix home-match-list home-queue-panel" aria-selected="false" tabindex="-1">Normal</button><button type="button" role="tab" id="home-tab-aram" data-home-queue="aram" aria-controls="home-stats-matrix home-match-list home-queue-panel" aria-selected="false" tabindex="-1">ARAM</button></div><div id="home-year-tabs" class="dv-year-tabs" role="group" aria-label="Ano das partidas do histórico local"></div></div>
-          <section class="home-summary-grid dv-summary dv-summary-master" aria-label="Identidade e desempenho">
+          <div class="home-global-filters"><div class="home-queue-selector dv-queue-tabs" id="home-queue-tabs" role="tablist" aria-label="Modo de jogo"><button type="button" role="tab" id="home-tab-all" data-home-queue="all" aria-controls="home-stats-matrix home-match-list home-queue-panel" aria-selected="true" tabindex="0">Geral (Tudo)</button><button type="button" role="tab" id="home-tab-solo" data-home-queue="solo" aria-controls="home-stats-matrix home-match-list home-queue-panel" aria-selected="false" tabindex="-1">Solo/Duo</button><button type="button" role="tab" id="home-tab-flex" data-home-queue="flex" aria-controls="home-stats-matrix home-match-list home-queue-panel" aria-selected="false" tabindex="-1">Flex</button><button type="button" role="tab" id="home-tab-normal" data-home-queue="normal" aria-controls="home-stats-matrix home-match-list home-queue-panel" aria-selected="false" tabindex="-1">Normal</button><button type="button" role="tab" id="home-tab-aram" data-home-queue="aram" aria-controls="home-stats-matrix home-match-list home-queue-panel" aria-selected="false" tabindex="-1">ARAM</button></div>
+            <div class="home-filter-actions">
+              <div id="home-year-tabs" class="dv-year-tabs" role="group" aria-label="Ano das partidas do histórico local"></div>
+              <details id="home-block-picker" class="home-block-picker">
+                <summary>Blocos visíveis</summary>
+                <div class="home-block-picker-panel">
+                  <fieldset id="home-block-options" aria-label="Blocos da Visão Geral"></fieldset>
+                  <button type="button" class="text-button" id="home-block-show-all">Mostrar todos</button>
+                </div>
+              </details>
+            </div>
+          </div>
+          <section class="home-summary-grid dv-summary dv-summary-master" data-dashboard-block="overview" aria-label="Identidade e desempenho">
             <article id="home-profile-card" class="home-profile-card panel dv-profile dv-profile-master"><div class="dv-profile-left"><div class="dv-profile-master-header"><div class="dv-profile-avatar-wrap"><div class="dv-profile-avatar"><svg class="icon" id="home-avatar-fallback" aria-hidden="true"><use href="#i-people"/></svg><img id="home-avatar-image" alt="" hidden></div><span id="home-profile-level" class="dv-profile-level" hidden></span></div><div class="dv-profile-name"><h2><span id="home-profile-name">Carregando perfil</span> <small id="home-profile-tag"></small></h2><p id="home-profile-status" role="status" hidden></p><span id="home-profile-region">—</span><button type="button" class="text-button dv-profile-link" id="home-profile-link" data-go="riot-profile" hidden>Selecionar conta →</button></div></div><section class="dv-profile-account" aria-label="Informações da conta e sincronização"><div class="dv-profile-pills"><span class="dv-profile-pill"><small>Região</small><b id="home-account-region">—</b></span><span class="dv-profile-pill"><small>Última partida</small><b id="home-current-last">—</b></span><span class="dv-profile-pill dv-profile-sync" id="home-current-sync-body" data-state="empty"><span id="home-profile-sync-summary" role="status">Sem dados disponíveis</span></span></div><div class="dv-profile-coverage-row"><small id="home-profile-coverage">Intervalo indisponível</small><button type="button" class="text-button" id="home-backfill-action" disabled>Recuperar partidas antigas</button></div><div id="home-riot-progress" class="riot-sync-progress" hidden><div class="riot-sync-track" role="progressbar" aria-label="Progresso da consulta Riot" aria-describedby="home-current-sync-detail" aria-valuemin="0" aria-valuemax="100"><span class="riot-sync-fill"></span></div><small class="riot-sync-hint"></small></div><details class="dv-profile-sync-details"><summary>Sobre a sincronização</summary><strong id="home-current-sync">Sem dados disponíveis</strong><p id="home-current-sync-detail" role="status" aria-live="polite">Selecione um perfil.</p><p id="home-backfill-status" role="status">Selecione um perfil.</p></details><div class="dv-profile-compat" hidden><div id="home-current-queues"></div><span id="home-current-riot">—</span><svg aria-hidden="true"><use id="home-current-sync-icon" href="#i-info"/></svg></div></section><div class="dv-profile-elo"><div id="home-profile-rank" class="dv-profile-rank" role="status" hidden><svg id="home-profile-rank-fallback" class="icon" aria-hidden="true"><use href="#i-shield"/></svg><img id="home-profile-rank-image" alt="" hidden><div class="dv-profile-elo-copy"><small id="home-rank-progression-source">Classificação atual</small><strong id="home-rank-current-label"><span id="home-profile-rank-label"></span></strong><p id="home-rank-target-label">Classificação indisponível</p></div></div></div></div><section id="home-queue-panel" class="dv-profile-performance" role="tabpanel" aria-labelledby="home-tab-all"><div class="dv-current-chart"><div class="dv-momentum-heading"><strong id="home-current-trend-heading">Tendência</strong><span id="home-current-balance" class="dv-momentum-badge">—</span><button type="button" id="home-trend-more" class="text-button">Ver mais →</button></div><div class="dv-trend-plot"><div id="home-current-trend-scale" class="dv-trend-axis" aria-label="Escala do saldo"></div><svg id="home-current-trend" viewBox="0 0 240 140" role="img" aria-label="Curva de elo ou taxa de vitórias conforme a fila selecionada" hidden></svg></div><small id="home-current-trend-label">Aguardando ao menos 2 partidas datadas</small><div class="dv-momentum-footer" id="home-current-trend-footer" hidden><span>Mais antiga</span><span>Mais recente →</span></div></div></section></article>
             <div id="home-stats-matrix" class="dv-kpi-matrix dv-kpi-visuals" role="group" aria-label="Desempenho no modo e período selecionados">
               <article class="home-stat-card panel dv-stat dv-kpi-compact dv-kpi-visual"><div class="dv-ring dv-ring-empty dv-real-donut" id="home-win-ring"><svg viewBox="0 0 80 80" aria-hidden="true"><circle class="dv-donut-track" cx="40" cy="40" r="32"/><circle id="home-win-arc" class="dv-donut-arc" cx="40" cy="40" r="32" pathLength="100" stroke-dasharray="0 100" transform="rotate(-90 40 40)"/></svg><strong id="home-win-rate">—</strong></div><div class="dv-kpi-copy dv-kpi-chart"><span class="dv-kpi-label">Taxa de vitória</span><small id="home-win-caption">Sem amostra válida</small><div id="home-recent-form" class="dv-recent-form" role="group" aria-label="Até dez partidas datadas, da mais antiga à mais recente"></div></div></article>
@@ -170,7 +181,7 @@
               <article class="home-stat-card panel dv-stat dv-kpi-role dv-kpi-compact dv-kpi-visual"><div class="dv-kpi-copy dv-kpi-main"><span id="home-role-label" class="dv-kpi-label">Posição / Modo</span><div class="dv-role-heading"><svg id="home-role-icon" class="icon dv-role-icon" aria-hidden="true" hidden><use id="home-role-icon-use" href="#i-target"/></svg><span id="home-role-fallback" aria-hidden="true">◇</span><strong id="home-role-name">Indisponível</strong></div><small id="home-role-sample">Sem posição disponível</small></div><div class="dv-kpi-chart"><div id="home-lane-chart" class="dv-lane-chart" aria-label="Distribuição das cinco posições conhecidas"></div><div id="home-aram-detail" class="dv-aram-detail" hidden></div><small id="home-lane-coverage" class="dv-chart-coverage"></small></div></article>
             </div>
           </section>
-          <section class="home-panel panel dv-panel somon-performance" aria-labelledby="home-somon-title">
+          <section class="home-panel panel dv-panel somon-performance" data-dashboard-block="score" aria-labelledby="home-somon-title">
             <header class="dv-section-heading">
               <h2 id="home-somon-title">SOMON Score &amp; Elo de Desempenho</h2>
               <span id="home-somon-sample">Até 20 partidas com placar completo</span>
@@ -241,7 +252,7 @@
               </div>
             </details>
           </section>
-          <section class="home-panel panel dv-panel somon-radar" aria-labelledby="home-radar-title">
+          <section class="home-panel panel dv-panel somon-radar" data-dashboard-block="radar" aria-labelledby="home-radar-title">
             <div class="dv-section-heading">
               <h2 id="home-radar-title">Radar de Desempenho &amp; Metas</h2>
               <span id="home-radar-sample" hidden></span>
@@ -259,14 +270,14 @@
             </div>
           </section>
           <div class="home-content-grid dv-content">
-            <section class="home-panel panel dv-panel"><div class="dv-section-heading"><h2>Partidas recentes</h2><button type="button" class="text-button" data-go="history">Ver histórico completo →</button></div><p class="dv-match-status" id="home-match-status" role="status">Carregando histórico local…</p><div class="dv-matches dv-real-matches" id="home-match-list" aria-label="Partidas recentes do perfil selecionado"></div></section>
-            <section class="home-panel panel dv-panel"><div class="dv-section-heading hc-panel-head"><div><h2>Meus melhores campeões</h2><span id="home-champions-status">Sem amostra válida</span></div><div class="hc-panel-actions"><div id="home-champions-criteria" class="hc-criteria" role="group" aria-label="Critério do pódio"><button type="button" data-home-champion-criterion="most" aria-pressed="true">Mais jogados</button><button type="button" data-home-champion-criterion="rate" aria-pressed="false">Melhor taxa (5+)</button></div><button type="button" id="home-champions-open" class="text-button" disabled>Ver todos (0) →</button></div></div><div class="dv-champions" id="home-champions"></div></section>
+            <section class="home-panel panel dv-panel" data-dashboard-block="matches"><div class="dv-section-heading"><h2>Partidas recentes</h2><button type="button" class="text-button" data-go="history">Ver histórico completo →</button></div><p class="dv-match-status" id="home-match-status" role="status">Carregando histórico local…</p><div class="dv-matches dv-real-matches" id="home-match-list" aria-label="Partidas recentes do perfil selecionado"></div></section>
+            <section class="home-panel panel dv-panel" data-dashboard-block="champions"><div class="dv-section-heading hc-panel-head"><div><h2>Meus melhores campeões</h2><span id="home-champions-status">Sem amostra válida</span></div><div class="hc-panel-actions"><div id="home-champions-criteria" class="hc-criteria" role="group" aria-label="Critério do pódio"><button type="button" data-home-champion-criterion="most" aria-pressed="true">Mais jogados</button><button type="button" data-home-champion-criterion="rate" aria-pressed="false">Melhor taxa (5+)</button></div><button type="button" id="home-champions-open" class="text-button" disabled>Ver todos (0) →</button></div></div><div class="dv-champions" id="home-champions"></div></section>
           </div>
           <div class="home-secondary-grid">
-          <section class="home-panel panel dv-panel dv-mastery"><div class="dv-section-heading"><h2>Minha maestria</h2><span id="home-mastery-status" role="status">Selecione um perfil Riot.</span><button type="button" class="text-button" id="home-mastery-open">Ver todas as maestrias →</button></div><div id="home-mastery-cards" class="dv-mastery-grid"></div></section>
-          <section class="home-panel panel dv-panel dv-frequent-panel"><div class="dv-section-heading"><h2>Jogou com frequência</h2></div><p id="home-frequent-coverage" class="d07-muted"></p><div id="home-frequent-list"></div></section>
+          <section class="home-panel panel dv-panel dv-mastery" data-dashboard-block="mastery"><div class="dv-section-heading"><h2>Minha maestria</h2><span id="home-mastery-status" role="status">Selecione um perfil Riot.</span><button type="button" class="text-button" id="home-mastery-open">Ver todas as maestrias →</button></div><div id="home-mastery-cards" class="dv-mastery-grid"></div></section>
+          <section class="home-panel panel dv-panel dv-frequent-panel" data-dashboard-block="frequent"><div class="dv-section-heading"><h2>Jogou com frequência</h2></div><p id="home-frequent-coverage" class="d07-muted"></p><div id="home-frequent-list"></div></section>
           </div>
-        <section class="panel evolution-section home-moment" aria-labelledby="home-moment-title"><div class="evolution-heading"><div><h2 id="home-moment-title">Seu momento atual</h2><p id="evolution-status" role="status">Resumo das suas últimas 10 partidas na fila selecionada</p></div><div class="moment-actions"><div class="evolution-tabs" role="group" aria-label="Quantidade de partidas"><button type="button" data-evolution-period="10" aria-pressed="true">Últimas 10</button><button type="button" data-evolution-period="20" aria-pressed="false">20</button><button type="button" data-evolution-period="50" aria-pressed="false">50</button></div><button type="button" class="text-button" id="evolution-explorer-open">Ver gráfico completo →</button></div></div><div class="evolution-grid"><article class="evolution-card moment-performance"><div class="evolution-card-heading"><h3>Desempenho recente</h3><span id="evolution-compare" class="moment-trend">Sem comparação disponível</span></div><div class="evolution-metrics"><div><strong id="evolution-win">—</strong><span>Taxa de vitória</span></div><div><strong id="evolution-record">—</strong><span>Placar recente</span></div><div><strong id="evolution-kda">—</strong><span>KDA médio</span></div></div><div id="evolution-record-bar" class="moment-record-bar" role="img" aria-label="Vitórias e derrotas indisponíveis"><i></i></div></article><article class="evolution-card moment-results"><div class="evolution-card-heading"><h3 id="evolution-results-title">Últimas 10 partidas</h3><small>Mais recente à direita →</small></div><div id="evolution-segments" class="evolution-segments" aria-label="Resultados em ordem cronológica"></div><div class="evolution-streaks"><div><span>Sequência atual</span><strong id="evolution-current">—</strong></div><div><span>Seu recorde</span><strong id="evolution-longest">—</strong></div></div><p id="evolution-scope">O recorde considera as vitórias seguidas no histórico disponível da fila.</p></article></div></section>
+        <section class="panel evolution-section home-moment" data-dashboard-block="moment" aria-labelledby="home-moment-title"><div class="evolution-heading"><div><h2 id="home-moment-title">Seu momento atual</h2><p id="evolution-status" role="status">Resumo das suas últimas 10 partidas na fila selecionada</p></div><div class="moment-actions"><div class="evolution-tabs" role="group" aria-label="Quantidade de partidas"><button type="button" data-evolution-period="10" aria-pressed="true">Últimas 10</button><button type="button" data-evolution-period="20" aria-pressed="false">20</button><button type="button" data-evolution-period="50" aria-pressed="false">50</button></div><button type="button" class="text-button" id="evolution-explorer-open">Ver gráfico completo →</button></div></div><div class="evolution-grid"><article class="evolution-card moment-performance"><div class="evolution-card-heading"><h3>Desempenho recente</h3><span id="evolution-compare" class="moment-trend">Sem comparação disponível</span></div><div class="evolution-metrics"><div><strong id="evolution-win">—</strong><span>Taxa de vitória</span></div><div><strong id="evolution-record">—</strong><span>Placar recente</span></div><div><strong id="evolution-kda">—</strong><span>KDA médio</span></div></div><div id="evolution-record-bar" class="moment-record-bar" role="img" aria-label="Vitórias e derrotas indisponíveis"><i></i></div></article><article class="evolution-card moment-results"><div class="evolution-card-heading"><h3 id="evolution-results-title">Últimas 10 partidas</h3><small>Mais recente à direita →</small></div><div id="evolution-segments" class="evolution-segments" aria-label="Resultados em ordem cronológica"></div><div class="evolution-streaks"><div><span>Sequência atual</span><strong id="evolution-current">—</strong></div><div><span>Seu recorde</span><strong id="evolution-longest">—</strong></div></div><p id="evolution-scope">O recorde considera as vitórias seguidas no histórico disponível da fila.</p></article></div></section>
 
         </div>
         <div id="home-preview" hidden>
@@ -434,6 +445,32 @@
             <button type="button" class="text-button champion-change-link">Ver no Patch Notes →</button>
           </div>
         </template>
+        <template id="champion-videos-template">
+          <section class="champion-videos">
+            <div class="champion-video-section">
+              <h3>Vídeos do YouTube</h3>
+              <p class="champion-video-status" data-video-results-status role="status"></p>
+              <div class="champion-video-grid champion-video-results" data-video-results></div>
+            </div>
+            <details class="champion-video-options">
+              <summary>Busca personalizada</summary>
+              <form class="champion-video-form" data-video-search>
+                <label>Matchup ou criador <input type="search" name="query" placeholder="Matchup ou criador" maxlength="120" required></label>
+                <button type="submit" class="button button-outline">Buscar no YouTube ↗</button>
+              </form>
+            </details>
+            <details class="champion-video-options">
+              <summary>Meus vídeos salvos</summary>
+              <form class="champion-video-form" data-video-save>
+                <label>Link do YouTube <input type="text" name="videoUrl" inputmode="url" placeholder="youtube.com/watch?v=…" maxlength="2048" required></label>
+                <label>Título (opcional) <input type="text" name="videoTitle" maxlength="100"></label>
+                <button type="submit" class="button button-outline">Salvar vídeo</button>
+              </form>
+              <p class="champion-video-status" data-video-status role="status"></p>
+              <div class="champion-video-grid champion-video-saved" data-video-list></div>
+            </details>
+          </section>
+        </template>
         <template id="build-matchup-template">
           <section class="build-matchup" hidden>
             <div class="build-matchup-controls">
@@ -531,17 +568,33 @@
       <dialog id="evolution-explorer" class="evolution-explorer" aria-labelledby="evolution-explorer-title"><header class="evo-modal-head"><div><h2 id="evolution-explorer-title">Explorador de evolução</h2><p id="evo-modal-status" role="status">Histórico local</p></div><button id="evo-close" type="button">Fechar</button></header><div class="evo-filters"><label>Fila<select id="evo-queue"><option value="all">Geral</option><option value="solo">Solo/Duo</option><option value="flex">Flex</option><option value="normal">Normal</option><option value="aram">ARAM</option><option value="other">Outros</option></select></label><label>Amostra<select id="evo-sample"><option>10</option><option>20</option><option>50</option><option>100</option><option value="all">Todas</option></select></label><label>De<input type="date" id="evo-start"></label><label>Até<input type="date" id="evo-end"></label></div><div class="evo-tabs" role="tablist" aria-label="Análise de evolução"><button id="evo-tab-overview" data-evo-tab="overview" role="tab" aria-controls="evo-overview" aria-selected="true">Visão geral</button><button id="evo-tab-charts" data-evo-tab="charts" role="tab" aria-controls="evo-charts" aria-selected="false" tabindex="-1">Gráficos</button><button id="evo-tab-champions" data-evo-tab="champions" role="tab" aria-controls="evo-champions" aria-selected="false" tabindex="-1">Campeões e funções</button><button id="evo-tab-compare" data-evo-tab="compare" role="tab" aria-controls="evo-compare" aria-selected="false" tabindex="-1">Comparativos</button></div><section id="evo-overview" role="tabpanel" aria-labelledby="evo-tab-overview"></section><section id="evo-charts" role="tabpanel" aria-labelledby="evo-tab-charts" hidden></section><section id="evo-champions" role="tabpanel" aria-labelledby="evo-tab-champions" hidden></section><section id="evo-compare" role="tabpanel" aria-labelledby="evo-tab-compare" hidden></section></dialog>
       <dialog id="mastery-explorer" class="mastery-explorer" aria-labelledby="mastery-explorer-title"><div class="mastery-explorer-header"><div><h2 id="mastery-explorer-title">Explorador de maestrias</h2><p id="mastery-explorer-status" role="status">Carregando…</p></div><button type="button" id="mastery-explorer-close" class="mastery-control">Fechar</button></div><div class="mastery-explorer-tabs" role="tablist" aria-label="Visualização de maestrias"><button type="button" role="tab" id="mastery-tab-map" aria-selected="true" aria-controls="mastery-map-panel">Mapa de maestrias</button><button type="button" role="tab" id="mastery-tab-list" aria-selected="false" aria-controls="mastery-list-panel" tabindex="-1">Lista completa</button></div><div class="mastery-explorer-layout"><div class="mastery-explorer-main"><div id="mastery-map-panel" role="tabpanel" aria-labelledby="mastery-tab-map"><svg id="mastery-map" role="group" aria-label="Mapa de maestrias"></svg></div><div id="mastery-list-panel" role="tabpanel" aria-labelledby="mastery-tab-list" hidden><div class="mastery-list-controls"><label>Pesquisar <input id="mastery-search" type="search" autocomplete="off"></label><label>Ordenar <select id="mastery-sort"><option value="points">Pontos</option><option value="level">Nível</option><option value="name">Nome</option></select></label></div><div id="mastery-list" class="mastery-list"></div></div></div><aside id="mastery-detail" class="mastery-detail" aria-live="polite">Selecione um campeão para ver os detalhes.</aside></div></dialog>
       
-      <section class="view" id="view-settings" aria-labelledby="settings-title" hidden><div class="page-heading"><div><h1 id="settings-title">Configurações</h1><p class="page-subtitle">Sua conta, avisos e aparência do Companion.</p></div><button type="button" class="button button-outline" id="welcome-tour-replay">Ver tutorial novamente</button></div><div id="settings-tabs" class="settings-tabs" role="tablist" aria-label="Categorias de configurações" data-selection="account"><button type="button" id="settings-tab-account" role="tab" data-settings-tab="account" aria-controls="settings-panel-account" aria-selected="true" tabindex="0">Conta &amp; API</button><button type="button" id="settings-tab-coach" role="tab" data-settings-tab="coach" aria-controls="settings-panel-coach" aria-selected="false" tabindex="-1">Avisos &amp; Coach</button><button type="button" id="settings-tab-overlay" role="tab" data-settings-tab="overlay" aria-controls="settings-panel-overlay" aria-selected="false" tabindex="-1">Overlay no Jogo</button><button type="button" id="settings-tab-system" role="tab" data-settings-tab="system" aria-controls="settings-panel-system" aria-selected="false" tabindex="-1">Desempenho &amp; Sistema</button></div><section id="settings-panel-account" class="settings-tab-panel" data-settings-panel="account" role="tabpanel" aria-labelledby="settings-tab-account"><section class="panel riot-api-help-panel" aria-labelledby="riot-key-title"><h2 id="riot-key-title">Chave Riot API</h2><p class="riot-key-description">Cole sua chave para habilitar consultas ao histórico oficial. Ela é protegida pelo Windows e recuperada ao abrir o aplicativo nesta conta do Windows.</p><form id="riot-key-form"><label class="field-label" for="riot-key-input">Chave Riot API</label><input id="riot-key-input" type="password" autocomplete="off" spellcheck="false" maxlength="256" required><button type="submit" class="button button-primary">Salvar chave protegida</button><button type="button" id="riot-key-test" class="button button-outline" title="Testa a chave já salva com a conta selecionada, sem sincronizar o histórico">Testar conexão da chave</button></form><p id="riot-key-status" role="status"></p><details class="riot-api-help"><summary>Como obter uma chave</summary><p>Acesse o <a href="https://developer.riotgames.com/" target="_blank" rel="noopener noreferrer">portal de desenvolvedores da Riot</a> com sua conta. A chave de desenvolvimento expira periodicamente. A presença da chave no aplicativo não confirma sua validade; isso depende de uma consulta à Riot.</p><p>Após inserir a chave, a sincronização manual fica disponível na tela Histórico. A sincronização automática só ocorre se estiver ativada em Meu Perfil Riot.</p></details></section><section class="settings-profile-surface" id="view-riot-profile" aria-label="Meu Perfil Riot">
+      <section class="view" id="view-settings" aria-labelledby="settings-title" hidden>
+        <div class="page-heading"><div><h1 id="settings-title">Configurações</h1><p class="page-subtitle">Sua conta, avisos e aparência do Companion.</p></div><button type="button" class="button button-outline" id="welcome-tour-replay">Ver tutorial novamente</button></div>
+        <div id="settings-tabs" class="settings-tabs" role="tablist" aria-label="Categorias de configurações" data-selection="account">
+          <button type="button" id="settings-tab-account" role="tab" data-settings-tab="account" aria-controls="settings-panel-account" aria-selected="true" tabindex="0">Conta &amp; API</button>
+          <button type="button" id="settings-tab-coach" role="tab" data-settings-tab="coach" aria-controls="settings-panel-coach" aria-selected="false" tabindex="-1">Avisos &amp; Coach</button>
+          <button type="button" id="settings-tab-overlay" role="tab" data-settings-tab="overlay" aria-controls="settings-panel-overlay" aria-selected="false" tabindex="-1">Overlay no Jogo</button>
+          <button type="button" id="settings-tab-system" role="tab" data-settings-tab="system" aria-controls="settings-panel-system" aria-selected="false" tabindex="-1">Desempenho &amp; Sistema</button>
+          <button type="button" id="settings-tab-about" role="tab" data-settings-tab="about" aria-controls="settings-panel-about" aria-selected="false" tabindex="-1">Sobre</button>
+        </div>
+        <section id="settings-panel-account" class="settings-tab-panel" data-settings-panel="account" role="tabpanel" aria-labelledby="settings-tab-account">
+          <section class="panel riot-cloud-card" aria-labelledby="riot-cloud-title">
+            <header class="riot-cloud-header">
+              <div><h2 id="riot-cloud-title">Status da conexão Riot (Cloud)</h2><p id="riot-api-status" class="riot-cloud-badge" role="status" data-state="pending">Verificando…</p></div>
+              <button type="button" id="riot-key-test" class="button button-outline" aria-describedby="riot-key-status">Testar conexão</button>
+            </header>
+            <p id="riot-key-status" class="section-description" role="status">O teste consulta a conta Riot selecionada.</p>
+          </section>
+          <section class="settings-profile-surface" id="view-riot-profile" aria-label="Meu Perfil Riot">
         
         <div class="riot-profile-layout">
           <section class="panel riot-profile-panel riot-accounts-card" aria-labelledby="riot-accounts-title">
-            <header class="riot-accounts-heading"><h2 id="riot-accounts-title">Contas cadastradas <span id="riot-profile-count" class="riot-profile-count">0</span></h2><div class="riot-account-connection"><p id="riot-api-status" role="status">Consultando Riot API…</p><button type="button" class="text-button riot-api-help-link" data-go="settings" data-settings-tab="account">Ajuda para configurar a chave</button></div></header>
+            <header class="riot-accounts-heading"><h2 id="riot-accounts-title">Contas cadastradas <span id="riot-profile-count" class="riot-profile-count">0</span></h2></header>
             <p id="riot-profile-status" role="status">Carregando perfis.</p><div id="riot-profile-list"></div>
-            <label class="field-label riot-profile-auto"><input type="checkbox" id="riot-auto-sync"> <span>Sincronizar a conta selecionada ao abrir, quando houver chave Riot API local</span></label>
+            <label class="field-label riot-profile-auto"><input type="checkbox" id="riot-auto-sync"> <span>Sincronizar a conta selecionada ao abrir, quando o serviço Riot estiver disponível</span></label>
           </section>
           <div class="riot-profile-secondary">
             <form id="riot-profile-form" class="panel riot-profile-panel"><h2 id="riot-profile-form-title">Adicionar conta</h2><label class="field-label" for="riot-profile-id">Riot ID</label><input id="riot-profile-id" placeholder="Nome#TAG" maxlength="65" required><label class="field-label" for="riot-profile-region">Servidor/região</label><select id="riot-profile-region"><option value="BR1">Brasil</option><option value="NA1">América do Norte</option><option value="EUW1">Europa Oeste</option><option value="EUN1">Europa Nordeste</option><option value="LA1">América Latina Norte</option><option value="LA2">América Latina Sul</option><option value="KR">Coreia</option><option value="JP1">Japão</option><option value="OC1">Oceania</option><option value="TR1">Turquia</option><option value="RU">Rússia</option><option value="PH2">Filipinas</option><option value="SG2">Singapura</option><option value="TH2">Tailândia</option><option value="TW2">Taiwan</option><option value="VN2">Vietnã</option></select><div class="riot-profile-actions"><button type="submit" id="riot-profile-save" class="button button-primary">Salvar perfil</button><button type="button" id="riot-profile-cancel" class="button button-danger" hidden>Cancelar edição</button><button type="button" id="riot-profile-detect" class="button button-outline">Detectar conta do cliente</button></div><p id="riot-profile-detected" role="status"></p></form>
-            <section class="panel riot-profile-panel riot-profile-mastery" aria-labelledby="riot-mastery-title"><div class="riot-profile-mastery-heading"><span class="riot-profile-mastery-icon"><svg class="icon" aria-hidden="true"><use href="#i-spark"/></svg></span><div><h2 id="riot-mastery-title">Maestrias</h2><p>Veja os níveis e pontos dos seus campeões.</p></div></div><button type="button" class="button button-outline" id="riot-mastery-open">Abrir explorador de maestrias</button><p id="riot-mastery-status" role="status"></p></section>
           </div>
         </div>
       </section></section><form id="settings-form" novalidate><fieldset id="settings-fields" disabled><section id="settings-panel-coach" class="settings-tab-panel" data-settings-panel="coach" role="tabpanel" aria-labelledby="settings-tab-coach" hidden><div class="settings-two-columns settings-coach-columns"><div class="settings-coach-left"><section class="delivery-settings panel" aria-labelledby="delivery-title">
@@ -565,7 +618,7 @@
           <label class="field-label" for="coach-profile">Perfil de avisos</label><select id="coach-profile"><option value="custom">Personalizado</option><option value="focused">Experiente — Objetivos</option></select>
           <p class="field-help">Experiente prepara objetivos neutros e ritmo por função, com cartões de 3 segundos. Revise os módulos abaixo e salve para aplicar.</p>
           <div class="module-setting"><div class="module-icon health"><svg class="icon"><use href="#i-heart"/></svg></div><div><label for="module-health">Vida baixa</label><p>Perceba quando sua vida cruza o limite escolhido.</p></div><label class="switch"><input type="checkbox" id="module-health" name="module-health" checked aria-label="Ativar avisos de vida baixa"><span></span></label></div>
-          <div class="module-setting"><div class="module-icon gold"><svg class="icon"><use href="#i-gold"/></svg></div><div><label for="module-gold">Ouro disponível</label><p>Um lembrete sobre o ouro que você acumulou.</p></div><label class="switch"><input type="checkbox" id="module-gold" name="module-gold" checked aria-label="Ativar avisos de ouro"><span></span></label></div>
+          <div class="module-setting"><div class="module-icon gold"><svg class="icon"><use href="#i-gold"/></svg></div><div><label for="module-gold">Ouro disponível</label><p>Lembra do ouro acumulado no Rift. No ARAM, avisa quando o ouro fecha o próximo item completo.</p></div><label class="switch"><input type="checkbox" id="module-gold" name="module-gold" checked aria-label="Ativar avisos de ouro"><span></span></label></div>
           <div class="module-setting"><div class="module-icon vision"><svg class="icon"><use href="#i-eye"/></svg></div><div><label for="module-vision">Visão e atenção</label><p>Lembretes periódicos para observar o mapa.</p></div><label class="switch"><input type="checkbox" id="module-vision" name="module-vision" checked aria-label="Ativar lembretes de visão"><span></span></label></div>
           <div class="module-setting"><div class="module-icon objectives"><svg class="icon"><use href="#i-flag"/></svg></div><div><label for="module-objectives">Objetivos</label><p>Acompanhe os eventos confirmados pela partida.</p></div><label class="switch"><input type="checkbox" id="module-objectives" name="module-objectives" checked aria-label="Ativar avisos de objetivos"><span></span></label></div>
           <div class="module-setting"><div class="module-icon milestones"><svg class="icon"><use href="#i-chart"/></svg></div><div><label for="module-milestones">Marcos de desempenho</label><p>Contexto sobre o andamento da sua sessão.</p></div><label class="switch"><input type="checkbox" id="module-milestones" name="module-milestones" checked aria-label="Ativar marcos de desempenho"><span></span></label></div>
@@ -583,44 +636,64 @@
           
 </div><section class="threshold-section" aria-labelledby="threshold-title"><div class="section-heading"><div><h2 id="threshold-title">Ajustes de acompanhamento</h2><p class="section-description">Mais espaço para jogar, menos interrupções.</p></div></div><div class="threshold-grid"><div class="field"><label for="role">Sua posição</label><select id="role"><option value="AUTO">Detectar automaticamente</option><option value="TOP">Topo</option><option value="JUNGLE">Selva</option><option value="MID">Meio</option><option value="ADC">Atirador</option><option value="SUPPORT">Suporte</option></select><p>Suporte não recebe metas de farm.</p></div><div class="field"><label for="health-threshold">Avisar abaixo de</label><div class="input-unit"><input type="number" id="health-threshold" min="10" max="60" step="5" value="25"><span>% de vida</span></div></div><div class="field"><label for="gold-threshold">Lembrete de ouro a partir de</label><div class="input-unit"><input type="number" id="gold-threshold" min="500" max="5000" step="100" value="1500"><span>ouro</span></div></div><div class="field"><label for="reminder-minutes">Lembretes de visão</label><div class="input-unit"><input type="number" id="reminder-minutes" min="1" max="10" step="1" value="3"><span>minutos</span></div></div><div class="field"><label for="speech-gap">Intervalo mínimo entre avisos</label><div class="input-unit"><input type="number" id="speech-gap" min="10" max="120" step="1" value="18"><span>segundos</span></div></div></div></section></div></details>
       </section><section id="settings-panel-overlay" class="settings-tab-panel" data-settings-panel="overlay" role="tabpanel" aria-labelledby="settings-tab-overlay" hidden><div class="overlay-studio-controls settings-two-columns">
-            <section class="overlay-studio-control-card" aria-label="Ativação dos cartões"><h4>Cartões no jogo</h4>
-          <div class="notification-choice"><div><span class="channel-badge">EXPERIMENTAL</span><label for="overlay-enabled">Sobreposição no jogo</label><p>Cartões silenciosos com duração ajustável, sem bloquear os cliques.</p></div><label class="switch"><input type="checkbox" id="overlay-enabled" aria-label="Ativar sobreposição no jogo"><span></span></label></div>
+            <section class="overlay-studio-control-card overlay-module-card" aria-labelledby="overlay-modules-title"><h4 id="overlay-modules-title">Módulos no jogo</h4>
+          <div class="notification-choice"><div><label for="overlay-enabled">Avisos do Coach</label><p>Cartões silenciosos com duração ajustável.</p></div><label class="switch"><input type="checkbox" id="overlay-enabled" aria-label="Avisos do Coach no jogo"><span></span></label></div>
           <p class="notification-availability" id="overlay-settings-status">A sobreposição inicia somente ao ativar ou testar.</p>
-          <div class="notification-choice purchase-overlay-choice"><div><span class="channel-badge">GUIA DE COMPRAS</span><label for="purchase-overlay-enabled">Mostrar itens no jogo</label><p>Painel fixo com ícones, ouro e opções da build escolhida no guia. Aplicado imediatamente; não altera os cartões, notificações ou voz.</p></div><label class="switch"><input type="checkbox" id="purchase-overlay-enabled" aria-label="Mostrar painel fixo de itens no jogo"><span></span></label></div>
+          <div class="notification-choice purchase-overlay-choice"><div><label for="purchase-overlay-enabled">Compras · Guia de Itens</label><p>Mostra o ouro e a próxima compra da build ativa. Aplicado imediatamente.</p></div><label class="switch"><input type="checkbox" id="purchase-overlay-enabled" aria-label="Compras no jogo"><span></span></label></div>
           <p id="purchase-overlay-settings-status" class="notification-availability">O guia usa sua escolha salva ou a mais escolhida disponível no cache.</p>
-          <button type="button" class="button button-outline notification-test" id="test-overlay-settings" disabled><svg class="icon"><use href="#i-monitor"/></svg>Testar sobreposição</button>
+          <div class="notification-choice"><div><label for="objective-overlay-enabled">Timers de Objetivos</label><p>Contagens estimadas a partir do relógio e dos abates do Rift.</p></div><label class="switch"><input type="checkbox" id="objective-overlay-enabled" aria-label="Timers de Objetivos no Rift"><span></span></label></div>
+          <div class="notification-choice"><div><label for="farm-overlay-enabled">Ritmo de Farm / Rota</label><p>CS por minuto, nível e KDA no Rift. Suporte fica sem meta de CS.</p></div><label class="switch"><input type="checkbox" id="farm-overlay-enabled" aria-label="Ritmo de Farm no Rift"><span></span></label></div>
             </section>
             <section class="overlay-studio-control-card" aria-label="Monitor e aparência"><h4>Monitor e aparência</h4>
           <label class="field-label" for="overlay-monitor">Monitor da sobreposição</label><select id="overlay-monitor"><option value="primary">Monitor principal</option><option value="active">Monitor da janela ativa</option><option value="secondary">Segundo monitor (usa o principal se ausente)</option></select>
-          <div class="range-heading"><label for="overlay-duration">Duração do cartão</label><output id="overlay-duration-output" for="overlay-duration">6 segundos</output></div><input type="range" id="overlay-duration" min="2" max="8" step="1" value="6">
+          <div class="range-heading"><label for="overlay-duration">Duração do cartão</label><output id="overlay-duration-output" for="overlay-duration">7 segundos</output></div><input type="range" id="overlay-duration" min="2" max="8" step="1" value="7">
           <section class="overlay-transparency-settings" aria-labelledby="overlay-transparency-title">
             <h3 id="overlay-transparency-title">Transparência</h3>
-            <p class="field-help" id="overlay-transparency-help">Ajuste e salve as preferências. A transparência afeta o cartão inteiro, incluindo texto e ícones.</p>
-            <div class="range-heading"><label for="overlay-transparency">Transparência dos avisos</label><output id="overlay-transparency-output" for="overlay-transparency">20%</output></div>
-            <input type="range" id="overlay-transparency" min="0" max="80" step="1" value="20" aria-describedby="overlay-transparency-help overlay-transparency-scale">
-            <div class="range-heading"><label for="purchase-overlay-transparency">Transparência do painel de itens</label><output id="purchase-overlay-transparency-output" for="purchase-overlay-transparency">20%</output></div>
-            <input type="range" id="purchase-overlay-transparency" min="0" max="80" step="1" value="20" aria-describedby="overlay-transparency-help overlay-transparency-scale">
+            <p class="field-help" id="overlay-transparency-help">O Estúdio reflete as duas transparências enquanto você ajusta.</p>
+            <div class="range-heading"><label for="overlay-transparency">Transparência dos avisos</label><output id="overlay-transparency-output" for="overlay-transparency">0%</output></div>
+            <input type="range" id="overlay-transparency" min="0" max="80" step="1" value="0" aria-describedby="overlay-transparency-help overlay-transparency-scale">
+            <div class="range-heading"><label for="purchase-overlay-transparency">Transparência do Painel Fixo</label><output id="purchase-overlay-transparency-output" for="purchase-overlay-transparency">0%</output></div>
+            <input type="range" id="purchase-overlay-transparency" min="0" max="80" step="1" value="0" aria-describedby="overlay-transparency-help overlay-transparency-scale">
             <div class="range-endpoints" id="overlay-transparency-scale"><span>0% · Sólido</span><span>80% · Mais transparente</span></div>
-            <div class="transparency-preview" aria-label="Prévia da transparência dos cartões" hidden>
-              <span class="transparency-preview-label">PRÉVIA</span>
-              <div class="transparency-preview-card" id="overlay-notice-preview" style="opacity:.8"><strong>Aviso do Coach</strong><span>Objetivo confirmado</span></div>
-              <div class="transparency-preview-card transparency-preview-purchase" id="purchase-overlay-preview" style="opacity:.8"><strong class="overlay-sample-gold">1.250 ouro</strong><div class="overlay-sample-items" aria-label="Prévia ilustrativa da rota de três itens"><div class="overlay-sample-item is-ready" title="Botas · ✓ Pronto"><span class="overlay-sample-icon" aria-hidden="true">B</span><div class="overlay-sample-copy"><span class="overlay-sample-name">Botas</span><span class="overlay-sample-track" role="img" aria-label="Botas: ✓ Pronto"><i style="width:100%"></i></span></div><small class="overlay-sample-status">✓ Pronto</small></div><div class="overlay-sample-item is-saving" title="Cutelo Negro · Faltam 1.750g"><span class="overlay-sample-icon" aria-hidden="true">C</span><div class="overlay-sample-copy"><span class="overlay-sample-name">Cutelo Negro</span><span class="overlay-sample-track" role="img" aria-label="Cutelo Negro: Faltam 1.750g"><i style="width:41.666667%"></i></span></div><small class="overlay-sample-status">Faltam 1.750g</small></div><div class="overlay-sample-item is-blocked" title="Anjo Guardião · Sem vaga"><span class="overlay-sample-icon" aria-hidden="true">A</span><div class="overlay-sample-copy"><span class="overlay-sample-name">Anjo Guardião</span><span class="overlay-sample-track" role="img" aria-label="Anjo Guardião: Sem vaga"><i style="width:39.0625%"></i></span></div><small class="overlay-sample-status">Sem vaga</small></div></div></div>
+          </section>
+          <p class="notification-help"><svg class="icon"><use href="#i-info"/></svg><span>Para usar o overlay, deixe o LoL em modo janela ou sem bordas.</span></p>
+            </section>
+          </div>
+          <section class="overlay-studio" aria-labelledby="overlay-studio-title">
+            <div class="section-heading"><div><h3 id="overlay-studio-title">Estúdio de overlays</h3><p class="section-description">Arraste pelo título e redimensione pelo canto inferior direito. O Painel Fixo reúne os módulos ativos.</p></div></div>
+            <div class="overlay-studio-toolbar">
+              <div class="overlay-mode-field"><label class="field-label" for="overlay-layout-mode">Layout do modo de jogo</label><select id="overlay-layout-mode"><option value="RIFT">Summoner’s Rift</option><option value="ARAM">ARAM</option></select></div>
+              <div class="overlay-presets" role="group" aria-label="Presets de posicionamento">
+                <button type="button" class="button button-outline button-small" data-layout-preset="minimal">Minimalista</button>
+                <button type="button" class="button button-outline button-small" data-layout-preset="complete">Completo</button>
+                <button type="button" class="button button-outline button-small" data-layout-preset="distributed">Distribuído</button>
+                <button type="button" class="button button-outline button-small" data-layout-preset="custom">Personalizado</button>
+              </div>
+              <button type="button" class="button button-quiet button-small" id="overlay-layout-reset">Restaurar padrão</button>
+            </div>
+            <div class="overlay-preview-stage" id="overlay-preview-stage" aria-label="Prévia interativa da sobreposição">
+              <span class="overlay-preview-monitor" id="overlay-preview-monitor">Prévia · monitor principal</span>
+              <div class="overlay-preview-card overlay-preview-alerts" data-layout-component="alerts">
+                <button type="button" class="overlay-preview-grip" data-layout-drag="alerts" title="Arraste ou use as setas para mover">Avisos do Coach</button>
+                <strong id="overlay-alert-sample">Objetivo confirmado</strong><small id="overlay-alert-sample-duration">Exemplo de aviso · 7 s</small>
+                <button type="button" class="overlay-preview-resize" data-layout-resize="alerts" aria-label="Redimensionar avisos do Coach"></button>
+              </div>
+              <div class="overlay-preview-card overlay-preview-purchase" id="overlay-preview-purchase" data-layout-component="purchase">
+                <button type="button" class="overlay-preview-grip" data-layout-drag="purchase" title="Arraste ou use as setas para mover">Painel Fixo do Jogo</button>
+                <small id="overlay-fixed-empty">Sem módulos ativos neste modo</small>
+                <div class="overlay-fixed-module" data-overlay-sample="objectives" hidden><span>Objetivos</span><b>Dragão 00:50</b></div>
+                <div class="overlay-fixed-module" data-overlay-sample="farm" hidden><span>Ritmo de farm</span><b>6,4 / 7,0 CS/min</b></div>
+                <div class="overlay-fixed-module" data-overlay-sample="purchase" hidden><span>Próxima compra</span><b>Cutelo Negro</b></div>
+                <button type="button" class="overlay-preview-resize" data-layout-resize="purchase" aria-label="Redimensionar Painel Fixo"></button>
+              </div>
+            </div>
+            <div class="overlay-studio-actions">
+              <button type="button" class="button button-outline overlay-preview-live" id="test-overlay-settings" disabled><svg class="icon"><use href="#i-monitor"/></svg>Prévia no monitor</button>
+              <p class="overlay-studio-status" id="overlay-studio-status" role="status">A prévia usa os ajustes atuais do Estúdio. Salve para aplicar no jogo.</p>
             </div>
           </section>
-
-          <p class="notification-help"><svg class="icon"><use href="#i-info"/></svg><span>Use janela ou janela sem bordas. Em tela cheia exclusiva, a exibição não é garantida. A transparência e a passagem de cliques continuam preservadas.</span></p>
-            </section>
-          </div><section class="overlay-studio" aria-labelledby="overlay-studio-title"><div class="section-heading"><div><h3 id="overlay-studio-title">Estúdio de overlays</h3><p class="section-description">Arraste pelo título e redimensione pelo canto inferior direito.</p></div></div><div class="overlay-studio-toolbar"><div class="overlay-mode-field"><label class="field-label" for="overlay-layout-mode">Layout do modo de jogo</label><select id="overlay-layout-mode"><option value="RIFT">Summoner’s Rift</option><option value="ARAM">ARAM</option></select></div><div class="overlay-presets" role="group" aria-label="Presets de sobreposição"><button type="button" class="button button-outline button-small" data-layout-preset="minimal">Minimalista</button><button type="button" class="button button-outline button-small" data-layout-preset="complete">Completo</button><button type="button" class="button button-outline button-small" data-layout-preset="distributed">Distribuído</button><button type="button" class="button button-outline button-small" data-layout-preset="custom">Personalizado</button></div><button type="button" class="button button-quiet button-small" id="overlay-layout-reset">Restaurar layout padrão</button></div><p class="field-help overlay-presets-help" hidden>Mover, redimensionar ou ocultar um painel ativa Personalizado. A última disposição personalizada de cada modo fica guardada ao salvar. Monitor e transparência são ajustes gerais.</p><div class="overlay-preview-stage" id="overlay-preview-stage" aria-label="Prévia interativa da sobreposição"><span class="overlay-preview-monitor" id="overlay-preview-monitor">Prévia · monitor principal</span><div class="overlay-preview-card overlay-preview-alerts" data-layout-component="alerts"><span class="overlay-preview-grip" data-layout-drag="alerts">Avisos do Coach</span><strong>Objetivo confirmado</strong><small>Esta é uma prévia local.</small><button type="button" class="overlay-preview-resize" data-layout-resize="alerts" aria-label="Redimensionar avisos do Coach"></button></div><div class="overlay-preview-card overlay-preview-purchase" data-layout-component="purchase"><span class="overlay-preview-grip" data-layout-drag="purchase">Painel de itens</span><strong class="overlay-sample-gold">1.250 ouro</strong><div class="overlay-sample-items" aria-label="Prévia ilustrativa da rota de três itens"><div class="overlay-sample-item is-ready" title="Botas · ✓ Pronto"><span class="overlay-sample-icon" aria-hidden="true">B</span><div class="overlay-sample-copy"><span class="overlay-sample-name">Botas</span><span class="overlay-sample-track" role="img" aria-label="Botas: ✓ Pronto"><i style="width:100%"></i></span></div><small class="overlay-sample-status">✓ Pronto</small></div><div class="overlay-sample-item is-saving" title="Cutelo Negro · Faltam 1.750g"><span class="overlay-sample-icon" aria-hidden="true">C</span><div class="overlay-sample-copy"><span class="overlay-sample-name">Cutelo Negro</span><span class="overlay-sample-track" role="img" aria-label="Cutelo Negro: Faltam 1.750g"><i style="width:41.666667%"></i></span></div><small class="overlay-sample-status">Faltam 1.750g</small></div><div class="overlay-sample-item is-blocked" title="Anjo Guardião · Sem vaga"><span class="overlay-sample-icon" aria-hidden="true">A</span><div class="overlay-sample-copy"><span class="overlay-sample-name">Anjo Guardião</span><span class="overlay-sample-track" role="img" aria-label="Anjo Guardião: Sem vaga"><i style="width:39.0625%"></i></span></div><small class="overlay-sample-status">Sem vaga</small></div></div><button type="button" class="overlay-preview-resize" data-layout-resize="purchase" aria-label="Redimensionar painel de itens"></button></div></div>
-          
-          <button type="button" class="button button-outline overlay-preview-live" id="overlay-preview-live" hidden>Mostrar painéis no monitor por alguns segundos</button><div class="overlay-component-toggles" hidden><label><input type="checkbox" id="layout-show-alerts"> Mostrar avisos</label><label><input type="checkbox" id="layout-show-purchase"> Mostrar painel de itens</label></div><p class="overlay-studio-status" id="overlay-studio-status" role="status">A prévia não altera o overlay real até salvar as preferências.</p>
-          <section class="unified-studio" aria-labelledby="unified-title" hidden><h4 id="unified-title">Painel Único 2.0</h4>
-            <label class="unified-enable"><input type="checkbox" id="unified-overlay-enabled"> Ativar Painel Único 2.0</label>
-            <p class="field-help">Usa o monitor escolhido em Monitor e aparência. Ajustes aplicados ao salvar; avisos temporários aparecem antes do painel.</p>
-            <div class="unified-controls"><label>Posição horizontal (%)<input type="number" id="unified-x" min="0" max="92" step="1"></label><label>Posição vertical (%)<input type="number" id="unified-y" min="0" max="92" step="1"></label><label>Largura (%)<input type="number" id="unified-w" min="8" max="80" step="1"></label><label>Altura (%)<input type="number" id="unified-h" min="8" max="80" step="1"></label><label>Transparência (%)<input type="number" id="unified-transparency" min="0" max="80" step="1"></label></div>
-            <button type="button" class="button button-quiet button-small" id="unified-reset">Restaurar padrão do Painel Único</button>
-            <p class="field-help">Prévia ilustrativa · demonstração. O texto pode ser cortado conforme o tamanho e a escala do monitor.</p>
-            <div id="unified-preview-stage" class="unified-preview-stage" aria-label="Prévia ilustrativa do monitor"><div id="unified-preview" class="unified-preview"><b>SETUP COACH · DEMONSTRAÇÃO · 18:42</b><strong>DESEMPENHO PESSOAL</strong><span>Vida 72%　 Nível 11　 KDA 3/2/5</span><span>Farm 128　 CS/min 6,8　 Ouro 1.240</span><strong>BUILD ESCOLHIDA E INVENTÁRIO</strong><span>Build: Item A, Item B</span><span>Inventário: Item A, Item C</span><strong>EVENTOS RECENTES</strong><span>17:32　Objetivo registrado</span><span>15:08　Abate registrado</span></div></div>
-          </section></section></section><section id="settings-panel-system" class="settings-tab-panel" data-settings-panel="system" role="tabpanel" aria-labelledby="settings-tab-system" hidden><section class="performance-settings panel" aria-labelledby="performance-title"><div class="section-heading"><div><h2 id="performance-title">Modo de desempenho</h2><p class="section-description">Jogo reduz animações e atualizações da interface. A leitura da partida, gravação e avisos continuam ativos.</p></div><span class="small-label" id="performance-current">Normal</span></div><div class="performance-mode-options"><label class="performance-mode-option"><input type="radio" name="performance_mode" id="performance-complete" value="complete"><span><strong>Completo</strong><small>Serviços disponíveis também durante a partida.</small></span></label><label class="performance-mode-option"><input type="radio" name="performance_mode" id="performance-normal" value="normal"><span><strong>Normal</strong><small>Interface atualizada a cada 2 segundos.</small></span></label><label class="performance-mode-option"><input type="radio" name="performance_mode" id="performance-game" value="game"><span><strong>Jogo</strong><small>Menos animações e atualização visual reduzida.</small></span></label></div><label class="performance-auto"><input type="checkbox" id="performance-auto"> Ativar Jogo automaticamente ao detectar uma partida (exceto no modo Completo)</label></section><section class="panel patch-settings" aria-labelledby="patch-title"><div><h2 id="patch-title">Patch do LoL</h2><p id="patch-local">Catálogo: verificando…</p><p id="patch-editorial">Builds editoriais: verificando…</p><p id="patch-status" role="status">Aguardando verificação.</p></div><button type="button" id="patch-check" class="button button-outline">Verificar patch agora</button></section><section class="panel meta-sync-settings" aria-labelledby="meta-sync-title">
+        </section>
+        <section id="settings-panel-system" class="settings-tab-panel" data-settings-panel="system" role="tabpanel" aria-labelledby="settings-tab-system" hidden><section class="performance-settings panel" aria-labelledby="performance-title"><div class="section-heading"><div><h2 id="performance-title">Modo de desempenho</h2><p class="section-description">Jogo reduz animações e atualizações da interface. A leitura da partida, gravação e avisos continuam ativos.</p></div><span class="small-label" id="performance-current">Normal</span></div><div class="performance-mode-options"><label class="performance-mode-option"><input type="radio" name="performance_mode" id="performance-complete" value="complete"><span><strong>Completo</strong><small>Serviços disponíveis também durante a partida.</small></span></label><label class="performance-mode-option"><input type="radio" name="performance_mode" id="performance-normal" value="normal"><span><strong>Normal</strong><small>Interface atualizada a cada 2 segundos.</small></span></label><label class="performance-mode-option"><input type="radio" name="performance_mode" id="performance-game" value="game"><span><strong>Jogo</strong><small>Menos animações e atualização visual reduzida.</small></span></label></div><label class="performance-auto"><input type="checkbox" id="performance-auto"> Ativar Jogo automaticamente ao detectar uma partida (exceto no modo Completo)</label></section><section class="panel patch-settings" aria-labelledby="patch-title"><div><h2 id="patch-title">Patch do LoL</h2><p id="patch-local">Catálogo: verificando…</p><p id="patch-editorial">Builds editoriais: verificando…</p><p id="patch-status" role="status">Aguardando verificação.</p></div><button type="button" id="patch-check" class="button button-outline">Verificar patch agora</button></section><section class="panel meta-sync-settings" aria-labelledby="meta-sync-title">
               <div>
                 <h2 id="meta-sync-title">Atualização Automática de Meta (Summoner's Rift)</h2>
                 <p class="section-description">Atualiza a tier list, builds e runas em segundo plano. Uma troca de patch também dispara a atualização.</p>
@@ -637,10 +710,26 @@
                 <button type="button" class="button button-outline" id="meta-sync-run" disabled>Atualizar meta agora</button>
               </div>
             </section>
-            <section class="panel app-update-settings" aria-labelledby="app-update-settings-title">
+            <section class="panel settings-diagnostics" aria-labelledby="settings-diagnostics-title">
+              <h2 id="settings-diagnostics-title">Diagnóstico local</h2>
+              <p id="coach-resource-usage" class="coach-resource-usage">Consumo do motor: aguardando medição.</p>
+              <details class="settings-hud-help"><summary>Detalhes do painel de itens</summary><p class="purchase-note">HUD compacto de itens (244 × 118 px lógicos) no canto inferior esquerdo do monitor escolhido, sem tomar foco ou bloquear cliques. Cabeçalho com ouro e até três linhas com ícones de 24 px, nome e custo. Verde: saldo suficiente; dourado: saldo insuficiente; cinza: Sem vaga. Os detalhes permanecem neste painel. Oculta após 5 segundos sem dados atuais. Você decide e compra no jogo.</p></details>
+              <p><button type="button" class="button button-outline button-small" id="export-diagnostics">Salvar diagnóstico local</button></p>
+              <p class="performance-metrics" id="performance-metrics" role="status">CPU do Companion: — · Memória: —</p>
+              <p class="performance-comparison" id="performance-comparison">A comparação medida aparece conforme o Companion passa por cada modo.</p>
+            </section>
+          </section>
+          <div class="settings-savebar" hidden><p id="save-status"><svg class="icon"><use href="#i-check"/></svg><span>Preferências salvas neste computador.</span></p><div><button type="button" class="button button-quiet" id="discard-settings" disabled>Descartar</button><button type="submit" class="button button-primary" id="save-settings" disabled><svg class="icon"><use href="#i-check"/></svg>Salvar preferências</button></div></div>
+        </fieldset></form>
+        <section id="settings-panel-about" class="settings-tab-panel" data-settings-panel="about" role="tabpanel" aria-labelledby="settings-tab-about" hidden>
+          <section class="panel settings-about-intro" aria-labelledby="settings-about-title">
+            <h2 id="settings-about-title">SOMON</h2>
+            <p>Companion para League of Legends com histórico, análise de desempenho, builds e avisos durante a partida.</p>
+          </section>
+          <section class="panel app-update-settings" aria-labelledby="app-update-settings-title">
               <div class="app-update-copy">
                 <h2 id="app-update-settings-title">Atualizações do SOMON</h2>
-                <p class="section-description">Versão atual <strong id="app-update-current">—</strong></p>
+                <p class="section-description">Versão atual <strong id="app-update-current">v1.4.0</strong></p>
                 <p id="app-update-settings-status" class="app-update-status" role="status">Aguardando verificação.</p>
                 <p id="app-update-last-check" class="section-description" hidden></p>
                 <p id="app-update-settings-notes" class="section-description" hidden></p>
@@ -655,7 +744,24 @@
                 </div>
               </div>
             </section>
-            <div class="settings-two-columns settings-system-details"><section class="panel settings-diagnostics" aria-labelledby="settings-diagnostics-title"><h2 id="settings-diagnostics-title">Diagnóstico local</h2><p id="coach-resource-usage" class="coach-resource-usage">Consumo do motor: aguardando medição.</p><details class="settings-hud-help"><summary>Detalhes do painel de itens</summary><p class="purchase-note">HUD compacto de itens (244 × 118 px lógicos) no canto inferior esquerdo do monitor escolhido, sem tomar foco ou bloquear cliques. Cabeçalho com ouro e até três linhas com ícones de 24 px, nome e custo. Verde: saldo suficiente; dourado: saldo insuficiente; cinza: Sem vaga. Os detalhes permanecem neste painel. Oculta após 5 segundos sem dados atuais. Você decide e compra no jogo.</p></details><p><button type="button" class="button button-outline button-small" id="export-diagnostics">Salvar diagnóstico local</button></p><p class="performance-metrics" id="performance-metrics" role="status">CPU do Companion: — · Memória: —</p><p class="performance-comparison" id="performance-comparison">A comparação medida aparece conforme o Companion passa por cada modo.</p></section><section class="settings-section privacy-permissions" aria-labelledby="privacy-permissions-title"><h2 id="privacy-permissions-title">Permissões e privacidade</h2><p>O Coach funciona neste computador e não exige cadastro. Em Jogo real, consulta dados locais que o cliente do LoL disponibiliza; a API do cliente não tem suporte oficial da Riot e pode mudar sem aviso.</p><p>Preferências, histórico e banco SQLite ficam em <code>%LOCALAPPDATA%\SetupCoach</code>. Diagnósticos são opcionais e salvos somente quando você solicita. Dados não são enviados a um servidor próprio. Recursos que consultam fontes externas mostram essa atividade no painel.</p><p>O Coach não lê memória do jogo nem captura a tela. Alertas e guias são contextuais; confirme as informações e decida por conta própria. Nenhuma aprovação ou registro da Riot foi verificado.</p></section></div><div class="onboarding-setting"><p>Veja novamente os primeiros passos do Coach.</p><button type="button" class="button button-outline button-small" id="reopen-onboarding">Mostrar primeiros passos</button></div><div class="settings-notice"><svg class="icon"><use href="#i-info"/></svg><p>Os avisos usam os dados disponíveis. Não revelam posições ocultas nem executam ações dentro do jogo.</p></div></section><div class="settings-savebar" hidden><p id="save-status"><svg class="icon"><use href="#i-check"/></svg><span>Preferências salvas neste computador.</span></p><div><button type="button" class="button button-quiet" id="discard-settings" disabled>Descartar</button><button type="submit" class="button button-primary" id="save-settings" disabled><svg class="icon"><use href="#i-check"/></svg>Salvar preferências</button></div></div></fieldset></form></section>
+          <div class="settings-two-columns">
+            <section class="settings-section privacy-permissions" aria-labelledby="privacy-permissions-title">
+              <h2 id="privacy-permissions-title">Privacidade local</h2>
+              <p>Preferências, histórico e banco SQLite ficam em <code>%LOCALAPPDATA%\SetupCoach</code>. O diagnóstico só é exportado quando você solicita.</p>
+              <p>As consultas oficiais enviam ao serviço Riot os identificadores necessários, como o Riot ID. Em Jogo real, o SOMON lê os dados disponibilizados pelo cliente do LoL.</p>
+            </section>
+            <section class="panel settings-about-references" aria-labelledby="settings-about-references-title">
+              <h2 id="settings-about-references-title">Referências e licenças</h2>
+              <ul>
+                <li><a href="https://github.com/Keegansman/somon" target="_blank" rel="noopener noreferrer">Código do SOMON</a></li>
+                <li><a href="https://github.com/Keegansman/somon/blob/main/NOTICE.txt" target="_blank" rel="noopener noreferrer">Avisos, fontes e licenças</a></li>
+                <li><a href="https://developer.riotgames.com/docs/lol" target="_blank" rel="noopener noreferrer">Documentação do LoL</a></li>
+              </ul>
+            </section>
+          </div>
+          <div class="onboarding-setting"><p>Veja novamente os primeiros passos do Coach.</p><button type="button" class="button button-outline button-small" id="reopen-onboarding">Mostrar primeiros passos</button></div>
+        </section>
+      </section>
       <section class="view" id="view-items" aria-labelledby="items-title" hidden>
         <header class="page-heading">
           <div><h1 id="items-title">Itens</h1><p id="items-patch">Data Dragon · Patch 16.23.1</p></div>
@@ -773,12 +879,155 @@
       <section class="view" id="view-aram" aria-labelledby="aram-title" hidden>
         <div class="page-heading"><div><p class="eyebrow">PONTE DOS LAMENTOS</p><h1 id="aram-title">ARAM</h1><p>Consulte campeões e aprimoramentos do ARAM Caos.</p></div></div>
         <div class="aram-hub-tabs" role="group" aria-label="Modo de ARAM"><button type="button" id="aram-mode-normal" aria-pressed="true">ARAM Normal</button><button type="button" id="aram-mode-chaos" aria-pressed="false">ARAM Caos</button></div><div class="aram-hub-tabs" id="aram-chaos-tabs" role="tablist" aria-label="Conteúdo do ARAM Caos" hidden><button type="button" id="aram-tab-champions" role="tab" aria-selected="true" aria-controls="aram-champions">Campeões (Caos)</button><button type="button" id="aram-tab-augments" role="tab" aria-selected="false" aria-controls="aram-augments">Aprimoramentos (Cartinhas)</button></div>
-        <section id="aram-champions" aria-label="Campeões ARAM"><div class="aram-hub-filters"><label>Buscar campeão <input id="aram-champion-search" type="search" placeholder="Nome do campeão" autocomplete="off"></label><label>Tier <select id="aram-champion-tier"><option value="">Todos</option><option>S+</option><option>S</option><option>A</option><option>B</option><option>C</option><option value="unknown">Não classificado</option></select></label></div><p id="aram-champion-status" role="status">Carregando catálogo…</p><div id="aram-champion-list" class="aram-hub-grid"></div></section>
-        <section id="aram-augments" role="tabpanel" aria-labelledby="aram-tab-augments" hidden><div class="aram-hub-filters"><label>Buscar aprimoramento <input id="aram-augment-search" type="search" placeholder="Nome em português ou inglês" autocomplete="off"></label><label>Tier <select id="aram-augment-tier"><option value="">Todos</option><option>S+</option><option>S</option><option>A</option><option>B</option><option value="unknown">Não classificado</option></select></label><label>Raridade <select id="aram-augment-rarity"><option value="">Todas</option><option>Prata</option><option>Ouro</option><option>Prismático</option></select></label><label>Classe <select id="aram-augment-class"><option value="">Todas</option><option>Mago</option><option>Tank</option><option>Atirador</option><option>Lutador</option><option>Assassino</option><option>Suporte</option><option>Universal</option><option>Não informada</option></select></label></div><p id="aram-augment-status" role="status">Carregando catálogo…</p><div id="aram-augment-list" class="aram-hub-grid"></div></section>
+        <section id="aram-champions" aria-label="Campeões ARAM">
+          <div class="aram-hub-filters">
+            <label>Buscar campeão <input id="aram-champion-search" type="search" placeholder="Nome do campeão" autocomplete="off"></label>
+            <div class="aram-filter-group" data-aram-filter="tier" role="group" aria-labelledby="aram-champion-tier-label">
+              <span id="aram-champion-tier-label">Tier</span>
+              <div class="aram-pills">
+                <button type="button" value="" aria-pressed="true">Todos</button><button type="button" value="S+" aria-pressed="false">S+</button>
+                <button type="button" value="S" aria-pressed="false">S</button><button type="button" value="A" aria-pressed="false">A</button>
+                <button type="button" value="B" aria-pressed="false">B</button><button type="button" value="C" aria-pressed="false">C</button>
+                <button type="button" value="unknown" aria-pressed="false">Sem tier</button>
+              </div>
+            </div>
+            <div class="aram-filter-group" data-aram-filter="balance" role="group" aria-labelledby="aram-balance-label">
+              <span id="aram-balance-label">Balanceamento</span>
+              <div class="aram-pills">
+                <button type="button" value="" aria-pressed="true">Todos</button><button type="button" value="buff" aria-pressed="false">Bufados</button>
+                <button type="button" value="nerf" aria-pressed="false">Nerfados</button>
+              </div>
+            </div>
+            <div class="aram-filter-group" data-aram-filter="sort" role="group" aria-labelledby="aram-champion-sort-label">
+              <span id="aram-champion-sort-label">Ordenar por</span>
+              <div class="aram-pills">
+                <button type="button" value="tier" aria-pressed="true">Tier</button><button type="button" value="pick" aria-pressed="false">Escolha</button>
+                <button type="button" value="name" aria-pressed="false">Nome</button>
+              </div>
+            </div>
+          </div>
+          <p id="aram-champion-status" class="aram-hub-status" role="status">Carregando catálogo…</p>
+          <div class="aram-champion-layout">
+            <aside class="panel aram-patch-panel" aria-labelledby="aram-patch-title">
+              <h2 id="aram-patch-title">Buffs e Nerfs no ARAM</h2>
+              <p id="aram-patch-status" role="status">Carregando ajustes do patch atual…</p>
+              <div id="aram-patch-changes"></div>
+            </aside>
+            <div id="aram-champion-list" class="aram-hub-grid"></div>
+          </div>
+          <dialog id="aram-champion-detail" class="aram-hub-detail" aria-labelledby="aram-detail-title">
+            <header class="aram-detail-header">
+              <div id="aram-detail-identity" class="aram-detail-identity">
+                <div><p id="aram-detail-mode" class="eyebrow"></p><h2 id="aram-detail-title"></h2><div id="aram-detail-metrics"></div></div>
+              </div>
+              <div class="aram-detail-actions">
+                <button type="button" id="aram-detail-full" class="button button-outline">Abrir ficha completa</button>
+                <button type="button" id="aram-detail-close" class="button button-quiet" autofocus>Fechar</button>
+              </div>
+            </header>
+            <section class="aram-detail-panel" aria-labelledby="aram-detail-balance-title">
+              <h3 id="aram-detail-balance-title">Balanceamento</h3>
+              <div id="aram-detail-balance"></div>
+            </section>
+            <div id="aram-detail-build" aria-busy="false"></div>
+          </dialog>
+        </section>
+        <section id="aram-augments" role="tabpanel" aria-labelledby="aram-tab-augments" hidden>
+          <div class="aram-hub-filters">
+            <label>Buscar aprimoramento <input id="aram-augment-search" type="search" placeholder="Nome em português ou inglês" autocomplete="off"></label>
+            <div class="aram-filter-group" data-aram-filter="tier" role="group" aria-labelledby="aram-augment-tier-label">
+              <span id="aram-augment-tier-label">Tier</span>
+              <div class="aram-pills">
+                <button type="button" value="" aria-pressed="true">Todos</button><button type="button" value="S+" aria-pressed="false">S+</button>
+                <button type="button" value="S" aria-pressed="false">S</button><button type="button" value="A" aria-pressed="false">A</button>
+                <button type="button" value="B" aria-pressed="false">B</button><button type="button" value="unknown" aria-pressed="false">Sem tier</button>
+              </div>
+            </div>
+            <div class="aram-filter-group" data-aram-filter="rarity" role="group" aria-labelledby="aram-augment-rarity-label">
+              <span id="aram-augment-rarity-label">Raridade</span>
+              <div class="aram-pills">
+                <button type="button" value="" aria-pressed="true">Todas</button><button type="button" value="Prata" aria-pressed="false">Prata</button>
+                <button type="button" value="Ouro" aria-pressed="false">Ouro</button><button type="button" value="Prismático" aria-pressed="false">Prismático</button>
+              </div>
+            </div>
+            <div class="aram-filter-group" data-aram-filter="sort" role="group" aria-labelledby="aram-augment-sort-label">
+              <span id="aram-augment-sort-label">Ordenar por</span>
+              <div class="aram-pills">
+                <button type="button" value="tier" aria-pressed="true">Tier</button><button type="button" value="pick" aria-pressed="false">Escolha</button>
+                <button type="button" value="name" aria-pressed="false">Nome</button>
+              </div>
+            </div>
+            <div class="aram-filter-group" data-aram-filter="class" role="group" aria-labelledby="aram-augment-class-label">
+              <span id="aram-augment-class-label">Classe</span>
+              <div class="aram-pills">
+                <button type="button" value="" aria-pressed="true">Todas</button><button type="button" value="Mago" aria-pressed="false">Mago</button>
+                <button type="button" value="Tank" aria-pressed="false">Tank</button><button type="button" value="Atirador" aria-pressed="false">Atirador</button>
+                <button type="button" value="Lutador" aria-pressed="false">Lutador</button><button type="button" value="Assassino" aria-pressed="false">Assassino</button>
+                <button type="button" value="Suporte" aria-pressed="false">Suporte</button><button type="button" value="Universal" aria-pressed="false">Universal</button>
+                <button type="button" value="Não informada" aria-pressed="false">Não informada</button>
+              </div>
+            </div>
+          </div>
+          <p id="aram-augment-status" class="aram-hub-status" role="status">Carregando catálogo…</p>
+          <div id="aram-augment-list" class="aram-hub-grid"></div>
+        </section>
       </section>
       <section class="view" id="view-history" aria-labelledby="history-title" hidden>
         <div class="page-heading"><div><p class="eyebrow">SUAS PARTIDAS DA RIOT</p><h1 id="history-title">Seu histórico<span class="title-dot">.</span></h1><p class="page-subtitle">Partidas oficiais salvas neste computador.</p></div></div>
-        <section class="panel riot-profile-panel" aria-labelledby="official-history-title"><h2 id="official-history-title">Histórico da conta selecionada</h2><p id="official-history-status" role="status">Aguardando conta conectada ou perfil selecionado.</p><div id="official-riot-progress" class="riot-sync-progress" hidden><div class="riot-sync-track" role="progressbar" aria-label="Progresso da consulta Riot" aria-describedby="official-history-status" aria-valuemin="0" aria-valuemax="100"><span class="riot-sync-fill"></span></div><small class="riot-sync-hint"></small></div><div class="riot-profile-actions"><button type="button" id="official-sync" class="button button-outline">Sincronizar via Riot API</button><label class="field-label">Partidas<select id="official-limit"><option value="20">Últimas 20</option><option value="100">Últimas 100</option><option value="all">Todas locais</option></select></label><label class="field-label" for="official-mode">Modo<select id="official-mode"><option value="all">Todos</option><option value="RIFT">Summoner’s Rift</option><option value="ARAM">ARAM</option><option value="OTHER">Outros</option></select></label><label class="field-label">Fila<select id="official-queue"><option value="all">Todas</option><option value="solo">Solo/Duo</option><option value="flex">Flex</option><option value="normal">Normal</option><option value="aram">ARAM</option><option value="other">Outros</option></select></label><label class="field-label">Ano<select id="official-year"><option value="">Todos</option></select></label><label class="field-label">Período ranqueado<select id="official-season"><option value="">Todos</option><option value="unknown">Não confirmado</option></select></label><label class="field-label">Campeão<select id="official-champion"><option value="">Todos</option></select></label></div><p id="official-history-summary" role="status"></p><div id="official-history-list"></div></section>
+        <section class="panel riot-profile-panel official-history-panel" aria-labelledby="official-history-title">
+          <header class="official-history-heading">
+            <h2 id="official-history-title">Histórico da conta selecionada</h2>
+            <button type="button" id="official-sync" class="button button-outline">Sincronizar via Riot API</button>
+          </header>
+          <p id="official-history-status" role="status">Aguardando conta conectada ou perfil selecionado.</p>
+          <div id="official-riot-progress" class="riot-sync-progress" hidden>
+            <div class="riot-sync-track" role="progressbar" aria-label="Progresso da consulta Riot" aria-describedby="official-history-status" aria-valuemin="0" aria-valuemax="100"><span class="riot-sync-fill"></span></div>
+            <small class="riot-sync-hint"></small>
+          </div>
+          <div class="official-history-controls">
+            <div class="history-filter-group" role="group" aria-labelledby="official-queue-label" data-history-filter="official-queue">
+              <span class="field-label" id="official-queue-label">Fila</span>
+              <div class="history-pills">
+                <button type="button" value="all" aria-pressed="true">Todas</button><button type="button" value="solo" aria-pressed="false">Solo/Duo</button>
+                <button type="button" value="flex" aria-pressed="false">Flex</button><button type="button" value="normal" aria-pressed="false">Normal</button>
+                <button type="button" value="aram" aria-pressed="false">ARAM</button><button type="button" value="other" aria-pressed="false">Outros</button>
+              </div>
+              <select id="official-queue" hidden><option value="all">Todas</option><option value="solo">Solo/Duo</option><option value="flex">Flex</option><option value="normal">Normal</option><option value="aram">ARAM</option><option value="other">Outros</option></select>
+            </div>
+            <div class="history-filter-group" role="group" aria-labelledby="official-limit-label" data-history-filter="official-limit">
+              <span class="field-label" id="official-limit-label">Partidas</span>
+              <div class="history-pills">
+                <button type="button" value="20" aria-pressed="true">20</button><button type="button" value="100" aria-pressed="false">100</button>
+                <button type="button" value="all" aria-pressed="false">Todas</button>
+              </div>
+              <select id="official-limit" hidden><option value="20">Últimas 20</option><option value="100">Últimas 100</option><option value="all">Todas locais</option></select>
+            </div>
+            <label class="field-label">Ano<select id="official-year"><option value="">Todos</option></select></label>
+            <label class="field-label">Período ranqueado<select id="official-season"><option value="">Todos</option><option value="unknown">Não confirmado</option></select></label>
+            <label class="field-label">Campeão<select id="official-champion"><option value="">Todos</option></select></label>
+          </div>
+          <p id="official-history-summary" role="status"></p>
+          <div class="official-history-layout">
+            <aside class="panel official-history-cut" aria-labelledby="official-cut-title">
+              <h3 id="official-cut-title">Resumo do recorte</h3>
+              <p id="official-cut-empty">Nenhuma partida no recorte.</p>
+              <div id="official-cut-content" hidden>
+                <div class="official-cut-rate"><span>Taxa de vitória</span><strong id="official-cut-rate"></strong></div>
+                <div class="official-cut-track" aria-hidden="true"><span id="official-cut-bar"></span></div>
+                <div class="official-cut-record"><span id="official-cut-wins"></span><span id="official-cut-losses"></span></div>
+                <dl class="official-cut-stats">
+                  <div><dt>KDA médio</dt><dd><span id="official-cut-kda"></span><strong id="official-cut-ratio"></strong></dd></div>
+                  <div><dt>Sequência atual</dt><dd id="official-cut-streak"></dd></div>
+                </dl>
+                <div id="official-cut-favorites" hidden>
+                  <h4>Campeões mais jogados</h4>
+                  <div id="official-cut-champions"></div>
+                </div>
+              </div>
+            </aside>
+            <div id="official-history-list"></div>
+          </div>
+        </section>
 
         <div id="local-history-legacy" hidden><button class="button button-outline" id="export-history" disabled>Exportar dados</button>
         <div class="history-toolbar"><div><h2>Partidas neste computador</h2><p id="history-description">Aguardando o histórico local.</p></div><button class="text-button danger-text" id="clear-history" disabled><svg class="icon"><use href="#i-trash"/></svg><span>Limpar histórico</span></button></div><div class="history-list" id="history-list"><div class="history-empty"><div class="empty-orbit"><svg class="icon"><use href="#i-history"/></svg></div><h3>Seu próximo passo começa aqui.</h3><p>As partidas reais acompanhadas pelo Coach aparecerão neste espaço.</p></div></div>
@@ -787,11 +1036,73 @@
         <section id="summary-section" class="summary-section" hidden aria-labelledby="summary-title"><div class="section-heading"><div><p class="eyebrow" id="summary-eyebrow">ANÁLISE DA SESSÃO</p><h2 id="summary-title">Sua partida</h2></div><span class="result-badge" id="summary-result">Resultado não informado</span></div><div class="summary-grid"><div class="summary-observations"><div class="summary-stats" id="summary-stats"></div><button type="button" id="toggle-compare-match" class="button button-outline">Adicionar à comparação</button><h3>O que ficou registrado</h3><ul id="summary-highlights" class="reflection-list"></ul><h3>Pontos para refletir</h3><ul id="summary-reflections" class="reflection-list"></ul><p class="summary-caveat">Estatísticas descrevem a sessão. Elas não explicam sozinhas o motivo de uma vitória ou derrota.</p></div><div class="ai-panel panel"><div class="ai-heading"><div class="ai-icon"><svg class="icon"><use href="#i-spark"/></svg></div><div><span class="small-label">OPCIONAL · OLLAMA</span><h3>Uma leitura a mais</h3></div><span class="local-label">Local</span></div><p class="ai-description">Gere uma reflexão com um modelo que já está instalado neste computador.</p><div class="ollama-status" id="ollama-status">Verificando o Ollama.</div><div class="ai-controls" id="ai-controls"><label for="ollama-model" class="field-label">Modelo local</label><div class="model-picker"><select id="ollama-model" disabled><option value="">Nenhum modelo disponível</option></select><button class="icon-button" id="refresh-ollama" aria-label="Atualizar modelos locais" title="Atualizar modelos locais"><svg class="icon"><use href="#i-reset"/></svg></button></div><label class="ai-consent"><input type="checkbox" id="ai-consent">Concordo em enviar este resumo agregado ao modelo selecionado, somente no Ollama local.</label><button class="button button-primary" id="analyze-summary" disabled><svg class="icon"><use href="#i-spark"/></svg>Gerar análise local</button></div><div class="analysis-progress" id="analysis-progress" hidden role="status"><span class="spinner"></span><p>O modelo está lendo esta sessão.<br><span>Pode levar até 90 segundos.</span></p><button class="text-button" id="cancel-analysis">Cancelar espera</button></div><div id="analysis-error" class="analysis-error" hidden role="alert"></div><div class="analysis-text" id="analysis-text" hidden></div><p class="ai-privacy"><svg class="icon"><use href="#i-shield"/></svg>Processamento no Ollama local. A interpretação pode conter erros.</p></div></div></section>
         </div>
       </section>
+      <section class="view summoner-profile-view" id="view-summoner-profile" aria-labelledby="summoner-profile-title" hidden>
+        <header class="page-heading summoner-profile-heading">
+          <div>
+            <button type="button" class="text-button summoner-profile-back" id="summoner-profile-back">← Voltar</button>
+            <h1 id="summoner-profile-title" tabindex="-1">Perfil do Invocador</h1>
+          </div>
+          <div class="summoner-profile-actions">
+            <button type="button" class="button button-outline" id="summoner-profile-copy">Copiar Nome#TAG</button>
+            <button type="button" class="button button-outline" id="summoner-profile-refresh">Atualizar</button>
+          </div>
+        </header>
+        <p id="summoner-profile-status" class="summoner-profile-status" role="status" hidden></p>
+        <div id="summoner-profile-content" class="summoner-profile-content"></div>
+        <template id="summoner-profile-layout">
+          <div class="summoner-profile-toolbar">
+            <div class="home-queue-selector" id="summoner-profile-queues" role="group" aria-label="Fila do perfil">
+              <button type="button" value="all" aria-pressed="true">Geral (Rift)</button>
+              <button type="button" value="solo" aria-pressed="false">Solo/Duo</button>
+              <button type="button" value="flex" aria-pressed="false">Flex</button>
+              <button type="button" value="normal" aria-pressed="false">Normal</button>
+              <button type="button" value="aram" aria-pressed="false">ARAM</button>
+            </div>
+            <div class="history-pills summoner-profile-samples" id="summoner-profile-samples" role="group" aria-label="Amostra de partidas recentes">
+              <span class="summoner-profile-muted" aria-hidden="true">Últimas</span>
+              <button type="button" value="20" aria-label="Últimas 20 partidas" aria-pressed="true">20</button>
+              <button type="button" value="40" aria-label="Últimas 40 partidas" aria-pressed="false">40</button>
+              <button type="button" value="60" aria-label="Últimas 60 partidas" aria-pressed="false">60</button>
+              <span class="summoner-profile-loading" id="summoner-profile-sample-loading" role="status"></span>
+            </div>
+          </div>
+          <section class="panel summoner-profile-panel" id="summoner-profile-summary" aria-labelledby="summoner-profile-summary-title">
+            <h2 id="summoner-profile-summary-title">Resumo recente</h2>
+            <div id="summoner-profile-summary-body"></div>
+            <section class="summoner-profile-duos" aria-labelledby="summoner-profile-duos-title" hidden>
+              <h3 id="summoner-profile-duos-title">Jogou recentemente com</h3>
+              <ul class="summoner-profile-duo-list"></ul>
+            </section>
+          </section>
+          <div class="summoner-profile-breakdown">
+            <section class="panel summoner-profile-panel" id="summoner-profile-roles" aria-labelledby="summoner-profile-roles-title">
+              <h2 id="summoner-profile-roles-title">Distribuição de rotas</h2>
+              <p class="summoner-profile-muted" id="summoner-profile-roles-note"></p>
+              <ul class="summoner-profile-role-list" aria-label="Partidas por rota"></ul>
+            </section>
+            <section class="panel summoner-profile-panel" id="summoner-profile-masteries" aria-labelledby="summoner-profile-masteries-title">
+              <h2 id="summoner-profile-masteries-title">Maiores maestrias</h2>
+              <p class="summoner-profile-muted" id="summoner-profile-masteries-status" role="status"></p>
+              <ol class="summoner-profile-mastery-list"></ol>
+            </section>
+          </div>
+          <section class="panel summoner-profile-panel" id="summoner-profile-recent" aria-labelledby="summoner-profile-recent-title">
+            <h2 id="summoner-profile-recent-title">Partidas recentes</h2>
+            <p class="summoner-profile-muted" id="summoner-profile-match-count" role="status"></p>
+            <div id="summoner-profile-matches"></div>
+            <button type="button" class="button button-outline official-history-more" id="summoner-profile-more" hidden></button>
+          </section>
+        </template>
+      </section>
+      <div id="summoner-quick-menu" class="summoner-quick-menu" role="group" aria-label="Ações do invocador" popover="manual" hidden>
+        <button type="button" id="summoner-menu-profile">Ver perfil</button>
+        <button type="button" id="summoner-menu-copy">Copiar Nome#TAG</button>
+      </div>
       <section class="view" id="view-app-updates" aria-labelledby="app-updates-title" hidden>
         <header class="page-heading">
           <div>
             <p class="eyebrow">SOMON</p>
-            <div class="somon-updates-heading"><h1 id="app-updates-title">Novidades do App</h1><span class="somon-changelog-badge" id="somon-changelog-version">v1.3.1</span></div>
+            <div class="somon-updates-heading"><h1 id="app-updates-title">Novidades do App</h1><span class="somon-changelog-badge" id="somon-changelog-version">v1.4.0</span></div>
             <p class="page-subtitle">Histórico de versões e próximos passos planejados para o aplicativo.</p>
           </div>
           <div class="app-updates-check">

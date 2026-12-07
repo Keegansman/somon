@@ -8,6 +8,7 @@ import http.client
 import re
 from offmeta_builds import catalog as rift_catalog
 from aram_balance import balance
+from patch_notes import notes as patch_notes
 
 PATCH = '16.23.1'
 SOURCE = 'https://raw.communitydragon.org/16.23/plugins/rcp-be-lol-game-data/global/pt_br/v1/'
@@ -119,6 +120,15 @@ def hub():
                          'win_rate':None, 'pick_rate':_AUGMENT_PICKS.get(identifier), 'summary':summary, 'summary_source':'Notas oficiais Caos' if identifier in _EFFECTS else 'Arena: efeito pode variar no Caos' if identifier in _ARENA_EFFECTS else None, 'tags':tags,
                          'icon':f'/assets/game/aram-augment/{identifier}.png' if identifier in _ICONS else None})
     for champion in champions: champion['recommendations'] = _recommend(champion['id'], augments)
+    notes = patch_notes()
+    patch_changes = {
+        'patch': notes['patch'], 'client_patch': notes['client_patch'],
+        'champions': [
+            {key: row[key] for key in ('champion_id', 'mode', 'kind', 'summary')}
+            for row in notes['aram'] if row.get('champion_id') and row['mode'] in ('ARAM', 'CAOS')
+        ],
+    }
     return {'patch':PATCH, 'champions':champions, 'augments':augments, 'source':SOURCE,
+            'patch_changes':patch_changes,
             'tier_status':'Campeões: tier pela taxa de vitória no ARAM Normal (mínimo 100 partidas), escolha como referência. Fonte: ggez.gg, patch 26.23.',
             'augment_note':'Aprimoramentos: vitória indisponível; tier usa frequência de escolha no Caos, com B provisório sem dados. Efeitos da Arena podem variar no Caos. Dados: arammayhem.com.'}

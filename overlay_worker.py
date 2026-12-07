@@ -28,7 +28,7 @@ from overlay_layouts import DEFAULT_OVERLAY_LAYOUTS, choose_secondary_monitor, n
 MAX_LINE = 4096
 MAX_QUEUE = 4
 MAX_PENDING_AGE = 5.0
-DISPLAY_SECONDS = 6.0
+DISPLAY_SECONDS = 7.0
 PURCHASE_LEASE_SECONDS = 5.0
 PURCHASE_ICON_SIZE = 28
 PURCHASE_CELL_WIDTH = 44
@@ -36,6 +36,8 @@ PURCHASE_GAP = 10
 PURCHASE_PADDING = 8
 PURCHASE_HEIGHT = 56
 MAX_PURCHASE_STEPS = 17
+UNIFIED_WIDTH = 352
+UNIFIED_HEIGHTS = {'objectives': 82, 'farm': 66, 'purchase': 84}
 NOTICE_SIZE = (300, 50)
 NOTICE_FONT_SPECS = ((10, 700), (13, 700), (11, 400))
 PURCHASE_FONT_SPECS = ((10, 700), (12, 600), (11, 400))
@@ -210,6 +212,51 @@ def _purchase_items(items, gold=None):
     return result
 
 
+def _unified_data(data):
+    def value(number, maximum, *, integer=False):
+        types = (int,) if integer else (int, float)
+        if type(number) not in types or not 0 <= number <= maximum:
+            raise ValueError('Invalid overlay metric')
+        return number
+
+    if not isinstance(data, dict) or data.get('state') not in ('partida ativa', 'prévia'):
+        raise ValueError('Invalid unified data')
+    objectives = data.get('objectives')
+    if not isinstance(objectives, list) or len(objectives) > 4:
+        raise ValueError('Invalid objectives')
+    clean_objectives = []
+    for row in objectives:
+        name = _clean_text(row.get('name'), 24) if isinstance(row, dict) else ''
+        if not name:
+            raise ValueError('Invalid objective name')
+        clean_objectives.append({'name': name, 'remaining': value(row.get('remaining'), 3600, integer=True)})
+    farm = data.get('farm')
+    if farm is not None:
+        if (not isinstance(farm, dict) or type(farm.get('support')) is not bool
+                or not isinstance(farm.get('kda'), list) or len(farm['kda']) != 3):
+            raise ValueError('Invalid farm metric')
+        farm = {key: None if farm.get(key) is None else value(farm[key], 10000)
+                for key in ('rate', 'goal', 'level')} | {
+                    'support': farm['support'],
+                    'kda': [None if stat is None else value(stat, 10000, integer=True) for stat in farm['kda']]}
+    purchase = data.get('purchase')
+    if purchase is not None:
+        name = _clean_text(purchase.get('name'), 70) if isinstance(purchase, dict) else ''
+        if not name:
+            raise ValueError('Invalid purchase name')
+        gold = value(purchase.get('gold'), 1000000, integer=True)
+        purchase = {'gold': gold, 'name': name, 'items': _purchase_items(purchase.get('items'), gold),
+                    'missing_gold': value(purchase.get('missing_gold'), 1000000, integer=True)}
+    if not (clean_objectives or farm or purchase):
+        raise ValueError('No overlay modules')
+    return {'state': data['state'], 'time': value(data.get('time'), 1000000, integer=True),
+            'objectives': clean_objectives, 'farm': farm, 'purchase': purchase}
+
+
+def _unified_height(data):
+    return 36 + sum(height for module, height in UNIFIED_HEIGHTS.items() if data.get(module))
+
+
 def _png_valid(raw):
     """Bound dimensions and decoded data before handing a local PNG to GDI+."""
     if len(raw) > MAX_ICON_BYTES or not raw.startswith(b"\x89PNG\r\n\x1a\n"):
@@ -285,7 +332,7 @@ def _parse_packet(line):
     if not isinstance(packet, dict):
         raise ValueError("Invalid packet")
     command = packet.get("type")
-    if command in {"clear", "stop"}:
+    if command in {"clear", "notices_clear", "stop"}:
         return {"type": command}
     if command == "appearance":
         return {"type": command, "transparency": _transparency(packet.get("transparency")),
@@ -309,32 +356,10 @@ def _parse_packet(line):
     layout_default = DEFAULT_OVERLAY_LAYOUTS["RIFT"]["purchase" if command == "purchase" else "alerts"]
     layout = validate_component(packet.get("layout", layout_default))
     if command == 'unified':
-        data = packet.get('data')
-        if not isinstance(data, dict) or data.get('state') not in {'partida ativa', 'demonstração', 'aguardando partida', 'desconectado', 'partida encerrada', 'dados desatualizados'}:
-            raise ValueError('Invalid unified data')
-        fields = data.get('fields')
-        names = {'health', 'level', 'kills', 'deaths', 'assists', 'cs', 'cs_per_min', 'gold', 'time'}
-        if not isinstance(fields, dict) or set(fields) != names:
-            raise ValueError('Invalid fields')
-        for value in fields.values():
-            if value is not None and (type(value) not in (int, float) or not math.isfinite(value) or not 0 <= value <= 1000000):
-                raise ValueError('Invalid value')
-        inventory, build, events = data.get('inventory'), data.get('build'), data.get('events')
-        if inventory is not None and (not isinstance(inventory, list) or len(inventory) > 7):
-            raise ValueError('Invalid inventory')
-        if not isinstance(build, list) or len(build) > 6 or not isinstance(events, list) or len(events) > 5:
-            raise ValueError('Invalid lists')
-        if any(not isinstance(x, str) for x in (inventory or []) + build):
-            raise ValueError('Invalid item')
-        clean_events = []
-        for event in events:
-            if not isinstance(event, dict) or type(event.get('time')) is not int or not 0 <= event['time'] <= 1000000 or not isinstance(event.get('title'), str):
-                raise ValueError('Invalid event')
-            clean_events.append({'time': event['time'], 'title': _clean_text(event['title'], 60)})
         return {'type': command, 'id': identifier, 'created_at': created, 'monitor': monitor,
-                'transparency': _transparency(packet.get('transparency', 20)), 'layout': layout,
-                'data': {'state': data['state'], 'fields': fields, 'inventory': None if inventory is None else [_clean_text(x, 60) for x in inventory],
-                         'build': [_clean_text(x, 40) for x in build], 'events': clean_events}}
+                'transparency': _transparency(packet.get('transparency', 0)), 'layout': layout,
+                'data': _unified_data(packet.get('data')),
+                **({'preview': True, 'duration_seconds': _duration_seconds(packet.get('duration_seconds'))} if preview else {})}
     if command == "purchase":
         gold = packet.get("gold")
         if type(gold) is not int or not 0 <= gold <= 1000000:
@@ -344,7 +369,7 @@ def _parse_packet(line):
             raise ValueError('Invalid preview lease')
         return {"type": command, "id": identifier, "created_at": created,
                 "gold": gold, "items": _purchase_items(packet.get("items"), gold), "monitor": monitor,
-                "transparency": _transparency(packet.get("transparency", 20)), "layout": layout,
+                "transparency": _transparency(packet.get("transparency", 0)), "layout": layout,
                 **({"preview": True, 'preview_lease_seconds': lease} if preview else {})}
     title, body = _clean_text(packet.get("title"), 100), _clean_text(packet.get("body"), 500)
     if not title or not body:
@@ -356,7 +381,7 @@ def _parse_packet(line):
         "kind": kind if isinstance(kind, str) and kind in ALLOWED_KINDS else "info",
         "monitor": monitor,
         "duration_seconds": _duration_seconds(packet.get("duration_seconds")),
-        "transparency": _transparency(packet.get("transparency", 20)),
+        "transparency": _transparency(packet.get("transparency", 0)),
         "layout": layout,
         **({"preview": True} if preview else {}),
     }
@@ -378,6 +403,9 @@ class _Inbox:
             if packet["type"] in {"clear", "stop"}:
                 dropped = list(self._packets)
                 self._packets.clear()
+            elif packet["type"] == "notices_clear":
+                dropped = [old for old in self._packets if old["type"] == "notify"]
+                self._packets = collections.deque(old for old in self._packets if old["type"] not in {"notify", "notices_clear"})
             elif packet["type"] == "purchase_clear":
                 dropped = [old for old in self._packets if old["type"] in {"purchase", "purchase_clear"}]
                 self._packets = collections.deque(old for old in self._packets if old["type"] not in {"purchase", "purchase_clear"})
@@ -388,7 +416,7 @@ class _Inbox:
                 self._packets = collections.deque(old for old in self._packets if old["type"] != "appearance")
             if len(self._packets) >= MAX_QUEUE:
                 # Never discard a cancellation barrier to make room for data.
-                old = next((old for old in self._packets if old["type"] in {"notify", "purchase"}), None)
+                old = next((old for old in self._packets if old["type"] in {"notify", "purchase", "unified"}), None)
                 if old is not None:
                     self._packets.remove(old)
                     dropped.append(old)
@@ -400,8 +428,8 @@ class _Inbox:
             if packet is not None and packet["type"] == "stop":
                 self._stopped = True
         for old in dropped:
-            if old["type"] in {"notify", "purchase"}:
-                cancelled = packet is not None and packet["type"] in {"clear", "stop", "purchase_clear"}
+            if old["type"] in {"notify", "purchase", "unified"}:
+                cancelled = packet is not None and packet["type"] in {"clear", "stop", "purchase_clear", "notices_clear"}
                 _emit({"type": "skipped", "id": old["id"], "reason": "cancelled" if cancelled else "replaced"})
 
     def take(self):
@@ -448,8 +476,8 @@ class _WindowsOverlay:
         self.purchase_deadline = 0.0
         self.unified_packet = None
         self.unified_deadline = 0.0
-        self.transparency = 20
-        self.purchase_transparency = 20
+        self.transparency = 0
+        self.purchase_transparency = 0
         self.item_icon_dir = Path(item_icon_dir) if item_icon_dir is not None else None
         self.bitmaps = collections.OrderedDict()
         self.gdiplus = None
@@ -679,7 +707,7 @@ class _WindowsOverlay:
         for font in self.fonts:
             self.gdi32.DeleteObject(font)
         self.fonts = []
-        specs = PURCHASE_FONT_SPECS if purchase else ((11, 700), (17, 600), (14, 400)) if unified else NOTICE_FONT_SPECS
+        specs = PURCHASE_FONT_SPECS if purchase else ((11, 700), (14, 700), (12, 400)) if unified else NOTICE_FONT_SPECS
         for size, weight in specs:
             font = self.gdi32.CreateFontW(-round(size * scale), 0, 0, 0, weight, 0, 0, 0,
                                             1, 0, 0, 5, 0, "Segoe UI")
@@ -831,25 +859,85 @@ class _WindowsOverlay:
 
     def _paint_unified(self, hdc, rect):
         data = self.packet['data']
-        f = data['fields']
-        val = lambda x: '—' if x is None else str(x)
-        clock = '—' if f['time'] is None else f"{int(f['time']) // 60}:{int(f['time']) % 60:02d}"
-        lines = [f"SETUP COACH · {data['state'].upper()} · {clock}",
-                 'DESEMPENHO PESSOAL',
-                 f"Vida {val(f['health'])}%   Nível {val(f['level'])}   KDA {val(f['kills'])}/{val(f['deaths'])}/{val(f['assists'])}",
-                 f"Farm {val(f['cs'])}   CS/min {val(f['cs_per_min'])}   Ouro {val(f['gold'])}",
-                 'BUILD ESCOLHIDA E INVENTÁRIO',
-                 'Build: ' + (', '.join(data['build']) if data['build'] else 'Indisponível'),
-                 'Inventário: ' + ('Indisponível' if data['inventory'] is None else ', '.join(data['inventory']) or 'Vazio'),
-                 'EVENTOS RECENTES']
-        lines += [f"{e['time'] // 60}:{e['time'] % 60:02d}  {e['title']}" for e in data['events']] or ['Nenhum evento observado']
+        px = lambda value: round(value * self.scale)
+        clock = lambda value: f'{value // 60:02d}:{value % 60:02d}'
+        coins = lambda value: f'{value:,}'.replace(',', '.') + ' g'
+        short = lambda value: '—' if value is None else f'{value:g}'
+        flags = 0x20 | 0x4 | 0x8000  # single line, vertical centering, ellipsis
+        width = UNIFIED_WIDTH
+
+        def field(text, left, top, right, height, font, color, align=0):
+            self._text(hdc, text, wintypes.RECT(px(left), px(top), px(right), px(top + height)),
+                       self.fonts[font], color, flags | align)
+
+        def box(left, top, right, bottom, color):
+            self._fill(hdc, wintypes.RECT(px(left), px(top), px(right), px(bottom)), color)
+
+        def card(top, height, icon, title, accent):
+            box(8, top, width - 8, top + height - 6, '25374A')
+            box(9, top + 1, width - 9, top + height - 7, '111B28')
+            box(9, top + 1, 11, top + height - 7, accent)
+            field(icon, 18, top + 4, 36, 20, 1, accent)
+            field(title, 38, top + 4, width - 18, 20, 0, 'F5F7FA')
+
         self.gdi32.SetBkMode(hdc, 1)
-        step = max(20, round(25 * self.scale))
-        for i, line in enumerate(lines):
-            top = 10 + i * step
-            if top + step > rect.bottom:
-                break
-            self._text(hdc, line, wintypes.RECT(14, top, rect.right - 14, top + step), self.fonts[0 if i in (0, 1, 4, 7) else 2], '29D3FF' if i in (0, 1, 4, 7) else 'F5F7FA', 0x20 | 0x8000)
+        field('SOMON · PRÉVIA' if self.packet.get('preview') else 'SOMON · AO VIVO',
+              14, 5, width - 75, 22, 0, '29D3FF')
+        field(clock(data['time']), width - 70, 5, width - 14, 22, 1, 'F5F7FA', 2)
+        top = 30
+        if data['objectives']:
+            height = UNIFIED_HEIGHTS['objectives']
+            card(top, height, '◷', 'OBJETIVOS', '29D3FF')
+            field('Estimativa', width - 85, top + 4, width - 18, 20, 2, 'A8B9CE', 2)
+            for index, objective in enumerate(data['objectives']):
+                left, y = 17 + (index % 2) * 162, top + 26 + (index // 2) * 22
+                box(left, y, left + 158, y + 20, '0A0D12')
+                remaining = objective['remaining']
+                accent = 'F5B301' if remaining == 0 else 'FA8C96' if remaining < 60 else '9BDEFA'
+                field(objective['name'], left + 5, y, left + 105, 20, 2, 'F5F7FA')
+                field(clock(remaining) if remaining else 'VIVO', left + 105, y, left + 152, 20, 0, accent, 2)
+            top += height
+
+        if farm := data['farm']:
+            height = UNIFIED_HEIGHTS['farm']
+            card(top, height, '▥', 'RITMO DE FARM', '2F80ED')
+            rate, goal = farm['rate'], farm['goal']
+            stats = f"Nv. {short(farm['level'])} · KDA " + '/'.join(short(value) for value in farm['kda'])
+            field(stats, width - 153, top + 4, width - 18, 20, 2, 'B8CADC', 2)
+            if rate is None or not goal:
+                message = 'Suporte · foco em visão e jogo em equipe' if farm['support'] else (
+                    'Aguardando a primeira leitura de CS/min' if goal else 'Meta disponível quando a rota for identificada')
+                field(message, 18, top + 27, width - 18, 20, 2, 'B8CADC')
+            else:
+                progress = rate / goal
+                accent = '53D9AC' if progress >= 1 else 'F5B301' if progress >= .85 else 'FA8C96'
+                metric = f'{rate:.1f} / {goal:.1f} CS/min'.replace('.', ',')
+                field(metric, 18, top + 23, width - 18, 21, 1, accent)
+                box(18, top + 47, width - 18, top + 52, '25374A')
+                if progress > 0:
+                    box(18, top + 47, 18 + (width - 36) * min(progress, 1), top + 52, accent)
+            top += height
+
+        if purchase := data['purchase']:
+            card(top, UNIFIED_HEIGHTS['purchase'], '◇', 'PRÓXIMA COMPRA', 'F5B301')
+            field(coins(purchase['gold']), width - 115, top + 4, width - 18, 20, 1, 'F5B301', 2)
+            target = purchase['items'][-1]
+            missing = purchase['missing_gold']
+            status = f'Faltam {coins(missing)}' if missing else 'Sem vaga' if target['needs_slot'] else 'Ouro suficiente'
+            field(purchase['name'], 18, top + 24, width - 128, 20, 2, 'F5F7FA')
+            field(status, width - 127, top + 24, width - 18, 20, 0, 'F5B301' if not missing else 'A8B9CE', 2)
+            path = [item for item in purchase['items'][:-1] if not item.get('owned')]
+            visible = path[:7] + [target]
+            for index, item in enumerate(visible):
+                left = 18 + index * 35
+                border = 'F5B301' if item['affordable'] and not item['needs_slot'] else '25374A'
+                box(left, top + 46, left + 24, top + 70, border)
+                box(left + 1, top + 47, left + 23, top + 69, '0A0D12')
+                if not self._draw_icon(hdc, item, px(left + 1), px(top + 47), max(1, px(22))):
+                    field('◇', left, top + 46, left + 24, 24, 0, 'A8B9CE', 1)
+                if item is not target:
+                    marker = '…' if len(path) > 7 and index == 6 else '›'
+                    field(marker, left + 24, top + 46, left + 35, 24, 2, '29D3FF', 1)
 
     def _paint_purchase(self, hdc, rect):
         px = lambda value: round(value * self.scale)
@@ -956,7 +1044,7 @@ class _WindowsOverlay:
 
     def _position(self, packet, purchase=False):
         self._apply_transparency(packet.get("transparency", getattr(
-            self, "purchase_transparency" if purchase else "transparency", 20)))
+            self, "purchase_transparency" if purchase else "transparency", 0)))
         custom_layout = "layout" in packet
         component = validate_component(packet.get("layout", DEFAULT_OVERLAY_LAYOUTS["RIFT"]["purchase" if purchase else "alerts"]))
         if not component["visible"]:
@@ -976,7 +1064,8 @@ class _WindowsOverlay:
         count = len(packet.get('items', [None] * 3))
         unified = packet.get('type') == 'unified'
         notch = not purchase and not unified
-        card_width, card_height = (_purchase_width(count), PURCHASE_HEIGHT) if purchase else (440, 114) if unified else NOTICE_SIZE
+        card_width, card_height = ((_purchase_width(count), PURCHASE_HEIGHT) if purchase else
+                                   (UNIFIED_WIDTH, _unified_height(packet['data'])) if unified else NOTICE_SIZE)
         if custom_layout:
             work_width, work_height = work.right - work.left, work.bottom - work.top
             offset_x, offset_y, width, height = normalized_bounds(work_width, work_height, component)
@@ -991,7 +1080,10 @@ class _WindowsOverlay:
             else:
                 height = card_height
         # Place the hidden window on the destination display before reading DPI.
-        if not self.user32.SetWindowPos(self.hwnd, wintypes.HWND(-1), left, top, width, height, 0x0010 | 0x0080):
+        positioning_flags = 0x0010
+        if not (unified and self.packet and self.packet.get('type') == 'unified' and not self._focus_hidden):
+            positioning_flags |= 0x0080
+        if not self.user32.SetWindowPos(self.hwnd, wintypes.HWND(-1), left, top, width, height, positioning_flags):
             raise ctypes.WinError(ctypes.get_last_error())
         dpi = self.user32.GetDpiForWindow(self.hwnd) if hasattr(self.user32, "GetDpiForWindow") else 96
         self.scale = max(1.0, (dpi or 96) / 96.0)
@@ -1011,6 +1103,10 @@ class _WindowsOverlay:
             width = max(1, round(card_width * self.scale))
             height = max(1, round(card_height * self.scale))
             left = min(left, work.right - width)
+        elif unified:
+            self.scale = min(self.scale, width / card_width, height / card_height)
+            width = max(1, round(card_width * self.scale))
+            height = max(1, round(card_height * self.scale))
         self._make_fonts(self.scale, purchase=purchase, **({'unified': True} if unified else {}))
         if notch:
             center = (work.left + work.right) // 2
@@ -1048,7 +1144,7 @@ class _WindowsOverlay:
             raise OSError('Não foi possível iniciar a animação do aviso.')
 
     def _apply_notice_alpha(self, packet, factor):
-        target = _transparency_alpha(packet.get('transparency', getattr(self, 'transparency', 20)))
+        target = _transparency_alpha(packet.get('transparency', getattr(self, 'transparency', 0)))
         if not self.user32.SetLayeredWindowAttributes(self.hwnd, 0, round(target * factor), 2):
             raise OSError('Não foi possível atualizar a transparência do aviso.')
 
@@ -1130,17 +1226,11 @@ class _WindowsOverlay:
             self._clear_purchase()
             self._resume_purchase()
         if getattr(self, 'unified_deadline', 0) and time.monotonic() >= self.unified_deadline:
-            expired = self.unified_packet
+            self.unified_packet = None
             self.unified_deadline = 0.0
-            if expired:
-                stale = dict(expired)
-                stale['data'] = {'state': 'dados desatualizados',
-                                 'fields': dict.fromkeys(expired['data']['fields']),
-                                 'inventory': None, 'build': [], 'events': []}
-                self.unified_packet = stale
-                self.unified_deadline = float('inf')
-                if not self.deadline and not (getattr(self, 'purchase_packet', None) and self.purchase_packet.get('preview') and time.monotonic() < self.purchase_deadline):
-                    self._position(stale)
+            if self.packet and self.packet.get('type') == 'unified':
+                self._hide()
+                self._resume_purchase()
         if self.deadline and time.monotonic() >= self.deadline:
             self._hide()
             self._resume_purchase()
@@ -1167,6 +1257,10 @@ class _WindowsOverlay:
             self._clear_purchase()
             self._hide()
             _emit({"type": "cleared"})
+        elif command == 'notices_clear':
+            if self.deadline:
+                self._hide()
+                self._resume_purchase()
         elif command == "purchase_clear":
             self._clear_purchase()
             _emit({"type": "cleared", "id": packet["id"]})
@@ -1185,9 +1279,24 @@ class _WindowsOverlay:
         else:
             if command == 'unified':
                 self.unified_packet = packet
-                self.unified_deadline = time.monotonic() + max(0, PURCHASE_LEASE_SECONDS - max(0, time.time() - packet['created_at']))
-                if not self.deadline and self.unified_deadline > time.monotonic() and not (getattr(self, 'purchase_packet', None) and self.purchase_packet.get('preview') and time.monotonic() < self.purchase_deadline):
-                    self._position(packet)
+                lease = packet['duration_seconds'] if packet.get('preview') else PURCHASE_LEASE_SECONDS
+                self.unified_deadline = time.monotonic() + max(0, lease - max(0, time.time() - packet['created_at']))
+                if packet.get('preview'):
+                    if self.deadline:
+                        self._hide()
+                    self._clear_purchase()
+                purchase_preview = self.purchase_packet and self.purchase_packet.get('preview') and time.monotonic() < self.purchase_deadline
+                if not self.deadline and not purchase_preview and time.monotonic() < self.unified_deadline:
+                    previous = self.packet
+                    same_position = (previous and previous.get('type') == 'unified' and not self._focus_hidden
+                                     and all(previous.get(key) == packet.get(key) for key in ('monitor', 'layout', 'transparency', 'preview'))
+                                     and (packet.get('monitor') != 'active' or previous.get('preview'))
+                                     and _unified_height(previous['data']) == _unified_height(packet['data']))
+                    if same_position:
+                        self.packet = packet
+                        self.user32.InvalidateRect(self.hwnd, None, False)
+                    else:
+                        self._position(packet)
             elif command == "purchase":
                 self._set_purchase(packet)
             else:

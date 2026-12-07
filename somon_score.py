@@ -74,6 +74,12 @@ def match_queue(queue_id, game_mode=None):
     return 'aram' if _is_aram(queue_id, game_mode) else 'other'
 
 
+def queue_matches(category, queue_filter):
+    if queue_filter == 'all':
+        return category in ('solo', 'flex', 'normal')
+    return category == queue_filter
+
+
 def _scoreboard_metrics(scoreboard, duration):
     players = scoreboard.get('participants') if isinstance(scoreboard, dict) else None
     if (not isinstance(players, list) or len(players) != 10
@@ -173,7 +179,7 @@ def _performance_sample(matches, queue_filter, presorted=False):
     sample, seen = [], set()
     for match in matches:
         queue_id, game_mode = match.get('queue_id'), match.get('game_mode')
-        if queue_filter != 'all' and match_queue(queue_id, game_mode) != queue_filter:
+        if not queue_matches(match_queue(queue_id, game_mode), queue_filter):
             continue
         match_id = match.get('match_id')
         if isinstance(match_id, str) and match_id in seen:

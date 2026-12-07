@@ -7,7 +7,7 @@ import unicodedata
 from collections import Counter
 from contextlib import closing
 from datetime import datetime
-from somon_score import match_queue as _category, performance_summary, score_match
+from somon_score import match_queue as _category, performance_summary, queue_matches, score_match
 
 def _key(value):
     return ''.join(c for c in unicodedata.normalize('NFKD',value.lower()) if c in 'abcdefghijklmnopqrstuvwxyz0123456789')
@@ -100,7 +100,8 @@ def _aggregate(rows,profile_id):
         champ=row.get('champion'); champ=champ.strip()[:80] if isinstance(champ,str) else ''
         key=_key(champ)
         valid=row.get('completed') is True and row.get('result') in ('win','loss') and key and all(positive_int(row.get(k)) for k in ('kills','deaths','assists'))
-        for name in ('all',category):
+        is_rift = queue_matches(category, 'all')
+        for name in (('all', category) if is_rift else (category,)):
             group=groups[name]
             if not valid:
                 group['excluded']+=1; continue
@@ -113,7 +114,7 @@ def _aggregate(rows,profile_id):
                 sample=group['sample']; sample.append((date,{'profile_id':profile_id,'created_at':row['created_at'],'result':row['result'],'queue_id':row.get('queue_id'),'game_mode':row.get('game_mode')}))
                 sample.sort(key=lambda x:x[0],reverse=True)
                 del sample[20:]
-        if valid:
+        if valid and is_rift:
             q=row.get('queue_id'); mode=row.get('game_mode')
             if type(q) is not int: q=None
             known={400:'Normal Draft',420:'Ranqueada Solo/Duo',430:'Normal',440:'Ranqueada Flex',450:'ARAM',2400:'ARAM: Caos',490:'Normal Rápida'}
@@ -138,7 +139,7 @@ def _evolution(rows,profile_id,queue,period):
     eligible=[];undated=0
     for row in rows:
         if not isinstance(row,dict) or row.get('profile_id')!=profile_id or row.get('completed') is not True or row.get('result') not in ('win','loss'):continue
-        if queue!='all' and _category(row.get('queue_id'),row.get('game_mode'))!=queue:continue
+        if not queue_matches(_category(row.get('queue_id'),row.get('game_mode')), queue):continue
         timestamp=_timestamp(row.get('created_at'))
         if timestamp is None:undated+=1;continue
         eligible.append((timestamp,str(row.get('match_id') or ''),row))
@@ -172,7 +173,7 @@ def _explore(rows,profile_id,queue,sample,start_date='',end_date=''):
     eligible=[];undated=0
     for row in rows:
         if not isinstance(row,dict) or row.get('profile_id')!=profile_id or row.get('completed') is not True or row.get('result') not in ('win','loss'):continue
-        if queue!='all' and _category(row.get('queue_id'),row.get('game_mode'))!=queue:continue
+        if not queue_matches(_category(row.get('queue_id'),row.get('game_mode')), queue):continue
         timestamp=_timestamp(row.get('created_at'))
         if timestamp is None:undated+=1;continue
         date=row['created_at'][:10]
@@ -264,7 +265,7 @@ class DashboardHistory:
                     match = json.loads(summary)
                     if match.get('profile_id') != profile_id or match.get('completed') is not True:
                         continue
-                    if queue != 'all' and _category(match.get('queue_id'), match.get('game_mode')) != queue:
+                    if not queue_matches(_category(match.get('queue_id'), match.get('game_mode')), queue):
                         continue
                     if year != 'all':
                         timestamp = _timestamp(match.get('created_at'))
@@ -313,7 +314,7 @@ class DashboardHistory:
             self.explorer_cache[key]=(revision,result)
         return result
     def evolution(self,profile_id,queue,period):
-        if queue not in ('all','solo','flex','normal','aram') or period not in (10,20,50):raise ValueError('Filtro inválido.')
+        if queue not in ('all','solo','flex','normal','aram','other') or period not in (10,20,50):raise ValueError('Filtro inválido.')
         with closing(self.store._connect()) as con:
             try:
                 count,maxid=con.execute('SELECT COUNT(*),MAX(rowid) FROM official_matches WHERE profile_id=?',(profile_id,)).fetchone();revision=(count,maxid)

@@ -190,11 +190,15 @@ _ADDITIONAL = [
 ('offmeta-143-mage-support', 'Zyra AP Suporte', 'Usa habilidades à distância para pressionar e apoiar na rota inferior.', 143, 'Zyra', 'SUPPORT', 'ap', [3865, 2003], [3020], [2503, 6653, 3116]),
 ]
 
-def catalog():
+def catalog(rules=None):
+    from build_sanitizer import clean_loadout
+
     result = []
     for key, name, summary, champion_id, champion_name, role, style, starter, boots, core in _ROWS + _ADDITIONAL:
         primary, secondary, perks = RUNE_PAGES[style]
-        result.append({'id': key, 'name': name, 'summary': summary, 'mode': 'RIFT', 'champion_id': champion_id,
+        row = clean_loadout({'id': key, 'name': name, 'summary': summary, 'mode': 'RIFT', 'champion_id': champion_id,
                        'champion_name': champion_name, 'role': role, 'build': {'starter_ids': starter[:], 'boots_ids': boots[:], 'core_ids': core[:]},
-                       'runes': {'primaryStyleId': primary, 'subStyleId': secondary, 'selectedPerkIds': perks[:]}, 'source': 'catalog'})
+                       'runes': {'primaryStyleId': primary, 'subStyleId': secondary, 'selectedPerkIds': perks[:]}, 'source': 'catalog'}, rules)
+        if row is not None:
+            result.append(row)
     return result

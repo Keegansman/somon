@@ -1,6 +1,22 @@
 {
   "releases": [
     {
+      "version": "1.4.0",
+      "date": "2026-12-07",
+      "highlight": "Perfis de invocador, vídeos por campeão e um overlay mais fácil de configurar.",
+      "added": [
+        "Aba Vídeos em Campeões com guias PT-BR e gameplays de High Elo no YouTube. Os cards mostram capas 16:9, título, canal e duração. As sugestões ficam em cache por 24 horas, e você pode salvar favoritos por campeão.",
+        "Perfil do Invocador pela busca global ou pelo menu Ver perfil / Copiar Nome#TAG. Consulte os elos de Solo/Duo e Flex, filtre por fila e amplie a amostra para 20, 40 ou 60 partidas. Veja maiores maestrias, distribuição de rotas, tempo médio de jogo, companheiros frequentes e placares expansíveis. Os dados consultados ficam separados do seu histórico pessoal.",
+        "Overlay no jogo com timers de Dragão, Vastilarvas, Arauto e Barão, barra de Ritmo de Farm e quatro switches independentes. O Estúdio único organiza os Avisos do Coach e o Painel Fixo. No ARAM e no Caos, os avisos de ouro aparecem quando o saldo cobre o próximo item completo da build.",
+        "Dashboard personalizável pelo painel Blocos visíveis, com opções para ocultar e reordenar cards. A barra de filas fica visível ao rolar, e Geral (Rift) reúne Solo/Duo, Flex e Normal. O ARAM tem recorte próprio.",
+        "Importação de runas em um clique para a página editável ativa do cliente do LoL, com backup antes da substituição. Na aba Skins, escolha uma arte como fundo da ficha daquele campeão."
+      ],
+      "changed": [
+        "Auditoria de builds e runas de Rift e ARAM. O saneador central filtra itens incompatíveis, como Hidras/Tiamat, grupos de penetração, Salva-Vidas e Lágrima, além de duplicatas, itens removidos e páginas de runas inválidas.",
+        "Polimento visual com transições de 180 ms nas trocas de abas, gaveta lateral em Itens que preserva a rolagem, filtros em pílulas e cards maiores no ARAM, painel de Buffs e Nerfs do patch, resumo lateral no Histórico e as áreas Status Riot Cloud e Sobre em Configurações."
+      ]
+    },
+    {
       "version": "1.3.1",
       "date": "2026-12-04",
       "highlight": "Conexão integrada com a Riot API, Itens mais rápidos e Dashboard mais estável.",
@@ -82,33 +98,38 @@
   ],
   "roadmap": [
     {
-      "title": "Ciclo v1.4.0 (Em breve)",
+      "title": "Próximas Melhorias (Pós-v1.4.0 / pré-v2.0.0)",
       "status": "Em breve",
       "items": [
         {
-          "title": "Tela de Perfil do Invocador",
+          "title": "Auditoria das tags de partida",
           "area": "Análise",
-          "description": "Abra uma visão completa no estilo do Dashboard para qualquer jogador pesquisado na barra global."
+          "description": "Revisar tags como Mestre do Farm e Caçador e dar mais destaque a elas no app."
         },
         {
-          "title": "Dashboard Editável",
+          "title": "Expansão do Histórico",
+          "area": "Análise",
+          "description": "Consultar mais informações das partidas, comparativos e gráficos."
+        },
+        {
+          "title": "Explorador de Maestrias",
           "area": "Interface",
-          "description": "Arraste e reorganize os blocos da Visão Geral na ordem que preferir."
+          "description": "Melhorar a apresentação das maestrias e da progressão dos campeões."
         },
         {
-          "title": "Animações e Polimento Visual",
-          "area": "Interface",
-          "description": "Tenha transições mais suaves no Radar, na troca de abas e durante o carregamento."
-        },
-        {
-          "title": "Auditoria Geral de Runas e Builds",
+          "title": "Mais estilos de build por campeão",
           "area": "Meta & Builds",
-          "description": "Revisão comparativa das builds e runas de todos os campeões em Summoner’s Rift e ARAM."
+          "description": "Oferecer de 6 a 7 estilos de jogo por campeão, com inspiração no METAsrc."
         },
         {
-          "title": "Reconhecimento de Pros e Streamers no Scouting",
-          "area": "Scouting",
-          "description": "Identifique Pro Players e streamers com selos automáticos ao encontrá-los nas partidas."
+          "title": "Ajustes de overlay e itens",
+          "area": "Sistema",
+          "description": "Respeitar a posição do Estúdio nos Avisos do Coach e liberar botas para Cassiopeia conforme o patch 26.1."
+        },
+        {
+          "title": "Tela Pós-Partida Completa",
+          "area": "Análise",
+          "description": "Revisar a partida recém-encerrada com SOMON Score, MVP/ACE, placar completo e comparativo de rota."
         }
       ]
     },
@@ -117,14 +138,19 @@
       "status": "Futuro",
       "items": [
         {
-          "title": "Área dedicada de TFT",
+          "title": "SOMON TFT · v2.0.0",
           "area": "Novo Modo",
-          "description": "Consulte o guia do Set, planeje comps e explore um histórico separado do LoL."
+          "description": "Alterne entre LoL e TFT, consulte o guia do Set, planeje comps e explore um histórico próprio."
         },
         {
           "title": "Canal de Bugs e Sugestões no App",
           "area": "Sistema",
           "description": "Envie sugestões e relatos de problemas direto pelo aplicativo."
+        },
+        {
+          "title": "Reconhecimento de Pros e Streamers no Scouting",
+          "area": "Scouting",
+          "description": "Identifique Pro Players e streamers com selos automáticos ao encontrá-los nas partidas."
         }
       ]
     }

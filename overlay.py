@@ -35,9 +35,9 @@ class WindowsOverlay(WindowsNotifications):
 
     def __init__(self, enabled=True, item_icon_dir=None):
         self.monitor = "primary"
-        self.duration_seconds = 6
-        self.transparency = 20
-        self.purchase_transparency = 20
+        self.duration_seconds = 7
+        self.transparency = 0
+        self.purchase_transparency = 0
         self.layouts = validate_layouts(DEFAULT_OVERLAY_LAYOUTS)
         self.layout_mode = "RIFT"
         self.item_icon_dir = str(Path(item_icon_dir).absolute()) if item_icon_dir is not None else None
@@ -47,8 +47,9 @@ class WindowsOverlay(WindowsNotifications):
         self._preview_receipts = {}
         self._appearance_pending = None
         self._unified_pending = None
-        self.unified_layout = {'x': .05, 'y': .05, 'w': .70, 'h': .60, 'visible': True}
-        self.unified_transparency = 20
+        self._notices_clear = False
+        self.unified_layout = {'x': .05, 'y': .09, 'w': .34, 'h': .36, 'visible': True}
+        self.unified_transparency = 0
         super().__init__(enabled=enabled)
 
     def set_monitor(self, monitor):
@@ -236,16 +237,31 @@ class WindowsOverlay(WindowsNotifications):
         with self._condition:
             self.unified_layout, self.unified_transparency = layout, transparency
 
-    def show_unified(self, payload):
+    def show_unified(self, payload, *, monitor=None, layout=None, transparency=None, preview_seconds=None):
         with self._condition:
             if self._closed or not self._enabled or not self._status['available']:
                 return False
+            layout = dict(self.unified_layout) if layout is None else validate_component(layout)
+            if not layout['visible']:
+                return False
             self._serial += 1
-            self._unified_pending = {'type': 'unified', 'id': str(self._serial), 'created_at': time.time(),
-                'monitor': self.monitor, 'transparency': self.unified_transparency,
-                'layout': dict(self.unified_layout), 'data': payload}
+            identifier = str(self._serial)
+            self._unified_pending = {'type': 'unified', 'id': identifier, 'created_at': time.time(),
+                'monitor': monitor or self.monitor,
+                'transparency': self.unified_transparency if transparency is None else transparency,
+                'layout': layout, 'data': payload}
+            if preview_seconds is not None:
+                self._unified_pending.update(preview=True, duration_seconds=preview_seconds)
+                self._track_preview(identifier)
             self._condition.notify_all()
             return True
+
+    def clear_notices(self):
+        with self._condition:
+            self._pending = None
+            if not self._closed and self._enabled and self._status['available']:
+                self._notices_clear = True
+                self._condition.notify_all()
 
     def clear_unified(self):
         with self._condition:
@@ -269,6 +285,7 @@ class WindowsOverlay(WindowsNotifications):
 
     def clear(self):
         with self._condition:
+            self._notices_clear = False
             self._unified_pending = None
             self._purchase_preview_id = None
             self._purchase_pending = self._purchase_clear = None
@@ -298,6 +315,10 @@ class WindowsOverlay(WindowsNotifications):
                     if self._ready.is_set() and self._pending_clear:
                         self._pending_clear = False
                         command = {"type": "clear"}
+                        break
+                    if self._ready.is_set() and self._notices_clear:
+                        self._notices_clear = False
+                        command = {"type": "notices_clear"}
                         break
                     if self._ready.is_set() and self._purchase_clear is not None:
                         command, self._purchase_clear = self._purchase_clear, None

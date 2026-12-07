@@ -54,7 +54,7 @@ class _Page(HTMLParser):
             self.tables.append(self.table); self.table = None
 
 
-def parse_ranked_builds(raw, champion_key, champion_name, role, patch):
+def parse_ranked_builds(raw, champion_key, champion_name, role, patch, rules=None):
     """Retorna opções comprovadas ou [] quando qualquer contexto for ambíguo."""
     if not isinstance(raw, bytes) or len(raw) > MAX_BYTES: return []
     if not isinstance(champion_key, str) or not re.fullmatch(r'[A-Za-z][A-Za-z0-9_]{0,59}', champion_key): return []
@@ -75,6 +75,8 @@ def parse_ranked_builds(raw, champion_key, champion_name, role, patch):
         if len(active) != 1: return []
         tables = [table for table in page.tables if table and len(table[0]) == 1 and table[0][0]['tag'] == 'th' and table[0][0]['text'] == ['Core builds']]
         if len(tables) != 1 or not 1 <= len(tables[0])-1 <= 10: return []
+        from build_sanitizer import BuildRules
+        policy = BuildRules('RIFT', champion_key=champion_key, rules=rules)
         result = []; seen = set()
         for row in tables[0][1:]:
             if len(row) != 3 or any(cell['tag'] != 'td' for cell in row): return []
@@ -87,14 +89,18 @@ def parse_ranked_builds(raw, champion_key, champion_name, role, patch):
                 if parsed.scheme != 'https' or parsed.netloc != 'opgg-static.akamaized.net' or not match or match[1] != patch: return []
                 if not name or len(name) > 80 or not all(c.isprintable() for c in name): return []
                 ids.append(int(match[2])); names.append(name)
-            if len(set(ids)) != len(ids): return []
             if not re.fullmatch(r'\d{1,3}(?:\.\d{1,2})?%', metrics[0]) or not re.fullmatch(r'\d{1,3}(?:,\d{3})*', metrics[1]) or not re.fullmatch(r'\d{1,3}(?:\.\d{1,2})?%', outcome[0]): return []
             pick, games, win = float(metrics[0][:-1])/100, int(metrics[1].replace(',', '')), float(outcome[0][:-1])/100
             if not 0 <= pick <= 1 or not 1 <= games <= 100_000_000 or not 0 <= win <= 1: return []
-            signature = tuple(ids)
+            cleaned = policy.clean_items({'core': ids})['core']
+            signature = tuple(cleaned)
+            if not cleaned: continue
             if signature in seen: continue
             seen.add(signature)
-            result.append({'core_ids':ids, 'core_names':names, 'sample_games':games, 'wins':None, 'pick_rate':pick, 'published_win_rate':win})
+            labels = dict(zip(ids, names))
+            result.append({'core_ids':cleaned, 'core_names':[labels.get(item) or policy.item(item)['name'] for item in cleaned],
+                           'sample_games':games if cleaned == ids else None, 'wins':None,
+                           'pick_rate':pick if cleaned == ids else None, 'published_win_rate':win if cleaned == ids else None})
         return result
     except (ValueError, TypeError, UnicodeError, OverflowError, RecursionError):
         return []

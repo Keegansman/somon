@@ -1,4 +1,4 @@
-# Empacotamento Windows — SOMON 1.3.1
+# Empacotamento Windows — SOMON 1.4.0
 
 O artefato padrão usa AppId `C7391640-1DB0-4D85-A7EA-5C25C6430FA4`, instala em `%LOCALAPPDATA%\Programs\SetupCoach` e mantém preferências, contas e histórico em `%LOCALAPPDATA%\SetupCoach`.
 
@@ -35,7 +35,7 @@ $bootstrap = (Resolve-Path build/tools/MicrosoftEdgeWebview2Setup.exe).Path
 .\build\tools\inno\ISCC.exe "/DStageDir=$stage" "/DBootstrapper=$bootstrap" packaging/SetupCoach.iss
 ```
 
-O `.iss` define por padrão versão **1.3.1**, FileVersion **1.3.1.0** e arquivo **SetupCoach-1.3.1-Windows-x64-Setup.exe**, sem defines de canal pessoal. Verifique a assinatura Microsoft do bootstrapper antes de compilar e registre os hashes do ZIP e do instalador. O manifesto do estágio verifica integridade; não é uma assinatura de origem.
+O `.iss` define por padrão versão **1.4.0**, FileVersion **1.4.0.0** e arquivo **SetupCoach-1.4.0-Windows-x64-Setup.exe**, sem defines de canal pessoal. Verifique a assinatura Microsoft do bootstrapper antes de compilar e registre os hashes do ZIP e do instalador. O manifesto do estágio verifica integridade; não é uma assinatura de origem.
 
 A compilação não instala o aplicativo. O instalador exige Windows 10/11 x64 e .NET Framework 4.6.2+; verifica WebView2 Evergreen e pode executar o bootstrapper Microsoft quando ausente. Esse passo exige internet. O executável do projeto não tem assinatura digital.
 

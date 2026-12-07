@@ -6,6 +6,7 @@ No network, game writes, persistent state or account identifiers are used here.
 from collections import Counter
 from functools import lru_cache
 import json
+import math
 from pathlib import Path
 import unicodedata
 
@@ -29,6 +30,53 @@ def gold(value):
     return f'{round(value):,}'.replace(',', '.')
 
 
+FARM_GOALS = {'TOP': 7.0, 'JUNGLE': 6.0, 'MID': 7.0, 'ADC': 8.0}
+
+
+def objective_timers(game_time, events):
+    """Rift padrão na temporada 2026 (patches 25.09 e 26.1)."""
+    deaths = {}
+    dragon_label, dragon_at = 'Dragão', 300
+    drakes = Counter()
+    for event in sorted(events, key=lambda row: row['time']):
+        kind, at = event['kind'], event['time']
+        if at > game_time:
+            break
+        deaths.setdefault(kind, []).append(at)
+        if kind == 'DragonKill':
+            if event['team'] in ('ORDER', 'CHAOS'):
+                drakes[event['team']] += 1
+            if event.get('elder') or max(drakes.values(), default=0) >= 4:
+                dragon_label = 'Ancião'
+            dragon_at = at + (360 if dragon_label == 'Ancião' else 300)
+
+    timers = []
+
+    def add(identifier, name, spawn):
+        timers.append({'id': identifier, 'name': name, 'spawn_at': spawn,
+                       'remaining': max(0, math.ceil(spawn - game_time))})
+
+    add('dragon', dragon_label, dragon_at)
+    if game_time < 885 and len(deaths.get('HordeKill', [])) + len(deaths.get('VoidGrubKill', [])) < 3:
+        add('grubs', 'Vastilarvas', 480)
+    if game_time < 1185 and not deaths.get('HeraldKill'):
+        add('herald', 'Arauto', 900)
+    barons = deaths.get('BaronKill')
+    add('baron', 'Barão', barons[-1] + 360 if barons else 1200)
+    return timers
+
+
+def farm_pace(player, game_time):
+    role = player.get('role')
+    rate = player.get('cs_per_min')
+    goal = FARM_GOALS.get(role)
+    kda = [int(player[field]) if number(player.get(field)) else None
+           for field in ('kills', 'deaths', 'assists')]
+    return {'rate': rate if goal and game_time >= 60 and number(rate) else None,
+            'goal': goal, 'support': role == 'SUPPORT',
+            'level': player.get('level'), 'kda': kda}
+
+
 @lru_cache(maxsize=1)
 def champion_compositions():
     try:
@@ -43,7 +91,6 @@ class ContextCoach:
     def __init__(self):
         self.compositions = champion_compositions()
         self.births = set()
-        self.dragon = None
         self.buy_target = None
         self.buy_ready = {}
         self.buy_seen = set()
@@ -94,22 +141,13 @@ class ContextCoach:
         if aram and not self.aram_relic_reminded and t >= 180:
             self.aram_relic_reminded = True
             if t <= 240:
-                emit('milestones', 'Relíquias de cura', 'Lembrete: as relíquias de cura podem ajudar a equipe; gaste o ouro na próxima morte.', 35)
+                emit('milestones', 'Relíquias de cura', 'Lembrete: as relíquias de cura podem ajudar a equipe.', 35)
 
         if rift and not aram:
-            for event in snapshot.get('objectives', []):
-                at = event.get('time')
-                if event.get('name') == 'Dragão abatido' and number(at):
-                    self.dragon = max(self.dragon or 0, at)
-            births = [('Dragão', self.dragon + 300 if self.dragon is not None else 300),
-                      ('Vastilarvas', 360), ('Arauto', 840), ('Barão', 1200)]
-            killed = {event.get('name') for event in snapshot.get('objectives', [])}
-            for name, at in births:
-                if name != 'Dragão' and {'Vastilarvas': 'Vastilarva abatida', 'Arauto': 'Arauto abatido', 'Barão': 'Barão abatido'}[name] in killed:
-                    self.births.add((name, at))
-                    continue
-                cycle = (name, at)
-                remaining = at - t
+            for timer in snapshot.get('overlay_hud', {}).get('objectives', []):
+                name = timer['name']
+                cycle = (name, timer['spawn_at'])
+                remaining = timer['spawn_at'] - t
                 if remaining <= 47 and cycle not in self.births:
                     self.births.add(cycle)
                     if 30 <= remaining <= 47:
@@ -137,9 +175,10 @@ class ContextCoach:
             if self.own_items is not None:
                 self.buy_seen.difference_update(identifier for identifier,count in inventory.items() if count > self.own_items[identifier])
         self.own_items = inventory
-        options = ([dict(target, cost=target.get('remaining_cost'), final=True)] if target else [])
+        options = ([dict(target, cost=target.get('remaining_cost'), final=True)]
+                   if target and (not aram or guide.get('target_is_complete')) else [])
         options += [row for row in guide.get('affordable', []) + guide.get('upcoming', [])
-                    if isinstance(row, dict) and row.get('id') != target_id and number(row.get('cost')) and row['cost'] >= 800] if target else []
+                    if isinstance(row, dict) and row.get('id') != target_id and number(row.get('cost')) and row['cost'] >= 800] if target and not aram else []
         current_ready = {}
         for row in options:
             identifier, cost = row.get('id'), row.get('cost')
@@ -148,10 +187,16 @@ class ContextCoach:
             cash = snapshot.get('player', {}).get('gold_exact')
             ready = number(cash) and cash >= cost and not row.get('needs_slot')
             current_ready[identifier] = ready
-            crossed = number(self.buy_gold) and self.buy_gold < cost
+            crossed = (self.buy_ready.get(identifier) is False if aram
+                       else number(self.buy_gold) and self.buy_gold < cost)
             if ready and crossed and identifier not in self.buy_seen:
                 self.buy_seen.add(identifier)
-                emit('gold', 'Compra pronta', f"{'Já fecha' if row.get('final') else 'Base boa: já fecha'} {label(row['name'])} ({gold(cost)}g){'; compre na próxima morte' if aram else ''}.", 80)
+                name = label(row['name'])
+                if aram:
+                    if not player.get('is_dead'):
+                        emit('gold', 'Compra pronta', f'Ouro para fechar {name} na próxima morte.', 80)
+                else:
+                    emit('gold', 'Compra pronta', f"{'Já fecha' if row.get('final') else 'Base boa: já fecha'} {name} ({gold(cost)}g).", 80)
         self.buy_ready = current_ready
         self.buy_gold = snapshot.get('player', {}).get('gold_exact') if target else None
 

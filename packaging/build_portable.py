@@ -21,7 +21,7 @@ import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
 MODULES = '''app_updater aram_balance aram_build_cache aram_build_source aram_builds_catalog aram_fun_builds
-aram_hub build_cache build_evidence build_packages build_source champion_assets coach
+aram_hub build_cache build_evidence build_packages build_sanitizer build_source champion_assets coach
 dashboard_history demo desktop_launcher draft_advisor draft_plans engine
 friend_highlights game_assets history_backfill history_store item_assets items_hub
 lcu_history_sync league_client legacy_import local_history local_scoreboard
@@ -85,7 +85,7 @@ def production_files(root=ROOT):
         raise ValueError('Unsafe offline pointer')
     files.update('offline-data/' + name for name in [pointer, 'current.txt', 'draft-plans.json',
                                                     'matchup-sources.json', 'demo-matchups-26.22.json',
-                                                    'draft-meta-16.23.json'])
+                                                    'draft-meta-16.23.json', 'build-rules.json'])
     package = json.loads((offline / 'build-patches/current.json').read_text(encoding='utf-8'))
     if not re.fullmatch(r'builds-[0-9.]+-[0-9a-f]{16}\.json', package['file']):
         raise ValueError('Unsafe editorial pointer')
@@ -189,7 +189,7 @@ def build(root=ROOT):
     # No personal-channel marker: the portable launcher uses the normal first-access flow.
     expected = set(files) | {'desktop/SetupCoach.exe', 'PRIMEIRO_ACESSO.txt'}
     (destination / 'PRIMEIRO_ACESSO.txt').write_text(
-        'SOMON 1.3.1 - Windows 10/11 x64\n\n'
+        'SOMON 1.4.0 - Windows 10/11 x64\n\n'
         'Extraia todo o ZIP antes de abrir INICIAR.bat. Requer WebView2 Evergreen e .NET Framework 4.6.2+.\n'
         'Primeiro acesso: abra o LoL e faca login. A tela de boas-vindas detecta a conta pelo cliente.\n'
         'Tambem e possivel informar Riot ID manualmente ou explorar a Demonstracao.\n'

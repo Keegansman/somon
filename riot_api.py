@@ -202,10 +202,10 @@ class RiotAPI:
             raise RiotAPIError('rate_limit', 'Pausa local para respeitar o limite da Riot API.', int(remaining + .999), url=url)
         if has_key:
             target_url = 'https://' + route + '.api.riotgames.com' + path
-            headers = {'X-Riot-Token': api_key, 'Accept': 'application/json', 'User-Agent': 'SetupCoach/1.3.1'}
+            headers = {'X-Riot-Token': api_key, 'Accept': 'application/json', 'User-Agent': 'SetupCoach/1.4.0'}
         else:
             target_url = proxy_url + '/' + route + path
-            headers = {'Accept': 'application/json', 'User-Agent': 'SetupCoach/1.3.1'}
+            headers = {'Accept': 'application/json', 'User-Agent': 'SetupCoach/1.4.0'}
         request = Request(target_url, headers=headers)
         try:
             with self._opener(request, timeout=self._timeout) as response:

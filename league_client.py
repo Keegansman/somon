@@ -40,6 +40,7 @@ _READ_PATHS = {
 }
 _ITEMSETS_PATH = re.compile(r'/lol-item-sets/v1/item-sets/[1-9][0-9]{0,19}/sets\Z')
 _RUNE_PAGE_PATH = re.compile(r'/lol-perks/v1/pages/[1-9][0-9]{0,9}\Z')
+_CURRENT_RUNE_PAGE_PATH = '/lol-perks/v1/currentpage'
 _RECOMMENDED_PAGE_PATH = re.compile(r'/lol-perks/v1/recommended-pages/champion/[1-9][0-9]{0,6}/position/(?:TOP|JUNGLE|MIDDLE|BOTTOM|UTILITY)/map/11\Z')
 _PLAYER_LOOKUP_PATH = re.compile(r'/lol-summoner/v1/summoners\?name=(?:[A-Za-z0-9_.~-]|%[0-9A-F]{2}){1,768}\Z')
 _PLAYER_PROFILE_PATH = re.compile(r'/lol-summoner/v2/summoners/puuid/[A-Za-z0-9_-]{20,128}\Z')
@@ -264,7 +265,8 @@ class LeagueClient:
                                          or _PLAYER_LOOKUP_PATH.fullmatch(path)
                                          or _PLAYER_RANK_PATH.fullmatch(path) or _PLAYER_PROFILE_PATH.fullmatch(path)
                                          or _history_path_allowed(path) or _GAME_HISTORY_PATH.fullmatch(path)))
-                   or (method == 'PUT' and (_ITEMSETS_PATH.fullmatch(path) or _RUNE_PAGE_PATH.fullmatch(path))))
+                   or (method == 'PUT' and (_ITEMSETS_PATH.fullmatch(path) or _RUNE_PAGE_PATH.fullmatch(path)
+                                            or (path == _CURRENT_RUNE_PAGE_PATH and _positive(payload)))))
         if not allowed:
             raise LeagueClientError('Operação local não permitida.')
         port, authorization = self._credentials(discovery) if discovery else self._credentials()
@@ -905,6 +907,37 @@ class LeagueClient:
         self._assert_target(champion_id, role, mode)
         if mode == 'ARAM' and self._read_context(include_version=False).get('aram_variant') == 'CAOS':
             raise LeagueClientError('ARAM Caos não usa runas.')
+
+    def preferred_rune_page(self):
+        pages = self._request('GET', '/lol-perks/v1/pages')
+        if not isinstance(pages, list) or len(pages) > 100:
+            raise LeagueClientError('Não foi possível ler as páginas de runas do LoL.')
+        editable = [page for page in pages if self._editable_page(page)]
+        if not editable:
+            raise LeagueClientError('Nenhuma página editável está disponível no cliente do LoL.')
+        return next((page for page in editable if page.get('current') is True), editable[0])['id']
+
+    def ensure_rune_page_active(self, target_page_id, page, champion_id, role, mode, guard):
+        with self._write_lock:
+            expected = {'primaryStyleId': page['primary_style_id'], 'subStyleId': page['sub_style_id'],
+                        'selectedPerkIds': page['selected_perk_ids']}
+
+            def read_target():
+                pages = self._request('GET', '/lol-perks/v1/pages')
+                if not isinstance(pages, list) or len(pages) > 100:
+                    raise LeagueClientError('Não foi possível confirmar a página ativa no cliente.')
+                targets = [row for row in pages if self._editable_page(row) and row['id'] == target_page_id]
+                if len(targets) != 1 or any(targets[0].get(key) != value for key, value in expected.items()):
+                    raise LeagueClientError('A página atualizada não foi confirmada pelo cliente.')
+                return targets[0]
+
+            if read_target().get('current') is True:
+                return True
+            self._assert_rune_target(champion_id, role, mode)
+            if not guard():
+                return False
+            self._request('PUT', _CURRENT_RUNE_PAGE_PATH, target_page_id)
+            return read_target().get('current') is True
 
     def apply_runes(self, page, champion_id, role, target_page_id=None, *, mode='RIFT'):
         with self._write_lock:

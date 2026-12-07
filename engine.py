@@ -16,8 +16,19 @@ import uuid
 from datetime import datetime, timezone
 from typing import Any
 from overlay_layouts import DEFAULT_OVERLAY_LAYOUTS
-from coach import ContextCoach
+from coach import ContextCoach, farm_pace, objective_timers
 
+
+OVERLAY_LAYOUTS = {
+    "RIFT": {
+        "alerts": DEFAULT_OVERLAY_LAYOUTS["RIFT"]["alerts"],
+        "purchase": {"x": .05, "y": .09, "w": .34, "h": .36, "visible": True},
+    },
+    "ARAM": {
+        "alerts": DEFAULT_OVERLAY_LAYOUTS["ARAM"]["alerts"],
+        "purchase": {"x": .05, "y": .09, "w": .34, "h": .16, "visible": True},
+    },
+}
 
 DEFAULT_SETTINGS = {
     "mode": "demo", "paused": False, "voice_enabled": False,
@@ -25,13 +36,12 @@ DEFAULT_SETTINGS = {
     "notification_enabled": True, "overlay_enabled": False, "overlay_monitor": "primary",
     "performance_mode": "complete", "performance_auto": False,
     "meta_auto_sync": "24h", "meta_sync_favorites": [],
-    "overlay_layouts": DEFAULT_OVERLAY_LAYOUTS,
-    "overlay_custom_layouts": DEFAULT_OVERLAY_LAYOUTS,
-    "purchase_overlay_enabled": False, "unified_overlay_enabled": False,
-    "unified_overlay_layout": {"x": .05, "y": .05, "w": .70, "h": .60, "visible": True},
-    "unified_overlay_transparency": 20,
-    "overlay_duration": 6, "coach_profile": "custom",
-    "overlay_transparency": 20, "purchase_overlay_transparency": 20,
+    "overlay_layouts": OVERLAY_LAYOUTS,
+    "overlay_custom_layouts": OVERLAY_LAYOUTS,
+    "purchase_overlay_enabled": False,
+    "objective_overlay_enabled": False, "farm_overlay_enabled": False,
+    "overlay_duration": 7, "coach_profile": "custom",
+    "overlay_transparency": 0, "purchase_overlay_transparency": 0,
     "opponent_comparison_enabled": False,
     "lane_deficit_enabled": False, "lane_cs_threshold": 10,
     "lane_level_threshold": 1, "lane_alert_cooldown": 90,
@@ -323,6 +333,7 @@ class Engine:
         self._seen_events = set()
         self._events = []
         self._objectives = []
+        self._timer_events = []
         self._objective_totals = {name: {"ORDER": 0, "CHAOS": 0, "unknown": 0} for name in _TAB_OBJECTIVES}
         self._samples = []
         self._last_sample_time = None
@@ -607,6 +618,11 @@ class Engine:
                             else "Evento registrado pelo jogo.")
                 self._objectives.append({"id": event_id, "name": name,
                                          "time": event_time, "team": killer_team or "unknown"})
+                if event_name in _NEUTRAL_OBJECTIVES:
+                    self._timer_events.append({
+                        "kind": event_name, "time": event_time, "team": killer_team,
+                        "elder": _text(event.get("DragonType")).casefold() == "elder",
+                    })
                 totals = self._objective_totals.get(name)
                 if totals is not None:
                     totals[killer_team or "unknown"] += 1
@@ -665,6 +681,15 @@ class Engine:
                                   "assists": _fresh_count(scores.get('assists'))})
             self._samples = self._samples[-240:]
             self._last_sample_time = game_time
+        events_available = isinstance(_mapping(raw.get("events")).get("Events"), list)
+        rift = map_number == 11 and game_mode in ("CLASSIC", "PRACTICETOOL")
+        standard_objectives = rift and _integer(game.get("queueId")) not in (480, 490)
+        overlay_hud = {
+            "objectives": objective_timers(game_time, self._timer_events) if standard_objectives and events_available else [],
+            "farm": farm_pace({**player, "role": reported_role if reported_role != "AUTO" else role,
+                               "cs_per_min": player["cs_per_min"] if observed_cs is not None else None},
+                              game_time) if rift else None,
+        }
         self.snapshot = {
             "game_time": round(game_time, 1),
             "game_mode": game_mode,
@@ -673,7 +698,8 @@ class Engine:
             "team_kills": team_kills, "enemy_kills": enemy_kills,
             "objectives": copy.deepcopy(self._objectives), "events": copy.deepcopy(self._events),
             "objective_totals": (copy.deepcopy(self._objective_totals)
-                                 if isinstance(_mapping(raw.get("events")).get("Events"), list) else None),
+                                 if events_available else None),
+            "overlay_hud": overlay_hud,
             "samples": copy.deepcopy(self._samples),
         }
         alerts = []
@@ -848,7 +874,7 @@ class Engine:
                                          game_time, 100))
         gold = player["gold"]
         threshold = self.settings["gold_threshold"]
-        if gold is not None:
+        if not is_aram and gold is not None:
             if gold <= threshold * 0.8:
                 self._gold_latched = False
             elif gold >= threshold and not self._gold_latched:
@@ -856,7 +882,7 @@ class Engine:
                 if game_time - self._last_gold_notice >= 90:
                     self._last_gold_notice = game_time
                     alerts.append(self._alert("gold", "Ouro disponível",
-                                             (f"Você acumulou {round(gold)} de ouro para gastar na próxima morte." if is_aram else f"Você tem {round(gold)} de ouro disponível."), game_time, 70))
+                                             f"Você tem {round(gold)} de ouro disponível.", game_time, 70))
         if self._next_vision_time is not None and game_time >= self._next_vision_time:
             due = self._next_vision_time
             self._next_vision_time = game_time + self.settings["reminder_minutes"] * 60
@@ -874,8 +900,6 @@ class Engine:
                 if is_aram:
                     k, a = player.get("kills"), player.get("assists")
                     detail = f"Você participou de {k + a} abates." if k is not None and a is not None else "Confira sua participação nas lutas."
-                    if player.get("gold") is not None:
-                        detail += f" Ouro disponível: {round(player['gold'])} para a próxima morte."
                 elif player["role"] == "SUPPORT":
                     score = player["ward_score"]
                     detail = (f"Sua pontuação de visão registrada é {score:g}." if score is not None

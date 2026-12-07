@@ -9,6 +9,7 @@ import copy
 from datetime import datetime, timezone
 import re
 import time
+from build_sanitizer import clean_preview
 
 from build_source import (BuildSource, BuildSourceError, BUILD_TTL, MAX_CACHED_BUILDS,
                           _object, _integer, _name, _ids, _names, _stats, _invalid,
@@ -47,7 +48,9 @@ class AramBuildSource(BuildSource):
                 # Required syntactically; the ARAM response must confirm NONE.
                 'position': 'mid', 'lang': 'pt_BR', 'desired_output_fields': list(_FIELDS),
             })
-            result = self._normalize_aram(root, champion)
+            result = clean_preview(self._normalize_aram(root, champion), mode=MODE, rules=self.rules_provider())
+            if not (result['rune_pages'] or result['item_builds']):
+                raise BuildSourceError('A fonte não apresentou recomendações válidas de ARAM.')
             if len(self._build_cache) >= MAX_CACHED_BUILDS:
                 del self._build_cache[min(self._build_cache, key=lambda item: self._build_cache[item][0])]
             self._build_cache[key] = (time.monotonic(), result)
@@ -78,8 +81,6 @@ class AramBuildSource(BuildSource):
             primary, secondary, shards = (_ids(runes.get(field), size, size) for field, size in
                                           (('primary_rune_ids', 4), ('secondary_rune_ids', 2), ('stat_mod_ids', 3)))
             primary_style, secondary_style = _integer(runes.get('primary_page_id')), _integer(runes.get('secondary_page_id'))
-            if primary_style == secondary_style or len(set(primary + secondary)) != 6:
-                raise _invalid()
             pages.append({
                 'primary_style_id': primary_style, 'sub_style_id': secondary_style,
                 'selected_perk_ids': primary + secondary + shards,
@@ -94,8 +95,6 @@ class AramBuildSource(BuildSource):
         if core is not None:
             core = _object(core, _ITEM_FIELDS)
             build = {'core_ids': _ids(core.get('ids'), maximum=6), **_stats(core)}
-            if len(set(build['core_ids'])) != len(build['core_ids']):
-                raise _invalid()
             build['core_names'] = _names(core.get('ids_names'), len(build['core_ids']))
             for prefix, field in (('starter', 'starter_items'), ('boots', 'boots')):
                 part = data.get(field)

@@ -10,6 +10,7 @@ import tempfile
 import threading
 
 from champion_assets import ChampionAssets, ChampionAssetsError, _catalog, _rows
+from build_sanitizer import bundled_rules, catalog_rules
 from item_assets import ItemAssets
 
 VERSION = re.compile(r'[1-9][0-9]{0,3}\.[0-9]{1,3}\.[0-9]{1,3}\Z')
@@ -97,6 +98,11 @@ class PatchCatalog:
         with self._lock:
             return copy.deepcopy(self._data) if self._data else {}
 
+    def build_rules(self):
+        with self._lock:
+            rules = self._data.get('build_rules') if self._data else None
+        return rules if (isinstance(rules, dict) and rules.get('items') and rules.get('styles')) else bundled_rules()
+
     def status(self):
         with self._lock:
             reference = version_key(self.editorial_reference_patch)
@@ -155,7 +161,8 @@ class PatchCatalog:
             with self._lock:
                 self._latest = latest
                 self._checked = datetime.now(timezone.utc).isoformat()
-            if (self.auto_update or force_update) and (not self._data or version_key(latest) > version_key(self._local)):
+            if (self.auto_update or force_update) and (not self._data or not self._data.get('build_rules')
+                                                     or version_key(latest) > version_key(self._local)):
                 if version_key(latest) >= version_key(self._local):
                     self._update(latest)
         except (OSError, ValueError, TypeError, KeyError, AttributeError, ChampionAssetsError):
@@ -197,6 +204,7 @@ class PatchCatalog:
                 'changed_from': previous if changed else self._from,
                 'changed_to': version if changed else self._to,
                 'champions': champions, 'items': items, 'spells': spells, 'runes': runes}
+        data['build_rules'] = catalog_rules(version, raw['item']['data'], raw['runesReforged'])
         self._validate(data)
         # One replacement activates every category together; no partial catalog is exposed.
         self.path.parent.mkdir(parents=True, exist_ok=True)

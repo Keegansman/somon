@@ -3,8 +3,10 @@
 from __future__ import annotations
 
 import argparse
+import base64
 import copy
 from collections import Counter
+from concurrent.futures import ThreadPoolExecutor, TimeoutError as FutureTimeout
 from contextlib import closing
 from draft_advisor import DraftAdvisor, different_account
 from patch_notes import (YOUTUBE_CACHE_SECONDS, YOUTUBE_VIDEO_ID, most_played as patch_most_played,
@@ -28,15 +30,19 @@ import sys
 import platform
 import threading
 import time
-from urllib.parse import parse_qs, unquote, urlsplit
+from urllib.parse import parse_qs, unquote, urlencode, urlsplit
+from urllib.request import Request, urlopen
 import webbrowser
 import desktop_launcher
 from app_updater import AppUpdater
 from history_store import HistoryStore
 
+from coach import farm_pace, objective_timers
 from engine import DEFAULT_SETTINGS, Engine, comparison_brief
 from build_cache import ROLES as RIFT_META_ROLES
 from build_source import BuildSourceError
+from build_sanitizer import (BuildRules, bundled_rules, clean_card_variants, clean_comparison,
+                             clean_complete, clean_flexible, clean_guidance, clean_loadout)
 from otp_builds import (
     OtpBuildCache, PRO_SOURCE, SOURCE as OTP_SOURCE, TEAM_LOGO_FILENAME, normalize_otp_role, team_logo_filename,
 )
@@ -44,7 +50,7 @@ from demo import DemoSource
 from speech import WindowsSpeech
 from notifications import WindowsNotifications
 from overlay import WindowsOverlay
-from overlay_layouts import validate_component, validate_layouts
+from overlay_layouts import DEFAULT_OVERLAY_LAYOUTS, validate_component, validate_layouts
 import ollama_client
 from preparation import Preparation, PreparationError, PREVIEW_SECONDS
 from purchase_guide import PurchaseGuide, PurchaseGuideError, purchase_mode
@@ -56,11 +62,11 @@ from dashboard_history import DashboardHistory
 from ranked_cache import RankedCache
 from mastery_cache import MasteryCache
 from ranked_emblems import RankedEmblems, EmblemError
-from item_assets import ItemAssets
+from item_assets import ItemAssets, _item_png_valid
 from items_hub import ItemsHub, ItemsHubError
 from personal_configurations import PersonalConfigurations
 from league_client import LeagueClientError
-from scouting import MULTI_SEARCH_REGIONS, label as scout_label, multi_search
+from scouting import MULTI_SEARCH_REGIONS, SummonerProfileCache, label as scout_label, multi_search
 from purchase_plans import SavedPurchasePlans, CustomBuildsStore, custom_build, champion_key
 from offmeta_builds import catalog as offmeta_catalog
 from aram_fun_builds import catalog as aram_fun_catalog
@@ -78,7 +84,7 @@ from offline_builds import load_current, draft_status, find_builds
 from build_packages import load_package as load_complete_package, find_complete
 from build_evidence import load_evidence, for_builds as evidence_for_builds
 from situational_guidance import (
-    load_champion_cards, load_flexible_builds, load_guidance, load_purchase_comparisons, for_builds as guidance_for_builds,
+    load_champion_cards, load_flexible_builds, load_guidance, load_purchase_comparisons,
 )
 from lcu_history_sync import LcuHistorySync
 from local_history import season_for, canonical_game_mode
@@ -86,7 +92,7 @@ from local_scoreboard import lcu_game_details
 from riot_api import RiotAPI, RiotAPIError, load_saved_key, save_key
 from legacy_import import LegacyImport
 
-VERSION = '1.3.1'
+VERSION = '1.4.0'
 SOMON_CHANGELOG_URL = 'https://raw.githubusercontent.com/Keegansman/somon/main/somon_changelog.json'
 SOMON_CHANGELOG_TTL = 3 * 3600
 SOMON_CHANGELOG_MAX_BYTES = 512 * 1024
@@ -97,7 +103,7 @@ MAX_BODY = 16_384
 RANGES = {'volume': (0, 100), 'rate': (-5, 5), 'gold_threshold': (500, 5000),
           'health_threshold': (10, 60), 'reminder_minutes': (1, 10), 'speech_gap': (10, 120),
           'overlay_duration': (2, 8), 'lane_cs_threshold': (5, 100),
-          'overlay_transparency': (0, 80), 'purchase_overlay_transparency': (0, 80), 'unified_overlay_transparency': (0, 80),
+          'overlay_transparency': (0, 80), 'purchase_overlay_transparency': (0, 80),
           'lane_level_threshold': (1, 3), 'lane_alert_cooldown': (30, 600)}
 ROLES = {'AUTO', 'TOP', 'JUNGLE', 'MID', 'ADC', 'SUPPORT'}
 
@@ -245,13 +251,15 @@ def validate_settings(previous, patch):
     for key, value in patch.items():
         if key not in DEFAULT_SETTINGS:
             raise ValueError('Configuração desconhecida: ' + str(key)[:40])
-        if key in {'paused', 'voice_enabled', 'notification_enabled', 'overlay_enabled', 'purchase_overlay_enabled', 'unified_overlay_enabled', 'opponent_comparison_enabled', 'lane_deficit_enabled', 'onboarding_dismissed', 'performance_auto'}:
+        if key in {'paused', 'voice_enabled', 'notification_enabled', 'overlay_enabled', 'purchase_overlay_enabled',
+                   'objective_overlay_enabled', 'farm_overlay_enabled',
+                   'opponent_comparison_enabled', 'lane_deficit_enabled', 'onboarding_dismissed', 'performance_auto'}:
             if type(value) is not bool:
                 raise ValueError('Valor inválido para ' + key)
         elif key in RANGES:
             lo, hi = RANGES[key]
             if key in {'lane_cs_threshold', 'lane_level_threshold', 'lane_alert_cooldown',
-                       'overlay_transparency', 'purchase_overlay_transparency', 'unified_overlay_transparency'} and type(value) is not int:
+                       'overlay_transparency', 'purchase_overlay_transparency'} and type(value) is not int:
                 raise ValueError(key + ' deve ser um número inteiro.')
             if type(value) not in (int, float) or not lo <= value <= hi or not math.isfinite(value):
                 raise ValueError(f'{key} deve estar entre {lo} e {hi}.')
@@ -271,10 +279,13 @@ def validate_settings(previous, patch):
         elif key == 'overlay_monitor' and (not isinstance(value, str) or value not in {'primary', 'active', 'secondary'}):
             raise ValueError('Monitor da sobreposição inválido.')
         elif key in {'overlay_layouts', 'overlay_custom_layouts'}:
-            result[key] = validate_layouts(value)
-            continue
-        elif key == 'unified_overlay_layout':
-            result[key] = validate_component(value)
+            layouts = validate_layouts(value)
+            for mode, components in layouts.items():
+                for name, component in components.items():
+                    if name not in value.get(mode, {}):
+                        component = components[name] = dict(DEFAULT_SETTINGS[key][mode][name])
+                    component['visible'] = True  # The module switches own visibility.
+            result[key] = layouts
             continue
         elif key == 'coach_profile' and (not isinstance(value, str) or value not in {'custom', 'focused'}):
             raise ValueError('Perfil de avisos inválido.')
@@ -468,9 +479,10 @@ class SomonChangelog:
             finally:
                 self._lock.release()
         data = self._fresh()
-        if data is None:
+        if data is None or not any(release['version'] == VERSION for release in data['releases']):
+            # Keep the installed release visible while GitHub or its local cache is behind.
             try:
-                data = self._validate(self._read(BASE / 'somon_changelog.json'))
+                data = self._validate(self._read(BASE / 'somon_changelog.json')) or data
             except (OSError, ValueError, RecursionError):
                 pass
         return {'current_version': VERSION, **(data or {'releases': [], 'roadmap': []})}
@@ -525,6 +537,10 @@ class CoachApp:
         self.patch_catalog = PatchCatalog(self.store.directory,
             editorial_patch=(self.complete_builds or {}).get('patch'),
             editorial_reference_patch=(self.champion_cards or {}).get('asset_version'))
+        self.preparation.rules_provider = self.patch_catalog.build_rules
+        self.preparation.recommendations.rules_provider = self.patch_catalog.build_rules
+        for cache in (self.preparation.source, self.preparation.aram_source):
+            cache.source.rules_provider = self.patch_catalog.build_rules
         self.item_assets = ItemAssets(self.store.directory, client=self.preparation.client,
                                       public_catalog=self.patch_catalog.catalog)
         self.items_hub = ItemsHub(self.store)
@@ -545,13 +561,13 @@ class CoachApp:
                                               or [{'id': i, 'name': name} for i, name in ARAM_CHAMPIONS.items()])
         self.player_profiles.reconcile_accounts(self._merge_duplicate_profile_history)
         self.profile_icons = ProfileIconCache(self.store.directory, self.riot_api, self._resolve_icon_puuid)
+        self.summoner_profiles = SummonerProfileCache(self.preparation.client, self.riot_api, ARAM_CHAMPIONS,
+                                                       self._summoner_avatar, self.stop_event)
         self.ranked_cache = RankedCache(self.store.directory, self.riot_api, self._resolve_icon_puuid)
         self.mastery_cache = MasteryCache(self.store.directory, self.riot_api, self._resolve_icon_puuid)
         self._detected_account = None
         self.friend_highlights = FriendHighlights()
         self.purchase_overlay_plan = None
-        self.purchase_overlay_last = -float('inf')
-        self.purchase_overlay_shown = False
         self.unified_overlay_last = -float('inf')
         self.match_panel = None
         saved_settings = self.store.read('settings.json', {})
@@ -560,7 +576,14 @@ class CoachApp:
             defaults = copy.deepcopy(DEFAULT_SETTINGS)
             if isinstance(saved_settings, dict) and saved_settings and 'performance_mode' not in saved_settings:
                 defaults['performance_mode'] = 'normal'
+            if isinstance(saved_settings, dict):
+                for key in ('unified_overlay_enabled', 'unified_overlay_layout', 'unified_overlay_transparency'):
+                    saved_settings.pop(key, None)
             self.settings = validate_settings(defaults, saved_settings)
+            for key in ('overlay_layouts', 'overlay_custom_layouts'):
+                for mode, layout in self.settings[key].items():
+                    if layout['purchase'] == DEFAULT_OVERLAY_LAYOUTS[mode]['purchase']:
+                        layout['purchase'] = dict(defaults[key][mode]['purchase'])
             if isinstance(saved_settings, dict) and 'overlay_custom_layouts' not in saved_settings:
                 self.settings['overlay_custom_layouts'] = copy.deepcopy(self.settings['overlay_layouts'])
             # v0.1 enabled the Windows voice by default. Switch once to the new
@@ -591,7 +614,8 @@ class CoachApp:
         self.no_overlay = no_overlay
         self.overlay = None
         self.snapshot = None
-        if self.settings['overlay_enabled'] or self.settings['purchase_overlay_enabled']:
+        if any(self.settings[key] for key in ('overlay_enabled', 'purchase_overlay_enabled',
+                                               'objective_overlay_enabled', 'farm_overlay_enabled')):
             self._ensure_overlay()
         self.alerts = []
         self.demo_summary = None
@@ -619,6 +643,7 @@ class CoachApp:
         self.rift_meta.enable_meta_sync(lambda: self.settings['meta_auto_sync'], self._meta_current_patch,
                                        self._meta_in_real_match, self._meta_priorities)
         self.otp_builds = OtpBuildCache(self.store.directory)
+        self.champion_video_cache = ChampionVideoCache(self.store.directory)
         self.app_updater = AppUpdater(VERSION, self.store.directory, in_match=self._meta_in_real_match,
                                       stop_event=self.stop_event)
         self.somon_changelog = SomonChangelog(self.store.directory, self._meta_in_real_match)
@@ -691,7 +716,6 @@ class CoachApp:
         self.overlay.set_duration(self.settings['overlay_duration'])
         self.overlay.set_transparency(self.settings['overlay_transparency'], self.settings['purchase_overlay_transparency'])
         self.overlay.set_layouts(self.settings['overlay_layouts'])
-        self.overlay.set_unified_appearance(self.settings['unified_overlay_layout'], self.settings['unified_overlay_transparency'])
         self.overlay.set_layout_mode((self.snapshot or {}).get('game_mode'))
         return self.overlay
 
@@ -723,8 +747,8 @@ class CoachApp:
                 'purchase_transparency': self.settings['purchase_overlay_transparency'],
                 'message': 'Sobreposição opcional pronta para iniciar ao ativar ou testar.'}
 
-    def _has_current_live_match(self):
-        return (self.settings['mode'] == 'live' and not self.settings['paused']
+    def _has_current_live_match(self, *, include_paused=False):
+        return (self.settings['mode'] == 'live' and (include_paused or not self.settings['paused'])
                 and not self.stop_event.is_set() and self.connection == 'connected'
                 and not self.current_complete and self.snapshot is not None
                 and self.last_good_at is not None
@@ -847,8 +871,10 @@ class CoachApp:
         return {'ok': True, 'locale': 'pt_BR', 'version': catalog.get('version'), 'complete': bool(catalog.get('names')), 'item_names': names}
 
     def preparation_editorial_catalog(self):
+        rules = self._build_rules()
         package = copy.deepcopy(self.complete_builds) if self.complete_builds else {'patch':'16.23.1','builds':[],'item_names':{},'item_details':{}}
-        package['builds'] = aram_main_editorial() + package['builds']
+        package['builds'] = aram_main_editorial(rules) + [clean for row in package['builds']
+                                                           if (clean := clean_complete(row, rules)) is not None]
         advisor = self._rift_draft_advisor() if hasattr(self, 'draft_advisor') else None
         meta = getattr(advisor, 'meta', {})
         rift_roles = {(row['champion_id'], row['role']) for row in package['builds'] if row['mode'] == 'RIFT'}
@@ -860,6 +886,11 @@ class CoachApp:
         package['item_details'] = {**ARAM_ITEM_DETAILS, **package.get('item_details', {})}
         fields = ('id', 'champion_id', 'role', 'mode', 'name', 'style', 'primary', 'secondary',
                   'runes', 'items', 'purchase_order', 'order_basis')
+        builds = {row['id']: row for row in package['builds']}
+        flexible = {key: clean for key, row in getattr(self, 'flexible_builds', {}).items() if key in builds
+                    if (clean := clean_flexible(row, builds[key], rules))}
+        comparisons = {key: clean for key, row in getattr(self, 'purchase_comparisons', {}).items() if key in flexible
+                       if (clean := clean_comparison(row, builds[key], rules))}
         item_details = {int(key): dict(row) for key, row in package.get('item_details', {}).items()}
         public = self.patch_catalog.catalog() if hasattr(self, 'patch_catalog') else {}
         if public:
@@ -901,26 +932,30 @@ class CoachApp:
             'champion_default_roles': default_roles,
             'champion_tier_patch': getattr(advisor, 'meta_info', {}).get('patch'),
             'spell_names': {str(key): row['name'] for key, row in public.get('spells', {}).items()},
-            'revision': self.editorial_build_revision,
+            'revision': self._editorial_revision(rules),
             'builds': [{**{key: row[key] for key in fields}, **{key:row[key] for key in ('skill_order','main_aram') if key in row}} for row in package['builds']],
             'champions': self._public_champions((self.offline_builds or {}).get('champions', []) or [{'id':i,'name':n,'key':str(i)} for i,n in ARAM_CHAMPIONS.items()]),
             'item_names': {**package['item_names'], **public.get('items', {}).get('names', {})},
             'item_details': item_details,
             'item_component_names': component_names,
-            'flexible_builds': getattr(self, 'flexible_builds', {}),
-            'purchase_comparisons': getattr(self, 'purchase_comparisons', {}),
+            'flexible_builds': flexible,
+            'purchase_comparisons': comparisons,
             'rune_names': rune_names,
             'rune_styles': package.get('rune_styles', []),
             'rune_descriptions': rune_descriptions,
             'guidance': {build_id: {item_id: {key: entry[key] for key in ('when', 'substitutions') if key in entry}
                                     for item_id, entry in items.items()}
-                         for build_id, items in getattr(self, 'complete_guidance', {}).items()},
+                         for build_id, raw in getattr(self, 'complete_guidance', {}).items() if build_id in builds
+                         if (items := clean_guidance(raw, builds[build_id], rules))},
         }}
 
     def preparation_champion_card(self, champion_id):
         data = self.champion_cards
         card = data.get('champions', {}).get(str(champion_id))
         if card is None:
+            return {'ok': True, 'card': None}
+        card = clean_card_variants(card, champion_id, self._build_rules())
+        if not card['variants']:
             return {'ok': True, 'card': None}
         self.champion_assets.prioritize_card(champion_id)
         patch = data['patch']
@@ -945,7 +980,7 @@ class CoachApp:
                 preview = self.preparation.search(data['champion_id'], data['role'], mode='ARAM')
             except PreparationError:
                 preview = self._complete_build_preview(data['champion_id'], data['role'], mode)
-            preview['complete_builds'] = find_complete(self.complete_builds, data['champion_id'], 'ARAM', 'ARAM')
+            preview['complete_builds'] = find_complete(self.complete_builds, data['champion_id'], 'ARAM', 'ARAM', self._build_rules())
             preview['editorial_status'] = 'available' if preview['complete_builds'] else 'absent' if self.complete_builds is not None else 'unavailable'
             self._attach_complete_item_names(preview)
             self._prepare_preview_item_icons(preview)
@@ -957,7 +992,7 @@ class CoachApp:
             preview = self.preparation.search(data['champion_id'], data['role'])
         except PreparationError:
             preview = self._complete_build_preview(data['champion_id'], data['role'], mode)
-        preview['complete_builds'] = find_complete(self.complete_builds, data['champion_id'], data['role'], 'RIFT')
+        preview['complete_builds'] = find_complete(self.complete_builds, data['champion_id'], data['role'], 'RIFT', self._build_rules())
         preview['editorial_status'] = 'available' if preview['complete_builds'] else 'absent' if self.complete_builds is not None else 'unavailable'
         self._attach_complete_item_names(preview)
         self._prepare_preview_item_icons(preview)
@@ -968,7 +1003,7 @@ class CoachApp:
         if (type(champion_id) is not int or (mode == 'RIFT' and role not in {'TOP','JUNGLE','MID','ADC','SUPPORT'})
                 or (mode == 'ARAM' and role != 'ARAM') or mode not in {'RIFT','ARAM'}):
             raise PreparationError('Escolha um campeão, função e modo válidos.')
-        rows = find_complete(self.complete_builds, champion_id, role, mode)
+        rows = find_complete(self.complete_builds, champion_id, role, mode, self._build_rules())
         champions = (self.offline_builds or {}).get('champions', [])
         champion = next((row for row in champions if row['id'] == champion_id), None)
         if not champion:
@@ -981,7 +1016,10 @@ class CoachApp:
 
     def _attach_complete_item_names(self, preview):
         preview['complete_evidence'] = evidence_for_builds(getattr(self, 'complete_evidence', {}), preview.get('complete_builds', []))
-        preview['complete_guidance'] = guidance_for_builds(getattr(self, 'complete_guidance', {}), preview.get('complete_builds', []))
+        guidance = getattr(self, 'complete_guidance', {})
+        rules = self._build_rules()
+        preview['complete_guidance'] = {row['id']: clean_guidance(guidance[row['id']], row, rules)
+                                        for row in preview.get('complete_builds', []) if row['id'] in guidance}
         catalog = (self.complete_builds or {}).get('item_names', {})
         ids = {str(value) for row in preview.get('complete_builds', []) if isinstance(row, dict)
                for group in (row.get('items') or {}).values() if isinstance(group, list)
@@ -1023,14 +1061,24 @@ class CoachApp:
             raise PreparationError('Escolha Summoner’s Rift ou ARAM.')
         return {'ok': True, 'cache': self.preparation.refresh_cache(data.get('champion_id'), data.get('role'))}
 
+    def _build_rules(self):
+        catalog = getattr(self, 'patch_catalog', None)
+        return catalog.build_rules() if isinstance(catalog, PatchCatalog) else bundled_rules()
+
+    def _editorial_revision(self, rules=None):
+        revision = getattr(self, 'editorial_build_revision', None)
+        return f"{revision}:{(rules or self._build_rules())['version']}" if revision else None
+
     def offmeta_builds(self):
-        rift = offmeta_catalog()
-        return rift + aram_fun_catalog(rift) + self.custom_builds.list()
+        rules = self._build_rules()
+        rift = offmeta_catalog(rules)
+        custom = [clean for row in self.custom_builds.list() if (clean := clean_loadout(row, rules)) is not None]
+        return rift + aram_fun_catalog(rift, rules) + custom
 
     def offmeta_find(self, identifier):
         if not isinstance(identifier, str):
             raise ValueError('Escolha uma build válida.')
-        row = next((row for row in self.offmeta_builds() + aram_main_loadouts() if row['id'] == identifier), None)
+        row = next((row for row in self.offmeta_builds() + aram_main_loadouts(self._build_rules()) if row['id'] == identifier), None)
         if row is None:
             raise ValueError('Build off-meta não encontrada.')
         return row
@@ -1049,7 +1097,9 @@ class CoachApp:
         if not 1 <= len(values) <= 50:
             raise ValueError('Importe entre 1 e 50 builds por vez.')
         champions = self.preparation.catalog()
-        cleaned = [custom_build(value, champions) for value in values]
+        cleaned = [clean_loadout(custom_build(value, champions), self._build_rules()) for value in values]
+        if any(row is None for row in cleaned):
+            raise ValueError('Uma das builds ficou sem itens principais ou tem runas inválidas no patch atual.')
         cached = self.patch_catalog.catalog() if getattr(self, 'patch_catalog', None) else {}
         names = cached.get('items', {}).get('names', {}) if isinstance(cached, dict) else {}
         if isinstance(names, dict) and names:
@@ -1073,6 +1123,8 @@ class CoachApp:
         })
 
     def _local_rune_preview(self, champion_id, name, role, mode, source, page):
+        if not BuildRules(mode, champion_id, rules=self._build_rules()).valid_page(page):
+            raise PreparationError('A página de runas está incompatível com o catálogo atual.')
         preview = {'id': secrets.token_urlsafe(24), 'champion': {'id': champion_id, 'name': name},
                    'role': role, 'mode': mode, 'source': source,
                    'expires_at': (datetime.now(timezone.utc) + timedelta(seconds=PREVIEW_SECONDS)).isoformat(timespec='seconds'),
@@ -1104,6 +1156,11 @@ class CoachApp:
             raise PreparationError('Rota inválida para consultar Top Players.')
         champion = self._otp_champion(champion_id)
         result = self.otp_builds.get(champion_id, champion['key'], role, self._otp_external_allowed, wait=False)
+        policy = BuildRules('RIFT', champion_id, champion['key'], self._build_rules())
+        for kind in ('otps', 'pros'):
+            result[kind] = [clean for row in result[kind] if (clean := self._clean_otp(row, policy)) is not None]
+        result['available'] = bool(result['otps'])
+        result['pros_available'] = bool(result['pros'])
         pros = []
         for row in result['pros']:
             filename = team_logo_filename(row.get('team_logo'))
@@ -1111,8 +1168,29 @@ class CoachApp:
         result['pros'] = pros
         return result
 
+    @staticmethod
+    def _clean_otp(row, policy):
+        if not policy.valid_page(row['runes']):
+            return None
+        items = policy.clean_items({key.removesuffix('_ids'): ids for key, ids in row['items'].items()})
+        return {**row, 'items': {key + '_ids': ids for key, ids in items.items()}} if items['core'] else None
+
     def _otp_external_allowed(self):
         return not self.stop_event.is_set() and not self._meta_in_real_match()
+
+    def champion_videos(self, name, role):
+        key = champion_key(name)
+        role = role.strip().upper()
+        if not key or role not in CHAMPION_VIDEO_ROLES:
+            raise ValueError('Escolha um campeão e uma rota válidos.')
+        catalog = (self.offline_builds or {}).get('champions') or [
+            {'id': cid, 'name': name} for cid, name in ARAM_CHAMPIONS.items()]
+        champion = next((row for row in self._public_champions(catalog)
+                         if key in (champion_key(row['name']), champion_key(row.get('key')))), None)
+        if champion is None:
+            raise ValueError('Campeão indisponível no catálogo local.')
+        return {'ok': True, **self.champion_video_cache.get(champion['id'], champion['name'], role,
+                                                           self._otp_external_allowed)}
 
     def _otp_selection(self, data):
         error = 'Escolha uma build de Top Players exibida.'
@@ -1126,6 +1204,8 @@ class CoachApp:
         entries = f'{champion_id}-{role}'
         row = next((row for kind in ('otp', 'pro') for row in self.otp_builds.cached(entries, kind)
                     if row['key'] == key), None)
+        if row:
+            row = self._clean_otp(row, BuildRules('RIFT', champion_id, champion['key'], self._build_rules()))
         if not row:
             raise PreparationError('A referência de Top Players expirou. Abra a ficha para consultar novamente.')
         return champion, row['role'], row
@@ -1134,6 +1214,59 @@ class CoachApp:
         champion, role, row = self._otp_selection(data)
         source = PRO_SOURCE if row['kind'] == 'pro' else OTP_SOURCE
         return self._local_rune_preview(champion['id'], champion['name'], role, 'RIFT', source, row['runes'])
+
+    def _editorial_build(self, data):
+        identifier, role, mode = data['champion_id'], data['role'], data['mode']
+        rules = self._build_rules()
+        rows = find_complete(self.complete_builds, identifier, role, mode, rules) if type(identifier) is int else []
+        if mode == 'ARAM' and role == 'ARAM' and type(identifier) is int:
+            rows += aram_main_editorial(rules, identifier)
+        row = next((entry for entry in rows if entry['id'] == data['editorial_id']), None)
+        champions = (self.offline_builds or {}).get('champions', [])
+        champion = next((entry for entry in champions if entry['id'] == identifier), None)
+        if champion is None and mode == 'ARAM' and type(identifier) is int and identifier in ARAM_CHAMPIONS:
+            champion = {'id': identifier, 'name': ARAM_CHAMPIONS[identifier]}
+        if row is None or champion is None:
+            raise PreparationError('Configuração editorial indisponível para este campeão, modo e função.')
+        return row, champion
+
+    def preparation_rune_preview(self, data):
+        fields = set(data)
+        if fields == {'otp_champion_id', 'otp_role', 'otp_key'}:
+            return self.otp_rune_preview(data)
+        if fields == {'offmeta_build_id'}:
+            return self.offmeta_rune_preview(data['offmeta_build_id'])
+        if fields != {'editorial_id', 'champion_id', 'role', 'mode'}:
+            raise PreparationError('Escolha uma configuração de runas exibida na ficha do campeão.')
+        row, champion = self._editorial_build(data)
+        page = {
+            'primary_style_id': row['primary'], 'sub_style_id': row['secondary'], 'selected_perk_ids': row['runes'],
+        }
+        return self._local_rune_preview(champion['id'], champion['name'], row['role'], row['mode'],
+                                        row.get('source', 'Build editorial escolhida'), page)
+
+    def preparation_rune_import(self, data):
+        with self.lock:
+            generation = self.generation
+        guard = lambda: self._preparation_can_write(generation)
+        if not guard():
+            raise PreparationError('A importação exige Jogo real e fica disponível antes da partida.')
+        preview = self.preparation_rune_preview(data)
+        client = self.preparation.client
+        try:
+            target = client.preferred_rune_page()
+        except LeagueClientError as exc:
+            raise PreparationError(str(exc)) from exc
+        result = self.preparation_apply({'preview_id': preview['id'], 'kind': 'runes', 'index': 0,
+                                         'target_page_id': target}, generation=generation)
+        try:
+            activated = client.ensure_rune_page_active(target, preview['rune_pages'][0], preview['champion']['id'],
+                                                       preview['role'], preview['mode'], guard)
+        except LeagueClientError:
+            activated = False
+        message = ('Runas aplicadas no Client.' if activated else
+                   'Runas salvas. Confira no cliente se a página foi ativada.')
+        return {**result, 'activated': activated, 'message': message}
 
     def preparation_plan(self, data):
         if set(data) == {'offmeta_build_id'}:
@@ -1148,16 +1281,7 @@ class CoachApp:
         elif set(data) in ({'editorial_id', 'champion_id', 'role', 'mode'},
                           {'editorial_id', 'champion_id', 'role', 'mode', 'final_item_ids', 'purchase_order'}):
             identifier, role, mode = data['champion_id'], data['role'], data['mode']
-            rows = find_complete(self.complete_builds, identifier, role, mode) if type(identifier) is int else []
-            if mode == 'ARAM' and role == 'ARAM' and type(identifier) is int:
-                rows += [entry for entry in aram_main_editorial() if entry['champion_id'] == identifier]
-            row = next((entry for entry in rows if entry['id'] == data['editorial_id']), None)
-            champions = (self.offline_builds or {}).get('champions', [])
-            champion = next((entry for entry in champions if entry['id'] == identifier), None)
-            if champion is None and mode == 'ARAM' and identifier in ARAM_CHAMPIONS:
-                champion = {'id':identifier, 'name':ARAM_CHAMPIONS[identifier]}
-            if row is None or champion is None:
-                raise PreparationError('Configuração editorial indisponível para este campeão, modo e função.')
+            row, champion = self._editorial_build(data)
             plan = {'champion_id': identifier, 'champion_name': champion['name'], 'role': role, 'mode': mode,
                     'build': {'core_ids': row['items']['core'], 'starter_ids': row['items']['starter'],
                               'boots_ids': row['items']['boots']}}
@@ -1170,7 +1294,8 @@ class CoachApp:
                         or len(set(order)) != len(order)):
                     raise PreparationError('Combinação ou roteiro inválido.')
                 cards = getattr(self, 'champion_cards', {})
-                variant = cards.get('champions', {}).get(str(identifier), {}).get('variants', {}).get(row['id'], {})
+                raw_card = cards.get('champions', {}).get(str(identifier), {'variants': {}})
+                variant = clean_card_variants(raw_card, identifier, self._build_rules())['variants'].get(row['id'], {})
                 if cards.get('patch') != self.complete_builds['patch'] or variant.get('role') != role:
                     raise PreparationError('Ficha editorial incompatível com o catálogo ativo.')
                 reviewed = [variant.get('initial')] + [entry['slots'] for entry in variant.get('combinations', [])]
@@ -1201,6 +1326,7 @@ class CoachApp:
                                  'starter_ids': row['items']['starter'], 'boots_ids': [slots[0]]}
         else:
             raise PreparationError('Escolha uma build exibida para acompanhar na partida.')
+        plan = self._sanitize_purchase_plan(plan)
         with self.lock:
             if self.settings['mode'] != 'live' or self.stop_event.is_set():
                 raise PreparationError('Ative Jogo real para acompanhar compras na partida.')
@@ -1210,7 +1336,6 @@ class CoachApp:
                 raise PreparationError(str(exc)) from exc
             if plan != self.purchase_overlay_plan:
                 self.purchase_overlay_plan = copy.deepcopy(plan)
-                self._clear_purchase_overlay()
             try:
                 saved = self.saved_purchase_plans.save(plan)
             except ValueError:
@@ -1240,6 +1365,13 @@ class CoachApp:
         role = 'ARAM' if purchase_mode(snapshot) == 'ARAM' else player.get('role')
         return (self.engine.session_id, champion.casefold(), role,
                 snapshot.get('map_number'), snapshot.get('game_mode'))
+
+    def _sanitize_purchase_plan(self, plan):
+        policy = BuildRules(plan['mode'], plan['champion_id'], rules=self._build_rules())
+        items = policy.clean_items({key.removesuffix('_ids'): ids for key, ids in plan['build'].items()}, separate_boots=False)
+        if not items['core']:
+            raise PreparationError('A build ficou sem itens principais válidos no catálogo atual.')
+        return {**plan, 'build': {key + '_ids': ids for key, ids in items.items()}}
 
     def _restore_purchase_plan(self):
         """Only RAM lookup after a fresh accepted reading; never imports into LoL."""
@@ -1311,7 +1443,6 @@ class CoachApp:
         if plan is None:
             self.purchase_guide.clear_build()
             self.purchase_overlay_plan = None
-            self._clear_purchase_overlay()
             message = ('Orientação de compra disponível no Summoner’s Rift ou no ARAM.' if not compatible else
                        'Aguardando uma build com dados de escolha no cache deste campeão e função. Você também pode escolher uma manualmente.'
                        if known_role else
@@ -1319,11 +1450,11 @@ class CoachApp:
             self.purchase_selection = {'saved': False, 'restored': False, 'automatic': False, 'message': message}
             return False
         try:
+            plan = self._sanitize_purchase_plan(plan)
             self.purchase_guide.set_build(**plan)
-        except PurchaseGuideError:
+        except (PurchaseGuideError, PreparationError):
             self.purchase_guide.clear_build()
             self.purchase_overlay_plan = None
-            self._clear_purchase_overlay()
             self.purchase_selection = {'saved': False, 'restored': False,
                                        'message': 'A build salva não pôde ser retomada. Escolha outra build para este campeão e função.'}
             return False
@@ -1333,7 +1464,6 @@ class CoachApp:
         # Also covers an app started in Demo and later switched to Jogo real.
         # start() is idempotent and prices are fetched by its separate worker.
         self.purchase_guide.start()
-        self._clear_purchase_overlay()
         if automatic is None:
             self.purchase_selection = {'saved': True, 'restored': True, 'automatic': False,
                                        'message': 'Última build deste campeão e função retomada automaticamente.'}
@@ -1358,10 +1488,11 @@ class CoachApp:
         if guide.get('available') and plan and plan.get('role') != current_role:
             guide = {}
         selected = self.purchase_selection.get('editorial_id')
-        rows = (find_complete(self.complete_builds, plan['champion_id'], plan['role'], plan.get('mode', 'RIFT'))
+        rules = self._build_rules()
+        rows = (find_complete(self.complete_builds, plan['champion_id'], plan['role'], plan.get('mode', 'RIFT'), rules)
                 if plan and guide.get('available') else [])
         if plan and plan.get('mode') == 'ARAM':
-            rows += [row for row in aram_main_editorial() if row['champion_id'] == plan['champion_id']]
+            rows += aram_main_editorial(rules, plan['champion_id'])
         variant = next((row for row in rows if row['id'] == selected), None)
         extras = (variant['items'].get('complement', []) + variant['items'].get('situational', [])) if variant else []
         identifiers = {item.get('id') for side in ('allies', 'enemies') for player in snapshot.get(side, [])
@@ -1369,6 +1500,15 @@ class CoachApp:
         identifiers.update(extras)
         with self.purchase_guide._lock:
             catalog = self.purchase_guide._catalog
+            if current_role == 'ARAM' and (target := guide.get('target')):
+                target_id = target.get('id')
+                row = catalog.get(target_id, {})
+                aram_items = rules['items']
+                guide['target_is_complete'] = bool(
+                    row.get('purchasable') and row.get('recipe') and not row.get('consumable')
+                    and not any(entry['purchasable'] and target_id in entry['recipe']
+                                and 'ARAM' in aram_items.get(str(identifier), {}).get('modes', [])
+                                for identifier, entry in catalog.items()))
             items = {identifier: {'name': row.get('name'), 'total': row.get('total'),
                                   'complete': bool(row.get('valid') and row.get('recipe')
                                                    and not row.get('consumable') and not row.get('special'))}
@@ -1387,9 +1527,10 @@ class CoachApp:
         current_role = 'ARAM' if purchase_mode(self.snapshot) == 'ARAM' else (self.snapshot or {}).get('player', {}).get('role')
         if self.settings['mode'] == 'live' and plan and not self.purchase_selection.get('automatic'):
             selected = plan['build']
-            rows = find_complete(self.complete_builds, plan['champion_id'], plan['role'], plan.get('mode', 'RIFT'))
+            rules = self._build_rules()
+            rows = find_complete(self.complete_builds, plan['champion_id'], plan['role'], plan.get('mode', 'RIFT'), rules)
             if plan.get('mode') == 'ARAM':
-                rows += [row for row in aram_main_editorial() if row['champion_id'] == plan['champion_id']]
+                rows += aram_main_editorial(rules, plan['champion_id'])
             matches = [row for row in rows if all(selected.get(f'{group}_ids', []) == row['items'][group]
                        for group in ('starter', 'boots', 'core'))]
             if matches:
@@ -1409,7 +1550,7 @@ class CoachApp:
             guide['message'] = self.purchase_selection['message']
         return guide
 
-    def preparation_apply(self, data):
+    def preparation_apply(self, data, *, generation=None):
         required = {'preview_id', 'kind', 'index'}
         if (not required <= set(data) or set(data) - required - {'rune_page', 'target_page_id'}
                 or (data.get('kind') == 'build' and set(data) != required)):
@@ -1420,6 +1561,8 @@ class CoachApp:
         with self.lock:
             if self.settings['mode'] != 'live' or self.stop_event.is_set():
                 raise PreparationError('Ative Jogo real para enviar uma sugestão ao cliente.')
+            if generation is not None and generation != self.generation:
+                raise PreparationError('O estado do aplicativo mudou. Confira o cliente antes de tentar novamente.')
             if data.get('kind') == 'runes' and self.preparation.context(force=True).get('aram_variant') == 'CAOS':
                 raise PreparationError('ARAM Caos não usa runas.')
             if self.connection == 'connected' and not self.current_complete:
@@ -1506,7 +1649,6 @@ class CoachApp:
             self.alerts = []
             self.snapshot = None
             self.current_complete = False
-            self._clear_purchase_overlay()
         current = result.get('snapshot')
         if current is None:
             self._disconnected('Aguardando a identificação do jogador na partida.', now)
@@ -1549,25 +1691,45 @@ class CoachApp:
         self.alerts = self.alerts[:50]
         if result.get('ended') and result.get('summary'):
             self.current_complete = True
-            self.unified_overlay_last = -float('inf')
             self._record(result['summary'])
         if self.current_complete:
             self.message = ('Demonstração concluída. O resumo está no histórico; reinicie a demonstração para repetir.'
                             if mode == 'demo' else 'Partida encerrada. Seu resumo foi salvo neste computador.')
         self._restore_purchase_plan()
-        self._sync_purchase_overlay(now)
+        self._sync_unified_overlay(now)
         self.match_panel = None if self.current_complete else self._build_match_panel(raw)
 
-    def _sync_unified_overlay(self, raw, now):
-        if not self.settings['unified_overlay_enabled'] or self.stop_event.is_set():
+    def _sync_unified_overlay(self, now):
+        active = (self.settings['mode'] == 'live' and not self.settings['paused']
+                  and not self.stop_event.is_set() and self.connection == 'connected'
+                  and not self.current_complete and self.last_good_at is not None
+                  and 0 <= now - self.last_good_at <= 5)
+        snapshot = self.snapshot or {}
+        hud = snapshot.get('overlay_hud', {})
+        objectives = hud.get('objectives', []) if active and self.settings['objective_overlay_enabled'] else []
+        farm = hud.get('farm') if active and self.settings['farm_overlay_enabled'] else None
+        mode = purchase_mode(snapshot)
+        layout = self.settings['overlay_layouts'][mode or 'RIFT']['purchase']
+        purchase = None
+        if active and mode and self.settings['purchase_overlay_enabled']:
+            guide = self.purchase_guide.status(snapshot)
+            if guide.get('available') and not guide.get('complete'):
+                items = self._purchase_overlay_items(guide)
+                if items:
+                    self.item_assets.request([item['item_id'] for item in items])
+                    purchase = {'gold': guide['gold'], 'items': items, 'name': guide['target']['name'],
+                                'missing_gold': guide['target']['missing_gold']}
+        if not (objectives or farm or purchase):
+            if self.unified_overlay_last != -float('inf') and self.overlay is not None:
+                self.overlay.clear_unified()
+                self.unified_overlay_last = -float('inf')
             return
-        if self.current_complete:
-            self._unified_state('partida encerrada', now)
+        if now - self.unified_overlay_last < 1:
             return
-        if now - self.unified_overlay_last < 2:
-            return
-        payload = self._build_match_panel(raw, include_tab=False)
-        if payload is not None and self._ensure_overlay().show_unified(payload):
+        payload = {'state': 'partida ativa', 'time': int(snapshot['game_time']),
+                   'objectives': objectives, 'farm': farm, 'purchase': purchase}
+        if self._ensure_overlay().show_unified(payload, layout=layout,
+                                              transparency=self.settings['purchase_overlay_transparency']):
             self.unified_overlay_last = now
 
     def _build_match_panel(self, raw, *, include_tab=True):
@@ -1607,46 +1769,12 @@ class CoachApp:
                     payload['tab']['own_riot_id'] = '#'.join(identity)
         return payload
 
-    def _unified_state(self, state, now):
-        if not self.settings['unified_overlay_enabled'] or now - self.unified_overlay_last < 2:
-            return
-        fields = dict.fromkeys(('health', 'level', 'kills', 'deaths', 'assists', 'cs', 'cs_per_min', 'gold', 'time'))
-        if self._ensure_overlay().show_unified({'state': state, 'fields': fields, 'build': [], 'inventory': None, 'events': []}):
-            self.unified_overlay_last = now
-
-    def _clear_purchase_overlay(self):
-        if self.overlay is not None and self.purchase_overlay_shown:
-            self.overlay.clear_purchase()
-        self.purchase_overlay_shown = False
-        self.purchase_overlay_last = -float('inf')
-
     def _purchase_overlay_items(self, guide):
         gold, path = guide.get('gold'), guide.get('overlay_path')
         if type(gold) is not int or not 0 <= gold <= 1_000_000 or not isinstance(path, list):
             return []
         return [{**step, 'icon_ref': self.item_assets.file_ref(step['item_id'])} for step in path]
 
-    def _sync_purchase_overlay(self, now):
-        # Short leases require fresh heartbeats. No sounds or game inputs.
-        if (self.settings['mode'] != 'live' or self.settings['paused']
-                or not self.settings['purchase_overlay_enabled'] or self.stop_event.is_set()
-                or self.connection != 'connected' or self.current_complete
-                or self.last_good_at is None or not 0 <= now - self.last_good_at <= 5):
-            self._clear_purchase_overlay()
-            return False
-        guide = self.purchase_guide.status(self.snapshot, fresh=True, mode='live', paused=False, completed=False)
-        items = self._purchase_overlay_items(guide) if guide.get('available') and not guide.get('complete') else []
-        if not items:
-            self._clear_purchase_overlay()
-            return False
-        self.item_assets.request([item['item_id'] for item in items])
-        if now - self.purchase_overlay_last < 2:
-            return False
-        if self._ensure_overlay().show_purchase(guide['gold'], items):
-            self.purchase_overlay_last = now
-            self.purchase_overlay_shown = True
-            return True
-        return False
 
     def _disconnected(self, message, now):
         if self.connection not in {'waiting', 'disconnected'}:
@@ -1693,8 +1821,6 @@ class CoachApp:
         self.notifications.clear()
         if self.overlay is not None:
             self.overlay.clear()
-        self.purchase_overlay_shown = False
-        self.purchase_overlay_last = -float('inf')
         self.unified_overlay_last = -float('inf')
 
     def configure(self, patch):
@@ -1711,7 +1837,6 @@ class CoachApp:
                 self._cancel_outputs()
                 self.engine.reset()
                 self.demo.reset()
-                self._clear_purchase_overlay()
                 self.purchase_guide.clear_build()
                 self.purchase_overlay_plan = None
                 self.purchase_restore_context = None
@@ -1734,28 +1859,25 @@ class CoachApp:
                 self.friend_highlights.clear()
             if next_settings['paused'] or not next_settings['notification_enabled']:
                 self.notifications.clear()
-            if next_settings['paused'] or (self.settings['overlay_enabled'] and not next_settings['overlay_enabled']):
+            if next_settings['paused']:
                 if self.overlay is not None:
                     self.overlay.clear()
-                self.purchase_overlay_shown = False
-                self.purchase_overlay_last = -float('inf')
-            elif self.overlay is None and (next_settings['overlay_enabled'] or next_settings['purchase_overlay_enabled']):
-                self._ensure_overlay()
-            if not next_settings['purchase_overlay_enabled']:
-                self._clear_purchase_overlay()
-            if not next_settings['unified_overlay_enabled'] and self.overlay is not None:
-                self.overlay.clear_unified()
-            if any(next_settings[k] != self.settings[k] for k in ('unified_overlay_enabled', 'unified_overlay_layout', 'unified_overlay_transparency', 'overlay_monitor')):
                 self.unified_overlay_last = -float('inf')
+            elif self.overlay is not None and self.settings['overlay_enabled'] and not next_settings['overlay_enabled']:
+                self.overlay.clear_notices()
+            if self.unified_overlay_last != -float('inf') and any(
+                    next_settings[k] != self.settings[k] for k in (
+                        'objective_overlay_enabled', 'farm_overlay_enabled', 'purchase_overlay_enabled',
+                        'purchase_overlay_transparency',
+                        'overlay_layouts', 'overlay_monitor')):
+                # Force a fresh packet on the next poll, or a clear if every module was turned off.
+                self.unified_overlay_last = time.monotonic() - 2
             self.settings = next_settings
             if mode_changed and self.settings['mode'] == 'live' and self.worker is not None and not self.stop_event.is_set():
                 self.purchase_guide.start()
-            if self.overlay is not None:
-                self.overlay.set_monitor(self.settings['overlay_monitor'])
-                self.overlay.set_duration(self.settings['overlay_duration'])
-                self.overlay.set_transparency(self.settings['overlay_transparency'], self.settings['purchase_overlay_transparency'])
-                self.overlay.set_layouts(self.settings['overlay_layouts'])
-                self.overlay.set_unified_appearance(self.settings['unified_overlay_layout'], self.settings['unified_overlay_transparency'])
+            if self.overlay is not None or any(self.settings[k] for k in (
+                    'overlay_enabled', 'purchase_overlay_enabled', 'objective_overlay_enabled', 'farm_overlay_enabled')):
+                self._ensure_overlay()
             self.engine.configure(self.settings)
             self.store.write('settings.json', self.settings)
             return copy.deepcopy(self.settings)
@@ -1776,7 +1898,7 @@ class CoachApp:
         rows = [row for row in self.offline_builds['champions']
                 if name in {champion_key(row.get('name')), champion_key(row.get('key'))}]
         if len(rows) != 1: return result
-        entry = find_builds(self.offline_builds, rows[0]['id'], role, mode)
+        entry = find_builds(self.offline_builds, rows[0]['id'], role, mode, rules=self._build_rules())
         if not entry: return result
         data = entry['data']
         result.update(source=data.get('source'), patch=data.get('patch'),
@@ -1822,7 +1944,7 @@ class CoachApp:
                     and 0 <= time.monotonic() - self.last_good_at <= 5) else None,
                 'champion_icons': self.champion_assets.status(),
                 'champion_card_assets': self.champion_assets.card_cache_status(),
-                'editorial_build_revision': getattr(self, 'editorial_build_revision', None),
+                'editorial_build_revision': self._editorial_revision(),
                 'offline_draft': draft_status(self.offline_builds, opponents, queue.get('game_version'), COUNTER_AUTHORIZED_SOURCES),
                 **({'draft_plan_catalog': self.draft_plan_catalog, 'demo_matchup_stats': self.demo_matchup_stats}
                    if self.settings['mode'] == 'demo' and not self.stop_event.is_set() else {}),
@@ -2261,8 +2383,10 @@ class CoachApp:
             history = self.history
 
         def builds():
-            return [*(self.complete_builds or {}).get('builds', []),
-                    *aram_main_editorial(), *self.offmeta_builds()]
+            rules = self._build_rules()
+            rift = [clean for row in (self.complete_builds or {}).get('builds', [])
+                    if (clean := clean_complete(row, rules)) is not None]
+            return [*rift, *aram_main_editorial(rules), *self.offmeta_builds()]
 
         payload = self.items_hub.payload(profile_id, history, self.history_store, builds, ARAM_CHAMPIONS)
         with self.lock:
@@ -2614,6 +2738,8 @@ class CoachApp:
                              'Sincronização interrompida: ' + self._official_error_message(error)))
 
     def preview_overlay(self, data):
+        if data.get('unified') is True:
+            return self._preview_unified_overlay(data)
         alerts = validate_component(data.get('alerts'))
         purchase = validate_component(data.get('purchase'))
         if not alerts['visible'] and not purchase['visible']:
@@ -2628,15 +2754,17 @@ class CoachApp:
                 if type(value) is not int or not 0 <= value <= 80:
                     raise ValueError('Transparência da prévia deve ser de 0 a 80%.')
                 appearance[key] = value
+        duration = data.get('duration_seconds', max(6, self.settings['overlay_duration']))
+        if type(duration) is not int or not 2 <= duration <= 8:
+            raise ValueError('A prévia aceita duração de 2 a 8 segundos.')
         with self.lock:
             if self.no_overlay or os.name != 'nt':
                 return {'ok': False, 'message': self._overlay_status()['message']}
-            if self._has_current_live_match():
+            if self._has_current_live_match(include_paused=True):
                 return {'ok': False, 'message': 'Teste o layout fora da partida para não cobrir o jogo.'}
             service = self._ensure_overlay()
             ready = service.wait_until_ready(timeout=3)
             receipt = service.begin_preview()
-            duration = max(6, self.settings['overlay_duration'])
             sent_alerts = ready and alerts['visible'] and service.notify(
                 'Aviso de teste · Dragão em ~45s',
                 f"Prévia por {duration} segundos, sem áudio nem receber foco.",
@@ -2652,9 +2780,56 @@ class CoachApp:
             error = '' if success else status.get('last_error') or (
                 'Não foi possível enviar todos os painéis da prévia.' if ready and not accepted
                 else status.get('message') or 'Não foi possível exibir a prévia.')
-            return {'ok': success, 'last_error': error, 'message': (
-                'Worker confirmou a prévia. Aviso e itens aparecem em sequência no monitor escolhido.'
-                if success else error)}
+            return {'ok': success, 'last_error': error,
+                    'message': 'Prévia enviada ao monitor escolhido.' if success else error}
+
+    def _preview_unified_overlay(self, data):
+        monitor = data.get('monitor', self.settings['overlay_monitor'])
+        mode = data.get('mode', 'RIFT')
+        if monitor not in ('primary', 'active', 'secondary') or mode not in ('RIFT', 'ARAM'):
+            raise ValueError('Escolha um monitor e um modo válidos para a prévia.')
+        layout = validate_component(data.get('layout', self.settings['overlay_layouts'][mode]['purchase']))
+        transparency = data.get('transparency', self.settings['purchase_overlay_transparency'])
+        duration = data.get('duration_seconds', self.settings['overlay_duration'])
+        if type(transparency) is not int or not 0 <= transparency <= 80 or type(duration) is not int or not 2 <= duration <= 8:
+            raise ValueError('A prévia aceita duração de 2 a 8 segundos e transparência de 0 a 80%.')
+        names = {'purchase', 'objectives', 'farm'}
+        modules = data.get('modules', dict.fromkeys(names, True))
+        if not isinstance(modules, dict) or set(modules) - names or any(type(on) is not bool for on in modules.values()):
+            raise ValueError('Seleção inválida de módulos para a prévia.')
+        show_purchase = modules.get('purchase', False)
+        show_objectives = mode == 'RIFT' and modules.get('objectives', False)
+        show_farm = mode == 'RIFT' and modules.get('farm', False)
+        if not (show_purchase or show_objectives or show_farm):
+            raise ValueError('Ative um módulo do Painel Fixo para este modo antes de testar.')
+
+        with self.lock:
+            if self.no_overlay or os.name != 'nt':
+                return {'ok': False, 'message': self._overlay_status()['message']}
+            if self._has_current_live_match(include_paused=True):
+                return {'ok': False, 'message': 'Teste o layout fora da partida para não cobrir o jogo.'}
+            clock = 580
+            sample = {'state': 'prévia', 'time': clock, 'objectives': [], 'farm': None, 'purchase': None}
+            if show_purchase:
+                sample['purchase'] = {
+                    'gold': 1250, 'name': 'Cutelo Negro', 'missing_gold': 1750,
+                    'items': [{'item_id': i, 'cost': cost, 'owned': False, 'affordable': cost <= 1250,
+                               'icon_ref': self.item_assets.file_ref(i)}
+                              for i, cost in ((1036, 350), (1028, 400), (3071, 3000))]}
+            if show_objectives:
+                sample['objectives'] = objective_timers(clock, [{'kind': 'DragonKill', 'time': 330, 'team': 'ORDER'}])
+            if show_farm:
+                sample['farm'] = farm_pace({'role': 'TOP', 'cs_per_min': 6.4, 'level': 9,
+                                            'kills': 3, 'deaths': 2, 'assists': 5}, clock)
+            service = self._ensure_overlay()
+            if not service.wait_until_ready(timeout=3):
+                return {'ok': False, 'message': service.status()['message']}
+            receipt = service.begin_preview()
+            sent = service.show_unified(sample, monitor=monitor, layout=layout, transparency=transparency,
+                                        preview_seconds=duration)
+            ok = sent and service.wait_for_preview(receipt, timeout=3)
+            return {'ok': ok, 'message': (f'Prévia do Painel Fixo enviada ao monitor por {duration} segundos.'
+                                         if ok else service.status().get('last_error') or 'Não foi possível exibir a prévia.')}
 
     def action(self, name):
         with self.lock:
@@ -2702,7 +2877,6 @@ class CoachApp:
                     raise ValueError('Mude para demonstração antes de reiniciar os dados fictícios.')
                 self.demo.reset()
                 self.engine.reset()
-                self._clear_purchase_overlay()
                 self.snapshot = None
                 self.alerts = []
                 self.demo_summary = None
@@ -2800,8 +2974,23 @@ class CoachApp:
                            'champions': {key: champion.get(key) for key in ('state', 'ready', 'total', 'stale_icons')}},
                 'generated_at': time.time()}
 
+    def _summoner_avatar(self, icon_id):
+        data_dragon = 'https://ddragon.leagueoflegends.com'
+        catalog = self.patch_catalog.status()
+        version = catalog['latest_patch'] or catalog['local_patch'] or catalog['editorial_reference_patch']
+        try:
+            if not version:
+                version = json.loads(ProfileIconCache._fetch(data_dragon + '/api/versions.json', 32768))[0]
+            url = f'{data_dragon}/cdn/{version}/img/profileicon/{icon_id}.png'
+            image = ProfileIconCache._fetch(url, 262144)
+            if _item_png_valid(image, max_dimension=512):
+                return 'data:image/png;base64,' + base64.b64encode(image).decode('ascii')
+        except (OSError, ValueError, TypeError, IndexError, KeyError, http.client.HTTPException):
+            return None
+
     def close(self):
         self.stop_event.set()
+        self.summoner_profiles.close()
         self._official_sync_cancel.set()
         self.patch_catalog.close()
         self.profile_icons.close()
@@ -2814,6 +3003,7 @@ class CoachApp:
         self.player_profiles.close()
         self.friend_highlights.close()
         self.otp_builds.close()
+        self.champion_video_cache.close()
         self.preparation.close()
         self.purchase_guide.close()
         if self.worker and threading.current_thread() != self.worker:
@@ -2824,6 +3014,167 @@ class CoachApp:
         self.notifications.close()
         if self.overlay is not None:
             self.overlay.close()
+
+
+CHAMPION_VIDEO_ROLES = {
+    'AUTO': ('', ''), 'TOP': ('Topo', 'Top'), 'JUNGLE': ('Selva', 'Jungle'), 'MID': ('Meio', 'Mid'),
+    'ADC': ('Atirador', 'ADC'), 'SUPPORT': ('Suporte', 'Support'), 'ARAM': ('ARAM', 'ARAM'),
+}
+_CHAMPION_VIDEO_TTL = 24 * 60 * 60
+_CHAMPION_VIDEO_HTTP_TIMEOUT = 4.5
+_CHAMPION_VIDEO_LIMIT = 5 * 1024 * 1024
+_YOUTUBE_INITIAL_DATA = re.compile(r'\bytInitialData\s*=\s*')
+
+
+def _youtube_renderer_text(value):
+    if not isinstance(value, dict):
+        return ''
+    simple = value.get('simpleText')
+    if isinstance(simple, str):
+        return simple.strip()
+    return ''.join(run['text'] for run in value.get('runs', [])
+                   if isinstance(run, dict) and isinstance(run.get('text'), str)).strip()
+
+
+def _champion_video_row(row):
+    if not isinstance(row, dict) or row.get('category') not in ('ptbr', 'highelo'):
+        return None
+    identifier = row.get('id')
+    if not isinstance(identifier, str) or not re.fullmatch(YOUTUBE_VIDEO_ID, identifier):
+        return None
+    result = {'id': identifier, 'category': row['category']}
+    for field, limit in (('title', 220), ('channel', 120), ('duration', 12), ('views', 100), ('published', 100)):
+        value = row.get(field)
+        result[field] = ' '.join(value.split())[:limit] if isinstance(value, str) else ''
+    if not result['title'] or not result['channel'] or not re.fullmatch(r'(?:\d{1,2}:)?\d{1,3}:[0-5]\d', result['duration']):
+        return None
+    return {**result, 'thumbnail': f'https://i.ytimg.com/vi/{identifier}/hqdefault.jpg',
+            'url': f'https://www.youtube.com/watch?v={identifier}'}
+
+
+def _search_champion_youtube(champion, terms, category, allow_external):
+    if not allow_external():
+        return 'paused', []
+    url = 'https://www.youtube.com/results?' + urlencode({'search_query': ' '.join(filter(None, terms)),
+                                                         'hl': 'pt-BR', 'gl': 'BR'})
+    headers = {'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131.0.0.0 Safari/537.36',
+               'Accept-Language': 'pt-BR,pt;q=0.9', 'Accept': 'text/html'}
+    try:
+        with urlopen(Request(url, headers=headers), timeout=_CHAMPION_VIDEO_HTTP_TIMEOUT) as response:
+            raw = response.read(_CHAMPION_VIDEO_LIMIT + 1)
+        if len(raw) > _CHAMPION_VIDEO_LIMIT:
+            return 'unavailable', []
+        page = raw.decode('utf-8', errors='replace')
+        match = _YOUTUBE_INITIAL_DATA.search(page)
+        if not match:
+            return 'unavailable', []
+        data, _ = json.JSONDecoder().raw_decode(page, match.end())
+        sections = data['contents']['twoColumnSearchResultsRenderer']['primaryContents']['sectionListRenderer']['contents']
+        rows, seen = [], set()
+        key = champion_key(champion)
+        for section in sections:
+            for item in section.get('itemSectionRenderer', {}).get('contents', []):
+                renderer = item.get('videoRenderer')
+                if not isinstance(renderer, dict):
+                    continue
+                title = _youtube_renderer_text(renderer.get('title'))
+                words = re.findall(r'[^\W_]+', title)
+                if not any(champion_key(''.join(words[i:i+n])) == key
+                           for i in range(len(words)) for n in range(1, 4)):
+                    continue
+                row = _champion_video_row({'id': renderer.get('videoId'), 'title': title, 'category': category,
+                    'channel': _youtube_renderer_text(renderer.get('ownerText') or renderer.get('shortBylineText')),
+                    'duration': _youtube_renderer_text(renderer.get('lengthText')),
+                    'views': _youtube_renderer_text(renderer.get('viewCountText')),
+                    'published': _youtube_renderer_text(renderer.get('publishedTimeText'))})
+                if row and row['id'] not in seen:
+                    seen.add(row['id'])
+                    rows.append(row)
+                    if len(rows) == 4:
+                        return 'ready', rows
+        return ('ready' if rows else 'empty'), rows
+    except (OSError, http.client.HTTPException, ValueError, KeyError, TypeError, AttributeError, RecursionError):
+        return 'unavailable', []
+
+
+class ChampionVideoCache:
+    def __init__(self, directory):
+        self.directory = Path(directory) / 'champion-videos-cache'
+        self.lock = threading.Lock()
+        self.pool = ThreadPoolExecutor(max_workers=2, thread_name_prefix='champion-videos')
+        self.jobs = {}
+        self.retry = {}
+        self.closed = False
+
+    def _read(self, path):
+        try:
+            with path.open('rb') as source:
+                data = json.loads(source.read(64 * 1024 + 1))
+            stamp, rows = data['saved_at'], data['videos']
+            if type(stamp) in (int, float) and 0 <= stamp <= time.time() and isinstance(rows, list) and 1 <= len(rows) <= 8:
+                return stamp, [row for value in rows if (row := _champion_video_row(value))]
+        except (OSError, ValueError, TypeError, KeyError, RecursionError):
+            pass
+        return 0, []
+
+    def get(self, champion_id, champion, role, allow_external):
+        key = champion_id, role
+        path = self.directory / f'{champion_id}-{role}.json'
+        with self.lock:
+            saved_at, cached = self._read(path)
+            if cached and time.time() - saved_at < _CHAMPION_VIDEO_TTL:
+                return {'videos': cached, 'status': 'ready', 'loading': False}
+            retry_at, status = self.retry.get(key, (0, 'unavailable'))
+            if self.closed or time.monotonic() < retry_at:
+                return {'videos': cached, 'status': status, 'loading': False}
+            job = self.jobs.get(key)
+            if job is None and len(self.jobs) < 2:
+                job = self.jobs[key] = self.pool.submit(self._refresh, key, path, champion, cached, allow_external)
+        if cached:
+            return {'videos': cached, 'status': 'stale', 'loading': True}
+        if job is not None:
+            try:
+                return job.result(timeout=_CHAMPION_VIDEO_HTTP_TIMEOUT + 1)
+            except FutureTimeout:
+                pass
+        return {'videos': [], 'status': 'loading', 'loading': True}
+
+    def _refresh(self, key, path, champion, cached, allow_external):
+        try:
+            lane, replay_lane = CHAMPION_VIDEO_ROLES[key[1]]
+            with ThreadPoolExecutor(max_workers=2, thread_name_prefix='youtube-search') as workers:
+                guides = workers.submit(_search_champion_youtube, champion, ('LoL guia', champion, lane, 'portugues'), 'ptbr', allow_external)
+                replays = workers.submit(_search_champion_youtube, champion, ('LoL', champion, replay_lane, 'Challenger gameplay'), 'highelo', allow_external)
+                results = {'ptbr': guides.result(), 'highelo': replays.result()}
+            candidates = [row for category, (_, rows) in results.items()
+                          for row in (rows or [video for video in cached if video['category'] == category])]
+            unique = {}
+            for row in candidates:
+                unique.setdefault(row['id'], row)
+            rows = list(unique.values())
+            statuses = {status for status, _ in results.values()}
+            status = 'ready' if 'ready' in statuses else 'paused' if 'paused' in statuses else 'unavailable' if 'unavailable' in statuses else 'empty'
+            with self.lock:
+                if 'ready' in statuses:
+                    try:
+                        self.directory.mkdir(parents=True, exist_ok=True)
+                        temporary = path.with_suffix('.tmp')
+                        temporary.write_text(json.dumps({'saved_at': time.time(), 'videos': rows}, ensure_ascii=False), encoding='utf-8')
+                        temporary.replace(path)
+                    except OSError:
+                        pass
+                    self.retry.pop(key, None)
+                else:
+                    self.retry[key] = (time.monotonic() + (20 if status == 'paused' else 120), status)
+            return {'videos': rows, 'status': status, 'loading': False}
+        finally:
+            with self.lock:
+                self.jobs.pop(key, None)
+
+    def close(self):
+        with self.lock:
+            self.closed = True
+        self.pool.shutdown(wait=False, cancel_futures=True)
 
 
 class LocalHTTPServer(ThreadingHTTPServer):
@@ -2957,6 +3308,21 @@ class Handler(BaseHTTPRequestHandler):
                 self._write(200, {'ok': True, **self.server.app.search_suggestions(query['q'][0], query['region'][0])})
             except ValueError as exc:
                 self._write(400, {'ok': False, 'error': str(exc)})
+        elif path == '/api/summoner-profile':
+            query = parse_qs(target.query, keep_blank_values=True)
+            try:
+                required = {'riot_id', 'region'}
+                if (not required <= query.keys() or query.keys() - (required | {'refresh', 'count'}) or
+                        any(len(values) != 1 for values in query.values()) or query.get('refresh', ['1']) != ['1']):
+                    raise ValueError('Informe o Riot ID e a região da consulta.')
+                size = query.get('count', ['20'])[0]
+                if size not in ('20', '40', '60'):
+                    raise ValueError('Escolha uma amostra de 20, 40 ou 60 partidas.')
+                result = self.server.app.summoner_profiles.get(query['riot_id'][0], query['region'][0],
+                                                              refresh='refresh' in query, count=int(size))
+                self._write(200, {'ok': True, **result})
+            except ValueError as exc:
+                self._write(400, {'ok': False, 'error': str(exc)})
         elif path == '/api/patch-notes':
             if parse_qs(target.query).get('view') == ['champions']:
                 self._write(200, self.server.app.patch_champion_status())
@@ -2976,6 +3342,14 @@ class Handler(BaseHTTPRequestHandler):
                     raise PreparationError('Escolha um campeão para consultar Top Players.')
                 self._write(200, self.server.app.champion_otps(int(query['champion_id'][0]), query.get('role', [''])[0]))
             except PreparationError as exc:
+                self._write(400, {'ok': False, 'error': str(exc)})
+        elif path == '/api/champion-videos':
+            query = parse_qs(target.query, keep_blank_values=True)
+            try:
+                if set(query) != {'champion', 'role'} or any(len(values) != 1 for values in query.values()):
+                    raise ValueError('Informe um campeão e uma rota.')
+                self._write(200, self.server.app.champion_videos(query['champion'][0], query['role'][0]))
+            except ValueError as exc:
                 self._write(400, {'ok': False, 'error': str(exc)})
         elif path == '/api/somon/changelog':
             self._write(200, self.server.app.somon_changelog.payload())
@@ -3375,6 +3749,10 @@ class Handler(BaseHTTPRequestHandler):
                 result = self.server.app.preparation_refresh(data)
             elif path == '/api/preparation/apply':
                 result = self.server.app.preparation_apply(data)
+            elif path == '/api/preparation/runes/preview':
+                result = {'ok': True, 'preview': self.server.app.preparation_rune_preview(data)}
+            elif path == '/api/preparation/runes/import':
+                result = self.server.app.preparation_rune_import(data)
             elif path == '/api/preparation/plan':
                 result = self.server.app.preparation_plan(data)
             elif path == '/api/history/clear':

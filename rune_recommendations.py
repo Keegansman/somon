@@ -17,6 +17,7 @@ import time
 import uuid
 
 from league_client import LeagueClient, LeagueClientError
+from build_sanitizer import valid_runes
 
 
 VERSION = 1
@@ -78,7 +79,7 @@ def _day(seconds):
     return datetime.fromtimestamp(seconds).astimezone().date().isoformat()
 
 
-def normalize_pages(value, champion_id, role, retrieved_at):
+def normalize_pages(value, champion_id, role, retrieved_at, rules=None):
     """Valida todas as páginas e filtra fallbacks; a aplicação revalida o catálogo atual."""
     key = _key(champion_id, role)
     _timestamp(retrieved_at)
@@ -122,6 +123,8 @@ def normalize_pages(value, champion_id, role, retrieved_at):
         attributes = {'primary': _attribute(page.get('primaryRecommendationAttribute')),
                       'secondary': _attribute(page.get('secondaryRecommendationAttribute'))}
         if page['position'] != POSITIONS[role]:
+            continue
+        if not valid_runes(primary, secondary, ids, rules):
             continue
         signature = primary, secondary, tuple(ids)
         if signature in seen:
@@ -170,6 +173,7 @@ class NativeRuneCache:
         self.directory = Path(directory) / 'rune-recommendations'
         self.client = client if client is not None else LeagueClient()
         self.catalog_provider = catalog_provider or (lambda: [])
+        self.rules_provider = lambda: None
         if type(interval) not in (float, int) or not math.isfinite(interval) or interval <= 0:
             raise ValueError('O intervalo do cache deve ser positivo.')
         self._interval = float(interval)
@@ -363,7 +367,9 @@ class NativeRuneCache:
             entry = self._entries.get(key)
             if entry is None:
                 return []
-            pages = copy.deepcopy(entry['pages'])
+            rules = self.rules_provider()
+            pages = [copy.deepcopy(page) for page in entry['pages'] if valid_runes(
+                page['primary_style_id'], page['sub_style_id'], page['selected_perk_ids'], rules)]
             metadata = {'stale': not self._fresh(entry['retrieved_at']),
                         'refreshing': key in self._planned and not self._fresh(entry['retrieved_at']) and key not in self._failed,
                         'cached_at': entry['retrieved_at'],
@@ -449,7 +455,7 @@ class NativeRuneCache:
             raw = self.client._request('GET', f'/lol-perks/v1/recommended-pages/champion/{champion}/position/{POSITIONS[role]}/map/11')
             # LCU may include the default role beside exact-role alternatives.
             # normalize_pages validates every DTO before discarding other roles.
-            pages = normalize_pages(raw, champion, role, retrieved_at)
+            pages = normalize_pages(raw, champion, role, retrieved_at, self.rules_provider())
             reason = None if pages else 'role_fallback' if raw else 'not_provided'
             data = {'version': VERSION, 'champion_id': champion, 'role': role, 'retrieved_at': retrieved_at,
                     'pages': pages, 'unavailable_reason': reason}

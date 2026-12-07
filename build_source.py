@@ -20,6 +20,7 @@ import urllib.error
 import urllib.request
 from datetime import datetime, timezone
 from email.utils import parsedate_to_datetime
+from build_sanitizer import clean_preview, valid_runes
 
 
 ENDPOINT = "https://mcp-api.op.gg/mcp"
@@ -216,7 +217,7 @@ class _NoRedirect(urllib.request.HTTPRedirectHandler):
         return None
 
 
-def _site_runes(raw, champion_key, expected_patch=None):
+def _site_runes(raw, champion_key, expected_patch=None, rules=None):
     """Interpret only complete rune choices in OP.GG's bounded public page."""
     if not isinstance(raw, bytes) or len(raw) > SITE_MAX_PAYLOAD:
         return []
@@ -261,7 +262,7 @@ def _site_runes(raw, champion_key, expected_patch=None):
                     secondary = _integer(selection.get('subStyleId'))
                     ids = _ids(selection.get('selectedPerkIds'), 9, 9)
                     stats = _stats(build)
-                    if (primary == secondary or len(set(ids[:6])) != 6 or stats['sample_games'] > page_games):
+                    if (not valid_runes(primary, secondary, ids, rules) or stats['sample_games'] > page_games):
                         continue
                     signature = (primary, secondary, *ids)
                     if signature in seen:
@@ -349,6 +350,7 @@ def _rift_tier_data(raw, champions, expected_patch):
 class BuildSource:
     def __init__(self, site_enabled=False):
         self.site_enabled = site_enabled
+        self.rules_provider = lambda: None
         self.request_guard = None
         self._lock = threading.RLock()
         self._catalog_cache = None
@@ -404,7 +406,7 @@ class BuildSource:
                 if response.geturl() != url or response.headers.get('Content-Type', '').split(';', 1)[0].lower() != 'text/html':
                     return []
                 raw = response.read(SITE_MAX_PAYLOAD + 1)
-            return _site_runes(raw, champion['key'], expected_patch)
+            return _site_runes(raw, champion['key'], expected_patch, self.rules_provider())
         except (urllib.error.URLError, http.client.HTTPException, OSError, ValueError, TypeError):
             return []
 
@@ -599,11 +601,13 @@ class BuildSource:
                 "game_mode": "ranked", "champion": str(champion_id), "position": role.lower(),
                 "lang": "pt_BR", "tier": "emerald_plus", "desired_output_fields": _ANALYSIS_FIELDS,
             })
-            result = self._normalize(root, champion, role)
+            result = clean_preview(self._normalize(root, champion, role), rules=self.rules_provider())
             if self.site_enabled:
                 website_pages = self._fetch_site_runes(champion, role, result['source_trend_version'])
                 if website_pages:
                     result['rune_pages'] = website_pages
+            if not (result['rune_pages'] or result['item_builds']):
+                raise BuildSourceError('A fonte não apresentou recomendações válidas para o catálogo atual.')
             if len(self._build_cache) >= MAX_CACHED_BUILDS:
                 del self._build_cache[min(self._build_cache, key=lambda item: self._build_cache[item][0])]
             self._build_cache[key] = (time.monotonic(), result)
@@ -646,8 +650,6 @@ class BuildSource:
             shards = _ids(runes.get("stat_mod_ids"), 3, 3)
             primary_style = _integer(runes.get("primary_page_id"))
             secondary_style = _integer(runes.get("secondary_page_id"))
-            if primary_style == secondary_style or len(set(primary + secondary)) != 6:
-                raise _invalid()
             pages.append({
                 "primary_style_id": primary_style, "sub_style_id": secondary_style,
                 "selected_perk_ids": primary + secondary + shards,
