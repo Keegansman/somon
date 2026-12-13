@@ -2,6 +2,24 @@
 
 As mudanças do Setup Coach Local são registradas aqui. Notas, colocações e recomendações locais não são avaliações oficiais da Riot.
 
+## [1.5.0] — 2026-12-13
+
+Central de Evolução, Raio-X da Partida em página inteira, Tags de Invocador, Mapa de Bolhas interativo e Overlay com modo TAB.
+
+### Novidades
+
+- **Central de Evolução** no menu lateral para Solo/Duo e Flex, com o **Coach de Evolução** no Dashboard. O Guardião de Sessão traz Hot Streak, Fadiga, Pausa Anti-Tilt e dicas com seu Power Pick. Acompanhe três Missões Gerais e uma Missão por Rota, consulte o Catálogo de Missões e use **+ Novo desafio** ao concluir uma meta. Veja o Raio-X dos 8 Pilares em Radar ou Barras e o Nível por Campeão com mini-gráficos.
+- **Raio-X da Partida** no Histórico, nos Perfis e em página inteira após o jogo, com botão **Voltar**. Explore as abas Placar Geral, Confronto Direto com o oponente de rota, Gráficos animados com Dano Sofrido quando disponível e Resumo & IA.
+- **Tags de Invocador** no Dashboard, nos Perfis consultados (20, 40, 60 ou Todas), no Scouting e no Multi-Search. A raridade é inspirada nos Elos. O **Guia de Tags** explica arquétipos como Maratonista, Montanha-Russa, Tudo ou Nada, Rei do Late Game, Snowball e Propenso a Tilt.
+- **Overlay com Painéis Separados** para Ritmo de Farm, Objetivos e Próxima Compra, com as opções Sempre, Só com TAB e Oculto. Segure TAB para arrastar os painéis no jogo e salvar suas posições automaticamente. O Estúdio simplificado tem um switch mestre para todo o overlay.
+
+### Melhorias e Correções
+
+- **Tags de partida** revisadas por rota e modo em Rift e ARAM, com ícones SVG próprios, ordem Ouro → Positivo → Alerta e os novos selos Imparável e Muralha.
+- **Explorador de Maestrias** com cinco indicadores de conta, filtros por nível, splash art no painel lateral e Mapa de Bolhas interativo com arraste, colisões, zoom e movimentação do mapa.
+- **Fichas de campeões** em Rift e ARAM com selos Padrão, Burst, Tank / Bruiser, Utilidade e Off-Meta. Variantes com runas diferentes continuam disponíveis, e Cassiopeia pode usar botas conforme o patch 26.1.
+- **Histórico** com abertura e fechamento em sanfona de 220 ms, contorno na cor do resultado, SOMON Score no lugar das notas antigas em letra, slots vazios discretos e carregamento mais rápido dos ícones.
+
 ## [1.4.0] — 2026-12-07
 
 ### Novidades

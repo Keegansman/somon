@@ -22,7 +22,8 @@ import threading
 import time
 import unicodedata
 import zlib
-from overlay_layouts import DEFAULT_OVERLAY_LAYOUTS, choose_secondary_monitor, normalized_bounds, validate_component
+from overlay_layouts import (DEFAULT_OVERLAY_LAYOUTS, GAME_MODES, PANEL_DIMENSIONS, choose_secondary_monitor,
+                             normalized_bounds, studio_bounds, validate_component)
 
 
 MAX_LINE = 4096
@@ -36,7 +37,7 @@ PURCHASE_GAP = 10
 PURCHASE_PADDING = 8
 PURCHASE_HEIGHT = 56
 MAX_PURCHASE_STEPS = 17
-UNIFIED_WIDTH = 352
+UNIFIED_WIDTH = PANEL_DIMENSIONS['purchase'][0]
 UNIFIED_HEIGHTS = {'objectives': 82, 'farm': 66, 'purchase': 84}
 NOTICE_SIZE = (300, 50)
 NOTICE_FONT_SPECS = ((10, 700), (13, 700), (11, 400))
@@ -48,6 +49,8 @@ POLL_TIMER = 1
 ANIMATION_TIMER = 2
 ANIMATION_MS = 16
 POLL_MS = 50
+VK_TAB = 0x09
+VK_LBUTTON = 0x01
 ALLOWED_KINDS = {"health", "gold", "vision", "objectives", "milestones", "matchup", "info", "test"}
 EX_STYLES = {
     "topmost": 0x00000008,
@@ -76,13 +79,15 @@ def _notice_accent(kind, title=''):
     return '29D3FF'
 
 
-def _notice_frame(elapsed, duration, reduced=False, height=50):
+def _notice_frame(elapsed, duration, reduced=False, height=50, *, slide=True):
     """Opacity, upward offset and remaining time; no extension of the lease."""
     remaining = max(0.0, min(1.0, 1 - elapsed / duration))
     if reduced:
         return (1.0 if elapsed < duration else 0.0), 0.0, remaining
     progress = min(1.0, max(0.0, elapsed / .16), max(0.0, (duration - elapsed) / .16))
     eased = 1 - (1 - progress) ** 3
+    if not slide:
+        return eased, 0.0, remaining
     return (1.0 if elapsed < duration else 0.0), -height * (1 - eased), remaining
 
 
@@ -337,7 +342,7 @@ def _parse_packet(line):
     if command == "appearance":
         return {"type": command, "transparency": _transparency(packet.get("transparency")),
                 "purchase_transparency": _transparency(packet.get("purchase_transparency"))}
-    if command not in {"notify", "purchase", "purchase_clear", "unified", "unified_clear"}:
+    if command not in {"notify", "purchase", "purchase_clear", "unified", "unified_clear", "panels"}:
         raise ValueError("Invalid command")
     created = packet.get("created_at")
     if isinstance(created, bool) or not isinstance(created, (int, float)):
@@ -353,6 +358,33 @@ def _parse_packet(line):
     preview = packet.get("preview", False)
     if type(preview) is not bool:
         raise ValueError("Invalid preview flag")
+    context = {}
+    if command == 'panels' or command == 'notify' and packet.get('studio_panel') == 'alerts':
+        mode, revision = packet.get('mode'), packet.get('revision')
+        if mode not in GAME_MODES or type(revision) is not int or revision < 0:
+            raise ValueError("Invalid overlay context")
+        context = {'mode': mode, 'revision': revision}
+    if command == 'panels':
+        panels = packet.get('panels')
+        distributed = {'farm', 'objectives', 'next_purchase'} if mode == 'RIFT' else {'next_purchase'}
+        if (not isinstance(panels, dict) or not panels
+                or not (panels.keys() == {'purchase'} or panels.keys() <= distributed)):
+            raise ValueError('Invalid overlay panels')
+        parsed = {}
+        for name, row in panels.items():
+            if not isinstance(row, dict):
+                raise ValueError('Invalid overlay panel')
+            data = _unified_data(row.get('data'))
+            if name != 'purchase':
+                module = 'purchase' if name == 'next_purchase' else name
+                if not data[module] or any(data[key] for key in UNIFIED_HEIGHTS if key != module):
+                    raise ValueError('Invalid overlay panel data')
+            parsed[name] = {'type': 'unified', 'studio_panel': name, **context,
+                            'layout': validate_component(row.get('layout'), panel=name), 'data': data,
+                            'monitor': monitor, 'transparency': _transparency(packet.get('transparency', 0)),
+                            'preview': preview}
+        return {'type': command, 'id': identifier, 'created_at': created, 'panels': parsed,
+                'duration_seconds': _duration_seconds(packet.get('duration_seconds')) if preview else PURCHASE_LEASE_SECONDS}
     layout_default = DEFAULT_OVERLAY_LAYOUTS["RIFT"]["purchase" if command == "purchase" else "alerts"]
     layout = validate_component(packet.get("layout", layout_default))
     if command == 'unified':
@@ -383,6 +415,7 @@ def _parse_packet(line):
         "duration_seconds": _duration_seconds(packet.get("duration_seconds")),
         "transparency": _transparency(packet.get("transparency", 0)),
         "layout": layout,
+        **({'studio_panel': 'alerts', **context} if context else {}),
         **({"preview": True} if preview else {}),
     }
 
@@ -416,7 +449,7 @@ class _Inbox:
                 self._packets = collections.deque(old for old in self._packets if old["type"] != "appearance")
             if len(self._packets) >= MAX_QUEUE:
                 # Never discard a cancellation barrier to make room for data.
-                old = next((old for old in self._packets if old["type"] in {"notify", "purchase", "unified"}), None)
+                old = next((old for old in self._packets if old["type"] in {"notify", "purchase", "unified", "panels"}), None)
                 if old is not None:
                     self._packets.remove(old)
                     dropped.append(old)
@@ -428,7 +461,7 @@ class _Inbox:
             if packet is not None and packet["type"] == "stop":
                 self._stopped = True
         for old in dropped:
-            if old["type"] in {"notify", "purchase", "unified"}:
+            if old["type"] in {"notify", "purchase", "unified", "panels"}:
                 cancelled = packet is not None and packet["type"] in {"clear", "stop", "purchase_clear", "notices_clear"}
                 _emit({"type": "skipped", "id": old["id"], "reason": "cancelled" if cancelled else "replaced"})
 
@@ -465,7 +498,7 @@ def _read_stdin(inbox):
 
 
 class _WindowsOverlay:
-    def __init__(self, inbox, self_test=False, item_icon_dir=None):
+    def __init__(self, inbox, self_test=False, item_icon_dir=None, panel_name=None):
         self.inbox = inbox
         self.self_test = self_test
         self.hwnd = None
@@ -491,12 +524,19 @@ class _WindowsOverlay:
         self._notice_started = None
         self._notice_duration = DISPLAY_SECONDS
         self.reduce_motion = False
+        self.panel_name = panel_name
+        self._studio_windows = {}
+        self._studio_packets = {}
+        self._studio_deadline = 0.0
+        self._studio_position = None
+        self._interactive = False
+        self._drag = None
         self._class_registered = False
         self._configure_api()
         self._configure_gdiplus()
         self.foreground_before = self.user32.GetForegroundWindow()
         self.instance = self.kernel32.GetModuleHandleW(None)
-        self.class_name = "SetupCoachOverlay_" + str(os.getpid())
+        self.class_name = f"SetupCoachOverlay_{os.getpid()}_{panel_name or 'notices'}"
         self.callback = self.WNDPROC(self._window_proc)
         self.class_info = self.WNDCLASS()
         self.class_info.lpfnWndProc = self.callback
@@ -559,6 +599,14 @@ class _WindowsOverlay:
         bind(self.user32, "GetForegroundWindow", wintypes.HWND)
         bind(self.user32, "GetWindowThreadProcessId", wintypes.DWORD, wintypes.HWND, ctypes.POINTER(wintypes.DWORD))
         bind(self.user32, "GetWindowLongW", wintypes.LONG, wintypes.HWND, ctypes.c_int)
+        bind(self.user32, "SetWindowLongW", wintypes.LONG, wintypes.HWND, ctypes.c_int, wintypes.LONG)
+        bind(self.user32, "GetAsyncKeyState", ctypes.c_short, ctypes.c_int)
+        bind(self.user32, "GetCursorPos", wintypes.BOOL, ctypes.POINTER(wintypes.POINT))
+        bind(self.user32, "SetCapture", wintypes.HWND, wintypes.HWND)
+        bind(self.user32, "GetCapture", wintypes.HWND)
+        bind(self.user32, "ReleaseCapture", wintypes.BOOL)
+        bind(self.user32, "LoadCursorW", wintypes.HANDLE, wintypes.HINSTANCE, ctypes.c_void_p)
+        bind(self.user32, "SetCursor", wintypes.HANDLE, wintypes.HANDLE)
         bind(self.user32, "MonitorFromWindow", wintypes.HANDLE, wintypes.HWND, wintypes.DWORD)
         bind(self.user32, "GetMonitorInfoW", wintypes.BOOL, wintypes.HANDLE, ctypes.POINTER(MONITORINFO))
         bind(self.user32, "EnumDisplayMonitors", wintypes.BOOL, wintypes.HDC, ctypes.POINTER(wintypes.RECT),
@@ -686,7 +734,7 @@ class _WindowsOverlay:
                                                0x80000000, 0, 0, 440, 114, None, None, self.instance, None)
         if not self.hwnd or not self.user32.SetLayeredWindowAttributes(self.hwnd, 0, 248, 2):
             raise ctypes.WinError(ctypes.get_last_error())
-        if not self.user32.SetTimer(self.hwnd, POLL_TIMER, POLL_MS, None):
+        if self.panel_name is None and not self.user32.SetTimer(self.hwnd, POLL_TIMER, POLL_MS, None):
             raise ctypes.WinError(ctypes.get_last_error())
 
     @staticmethod
@@ -742,6 +790,12 @@ class _WindowsOverlay:
             if not previous or previous == ctypes.c_void_p(-1).value:
                 raise OSError('Não foi possível selecionar o buffer do overlay.')
             self._paint_content(memory, rect)
+            if getattr(self, '_interactive', False):
+                for edge in (wintypes.RECT(1, 1, rect.right - 1, 2),
+                             wintypes.RECT(1, rect.bottom - 2, rect.right - 1, rect.bottom - 1),
+                             wintypes.RECT(1, 1, 2, rect.bottom - 1),
+                             wintypes.RECT(rect.right - 2, 1, rect.right - 1, rect.bottom - 1)):
+                    self._fill(memory, edge, '29D3FF')
             if not self.gdi32.BitBlt(target, 0, 0, rect.right, rect.bottom, memory, 0, 0, 0x00CC0020):
                 raise OSError('Não foi possível apresentar o overlay.')
         finally:
@@ -775,11 +829,18 @@ class _WindowsOverlay:
         self.gdi32.SetBkMode(hdc, 1)
         rows = getattr(self, '_notice_text', [(self.packet['title'],px(18)), (self.packet['body'],px(15))])
         title_bottom = px(5) + rows[0][1]
+        flags = 0x10
+        if self.packet.get('studio_panel'):
+            title_bottom = min(title_bottom, px(38))
+            flags |= 0x8000  # DT_END_ELLIPSIS for a fixed-size notice.
         body_top = title_bottom + px(3)
+        body_bottom = body_top + rows[1][1]
+        if self.packet.get('studio_panel'):
+            body_bottom = min(body_bottom, rect.bottom - px(9))
         self._text(hdc, rows[0][0], wintypes.RECT(px(18),px(5),rect.right-px(18),title_bottom),
-                   self.fonts[1], accent, 0x10)
-        self._text(hdc, rows[1][0], wintypes.RECT(px(18),body_top,rect.right-px(18),body_top+rows[1][1]),
-                   self.fonts[2], 'E2EEF7', 0x10)
+                   self.fonts[1], accent, flags)
+        self._text(hdc, rows[1][0], wintypes.RECT(px(18),body_top,rect.right-px(18),body_bottom),
+                   self.fonts[2], 'E2EEF7', flags)
         remaining = _notice_frame(time.monotonic() - getattr(self, '_notice_started', time.monotonic()), getattr(self, '_notice_duration', DISPLAY_SECONDS))[2]
         left, right = px(18), rect.right - px(18)
         self._fill(hdc, wintypes.RECT(left, rect.bottom - px(6), right, rect.bottom - px(4)), '252A31')
@@ -1029,7 +1090,8 @@ class _WindowsOverlay:
                     previous = old
                 natural.append(size(packet[key])[0])
             margin = round(18*self.scale)
-            width = min(monitor_width, round(480*self.scale), max(round(260*self.scale), max(natural)+2*margin))
+            width = monitor_width if packet.get('studio_panel') else min(
+                monitor_width, round(480*self.scale), max(round(260*self.scale), max(natural)+2*margin))
             for index, key in ((1,'title'), (2,'body')):
                 self.gdi32.SelectObject(hdc, self.fonts[index])
                 text = _wrap_notice_text(packet[key], max(1,width-2*margin), lambda value:size(value)[0])
@@ -1043,10 +1105,13 @@ class _WindowsOverlay:
             self.user32.ReleaseDC(self.hwnd, hdc)
 
     def _position(self, packet, purchase=False):
+        if getattr(self, '_interactive', False) and not packet.get('studio_panel'):
+            self._set_interactive(False)
         self._apply_transparency(packet.get("transparency", getattr(
             self, "purchase_transparency" if purchase else "transparency", 0)))
         custom_layout = "layout" in packet
         component = validate_component(packet.get("layout", DEFAULT_OVERLAY_LAYOUTS["RIFT"]["purchase" if purchase else "alerts"]))
+        studio_panel = packet.get('studio_panel')
         if not component["visible"]:
             self._hide()
             return
@@ -1087,7 +1152,14 @@ class _WindowsOverlay:
             raise ctypes.WinError(ctypes.get_last_error())
         dpi = self.user32.GetDpiForWindow(self.hwnd) if hasattr(self.user32, "GetDpiForWindow") else 96
         self.scale = max(1.0, (dpi or 96) / 96.0)
-        if not custom_layout:
+        if studio_panel:
+            self._studio_work = work
+            self._studio_monitor = monitor
+            (x, y, width, height), self.scale = studio_bounds(
+                work.right - work.left, work.bottom - work.top, component, studio_panel, self.scale,
+                content_height=_unified_height(packet['data']) if studio_panel == 'purchase' else None)
+            left, top = work.left + x, work.top + y
+        elif not custom_layout:
             width = min(round(card_width * self.scale), max(1, work.right - work.left - round(24 * self.scale)))
             height = round(card_height * self.scale)
             left = work.left + (work.right - work.left - width) // 2
@@ -1109,19 +1181,29 @@ class _WindowsOverlay:
             height = max(1, round(card_height * self.scale))
         self._make_fonts(self.scale, purchase=purchase, **({'unified': True} if unified else {}))
         if notch:
-            center = (work.left + work.right) // 2
-            width, height, self._notice_text = self._measure_notice(packet, work.right - work.left)
-            left = max(work.left, min(work.right - width, center - width // 2))
-            top = work.top
+            measured_width, measured_height, self._notice_text = self._measure_notice(
+                packet, width if studio_panel else work.right - work.left)
+            if not studio_panel:
+                width, height = measured_width, measured_height
+            if custom_layout and not studio_panel:
+                height = min(height, work.bottom - work.top)
+                left = max(work.left, min(work.right - width, left))
+                top = max(work.top, min(work.bottom - height, top))
+            elif not custom_layout:
+                center = (work.left + work.right) // 2
+                left = max(work.left, min(work.right - width, center - width // 2))
+                top = work.top
         self.packet = packet
         self._focus_hidden = False
-        if not purchase and not unified and getattr(self, '_notice_started', None) is not None:
+        if notch and getattr(self, '_notice_started', None) is not None:
             self._notice_anchor = (left, top, width, height)
-            self._notice_monitor_top = work.top
+            self._notice_slide = top <= work.top + round(40 * self.scale)
             alpha, offset, _ = _notice_frame(time.monotonic() - self._notice_started, self._notice_duration,
-                                            self.self_test or getattr(self, 'reduce_motion', False), height=height/self.scale)
-            movement = round(offset * self.scale)
-            top += movement
+                                            self.self_test or getattr(self, 'reduce_motion', False),
+                                            height=height/self.scale, slide=self._notice_slide)
+            if not self._notice_slide:
+                self._apply_notice_alpha(packet, alpha)
+            top += round(offset * self.scale)
         self._set_round_region(width, height, purchase=purchase, unified=unified)
         # HWND_TOPMOST + SWP_NOACTIVATE; self-tests deliberately omit SHOWWINDOW.
         flags = 0x0010 | (0 if self.self_test else 0x0040)
@@ -1133,6 +1215,10 @@ class _WindowsOverlay:
             raise RuntimeError("Window callback failed")
 
     def _show(self, packet):
+        if packet.get('studio_panel'):
+            if getattr(self, '_drag', None) is not None:
+                self._end_drag()
+            packet = self._studio_positioned(packet)
         self._notice_started = time.monotonic()
         self._notice_duration = _duration_seconds(packet.get('duration_seconds'))
         self.deadline = self._notice_started + self._notice_duration
@@ -1159,12 +1245,16 @@ class _WindowsOverlay:
         if self._focus_hidden:
             return
         left, top, width, height = self._notice_anchor
+        slide = getattr(self, '_notice_slide', True)
         alpha, offset, _ = _notice_frame(now - self._notice_started, self._notice_duration,
-                                        getattr(self, 'reduce_motion', False), height=height/self.scale)
-        movement = round(offset * self.scale)
-        if not self.user32.SetWindowPos(self.hwnd, wintypes.HWND(-1), left, top + movement,
-                                       width, height, 0x0015):  # NOSIZE | NOZORDER | NOACTIVATE
-            raise OSError('Não foi possível mover o aviso.')
+                                        getattr(self, 'reduce_motion', False), height=height/self.scale, slide=slide)
+        if slide and not getattr(self, '_drag', None):
+            movement = round(offset * self.scale)
+            if not self.user32.SetWindowPos(self.hwnd, wintypes.HWND(-1), left, top + movement,
+                                           width, height, 0x0015):  # NOSIZE | NOZORDER | NOACTIVATE
+                raise OSError('Não foi possível mover o aviso.')
+        elif not slide:
+            self._apply_notice_alpha(self.packet, alpha)
         self.user32.InvalidateRect(self.hwnd, None, False)
 
     def _apply_transparency(self, transparency):
@@ -1209,6 +1299,8 @@ class _WindowsOverlay:
             self._position(self.purchase_packet, purchase=True)
 
     def _hide(self):
+        if getattr(self, '_interactive', False):
+            self._set_interactive(False)
         if hasattr(self.user32, 'KillTimer'):
             self.user32.KillTimer(self.hwnd, ANIMATION_TIMER)
         self._notice_anchor = None
@@ -1216,6 +1308,141 @@ class _WindowsOverlay:
         self.packet = None
         self.deadline = 0.0
         self._focus_hidden = False
+
+    def _studio_positioned(self, packet):
+        position = self._studio_position
+        if position is not None:
+            mode, revision, x, y = position
+            if (mode, revision) == (packet['mode'], packet['revision']):
+                return {**packet, 'layout': {**packet['layout'], 'x': x, 'y': y}}
+            self._studio_position = None
+        return packet
+
+    def _set_interactive(self, enabled):
+        if enabled == self._interactive:
+            return
+        if not enabled:
+            self._end_drag()
+        style = self.user32.GetWindowLongW(self.hwnd, -20)  # GWL_EXSTYLE
+        transparent = EX_STYLES['transparent']
+        style = (style & ~transparent) if enabled else (style | transparent)
+        ctypes.set_last_error(0)
+        if not self.user32.SetWindowLongW(self.hwnd, -20, style) and ctypes.get_last_error():
+            raise ctypes.WinError(ctypes.get_last_error())
+        self._interactive = enabled
+        if not self.user32.SetWindowPos(self.hwnd, None, 0, 0, 0, 0, 0x0037):
+            raise ctypes.WinError(ctypes.get_last_error())
+        self.user32.InvalidateRect(self.hwnd, None, False)
+
+    def _start_drag(self):
+        point, bounds = wintypes.POINT(), wintypes.RECT()
+        if (self._drag is None and self.user32.GetAsyncKeyState(VK_TAB) & 0x8000
+                and self._game_is_foreground() and self.user32.GetCursorPos(ctypes.byref(point))
+                and self.user32.GetWindowRect(self.hwnd, ctypes.byref(bounds))):
+            self._drag = (point.x, point.y, bounds, (bounds.left, bounds.top))
+            self.user32.SetCapture(self.hwnd)
+
+    def _move_drag(self):
+        if self._drag is None:
+            return
+        mouse_x, mouse_y, bounds, previous = self._drag
+        point = wintypes.POINT()
+        if not self.user32.GetCursorPos(ctypes.byref(point)):
+            return
+        width, height = bounds.right - bounds.left, bounds.bottom - bounds.top
+        work = self._studio_work
+        x = max(work.left, min(work.right - width, bounds.left + point.x - mouse_x))
+        y = max(work.top, min(work.bottom - height, bounds.top + point.y - mouse_y))
+        if (x, y) == previous:
+            return
+        if not self.user32.SetWindowPos(self.hwnd, None, x, y, 0, 0, 0x0015):
+            raise ctypes.WinError(ctypes.get_last_error())
+        self._drag = (mouse_x, mouse_y, bounds, (x, y))
+
+    def _end_drag(self, *, commit=True):
+        if self._drag is None:
+            return
+        _, _, bounds, (left, top) = self._drag
+        self._drag = None
+        if self.user32.GetCapture() == self.hwnd:
+            self.user32.ReleaseCapture()
+        if not commit or (left, top) == (bounds.left, bounds.top):
+            return
+        packet, work = self.packet, self._studio_work
+        mode, revision = packet['mode'], packet['revision']
+        x = (left - work.left) / (work.right - work.left)
+        y = (top - work.top) / (work.bottom - work.top)
+        self._studio_position = (mode, revision, x, y)
+        self.packet = self._studio_positioned(packet)
+        if self._notice_anchor is not None:
+            _, _, width, height = self._notice_anchor
+            self._notice_anchor = left, top, width, height
+            slide = top <= work.top + round(40 * self.scale)
+            if slide and not self._notice_slide:
+                self._apply_notice_alpha(packet, 1.0)
+            self._notice_slide = slide
+        _emit({'event': 'layout_moved', 'mode': mode, 'revision': revision,
+               'panel': packet['studio_panel'], 'x': x, 'y': y})
+
+    def _poll_drag(self, enabled):
+        if self._drag is not None and enabled:
+            self._move_drag()
+            if not self.user32.GetAsyncKeyState(VK_LBUTTON) & 0x8000:
+                self._end_drag()
+        self._set_interactive(enabled)
+
+    def _clear_studio_panels(self):
+        self._studio_packets = {}
+        self._studio_deadline = 0.0
+        for window in getattr(self, '_studio_windows', {}).values():
+            if window.packet is not None:
+                window._hide()
+            window._studio_position = None
+
+    def _refresh_studio(self):
+        packets = getattr(self, '_studio_packets', {})
+        if packets and time.monotonic() >= self._studio_deadline:
+            self._clear_studio_panels()
+            packets = {}
+        notice = self.packet if self.packet and self.packet.get('studio_panel') == 'alerts' else None
+        if not (packets or notice or getattr(self, '_interactive', False)):
+            return
+        live = (notice and not notice.get('preview')) or any(not packet['preview'] for packet in packets.values())
+        foreground = bool(live and not self.self_test and self._game_is_foreground())
+        tab = bool(foreground and self.user32.GetAsyncKeyState(VK_TAB) & 0x8000)
+        self._poll_drag(bool(tab and notice and not notice.get('preview') and not self._focus_hidden))
+        for name, window in self._studio_windows.items():
+            packet = packets.get(name)
+            if not (packet and packet['layout']['visible']
+                    and (packet['preview'] or foreground and (packet['layout']['display'] == 'always' or tab))):
+                if window.packet is not None:
+                    window._hide()
+                continue
+            previous = window.packet
+            packet = window._studio_positioned(packet)
+            same_context = previous and all(previous[key] == packet[key] for key in ('mode', 'revision', 'monitor', 'preview'))
+            if not same_context:
+                window._end_drag(commit=False)
+            same_geometry = (same_context and not window._focus_hidden and previous['layout'] == packet['layout']
+                             and previous['transparency'] == packet['transparency']
+                             and (name != 'purchase' or _unified_height(previous['data']) == _unified_height(packet['data']))
+                             and (packet['monitor'] != 'active' or window._studio_monitor == self._select_monitor('active')))
+            if not same_geometry and window._drag is None:
+                window._position(packet)
+            elif same_geometry and previous != packet:
+                window.packet = packet
+                window.user32.InvalidateRect(window.hwnd, None, False)
+            window._poll_drag(tab and not packet['preview'] and not window._focus_hidden)
+
+    def _set_studio_panels(self, packet):
+        for name in packet['panels'].keys() - self._studio_windows.keys():
+            window = _WindowsOverlay(self.inbox, self_test=self.self_test, item_icon_dir=self.item_icon_dir, panel_name=name)
+            self._studio_windows[name] = window
+            window.create()
+        self._studio_packets = packet['panels']
+        self._studio_deadline = time.monotonic() + max(
+            0, packet['duration_seconds'] - max(0, time.time() - packet['created_at']))
+        self._refresh_studio()
 
     def _poll(self):
         self.timer_fired = True
@@ -1241,17 +1468,21 @@ class _WindowsOverlay:
                 self._focus_hidden = True
             elif allowed and self._focus_hidden:
                 self._position(self.packet, purchase=self.packet.get("type") == "purchase")
+        self._refresh_studio()
         packet = self.inbox.take()
         if packet is None:
             return
         command = packet["type"]
         if command == "stop":
+            self._clear_studio_panels()
             self.unified_packet = None
             self._clear_purchase()
             self._hide()
             _emit({"type": "stopped"})
             self.user32.PostQuitMessage(0)
         elif command == "clear":
+            self._clear_studio_panels()
+            self._studio_position = None
             self.unified_packet = None
             self.unified_deadline = 0.0
             self._clear_purchase()
@@ -1265,6 +1496,7 @@ class _WindowsOverlay:
             self._clear_purchase()
             _emit({"type": "cleared", "id": packet["id"]})
         elif command == 'unified_clear':
+            self._clear_studio_panels()
             self.unified_packet = None
             self.unified_deadline = 0.0
             if self.packet and self.packet.get('type') == 'unified':
@@ -1277,7 +1509,9 @@ class _WindowsOverlay:
         elif time.time() - packet["created_at"] > MAX_PENDING_AGE:
             _emit({"type": "skipped", "id": packet["id"], "reason": "expired"})
         else:
-            if command == 'unified':
+            if command == 'panels':
+                self._set_studio_panels(packet)
+            elif command == 'unified':
                 self.unified_packet = packet
                 lease = packet['duration_seconds'] if packet.get('preview') else PURCHASE_LEASE_SECONDS
                 self.unified_deadline = time.monotonic() + max(0, lease - max(0, time.time() - packet['created_at']))
@@ -1306,9 +1540,26 @@ class _WindowsOverlay:
     def _window_proc(self, hwnd, message, wparam, lparam):
         try:
             if message == 0x0084:  # WM_NCHITTEST: secondary safeguard for our own window.
-                return -1  # HTTRANSPARENT; layered + WS_EX_TRANSPARENT also pass mouse input.
+                return 1 if getattr(self, '_interactive', False) else -1  # HTCLIENT / HTTRANSPARENT
             if message == 0x0021:  # WM_MOUSEACTIVATE
                 return 3  # MA_NOACTIVATE
+            if getattr(self, '_interactive', False):
+                if message == 0x0020:  # WM_SETCURSOR
+                    self.user32.SetCursor(self.user32.LoadCursorW(None, 32646))  # IDC_SIZEALL
+                    return 1
+                if message == 0x0201:  # WM_LBUTTONDOWN
+                    self._start_drag()
+                    return 0
+                if message == 0x0200 and self._drag is not None:  # WM_MOUSEMOVE
+                    self._move_drag()
+                    return 0
+                if message in (0x0202, 0x0215, 0x001F):  # mouse release, capture change, cancel mode
+                    if message == 0x0215 and self._drag is not None and self.user32.GetAsyncKeyState(VK_LBUTTON) & 0x8000:
+                        return 0  # Polling also follows a drag when the game owns mouse capture.
+                    if message == 0x0202:
+                        self._move_drag()
+                    self._end_drag()
+                    return 0
             if message == 0x0014:  # WM_ERASEBKGND: the paint handler fills the complete card.
                 return 1
             if message == 0x000F:
@@ -1324,7 +1575,8 @@ class _WindowsOverlay:
                 self.user32.DestroyWindow(hwnd)
                 return 0
             if message == 0x0002:  # WM_DESTROY
-                self.user32.PostQuitMessage(0)
+                if getattr(self, 'panel_name', None) is None:
+                    self.user32.PostQuitMessage(0)
                 return 0
         except Exception:
             # Never allow a Python exception to escape the native callback.
@@ -1420,6 +1672,9 @@ class _WindowsOverlay:
                 "purchase_layout": purchase_layout}
 
     def close(self):
+        for window in self._studio_windows.values():
+            window.close()
+        self._studio_windows.clear()
         if self.hwnd and self.user32.IsWindow(self.hwnd):
             self.user32.KillTimer(self.hwnd, ANIMATION_TIMER)
             self.user32.KillTimer(self.hwnd, POLL_TIMER)

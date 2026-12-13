@@ -10,7 +10,7 @@ import time
 
 from notifications import MAX_PENDING_AGE, WindowsNotifications
 from overlay_worker import _purchase_items, ICON_REF
-from overlay_layouts import DEFAULT_OVERLAY_LAYOUTS, validate_component, validate_layouts
+from overlay_layouts import DEFAULT_OVERLAY_LAYOUTS, GAME_MODES, PANEL_DIMENSIONS, validate_component, validate_layouts
 
 
 class WindowsOverlay(WindowsNotifications):
@@ -25,7 +25,7 @@ class WindowsOverlay(WindowsNotifications):
         "start_failed": "Não foi possível iniciar a sobreposição. Os avisos continuam no painel.",
         "exited": "A sobreposição encerrou. Reinicie o Setup Coach para tentar novamente.",
         "startup_timeout": "A sobreposição demorou para iniciar. Reinicie o Setup Coach para tentar novamente.",
-        "ready": "Sobreposição pronta. Não recebe foco nem bloqueia os cliques.",
+        "ready": "Sobreposição pronta. Os cliques passam para o jogo fora do modo de arraste com TAB.",
         "sent": "Aviso enviado à sobreposição, sem som. Confirme a exibição no seu monitor.",
         "rejected": "A sobreposição não aceitou o aviso. Os avisos continuam no painel.",
         "ack_timeout": "A sobreposição parou de responder. Os avisos continuam no painel.",
@@ -40,6 +40,8 @@ class WindowsOverlay(WindowsNotifications):
         self.purchase_transparency = 0
         self.layouts = validate_layouts(DEFAULT_OVERLAY_LAYOUTS)
         self.layout_mode = "RIFT"
+        self.layout_revision = None
+        self._layout_moves = {}
         self.item_icon_dir = str(Path(item_icon_dir).absolute()) if item_icon_dir is not None else None
         self._purchase_pending = None
         self._purchase_clear = None
@@ -64,14 +66,15 @@ class WindowsOverlay(WindowsNotifications):
                         transparency=self.transparency, purchase_transparency=self.purchase_transparency,
                         layout_mode=self.layout_mode)
 
-    def set_layouts(self, layouts):
+    def set_layouts(self, layouts, revision=None):
         validated = validate_layouts(layouts)
         with self._lock:
             self.layouts = validated
+            self.layout_revision = revision
 
     def set_layout_mode(self, game_mode):
         with self._lock:
-            self.layout_mode = "ARAM" if game_mode == "ARAM" else "RIFT"
+            self.layout_mode = "ARAM" if game_mode in ("ARAM", "KIWI") else "RIFT"
 
     def _layout(self, name):
         return dict(self.layouts[self.layout_mode][name])
@@ -104,11 +107,23 @@ class WindowsOverlay(WindowsNotifications):
 
     def _handle_packet(self, packet):
         with self._condition:
+            if packet.get('event') == 'layout_moved':
+                mode, panel, revision = (packet.get(key) for key in ('mode', 'panel', 'revision'))
+                if (not self._closed and mode in GAME_MODES and isinstance(panel, str) and panel in PANEL_DIMENSIONS
+                        and type(revision) is int and revision == self.layout_revision
+                        and all(type(packet.get(key)) in (int, float) and 0 <= packet[key] <= 1 for key in ('x', 'y'))):
+                    self._layout_moves[mode, panel] = (revision, packet['x'], packet['y'])
+                return
             super()._handle_packet(packet)
             identifier = str(packet.get('id', ''))
             if identifier in self._preview_receipts and packet.get('type') in {'sent', 'error', 'skipped'}:
                 self._preview_receipts[identifier] = packet['type']
             self._condition.notify_all()
+
+    def take_layout_moves(self):
+        with self._condition:
+            moves, self._layout_moves = self._layout_moves, {}
+        return moves
 
     def wait_for_preview(self, after, timeout=3):
         """Wait for worker receipts, never equate queue acceptance with rendering."""
@@ -157,6 +172,9 @@ class WindowsOverlay(WindowsNotifications):
                 if preview:
                     self._pending["preview"] = True
                     self._track_preview(self._pending['id'])
+                if self.layout_revision is not None:
+                    self._pending.update(studio_panel='alerts', mode=self.layout_mode,
+                                         revision=self.layout_revision)
             return accepted
 
     def show_purchase(self, gold, items, monitor=None, layout=None, preview=False, transparency=None, preview_lease_seconds=5):
@@ -256,6 +274,27 @@ class WindowsOverlay(WindowsNotifications):
             self._condition.notify_all()
             return True
 
+    def show_panels(self, panels, layouts, *, mode, monitor=None, transparency=None, preview_seconds=None):
+        if not panels:
+            return False
+        with self._condition:
+            if self._closed or not self._enabled or not self._status['available']:
+                return False
+            self._serial += 1
+            identifier = str(self._serial)
+            self._unified_pending = {
+                'type': 'panels', 'id': identifier, 'created_at': time.time(), 'mode': mode,
+                'revision': self.layout_revision if self.layout_revision is not None else 0,
+                'monitor': monitor or self.monitor,
+                'transparency': self.purchase_transparency if transparency is None else transparency,
+                'panels': {name: {'layout': layouts[name], 'data': data} for name, data in panels.items()},
+            }
+            if preview_seconds is not None:
+                self._unified_pending.update(preview=True, duration_seconds=preview_seconds)
+                self._track_preview(identifier)
+            self._condition.notify_all()
+            return True
+
     def clear_notices(self):
         with self._condition:
             self._pending = None
@@ -285,6 +324,7 @@ class WindowsOverlay(WindowsNotifications):
 
     def clear(self):
         with self._condition:
+            self._layout_moves.clear()
             self._notices_clear = False
             self._unified_pending = None
             self._purchase_preview_id = None

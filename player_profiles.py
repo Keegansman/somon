@@ -19,6 +19,7 @@ import uuid
 
 from league_client import LeagueClient, _role
 from purchase_plans import champion_key
+from scouting import _profile_cs, _recent_tags, _scouting_rank_tags
 
 
 QUEUE = 'RANKED_SOLO_5x5'
@@ -210,11 +211,15 @@ def _match(value, puuid):
     def metric(key):
         raw = stats.get(key)
         return raw if _count(raw, 100_000_000) else None
+    lane_cs = metric('totalMinionsKilled')
+    if lane_cs is None:
+        lane_cs = metric('minionsKilled')
     return dict(game_id=value['gameId'], created=value['gameCreation'], win=stats['win'],
                 kills=stats['kills'], deaths=stats['deaths'], assists=stats['assists'],
                 champion=champion if _count(champion) and champion > 0 else None,
                 queue=queue, mode=mode, seconds=value['gameDuration'],
                 role=_match_role(participant) if mode == 'RIFT' else None,
+                cs=_profile_cs(lane_cs, metric('neutralMinionsKilled')),
                 gold=metric('goldEarned'), damage=metric('totalDamageDealtToChampions'),
                 wards=metric('wardsPlaced') if mode == 'RIFT' else None,
                 vision=metric('visionScore') if mode == 'RIFT' else None, teammates=teammates)
@@ -241,7 +246,7 @@ def _per_minute(games, field):
     return round(60 * sum(game[field] for game in known) / sum(game['seconds'] for game in known), 2) if known else None
 
 
-def _recent_summary(valid, champion_id, now):
+def _recent_summary(valid, champion_id, now, names=None):
     if not valid:
         return _recent_unavailable('Nenhuma partida completa de Rift ou ARAM na leitura recente.')
     total, wins = len(valid), sum(game['win'] for game in valid)
@@ -300,7 +305,8 @@ def _recent_summary(valid, champion_id, now):
                 champion_games=len(champion_games) if champion_games is not None else None,
                 champion_win_rate=champion_wr, champion_kda=champion_kda, main_role=main,
                 games_12h=activity, top_champions=[{'champion_id':cid, 'games':games} for cid, games in top],
-                gold_per_min=gold_pm, damage_per_min=dpm, wards_per_min=wards_pm, tags=tags, reason='')
+                gold_per_min=gold_pm, damage_per_min=dpm, wards_per_min=wards_pm, tags=tags,
+                profile_tags=_recent_tags(valid, names), reason='')
 
 
 def parse_recent(value, puuid, champion_id=None):
@@ -388,6 +394,7 @@ class PlayerProfiles:
         self._accounts = self._load_accounts()
         self._champions = {key:row['id'] for row in champions for name in (row.get('name'), row.get('key'))
                            if (key := champion_key(name))}
+        self._champion_names = {row['id']:row.get('name') for row in champions}
         self._clock, self._wall_clock = clock, wall_clock
         self._interval = max(MIN_SPACING, interval)
         self._condition = threading.Condition()
@@ -625,6 +632,8 @@ class PlayerProfiles:
             groups = infer_premades(players, self._samples)
             for index, player in enumerate(players):
                 ranked, recent = player['ranked'], player['recent']
+                if rank_tags := ranked.pop('profile_tags', []):
+                    recent['profile_tags'] = rank_tags + recent.get('profile_tags', [])
                 if _number(ranked['win_rate']) and ranked['losses']:
                     player['overall'] = {'rate':ranked['win_rate'], 'count':ranked['wins'] + ranked['losses'],
                                          'source':'flex' if ranked['queue'] == FLEX else 'solo'}
@@ -687,6 +696,7 @@ class PlayerProfiles:
                     self._phase(generation)
                 value = cached[0] if cached else self._call(generation, self._client.ranked_stats, puuid)
                 ranked = parse_ranked(value, preferred_queue=job['preferred_queue'], own=job['self'])
+                ranked['profile_tags'] = _scouting_rank_tags(value)
                 ranked_done = True
             except _Cancelled:
                 raise
@@ -698,7 +708,7 @@ class PlayerProfiles:
                     self._phase(generation)
                 value = cached[1] if cached else self._call(generation, self._client.recent_matches, puuid)
                 games = _recent_games(value, puuid)
-                recent = _recent_summary(games, job['champion_id'], self._wall_clock())
+                recent = _recent_summary(games, job['champion_id'], self._wall_clock(), self._champion_names)
                 sample = (puuid, games)
                 recent_done = True
             except _Cancelled:

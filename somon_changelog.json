@@ -1,6 +1,23 @@
 {
   "releases": [
     {
+      "version": "1.5.0",
+      "date": "2026-12-13",
+      "highlight": "Central de Evolução, Raio-X da Partida em página inteira, Tags de Invocador, Mapa de Bolhas interativo e Overlay com modo TAB.",
+      "added": [
+        "Central de Evolução no menu lateral para Solo/Duo e Flex, com o Coach de Evolução no Dashboard. O Guardião de Sessão traz Hot Streak, Fadiga, Pausa Anti-Tilt e dicas com seu Power Pick. Acompanhe 3 Missões Gerais e 1 Missão por Rota, abra o Catálogo de Missões e use + Novo desafio ao concluir uma meta. Veja o Raio-X dos 8 Pilares em Radar ou Barras e o Nível por Campeão com mini-gráficos.",
+        "Raio-X da Partida no Histórico, nos Perfis e em página inteira após o jogo, com botão Voltar. Consulte Placar Geral, Confronto Direto com o oponente de rota, Gráficos animados com Dano Sofrido quando disponível e Resumo & IA.",
+        "Tags de Invocador no Dashboard, nos Perfis consultados (20, 40, 60 ou Todas), no Scouting e no Multi-Search. A raridade é inspirada nos Elos. O Guia de Tags explica arquétipos como Maratonista, Montanha-Russa, Tudo ou Nada, Rei do Late Game, Snowball e Propenso a Tilt.",
+        "Overlay com Painéis Separados para Ritmo de Farm, Objetivos e Próxima Compra. Escolha Sempre, Só com TAB ou Oculto, arraste os painéis no jogo segurando TAB e salve a posição automaticamente. O Estúdio simplificado tem um switch mestre para todo o overlay."
+      ],
+      "changed": [
+        "Tags de partida revisadas por rota e modo em Rift e ARAM, com ícones SVG próprios, ordem Ouro → Positivo → Alerta e os novos selos Imparável e Muralha.",
+        "Explorador de Maestrias com cinco indicadores de conta, filtros por nível, splash art no painel lateral e Mapa de Bolhas interativo com arraste, colisões, zoom e movimentação do mapa.",
+        "Fichas de campeões em Rift e ARAM com selos Padrão, Burst, Tank / Bruiser, Utilidade e Off-Meta. As variantes com runas diferentes continuam disponíveis, e Cassiopeia pode usar botas conforme o patch 26.1.",
+        "Histórico com abertura e fechamento em sanfona de 220 ms, contorno na cor do resultado, SOMON Score no lugar das notas antigas em letra, slots vazios discretos e carregamento mais rápido dos ícones."
+      ]
+    },
+    {
       "version": "1.4.0",
       "date": "2026-12-07",
       "highlight": "Perfis de invocador, vídeos por campeão e um overlay mais fácil de configurar.",
@@ -98,38 +115,18 @@
   ],
   "roadmap": [
     {
-      "title": "Próximas Melhorias (Pós-v1.4.0 / pré-v2.0.0)",
-      "status": "Em breve",
+      "title": "Próximos Passos",
+      "status": "Planejado",
       "items": [
         {
-          "title": "Auditoria das tags de partida",
-          "area": "Análise",
-          "description": "Revisar tags como Mestre do Farm e Caçador e dar mais destaque a elas no app."
+          "title": "IA Local Embutida no SOMON",
+          "area": "Coach & IA",
+          "description": "Ative uma IA leve em PT-BR direto nas Configurações (sem precisar instalar apps externos) para análises de partidas, dicas vivas na Central de Evolução e sugestões de builds situacionais."
         },
         {
-          "title": "Expansão do Histórico",
-          "area": "Análise",
-          "description": "Consultar mais informações das partidas, comparativos e gráficos."
-        },
-        {
-          "title": "Explorador de Maestrias",
-          "area": "Interface",
-          "description": "Melhorar a apresentação das maestrias e da progressão dos campeões."
-        },
-        {
-          "title": "Mais estilos de build por campeão",
-          "area": "Meta & Builds",
-          "description": "Oferecer de 6 a 7 estilos de jogo por campeão, com inspiração no METAsrc."
-        },
-        {
-          "title": "Ajustes de overlay e itens",
-          "area": "Sistema",
-          "description": "Respeitar a posição do Estúdio nos Avisos do Coach e liberar botas para Cassiopeia conforme o patch 26.1."
-        },
-        {
-          "title": "Tela Pós-Partida Completa",
-          "area": "Análise",
-          "description": "Revisar a partida recém-encerrada com SOMON Score, MVP/ACE, placar completo e comparativo de rota."
+          "title": "SOMON TFT · v2.0.0",
+          "area": "Novo Modo",
+          "description": "Alterne entre LoL e TFT no topo da barra lateral, consulte o guia do Set atual, planeje composições e acompanhe seu histórico próprio de TFT."
         }
       ]
     },
@@ -138,19 +135,14 @@
       "status": "Futuro",
       "items": [
         {
-          "title": "SOMON TFT · v2.0.0",
-          "area": "Novo Modo",
-          "description": "Alterne entre LoL e TFT, consulte o guia do Set, planeje comps e explore um histórico próprio."
+          "title": "Reconhecimento de Pros e Streamers no Scouting",
+          "area": "Scouting",
+          "description": "Identifique Pro Players e streamers com selos automáticos ao encontrá-los nas partidas."
         },
         {
           "title": "Canal de Bugs e Sugestões no App",
           "area": "Sistema",
           "description": "Envie sugestões e relatos de problemas direto pelo aplicativo."
-        },
-        {
-          "title": "Reconhecimento de Pros e Streamers no Scouting",
-          "area": "Scouting",
-          "description": "Identifique Pro Players e streamers com selos automáticos ao encontrá-los nas partidas."
         }
       ]
     }

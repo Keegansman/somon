@@ -38,7 +38,7 @@ from app_updater import AppUpdater
 from history_store import HistoryStore
 
 from coach import farm_pace, objective_timers
-from engine import DEFAULT_SETTINGS, Engine, comparison_brief
+from engine import DEFAULT_SETTINGS as COACH_DEFAULT_SETTINGS, Engine, comparison_brief
 from build_cache import ROLES as RIFT_META_ROLES
 from build_source import BuildSourceError
 from build_sanitizer import (BuildRules, bundled_rules, clean_card_variants, clean_comparison,
@@ -50,7 +50,8 @@ from demo import DemoSource
 from speech import WindowsSpeech
 from notifications import WindowsNotifications
 from overlay import WindowsOverlay
-from overlay_layouts import DEFAULT_OVERLAY_LAYOUTS, validate_component, validate_layouts
+from overlay_layouts import (DEFAULT_OVERLAY_LAYOUTS, PANEL_DIMENSIONS, PANEL_SCALES,
+                             PRESET_PANELS, validate_component, validate_layouts)
 import ollama_client
 from preparation import Preparation, PreparationError, PREVIEW_SECONDS
 from purchase_guide import PurchaseGuide, PurchaseGuideError, purchase_mode
@@ -92,7 +93,22 @@ from local_scoreboard import lcu_game_details
 from riot_api import RiotAPI, RiotAPIError, load_saved_key, save_key
 from legacy_import import LegacyImport
 
-VERSION = '1.4.0'
+VERSION = '1.5.0'
+OVERLAY_MODULE_FLAGS = {
+    'alerts': 'overlay_enabled', 'next_purchase': 'purchase_overlay_enabled',
+    'farm': 'farm_overlay_enabled', 'objectives': 'objective_overlay_enabled',
+}
+OVERLAY_MODULE_MODES = {
+    panel: ('RIFT', 'ARAM') if panel in ('alerts', 'next_purchase') else ('RIFT',)
+    for panel in OVERLAY_MODULE_FLAGS
+}
+OVERLAY_SETTINGS_LAYOUTS = {
+    mode: {panel: dict(box, display='hidden', visible=False) if panel in OVERLAY_MODULE_FLAGS else dict(box)
+           for panel, box in layout.items()}
+    for mode, layout in DEFAULT_OVERLAY_LAYOUTS.items()
+}
+DEFAULT_SETTINGS = {**COACH_DEFAULT_SETTINGS, 'overlay_master_enabled': True, 'overlay_preset': 'complete',
+                    'overlay_layouts': OVERLAY_SETTINGS_LAYOUTS, 'overlay_custom_layouts': OVERLAY_SETTINGS_LAYOUTS}
 SOMON_CHANGELOG_URL = 'https://raw.githubusercontent.com/Keegansman/somon/main/somon_changelog.json'
 SOMON_CHANGELOG_TTL = 3 * 3600
 SOMON_CHANGELOG_MAX_BYTES = 512 * 1024
@@ -100,6 +116,7 @@ SOMON_CHANGELOG_MAX_BYTES = 512 * 1024
 COUNTER_AUTHORIZED_SOURCES = frozenset()
 BASE = Path(__file__).resolve().parent
 MAX_BODY = 16_384
+GAME_ICON_CACHE_CONTROL = 'public, max-age=86400'
 RANGES = {'volume': (0, 100), 'rate': (-5, 5), 'gold_threshold': (500, 5000),
           'health_threshold': (10, 60), 'reminder_minutes': (1, 10), 'speech_gap': (10, 120),
           'overlay_duration': (2, 8), 'lane_cs_threshold': (5, 100),
@@ -123,11 +140,21 @@ def overlay_display_areas():
                     ('rcWork', wintypes.RECT), ('dwFlags', wintypes.DWORD)]
 
     user32 = ctypes.windll.user32
+    try:
+        monitor_scale = ctypes.windll.shcore.GetScaleFactorForMonitor
+        monitor_scale.argtypes = (wintypes.HANDLE, ctypes.POINTER(ctypes.c_int))
+        monitor_scale.restype = ctypes.c_long
+    except (OSError, AttributeError):
+        monitor_scale = None
     monitors = []
     callback_type = ctypes.WINFUNCTYPE(wintypes.BOOL, wintypes.HANDLE,
                                       wintypes.HDC, ctypes.POINTER(wintypes.RECT), wintypes.LPARAM)
     user32.GetMonitorInfoW.argtypes = (wintypes.HANDLE, ctypes.POINTER(MonitorInfo))
     user32.GetMonitorInfoW.restype = wintypes.BOOL
+    user32.GetForegroundWindow.restype = wintypes.HWND
+    user32.MonitorFromWindow.argtypes = (wintypes.HWND, wintypes.DWORD)
+    user32.MonitorFromWindow.restype = wintypes.HANDLE
+    active_handle = user32.MonitorFromWindow(user32.GetForegroundWindow(), 1)
     user32.EnumDisplayMonitors.argtypes = (wintypes.HDC, ctypes.POINTER(wintypes.RECT), callback_type, wintypes.LPARAM)
     user32.EnumDisplayMonitors.restype = wintypes.BOOL
 
@@ -136,14 +163,19 @@ def overlay_display_areas():
         info.cbSize = ctypes.sizeof(info)
         if user32.GetMonitorInfoW(handle, ctypes.byref(info)):
             work = info.rcMonitor
+            percent = ctypes.c_int(100)
+            if monitor_scale is not None and monitor_scale(handle, ctypes.byref(percent)) != 0:
+                percent.value = 100
             monitors.append({'width': work.right - work.left, 'height': work.bottom - work.top,
-                             'primary': bool(info.dwFlags & 1)})
+                             'dpi': round(96 * percent.value / 100), 'primary': bool(info.dwFlags & 1),
+                             'active': handle == active_handle})
         return True
 
     user32.EnumDisplayMonitors(None, None, callback_type(collect), 0)
     primary = next((area for area in monitors if area['primary']), None)
     secondary = next((area for area in monitors if not area['primary']), None)
-    return {'primary': primary, 'secondary': secondary} if primary else {}
+    active = next((area for area in monitors if area['active']), primary)
+    return {'primary': primary, 'secondary': secondary, 'active': active} if primary else {}
 
 
 def data_directory():
@@ -244,14 +276,15 @@ class ProcessMetrics:
             return {**self.value, 'comparison': self._comparison()}
 
 
-def validate_settings(previous, patch):
+def validate_settings(previous, patch, *, load_overlay_preferences=False):
     if not isinstance(patch, dict):
         raise ValueError('As configurações precisam ser um objeto JSON.')
     result = copy.deepcopy(previous)
     for key, value in patch.items():
         if key not in DEFAULT_SETTINGS:
             raise ValueError('Configuração desconhecida: ' + str(key)[:40])
-        if key in {'paused', 'voice_enabled', 'notification_enabled', 'overlay_enabled', 'purchase_overlay_enabled',
+        if key in {'paused', 'voice_enabled', 'notification_enabled', 'overlay_master_enabled',
+                   'overlay_enabled', 'purchase_overlay_enabled',
                    'objective_overlay_enabled', 'farm_overlay_enabled',
                    'opponent_comparison_enabled', 'lane_deficit_enabled', 'onboarding_dismissed', 'performance_auto'}:
             if type(value) is not bool:
@@ -278,13 +311,14 @@ def validate_settings(previous, patch):
             raise ValueError('Função inválida.')
         elif key == 'overlay_monitor' and (not isinstance(value, str) or value not in {'primary', 'active', 'secondary'}):
             raise ValueError('Monitor da sobreposição inválido.')
+        elif key == 'overlay_preset' and (not isinstance(value, str) or value not in PRESET_PANELS):
+            raise ValueError('Modo do Estúdio de overlays inválido.')
         elif key in {'overlay_layouts', 'overlay_custom_layouts'}:
             layouts = validate_layouts(value)
-            for mode, components in layouts.items():
-                for name, component in components.items():
-                    if name not in value.get(mode, {}):
-                        component = components[name] = dict(DEFAULT_SETTINGS[key][mode][name])
-                    component['visible'] = True  # The module switches own visibility.
+            for mode, layout in layouts.items():
+                for panel in layout.keys() - value.get(mode, {}).keys():
+                    layout[panel] = dict(previous.get(key, {}).get(mode, {}).get(
+                        panel, OVERLAY_SETTINGS_LAYOUTS[mode][panel]))
             result[key] = layouts
             continue
         elif key == 'coach_profile' and (not isinstance(value, str) or value not in {'custom', 'focused'}):
@@ -301,6 +335,28 @@ def validate_settings(previous, patch):
                 result['modules'][module] = state
             continue
         result[key] = value
+    if 'overlay_layouts' in patch or any(flag in patch for flag in OVERLAY_MODULE_FLAGS.values()):
+        layouts = result['overlay_layouts'] = validate_layouts(result['overlay_layouts'])
+        has_layout = 'overlay_layouts' in patch
+        for panel, flag in OVERLAY_MODULE_FLAGS.items():
+            modes = OVERLAY_MODULE_MODES[panel]
+            for mode in modes:
+                box = layouts[mode][panel]
+                if has_layout and load_overlay_preferences:
+                    # Older settings kept switches and their panel visibility independently.
+                    saved_panel = patch['overlay_layouts'].get(mode, {}).get(panel, {})
+                    if not result[flag] and (flag in patch or 'display' not in saved_panel):
+                        box.update(display='hidden', visible=False)
+                    elif result[flag] and not saved_panel:
+                        box.update(display='always', visible=True)
+                elif not has_layout and flag in patch:
+                    display = box['display'] if box['visible'] else 'always'
+                    box.update(display=display if result[flag] else 'hidden', visible=result[flag])
+                    if panel != 'alerts' and result[flag] and result.get('overlay_preset') == 'complete':
+                        combined = layouts[mode]['purchase']
+                        if not combined['visible']:
+                            combined.update(display='always', visible=True)
+            result[flag] = any(layouts[mode][panel]['visible'] for mode in modes)
     if patch.get('coach_profile') == 'focused' and previous.get('coach_profile') != 'focused':
         # Selecting this profile prepares a low-noise starting point. Explicit
         # module/duration choices in the same request still belong to the user.
@@ -569,6 +625,7 @@ class CoachApp:
         self.friend_highlights = FriendHighlights()
         self.purchase_overlay_plan = None
         self.unified_overlay_last = -float('inf')
+        self.overlay_layout_revision = 0
         self.match_panel = None
         saved_settings = self.store.read('settings.json', {})
         migrated = False
@@ -579,11 +636,7 @@ class CoachApp:
             if isinstance(saved_settings, dict):
                 for key in ('unified_overlay_enabled', 'unified_overlay_layout', 'unified_overlay_transparency'):
                     saved_settings.pop(key, None)
-            self.settings = validate_settings(defaults, saved_settings)
-            for key in ('overlay_layouts', 'overlay_custom_layouts'):
-                for mode, layout in self.settings[key].items():
-                    if layout['purchase'] == DEFAULT_OVERLAY_LAYOUTS[mode]['purchase']:
-                        layout['purchase'] = dict(defaults[key][mode]['purchase'])
+            self.settings = validate_settings(defaults, saved_settings, load_overlay_preferences=True)
             if isinstance(saved_settings, dict) and 'overlay_custom_layouts' not in saved_settings:
                 self.settings['overlay_custom_layouts'] = copy.deepcopy(self.settings['overlay_layouts'])
             # v0.1 enabled the Windows voice by default. Switch once to the new
@@ -614,8 +667,7 @@ class CoachApp:
         self.no_overlay = no_overlay
         self.overlay = None
         self.snapshot = None
-        if any(self.settings[key] for key in ('overlay_enabled', 'purchase_overlay_enabled',
-                                               'objective_overlay_enabled', 'farm_overlay_enabled')):
+        if self.settings['overlay_master_enabled'] and any(self.settings[key] for key in OVERLAY_MODULE_FLAGS.values()):
             self._ensure_overlay()
         self.alerts = []
         self.demo_summary = None
@@ -715,7 +767,7 @@ class CoachApp:
         self.overlay.set_monitor(self.settings['overlay_monitor'])
         self.overlay.set_duration(self.settings['overlay_duration'])
         self.overlay.set_transparency(self.settings['overlay_transparency'], self.settings['purchase_overlay_transparency'])
-        self.overlay.set_layouts(self.settings['overlay_layouts'])
+        self.overlay.set_layouts(self.settings['overlay_layouts'], self.overlay_layout_revision)
         self.overlay.set_layout_mode((self.snapshot or {}).get('game_mode'))
         return self.overlay
 
@@ -1671,6 +1723,11 @@ class CoachApp:
         else:
             self.player_profiles.clear()
             self.friend_highlights.clear()
+        if self.overlay is not None:
+            moves = self.overlay.take_layout_moves()
+            if (self.settings['overlay_master_enabled'] and mode == 'live' and not result.get('ended')
+                    and not self.settings['paused'] and not self.current_complete):
+                self._save_overlay_moves(moves, purchase_mode(current) or 'RIFT')
         for alert in result.get('alerts', []):
             self.alerts.insert(0, alert)
             if self.settings['notification_enabled'] and not self.settings['paused']:
@@ -1683,7 +1740,7 @@ class CoachApp:
                 if alert.get('kind') == 'objectives':
                     spoken = alert.get('title', 'Objetivo registrado') + '. ' + spoken
                 self.speech.say(spoken, self.settings)
-            if self.settings['overlay_enabled'] and not self.settings['paused']:
+            if self.settings['overlay_master_enabled'] and self.settings['overlay_enabled'] and not self.settings['paused']:
                 title = alert.get('title', 'Aviso do Coach')
                 if mode == 'demo':
                     title = 'Demonstração · ' + title
@@ -1699,19 +1756,58 @@ class CoachApp:
         self._sync_unified_overlay(now)
         self.match_panel = None if self.current_complete else self._build_match_panel(raw)
 
+    def _save_overlay_moves(self, moves, mode):
+        if not moves:
+            return
+        settings = copy.deepcopy(self.settings)
+        preset = settings['overlay_preset']
+        changed = False
+        for (moved_mode, panel), (revision, x, y) in moves.items():
+            if moved_mode != mode or revision != self.overlay_layout_revision or panel not in PRESET_PANELS[preset]:
+                continue
+            for key in ('overlay_layouts', 'overlay_custom_layouts'):
+                box = settings[key][mode][panel]
+                changed |= (box['x'], box['y']) != (x, y) or bool(box.get('centered'))
+                box.update(x=x, y=y)
+                if panel == 'alerts':
+                    box['centered'] = False
+        if changed:
+            self.settings = settings
+            self.overlay.set_layouts(settings['overlay_layouts'], self.overlay_layout_revision)
+            self.store.write('settings.json', settings)
+
+    @staticmethod
+    def _overlay_panels(payload, preset, layouts):
+        modules = (('farm', 'farm'), ('objectives', 'objectives'), ('next_purchase', 'purchase'))
+        if preset == 'complete' and layouts['purchase']['visible']:
+            combined = {**payload}
+            for panel, module in modules:
+                if not layouts[panel]['visible']:
+                    combined[module] = [] if module == 'objectives' else None
+            return {'purchase': combined} if any(combined[module] for _, module in modules) else {}
+        if preset == 'distributed':
+            base = {**payload, 'farm': None, 'objectives': [], 'purchase': None}
+            return {name: {**base, module: payload[module]}
+                    for name, module in modules
+                    if layouts[name]['visible'] and payload[module]}
+        return {}
+
     def _sync_unified_overlay(self, now):
-        active = (self.settings['mode'] == 'live' and not self.settings['paused']
+        active = (self.settings['overlay_master_enabled'] and self.settings['mode'] == 'live' and not self.settings['paused']
                   and not self.stop_event.is_set() and self.connection == 'connected'
                   and not self.current_complete and self.last_good_at is not None
                   and 0 <= now - self.last_good_at <= 5)
+        preset = self.settings['overlay_preset']
+        active = active and preset != 'minimalist'
         snapshot = self.snapshot or {}
         hud = snapshot.get('overlay_hud', {})
         objectives = hud.get('objectives', []) if active and self.settings['objective_overlay_enabled'] else []
         farm = hud.get('farm') if active and self.settings['farm_overlay_enabled'] else None
         mode = purchase_mode(snapshot)
-        layout = self.settings['overlay_layouts'][mode or 'RIFT']['purchase']
+        layouts = self.settings['overlay_layouts'][mode or 'RIFT']
         purchase = None
-        if active and mode and self.settings['purchase_overlay_enabled']:
+        if (active and mode and self.settings['purchase_overlay_enabled'] and layouts['next_purchase']['visible']
+                and (preset == 'distributed' or layouts['purchase']['visible'])):
             guide = self.purchase_guide.status(snapshot)
             if guide.get('available') and not guide.get('complete'):
                 items = self._purchase_overlay_items(guide)
@@ -1719,17 +1815,17 @@ class CoachApp:
                     self.item_assets.request([item['item_id'] for item in items])
                     purchase = {'gold': guide['gold'], 'items': items, 'name': guide['target']['name'],
                                 'missing_gold': guide['target']['missing_gold']}
-        if not (objectives or farm or purchase):
+        payload = {'state': 'partida ativa', 'time': int(snapshot.get('game_time', 0)),
+                   'objectives': objectives, 'farm': farm, 'purchase': purchase}
+        panels = self._overlay_panels(payload, preset, layouts)
+        if not panels:
             if self.unified_overlay_last != -float('inf') and self.overlay is not None:
                 self.overlay.clear_unified()
                 self.unified_overlay_last = -float('inf')
             return
         if now - self.unified_overlay_last < 1:
             return
-        payload = {'state': 'partida ativa', 'time': int(snapshot['game_time']),
-                   'objectives': objectives, 'farm': farm, 'purchase': purchase}
-        if self._ensure_overlay().show_unified(payload, layout=layout,
-                                              transparency=self.settings['purchase_overlay_transparency']):
+        if self._ensure_overlay().show_panels(panels, layouts, mode=mode or 'RIFT'):
             self.unified_overlay_last = now
 
     def _build_match_panel(self, raw, *, include_tab=True):
@@ -1821,11 +1917,13 @@ class CoachApp:
         self.notifications.clear()
         if self.overlay is not None:
             self.overlay.clear()
+        self.overlay_layout_revision += 1
         self.unified_overlay_last = -float('inf')
 
     def configure(self, patch):
         with self.lock:
             next_settings = validate_settings(self.settings, patch)
+            master_disabled = self.settings['overlay_master_enabled'] and not next_settings['overlay_master_enabled']
             if any(next_settings[key] != self.settings[key] for key in
                    ('lane_deficit_enabled', 'lane_cs_threshold', 'lane_level_threshold', 'lane_alert_cooldown', 'role')):
                 self._cancel_outputs()
@@ -1859,7 +1957,7 @@ class CoachApp:
                 self.friend_highlights.clear()
             if next_settings['paused'] or not next_settings['notification_enabled']:
                 self.notifications.clear()
-            if next_settings['paused']:
+            if next_settings['paused'] or master_disabled:
                 if self.overlay is not None:
                     self.overlay.clear()
                 self.unified_overlay_last = -float('inf')
@@ -1869,14 +1967,16 @@ class CoachApp:
                     next_settings[k] != self.settings[k] for k in (
                         'objective_overlay_enabled', 'farm_overlay_enabled', 'purchase_overlay_enabled',
                         'purchase_overlay_transparency',
-                        'overlay_layouts', 'overlay_monitor')):
+                        'overlay_layouts', 'overlay_monitor', 'overlay_preset')):
                 # Force a fresh packet on the next poll, or a clear if every module was turned off.
                 self.unified_overlay_last = time.monotonic() - 2
+            if any(next_settings[k] != self.settings[k] for k in ('overlay_layouts', 'overlay_preset', 'overlay_monitor')):
+                self.overlay_layout_revision += 1
             self.settings = next_settings
             if mode_changed and self.settings['mode'] == 'live' and self.worker is not None and not self.stop_event.is_set():
                 self.purchase_guide.start()
-            if self.overlay is not None or any(self.settings[k] for k in (
-                    'overlay_enabled', 'purchase_overlay_enabled', 'objective_overlay_enabled', 'farm_overlay_enabled')):
+            if self.overlay is not None or (self.settings['overlay_master_enabled'] and
+                    any(self.settings[key] for key in OVERLAY_MODULE_FLAGS.values())):
                 self._ensure_overlay()
             self.engine.configure(self.settings)
             self.store.write('settings.json', self.settings)
@@ -2738,8 +2838,13 @@ class CoachApp:
                              'Sincronização interrompida: ' + self._official_error_message(error)))
 
     def preview_overlay(self, data):
+        if data.get('studio') is True:
+            return self._preview_studio_overlay(data)
         if data.get('unified') is True:
-            return self._preview_unified_overlay(data)
+            layout = data.get('layout')
+            return self._preview_studio_overlay({
+                **data, 'preset': 'complete', **({'layouts': {'purchase': layout}} if layout is not None else {}),
+            })
         alerts = validate_component(data.get('alerts'))
         purchase = validate_component(data.get('purchase'))
         if not alerts['visible'] and not purchase['visible']:
@@ -2783,26 +2888,32 @@ class CoachApp:
             return {'ok': success, 'last_error': error,
                     'message': 'Prévia enviada ao monitor escolhido.' if success else error}
 
-    def _preview_unified_overlay(self, data):
+    def _preview_studio_overlay(self, data):
         monitor = data.get('monitor', self.settings['overlay_monitor'])
         mode = data.get('mode', 'RIFT')
         if monitor not in ('primary', 'active', 'secondary') or mode not in ('RIFT', 'ARAM'):
             raise ValueError('Escolha um monitor e um modo válidos para a prévia.')
-        layout = validate_component(data.get('layout', self.settings['overlay_layouts'][mode]['purchase']))
+        preset = data.get('preset', self.settings['overlay_preset'])
+        if not isinstance(preset, str) or preset not in PRESET_PANELS:
+            raise ValueError('Modo do Estúdio de overlays inválido.')
+        layouts = validate_layouts({mode: data.get('layouts', self.settings['overlay_layouts'][mode])})[mode]
         transparency = data.get('transparency', self.settings['purchase_overlay_transparency'])
+        notice_alpha = data.get('alerts_transparency', self.settings['overlay_transparency'])
         duration = data.get('duration_seconds', self.settings['overlay_duration'])
-        if type(transparency) is not int or not 0 <= transparency <= 80 or type(duration) is not int or not 2 <= duration <= 8:
+        if (any(type(value) is not int or not 0 <= value <= 80 for value in (transparency, notice_alpha))
+                or type(duration) is not int or not 2 <= duration <= 8):
             raise ValueError('A prévia aceita duração de 2 a 8 segundos e transparência de 0 a 80%.')
         names = {'purchase', 'objectives', 'farm'}
         modules = data.get('modules', dict.fromkeys(names, True))
         if not isinstance(modules, dict) or set(modules) - names or any(type(on) is not bool for on in modules.values()):
             raise ValueError('Seleção inválida de módulos para a prévia.')
+        show_alerts = data.get('show_alerts', False)
+        if type(show_alerts) is not bool:
+            raise ValueError('Seleção inválida de avisos para a prévia.')
+        show_alerts = show_alerts and layouts['alerts']['visible']
         show_purchase = modules.get('purchase', False)
         show_objectives = mode == 'RIFT' and modules.get('objectives', False)
         show_farm = mode == 'RIFT' and modules.get('farm', False)
-        if not (show_purchase or show_objectives or show_farm):
-            raise ValueError('Ative um módulo do Painel Fixo para este modo antes de testar.')
-
         with self.lock:
             if self.no_overlay or os.name != 'nt':
                 return {'ok': False, 'message': self._overlay_status()['message']}
@@ -2821,19 +2932,28 @@ class CoachApp:
             if show_farm:
                 sample['farm'] = farm_pace({'role': 'TOP', 'cs_per_min': 6.4, 'level': 9,
                                             'kills': 3, 'deaths': 2, 'assists': 5}, clock)
+            panels = self._overlay_panels(sample, preset, layouts)
+            if not (show_alerts or panels):
+                raise ValueError('Ative um painel para usar a prévia neste modo.')
             service = self._ensure_overlay()
             if not service.wait_until_ready(timeout=3):
                 return {'ok': False, 'message': service.status()['message']}
             receipt = service.begin_preview()
-            sent = service.show_unified(sample, monitor=monitor, layout=layout, transparency=transparency,
-                                        preview_seconds=duration)
-            ok = sent and service.wait_for_preview(receipt, timeout=3)
-            return {'ok': ok, 'message': (f'Prévia do Painel Fixo enviada ao monitor por {duration} segundos.'
+            sent_alerts = not show_alerts or service.notify(
+                'Aviso de teste · Objetivo em breve', 'Amostra do Coach para conferir a posição.',
+                kind='test', layout=layouts['alerts'], monitor=monitor, duration_seconds=duration,
+                preview=True, transparency=notice_alpha)
+            sent_panels = not panels or service.show_panels(
+                panels, layouts, mode=mode, monitor=monitor, transparency=transparency, preview_seconds=duration)
+            ok = sent_alerts and sent_panels and service.wait_for_preview(receipt, timeout=3)
+            return {'ok': ok, 'message': (f'Prévia enviada ao monitor por {duration} segundos.'
                                          if ok else service.status().get('last_error') or 'Não foi possível exibir a prévia.')}
 
     def action(self, name):
         with self.lock:
             if name == 'show_comparison':
+                if not self.settings['overlay_master_enabled']:
+                    return {'ok': False, 'message': 'Ative “Overlay no jogo” nas configurações para exibir a comparação.'}
                 if (not self.snapshot or self.connection not in {'connected', 'demo'}
                         or self.current_complete or self.last_good_at is None
                         or time.monotonic() - self.last_good_at > 5):
@@ -2912,7 +3032,7 @@ class CoachApp:
             self.ollama = state
         return state
 
-    def analyze(self, summary_id, model, consent=False):
+    def analyze(self, summary_id, model, consent=False, match_context=None):
         if consent is not True:
             raise ValueError('Confirme que deseja enviar somente este resumo agregado ao Ollama local.')
         if not self.analysis_lock.acquire(blocking=False):
@@ -2922,8 +3042,15 @@ class CoachApp:
                 if (self.settings['performance_mode'] != 'complete' and self.settings['mode'] == 'live'
                         and self.connection == 'connected' and not self.current_complete):
                     raise ValueError('A análise por IA fica disponível depois da partida, para preservar os recursos do jogo.')
-                candidates = self.history + ([self.demo_summary] if self.demo_summary else [])
-                summary = next((copy.deepcopy(x) for x in candidates if x['id'] == summary_id), None)
+                if match_context is None:
+                    candidates = self.history + ([self.demo_summary] if self.demo_summary else [])
+                    summary = next((copy.deepcopy(x) for x in candidates if x['id'] == summary_id), None)
+            if match_context is not None:
+                if summary_id is not None:
+                    raise ValueError('Escolha um resumo salvo ou forneça um placar completo.')
+                if self._meta_in_real_match():
+                    raise ValueError('A análise por IA fica disponível depois da partida real.')
+                return ollama_client.analyze(None, model, match_context=match_context)
             if summary is None:
                 raise ValueError('Escolha um resumo disponível no histórico.')
             return ollama_client.analyze(summary, model)
@@ -3312,14 +3439,23 @@ class Handler(BaseHTTPRequestHandler):
             query = parse_qs(target.query, keep_blank_values=True)
             try:
                 required = {'riot_id', 'region'}
-                if (not required <= query.keys() or query.keys() - (required | {'refresh', 'count'}) or
+                if (not required <= query.keys() or
+                        query.keys() - (required | {'refresh', 'count', 'after_count', 'request_id'}) or
                         any(len(values) != 1 for values in query.values()) or query.get('refresh', ['1']) != ['1']):
                     raise ValueError('Informe o Riot ID e a região da consulta.')
                 size = query.get('count', ['20'])[0]
-                if size not in ('20', '40', '60'):
-                    raise ValueError('Escolha uma amostra de 20, 40 ou 60 partidas.')
+                if size not in ('20', '40', '60', 'all'):
+                    raise ValueError('Escolha uma amostra de 20, 40, 60 ou todas as partidas.')
+                after = query.get('after_count', [None])[0]
+                if after is not None and (size != 'all' or not re.fullmatch(r'[0-9]{1,9}', after)):
+                    raise ValueError('Contagem de progresso inválida.')
+                progress = {'after_count': int(after)} if after is not None else {}
+                if 'request_id' in query:
+                    progress['request_id'] = query['request_id'][0]
                 result = self.server.app.summoner_profiles.get(query['riot_id'][0], query['region'][0],
-                                                              refresh='refresh' in query, count=int(size))
+                                                              refresh='refresh' in query,
+                                                              count='all' if size == 'all' else int(size),
+                                                              **progress)
                 self._write(200, {'ok': True, **result})
             except ValueError as exc:
                 self._write(400, {'ok': False, 'error': str(exc)})
@@ -3383,7 +3519,8 @@ class Handler(BaseHTTPRequestHandler):
         elif path == '/api/diagnostics':
             self._write(200, self.server.app.diagnostics())
         elif path == '/api/overlay/displays':
-            self._write(200, {'ok': True, 'areas': overlay_display_areas()})
+            self._write(200, {'ok': True, 'areas': overlay_display_areas(),
+                              'sizes': PANEL_DIMENSIONS, 'scales': PANEL_SCALES})
         elif path == '/api/export':
             self._write(200, self.server.app.export(), filename='setup-coach-historico.json')
         elif path == '/api/ollama':
@@ -3540,18 +3677,17 @@ class Handler(BaseHTTPRequestHandler):
         elif match := re.fullmatch(r'/assets/game/history-champion/([1-9][0-9]{0,6})\.png', path):
             try:
                 data, content_type = self.server.app.champion_assets.cached_icon(int(match[1]))
-                self._write(200, data, content_type)
+                self._write(200, data, content_type, cache_control=GAME_ICON_CACHE_CONTROL)
             except (ChampionAssetsError, OSError): self._write(404, {'ok':False,'error':'Ícone local indisponível.'})
         elif match := re.fullmatch(r'/assets/game/history-item/(current|[0-9]{1,3}\.[0-9]{1,3})/([1-9][0-9]{0,6})\.png', path):
             try:
                 data, content_type = self.server.app.item_assets.cached_icon(int(match[2]), match[1])
-                self._write(200, data, content_type)
+                self._write(200, data, content_type, cache_control=GAME_ICON_CACHE_CONTROL)
             except (LeagueClientError, OSError): self._write(404, {'ok':False,'error':'Ícone local indisponível.'})
         elif match := re.fullmatch(r'/assets/game/match-(item|spell)/(current|[0-9]{1,3}\.[0-9]{1,3}(?:\.[0-9]{1,4})?)/([1-9][0-9]{0,6})\.png', path):
             try:
                 data, content_type = self.server.app.item_assets.official_icon(int(match[3]), match[2], match[1])
-                self._write(200, data, content_type, cache_control='private, max-age=86400, immutable'
-                            if match[2].count('.') == 2 else 'no-store')
+                self._write(200, data, content_type, cache_control=GAME_ICON_CACHE_CONTROL)
             except (OSError, ValueError):
                 self._write(404, {'ok': False, 'error': 'Ícone indisponível.'})
         elif match := re.fullmatch(r'/assets/game/champion-card/((?:portrait|item|perk|style)/[1-9][0-9]{0,6}|'
@@ -3562,13 +3698,15 @@ class Handler(BaseHTTPRequestHandler):
                 if query and not version:
                     raise ChampionAssetsError('Arte da ficha indisponível.')
                 data, content_type = self.server.app.champion_assets.cached_card_image(match[1], version[1] if version else None)
-                self._write(200, data, content_type, cache_control='private, max-age=86400, immutable' if version else 'no-store')
+                cache_control = GAME_ICON_CACHE_CONTROL if match[1].startswith(('portrait/', 'item/', 'perk/', 'style/')) else (
+                    'private, max-age=86400, immutable' if version else 'no-store')
+                self._write(200, data, content_type, cache_control=cache_control)
             except (ChampionAssetsError, OSError, ValueError):
                 self._write(404, {'ok': False, 'error': 'Arte indisponível.'})
         elif match := re.fullmatch(r'/assets/game/champion-portrait/([1-9][0-9]{0,6})\.jpg', path):
             try:
                 data, content_type = self.server.app.champion_assets.portrait(int(match[1]))
-                self._write(200, data, content_type)
+                self._write(200, data, content_type, cache_control=GAME_ICON_CACHE_CONTROL)
             except (ChampionAssetsError, OSError):
                 self._write(404, {'ok': False, 'error': 'Retrato indisponível.'})
         elif match := re.fullmatch(r'/assets/game/(perk|style|item|champion)/([1-9][0-9]{0,6})\.png', path):
@@ -3576,7 +3714,7 @@ class Handler(BaseHTTPRequestHandler):
                 data, content_type = (self.server.app.champion_assets.icon(int(match[2])) if match[1] == 'champion'
                                       else self.server.app.item_assets.icon(int(match[2])) if match[1] == 'item'
                                       else self.server.app.preparation.rune_icon(match[1], int(match[2])))
-                self._write(200, data, content_type)
+                self._write(200, data, content_type, cache_control=GAME_ICON_CACHE_CONTROL)
             except (PreparationError, LeagueClientError, ChampionAssetsError, OSError):
                 self._write(404, {'ok': False, 'error': 'Ícone indisponível.'})
         elif path in {'/api/preparation', '/api/preparation/catalog'}:
@@ -3647,6 +3785,11 @@ class Handler(BaseHTTPRequestHandler):
                 result = {'ok': True, 'players': multi_search(
                     data.get('query'), data.get('region'), app.preparation.client,
                     app.riot_api, ARAM_CHAMPIONS, app.stop_event)}
+            elif path == '/api/summoner-profile/cancel':
+                if set(data) != {'request_id'}:
+                    raise ValueError('Informe a consulta a cancelar.')
+                self.server.app.summoner_profiles.cancel_request(data['request_id'])
+                result = {'ok': True}
             elif path == '/api/open-external':
                 open_external_url(data.get('url'), self.server.token)
                 result = {'ok': True}
@@ -3723,7 +3866,8 @@ class Handler(BaseHTTPRequestHandler):
             elif path == '/api/overlay/preview':
                 result = self.server.app.preview_overlay(data)
             elif path == '/api/analyze':
-                result = self.server.app.analyze(data.get('summary_id'), data.get('model'), data.get('consent'))
+                result = self.server.app.analyze(data.get('summary_id'), data.get('model'), data.get('consent'),
+                                                 match_context=data.get('match_context'))
             elif path == '/api/history/compare':
                 result = self.server.app.compare_history(data.get('summary_ids'))
             elif path == '/api/preparation/search':

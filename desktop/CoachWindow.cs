@@ -22,9 +22,9 @@ using Microsoft.Web.WebView2.WinForms;
 [assembly: AssemblyTitle("SOMON")]
 [assembly: AssemblyProduct("SOMON")]
 [assembly: AssemblyCompany("Setup Pro")]
-[assembly: AssemblyVersion("1.4.0.0")]
-[assembly: AssemblyFileVersion("1.4.0.0")]
-[assembly: AssemblyInformationalVersion("1.4.0")]
+[assembly: AssemblyVersion("1.5.0.0")]
+[assembly: AssemblyFileVersion("1.5.0.0")]
+[assembly: AssemblyInformationalVersion("1.5.0")]
 
 static class CoachWindow
 {

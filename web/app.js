@@ -25,11 +25,13 @@
   let pollTimer = null;
   let settingsDirty = false;
   let settingsSaving = false;
+  let overlayMasterBusy = false;
   let overlayPreviewBusy = false;
   let overlayLayoutDraft = null;
-  let overlayCustomDraft = null;
-  let overlayPresetSelection = { RIFT: "custom", ARAM: "custom" };
+  let overlayLayoutsSaved = null;
+  let overlayPreset = "complete";
   let overlayDisplayAreas = null;
+  let overlayGeometry = null;
   let overlayDisplayAreasRequested = false;
   let overlayLayoutMode = "RIFT";
   let overlayPointerDrag = null;
@@ -69,15 +71,19 @@
   const homeRefreshLastSuccess = new Map();
   let homeDetails = {}, homeDetailsState = "", homeDetailsTimer = null, homeDetailsSerial = 0, homeDetailsRequested = "", homeExpandedMatch = null;
   let homeScoreboard = null, homeScoreboardSerial = 0;
+  let matchXray = null, lastPostgameXray = null, postgameCandidate = null;
   let homeMasterySerial = 0, homeMasteryTimer = null, homeMasteryProfile = null, homeMasteryData = null;
-  let masteryExplorerSerial = 0, masteryDetailSerial = 0, masteryExplorerTimer = null, masteryExplorerRows = [], masteryExplorerProfile = null, masteryExplorerTab = "map";
+  let masteryExplorerSerial = 0, masteryDetailSerial = 0, masteryExplorerTimer = null, masteryExplorerRows = [], masteryExplorerProfile = null, masteryExplorerTab = "list";
   let masteryExplorerSelection = null;
+  let masteryMapDirty = true;
+  let masteryMap = null, masteryPortraits = null;
   const masteryDetailAssets = new Map(), masteryDetailLocalCache = new Map(), masteryDetailRequests = new Map();
   let homeChampionCatalogSignature = "";
   let homeChampionCriterion = "most", homeChampionExplorerContext = null, homeChampionHistoryRequest = null;
   let homeQueueSelection = "all";
   let homeYearSelection = "all", homeYearKey = "";
   let homePerformanceRequest, homePerformanceKey = "", homePerformanceNextRead = 0, homePerformanceTimer;
+  let homeProfileScores = new Map();
   let homeRankProfile = null, homeRankData = null, homeRankSerial = 0, homeRankTimer = null, homeRankLoading = false, homeRankNextCheck = 0;
   let officialTimer = null;
   let riotSyncPollTimer = null, riotSyncPollSerial = 0, riotSyncPollProfile = null, riotSyncPollBusy = false;
@@ -181,6 +187,7 @@
   const preparationApplied = new Set();
   const preparationRoles = ["TOP", "JUNGLE", "MID", "ADC", "SUPPORT"];
   const analysisCache = new Map();
+  const xrayAnalysisCache = new WeakMap();
   const knownAlertIds = new Set();
 
   function element(tag, className, text) {
@@ -280,7 +287,8 @@
         body: options.body !== undefined ? JSON.stringify(options.body) : undefined,
         cache: "no-store",
         credentials: "same-origin",
-        signal: controller.signal
+        signal: controller.signal,
+        keepalive: options.keepalive
       });
       let data;
       try { data = await response.json(); }
@@ -303,8 +311,9 @@
     if (view === "matchups") view = "dashboard";
     if (view !== "history" && typeof refreshOfficialHistoryCache === "function") refreshOfficialHistoryCache.cancel?.();
     if (view !== "home" && homeScoreboard) closeHomeScoreboard(false);
-    if (!["home", "dashboard", "builds", "aram", "items", "patch-notes", "settings", "history", "riot-profile", "app-updates"].includes(view)) return;
-    if (currentView === "summoner-profile") clearSummonerProfile();
+    if (!["home", "dashboard", "builds", "aram", "items", "patch-notes", "settings", "history", "evolution", "riot-profile", "app-updates"].includes(view)) return;
+    if (matchXray) clearMatchXray();
+    if (currentView === "summoner-profile" || currentView === "match-xray") clearSummonerProfile();
     if (currentView === "items" && view !== "items") closeItemsHubItem(false);
     if (currentView === "aram" && view !== "aram" && $("aram-champion-detail").open) $("aram-champion-detail").close();
     if (currentView === "matchups" && view !== "matchups") {
@@ -333,7 +342,7 @@
     if (nativeWebHeader && currentView !== view) $("main-content").scrollTop = 0;
     currentView = view;
     if (view === "home") syncHomeMatches(true);
-    for (const name of ["home", "dashboard", "builds", "aram", "items", "patch-notes", "matchups", "settings", "history", "app-updates"]) $("view-" + name).hidden = name !== view;
+    for (const name of ["home", "dashboard", "builds", "aram", "items", "patch-notes", "matchups", "settings", "history", "evolution", "app-updates"]) $("view-" + name).hidden = name !== view;
     document.querySelectorAll("[data-view]").forEach((button) => {
       const active = button.dataset.view === view;
       button.classList.toggle("active", active);
@@ -341,7 +350,9 @@
       else button.removeAttribute("aria-current");
     });
     if (focus) {
-      const heading = $(`${view}-title`);
+      const section = $(`view-${view}`);
+      const heading = view==="history" && section.getAttribute("aria-busy")==="true" ? section :
+        $(view==="evolution" ? "evolution-center-title" : `${view}-title`);
       heading.tabIndex = -1;
       heading.focus({ preventScroll: true });
     }
@@ -353,6 +364,12 @@
     if (view === "settings") {selectSettingsTab(settingsTab || $("settings-tabs")?.dataset.selection || "account");loadRiotAccounts();}
     if (view === "history") { loadOfficialHistory(); }
     else stopPreparationPolling();
+    if (view === "evolution") {
+      syncHomeMatches(true);
+      loadHomePerformance();
+      renderCoachEvolution();
+      loadHomeMastery();
+    }
     syncPlayerProfiles();
     renderPlayers();
     if (view === "dashboard") { renderDraft(); renderSmartTab(); }
@@ -967,11 +984,11 @@
     });
   }
   function homeQueueCategory(row) {
-    const id = row?.queue_id;
+    const id = Number(row?.queue_id ?? row?.queueId ?? row?.queue);
     if (id === 420) return "solo";
     if (id === 440) return "flex";
     if ([400,430,490].includes(id)) return "normal";
-    if ([450,2400].includes(id) || ["ARAM","KIWI"].includes(row?.game_mode)) return "aram";
+    if ([450,2400].includes(id) || ["ARAM","KIWI"].includes(row?.game_mode ?? row?.gameMode ?? row?.mode)) return "aram";
     return "other";
   }
   function homeQueueMatches(row, queue) {
@@ -1018,6 +1035,7 @@
   }
   function refreshHomeSituation() {
     const selected=selectedRiotProfile(riotAccounts);
+    if (currentView==="evolution" && coachCenter?.queue===evolutionCenterQueue && coachCenter.profileId===selected?.id) renderEvolutionRank(coachCenter);
     const rows=selected && selected.id===homeMatchProfile && homeMatchData ? homeMatchData.matches : [];
     const full=typeof homeFullHistory !== "undefined" && selected && homeFullHistory && homeFullHistory.profile_id===selected.id ? homeFullHistory : null;
     const data=homeDashboardData(rows,selected?.id,full);
@@ -1066,6 +1084,7 @@
     $("home-queue-panel").setAttribute("aria-labelledby",`home-tab-${queue}`);
     const overview=queue==="all" ? general : homeSituation(homeFilteredSample(data,profile?.id,queue),rows,profile?.id);
     renderHomeRank(profile,queue);
+    renderHomeProfileTags(profile);
     const trendRows=profile && Array.isArray(history?.matches) ? homeTrendRows(history.matches,profile.id,queue,typeof homeYearSelection==="undefined" ? "all" : homeYearSelection).slice(-20) : null;
     renderHomeTrendCard(trendRows ? trendRows.map(row=>({time:Date.parse(row.created_at),result:row.result})) : overview.trend);
     if(typeof homeTrendContext!=="undefined" && homeTrendContext){if(homeTrendContext.profileId!==profile?.id || homeTrendContext.queue!==queue || homeTrendContext.year!==homeYearSelection)closeHomeTrendExplorer(false);}
@@ -1119,7 +1138,12 @@
       $("home-backfill-action").disabled=homeBackfill.state === "complete" || homeBackfill.state === "unavailable";
     }
     setText("home-current-riot", profile?.riot_id || "—");
-    setText("home-current-last",latest ? new Date(latest).toLocaleDateString("pt-BR") : "—");
+    const lastMatch = $("home-current-last"), lastDate = new Date(latest || NaN);
+    const hasLastMatch = Number.isFinite(lastDate.getTime());
+    lastMatch.parentElement.hidden = !hasLastMatch;
+    lastMatch.textContent = hasLastMatch ? lastDate.toLocaleDateString("pt-BR") : "";
+    if (hasLastMatch) lastMatch.dateTime = lastDate.toISOString();
+    else lastMatch.removeAttribute("datetime");
   }
   function renderHomeAggregates() {
     const selected = selectedRiotProfile(riotAccounts);
@@ -1350,7 +1374,18 @@
     $("official-queue").value=pending.queue;$("official-year").value=pending.year==="all" ? "" : pending.year;
     $("official-season").value="";$("official-limit").value="all";$("official-champion").value=pending.name;
     renderOfficialHistory(pending.matchId || null);
-    if(pending.matchId){const match=Array.from($("official-history-list").querySelectorAll(".official-match")).find(node=>node.dataset.matchId===pending.matchId);if(match){match.open=true;match.classList.add("is-focused");match.querySelector("summary")?.focus({preventScroll:true});match.scrollIntoView({block:"center"});}else setText("official-history-summary","A partida selecionada não está disponível nesta leitura do Histórico.");}
+    if (pending.matchId) {
+      const match=[...$("official-history-list").querySelectorAll(".official-match")].find(node=>node.dataset.matchId===pending.matchId);
+      if (!match) {
+        setText("official-history-summary","A partida selecionada não está disponível nesta leitura do Histórico.");
+        return;
+      }
+      const header=match.querySelector("summary");
+      if (!match.open) header.click();
+      match.classList.add("is-focused");
+      header.focus({preventScroll:true});
+      match.scrollIntoView({block:"center"});
+    }
   }
   function homeChampionOpenBuild(entry,context) {
     if(selectedRiotProfile(riotAccounts)?.id!==context.profileId || !connected || stopped || preparationApplying || preparationPlanning)return;
@@ -1552,9 +1587,12 @@
     homePerformanceRequest?.abort();
     homePerformanceRequest = null;
     homePerformanceKey = "";
-    renderHomePerformance(null, "Selecione um perfil Riot.");
+    coachPerformances.clear();
+    homeProfileScores.clear();
     if (homeMatchTimer) clearTimeout(homeMatchTimer);
     homeMatchTimer = null; homeMatchProfile = null; homeMatchData = null; homeMatchLoading = false;
+    renderHomePerformance(null, "Selecione um perfil Riot.");
+    renderCoachEvolution();
     homeFullHistory = null; homeBackfill = null; homeFullHistoryAt = 0;
     if(typeof renderHomeRefreshStatus==="function")renderHomeRefreshStatus("idle","Selecione uma conta para consultar seus dados.",null);
     if (homeBackfillTimer) clearTimeout(homeBackfillTimer); homeBackfillTimer = null;
@@ -1620,17 +1658,6 @@
   function homeFriendlyQueueLabel(label) {
     return ({"Ranqueada Solo/Duo":"Solo/Duo","Normal Draft":"Normal Alternada","Normal Rápida":"Jogo Rápido","Fila 2400":"ARAM: Caos","Fila 1700":"Arena"})[label] || label;
   }
-  function matchPerformanceGrade(row) {
-    const neutral=()=>({label:"—",tier:"neutral",score:null,tooltip:"Nota local indisponível: resultado ou K/D/A incompleto"});
-    if(!row || !["win","loss"].includes(row.result) || ![row.kills,row.deaths,row.assists].every(value=>Number.isSafeInteger(value) && value>=0))return neutral();
-    const kda=(row.kills+row.assists)/Math.max(1,row.deaths),kp=Number.isSafeInteger(row.team_kills) && row.team_kills>0 && row.kills+row.assists<=row.team_kills ? (row.kills+row.assists)/row.team_kills : null;
-    const score=Math.round((70*Math.min(kda/6,1)+20*Number(row.result==="win")+(kp===null ? 0 : 10*kp))/(kp===null ? .9 : 1));
-    const [label,tier]=[[90,"S+","s"],[84,"S","s"],[78,"S-","s"],[72,"A+","a"],[66,"A","a"],[60,"A-","a"],[52,"B+","b"],[44,"B","b"],[35,"C","c"],[0,"D","d"]].find(([minimum])=>score>=minimum).slice(1);
-    return {label,tier,score,tooltip:`Nota local ${label} (${score}/100) · KDA efetivo ${kda.toFixed(2).replace(".",",")} (teto 6; zero mortes usa divisor 1) · ${row.result==="win" ? "Vitória" : "Derrota"}${kp===null ? " · participação indisponível (pesos renormalizados)" : ` · participação ${(100*kp).toFixed(0)}%`} · pesos: KDA 70, resultado 20, participação 10 · cálculo local, não oficial da Riot; sem comparação por função`};
-  }
-  function homeMatchGradeBadge(row,board) {
-    const grade=matchPerformanceGrade(homeMatchGradeInput(row,board)),badge=element("span",`hc-grade match-local-grade hc-grade-${grade.tier}`,grade.label);badge.setAttribute("data-grade",grade.label);badge.title=grade.tooltip;badge.setAttribute("aria-label",grade.tooltip);return badge;
-  }
   function somonScoreCriteria(player, row) {
     if (homeQueueCategory(row) === "aram") {
       return "Nota local de impacto no ARAM. Pesa dano, KDA, participação em abates, ouro e sobrevivência, sem CS nem visão.";
@@ -1652,24 +1679,31 @@
   }
   function somonScoreBadge(player, row, placementTarget = null) {
     const score = player?.somon_score, rank = player?.rank, badge = player?.badge;
-    if (!Number.isInteger(score) || score < 0 || score > 100 || !Number.isInteger(rank) || rank < 1 || rank > 10) return null;
+    if (!Number.isInteger(score) || score < 0 || score > 100) return null;
+    const hasRank = Number.isInteger(rank) && rank >= 1 && rank <= 10;
     const band = somonScoreBand(score);
     const number = element("span", `somon-score-number is-${band}`, String(score));
-    number.title = `SOMON Score ${score}/100 (${rank}º de 10) · ${somonScoreCriteria(player, row)} Métricas ausentes ficam fora da nota.`;
+    const ranking = hasRank ? ` (${rank}º de 10)` : "";
+    number.title = `SOMON Score ${score}/100${ranking} · ${somonScoreCriteria(player, row)} Métricas ausentes ficam fora da nota.`;
     number.dataset.helpTitle = "SOMON Score";
     const group = element("span", placementTarget ? "match-card-placement" : "somon-score-badges");
     if (!placementTarget) group.append(number);
-    group.append(element("span", "somon-score-position", `${rank}º`));
+    if (hasRank) group.append(element("span", "somon-score-position", `${rank}º`));
     if (badge === "MVP" || badge === "ACE") group.append(element("span", `somon-score-award is-${badge.toLowerCase()}`, badge));
     if (placementTarget) {
-      placementTarget.append(group);
+      if (group.hasChildNodes()) placementTarget.append(group);
       return number;
     }
     return group;
   }
+  function somonScorePlaceholder() {
+    const placeholder = element("span", "somon-score-number is-unavailable", "—");
+    placeholder.title = "SOMON Score ainda indisponível.";
+    return placeholder;
+  }
   function homeMatchRating(row, board, placementTarget = null) {
     const selected = board?.participants?.find(player => player.selected === true);
-    return somonScoreBadge(selected, row, placementTarget) || homeMatchGradeBadge(row, board);
+    return somonScoreBadge(selected, row, placementTarget) || somonScoreBadge(row, row, placementTarget) || somonScorePlaceholder();
   }
   function homeMatchGradeInput(row,board) {
     const players=Array.isArray(board?.participants) ? board.participants : [],selected=players.filter(p=>p.selected===true);
@@ -1862,80 +1896,561 @@
     button.disabled = !history?.profile_id || Boolean(history?.sync?.running && !own) || history?.sync?.phase === "cancelling";
     button.textContent = running ? "Cancelar sincronização" : "Sincronizar via Riot API";
   }
-  function scoreboardHighlights(scoreboard) {
-    const players=Array.isArray(scoreboard?.participants) ? scoreboard.participants : [],result=players.map(()=>[]);
-    const known=value=>Number.isSafeInteger(value)&&value>=0;
-    players.forEach((player,index)=>{
-      if(player?.first_blood===true)result[index].push({id:"first-blood",label:"First Blood",tooltip:"Primeiro abate confirmado nos dados da partida.",tone:"first"});
-      const multi=({2:"Double Kill",3:"Triple Kill",4:"Quadra Kill",5:"Penta Kill"})[player?.multi_kill];
-      if(Number.isInteger(player?.multi_kill)&&multi)result[index].push({id:"multi-kill",label:multi,tooltip:`Maior sequência de abates registrada: ${multi}.`,tone:"multi"});
+  const achievementToneOrder = {gold: 0, positive: 1, alert: 2};
+  const matchAchievementDefinitions = {
+    damage: {label: "Máquina de Dano", tone: "gold", icon: "damage", criterion: "Maior dano a campeões da partida, com valor acima de zero no placar completo."},
+    hunter: {label: "Caçador", tone: "gold", icon: "hunter", criterion: "No Rift, pelo menos 10 abates com KDA de 2 ou mais ou mais abates que mortes. Também vale chegar a 0,38 abates/min em jogos de 15 min ou mais. No ARAM, pelo menos 15 abates e tantos abates quanto mortes ou mais."},
+    untouchable: {label: "Intocável", tone: "gold", icon: "shield", criterion: "Zero mortes e pelo menos 3 participações em abates (abates + assistências) em uma partida de Rift ou ARAM de 12 min ou mais."},
+    unstoppable: {label: "Imparável", tone: "gold", icon: "star", criterion: "KDA de pelo menos 5, até 2 mortes e participação em pelo menos 50% dos abates do time em jogos de 15 min ou mais."},
+    "first-blood": {label: "First Blood", tone: "gold", icon: "hunter", criterion: "Primeiro abate da partida, confirmado no placar."},
+    farm: {label: "Mestre do Farm", tone: "positive", icon: "farm", criterion: "Só no Rift. Pelo menos 7,5 CS/min no Topo, Meio ou como Atirador, ou 6,5 CS/min na Selva."},
+    gold: {label: "Cofre Cheio", tone: "positive", icon: "gold", criterion: "Maior ouro acumulado da partida, acima de zero no placar completo."},
+    vision: {label: "Olho de Águia", tone: "positive", icon: "vision", criterion: "Maior placar de visão no Rift, com pelo menos 25 pontos. Exige 1,2 de visão/min para Suporte ou 0,8/min nas demais rotas."},
+    "team-player": {label: "Jogador de Equipe", tone: "positive", icon: "team", criterion: "Participou de 65% ou mais dos abates de um time com pelo menos 8 abates, ou somou 15 assistências no Rift ou 22 no ARAM."},
+    tank: {label: "Muralha", tone: "positive", icon: "wall", criterion: "Maior dano sofrido ou mitigado quando o placar completo informa esse dado. Alvo Fácil tem prioridade sobre esta tag."},
+    "low-vision": {label: "Sem Visão", tone: "alert", icon: "vision-off", criterion: "Rift com 15 min ou mais e menos de 0,9 de visão/min como Suporte ou 0,4/min nas demais rotas."},
+    "low-farm": {label: "Farm Baixo", tone: "alert", icon: "farm-low", criterion: "Rift com 15 min ou mais e menos de 5 CS/min no Topo, Meio ou como Atirador, ou menos de 4,5 CS/min na Selva."},
+    "easy-target": {label: "Alvo Fácil", tone: "alert", icon: "alert", criterion: "No Rift, pelo menos 10 mortes e mais de 2 mortes acima dos abates. No ARAM, pelo menos 14 mortes."}
+  };
+  const multiKillAchievements = Object.fromEntries(
+    Object.entries({2: "Double Kill", 3: "Triple Kill", 4: "Quadra Kill", 5: "Penta Kill"}).map(([count, label]) =>
+      [count, {label, tone: "gold", icon: "damage", criterion: `A maior sequência pessoal nessa partida teve ${count} abates.`}])
+  );
+  const achievementRate = new Intl.NumberFormat("pt-BR", {minimumFractionDigits: 1, maximumFractionDigits: 2});
+  const achievementPercent = new Intl.NumberFormat("pt-BR", {style: "percent"});
+
+  function scoreboardAchievements(scoreboard, row = {}) {
+    const players = Array.isArray(scoreboard?.participants) ? scoreboard.participants : [];
+    const selected = players.filter(player => player?.selected === true);
+    const owner = selected.length === 1 ? selected[0] : null;
+    const known = value => Number.isSafeInteger(value) && value >= 0;
+    const duration = row.duration;
+    const minutes = known(duration) && duration <= 86400 ? duration / 60 : 0;
+    const queue = row.queue_id;
+    const aram = [450, 2400].includes(queue) || ["ARAM", "KIWI"].includes(row.game_mode) || row.map_id === 12;
+    const rift = !aram && ![1700, 1710].includes(queue) &&
+      ([400, 420, 430, 440, 490, 700].includes(queue) || row.game_mode === "RIFT" || row.map_id === 11);
+    const teams = scoreboardTeams(scoreboard);
+    const teamKillsById = new Map(teams.map(team => [team.team, team.kills]));
+    const complete = players.length === 10 && teams.every(team => team.players.length === 5);
+    const leader = values => complete && values.every(known) ? Math.max(...values) || null : null;
+    const topDamage = leader(players.map(player => player?.damage));
+    const topGold = leader(players.map(player => player?.gold));
+    const topVision = rift ? leader(players.map(player => player?.vision)) : null;
+    const damageTaken = players.map(player => player?.damage_taken ?? player?.totalDamageTaken);
+    const damageMitigated = players.map(player => player?.damage_mitigated ?? player?.damageSelfMitigated);
+    const topTaken = leader(damageTaken), topMitigated = topTaken === null ? leader(damageMitigated) : null;
+
+    return players.map((player, index) => {
+      if (!player || typeof player !== "object") return [];
+      const tags = [];
+      const add = (id, tooltip, {label, tone, icon} = matchAchievementDefinitions[id]) => tags.push({id, label, tooltip, tone, icon});
+      const stat = key => known(player[key]) ? player[key] : player === owner && known(row[key]) ? row[key] : null;
+      const kills = stat("kills"), deaths = stat("deaths"), assists = stat("assists"), vision = stat("vision");
+      const takedowns = kills !== null && assists !== null ? kills + assists : null;
+      const kda = takedowns !== null && deaths !== null ? takedowns / Math.max(1, deaths) : null;
+      const teamKills = teamKillsById.get(player.team) ?? stat("team_kills");
+      const kp = teamKills > 0 && takedowns !== null && takedowns <= teamKills ? takedowns / teamKills : null;
+      // BOTTOM in an LCU timeline is shared by carries and supports.
+      const playerRole = scoreboard.source === "lcu" && player.role === "BOTTOM" ? "" : rosterRole(player);
+      const role = playerRole || (player === owner ? rosterRole(row) : "");
+      const soloFarm = role && role !== "SUPPORT";
+      const laneCs = stat("lane_cs"), jungleCs = stat("jungle_cs");
+      const cs = known(player.cs) ? player.cs : laneCs !== null && jungleCs !== null ? laneCs + jungleCs : stat("cs");
+      const farmRate = minutes > 0 && cs !== null ? cs / minutes : null;
+      const visionRate = minutes > 0 && vision !== null ? vision / minutes : null;
+      const easyTarget = aram ? deaths >= 14 : rift && deaths >= 10 && kills !== null && deaths > kills + 2;
+
+      if (topDamage !== null && player.damage === topDamage) {
+        add("damage", `${topDamage.toLocaleString("pt-BR")} de dano a campeões · maior da partida.`);
+      }
+      if (minutes >= 15 && kda >= 5 && deaths <= 2 && kp >= .5) {
+        add("unstoppable", `${achievementRate.format(kda)} de KDA · ${achievementPercent.format(kp)} de participação nos abates.`);
+      }
+      if ((rift || aram) && minutes >= 12 && deaths === 0 && takedowns >= 3) {
+        add("untouchable", `Sem mortes em ${Math.floor(minutes)} minutos, com participação em ${takedowns} abates.`);
+      }
+      const highKillPace = minutes >= 15 && kills / minutes >= .38;
+      const solidKillCount = kills >= 10 && (kda >= 2 || deaths !== null && kills > deaths);
+      const hunter = aram ? kills >= 15 && deaths !== null && kills >= deaths
+        : rift && (solidKillCount || highKillPace);
+      if (hunter) {
+        const detail = kda !== null ? ` com ${achievementRate.format(kda)} de KDA`
+          : highKillPace ? ` · ${achievementRate.format(kills / minutes)} por minuto` : ` e ${deaths} mortes`;
+        add("hunter", `${kills} abates${detail}.`);
+      }
+      if (player.first_blood === true) add("first-blood", "Fez o primeiro abate da partida.");
+      const multi = multiKillAchievements[player.multi_kill];
+      if (Number.isInteger(player.multi_kill) && multi) {
+        add("multi-kill", `Abateu ${player.multi_kill} adversários em sequência.`, multi);
+      }
+      if (rift && soloFarm && farmRate >= (role === "JUNGLE" ? 6.5 : 7.5)) {
+        add("farm", `${achievementRate.format(farmRate)} CS/min (${cs.toLocaleString("pt-BR")} CS) · acima da meta da rota.`);
+      }
+      if (topGold !== null && player.gold === topGold) {
+        add("gold", `${topGold.toLocaleString("pt-BR")} de ouro · maior da partida.`);
+      }
+      if (topVision !== null && player.vision === topVision && vision >= 25 &&
+          visionRate >= (role && role !== "SUPPORT" ? .8 : 1.2)) {
+        add("vision", `${vision} de visão (${achievementRate.format(visionRate)}/min) · maior placar de visão da partida.`);
+      }
+      if (kp >= .65 && teamKills >= 8 || rift && assists >= 15 || aram && assists >= 22) {
+        const detail = kp >= .65 && teamKills >= 8 ? `Participou de ${achievementPercent.format(kp)} dos abates do time.`
+          : `Contribuiu com ${assists} assistências.`;
+        add("team-player", detail);
+      }
+      if (!easyTarget && topTaken !== null && damageTaken[index] === topTaken) {
+        add("tank", `Absorveu ${topTaken.toLocaleString("pt-BR")} de dano · maior da partida.`);
+      } else if (!easyTarget && topMitigated !== null && damageMitigated[index] === topMitigated) {
+        add("tank", `Mitigou ${topMitigated.toLocaleString("pt-BR")} de dano · maior da partida.`);
+      }
+      if (rift && minutes >= 15 && visionRate !== null && visionRate < (role === "SUPPORT" ? .9 : .4)) {
+        add("low-vision", `${vision} de visão (${achievementRate.format(visionRate)}/min) · abaixo do ritmo da rota.`);
+      }
+      if (rift && soloFarm && minutes >= 15 && farmRate !== null && farmRate < (role === "JUNGLE" ? 4.5 : 5)) {
+        add("low-farm", `${achievementRate.format(farmRate)} CS/min (${cs.toLocaleString("pt-BR")} CS) · abaixo da meta da rota.`);
+      }
+      if (easyTarget) add("easy-target", `Morreu ${deaths} vezes na partida.`);
+      return tags.sort((a, b) => achievementToneOrder[a.tone] - achievementToneOrder[b.tone]);
     });
-    if(players.length!==10 || players.some(player=>!player || typeof player!=="object"))return result;
-    const metrics=[
-      ["damage","Maior Dano","damage",p=>p.damage],
-      ["farm","Melhor Farm","farm",p=>known(p.cs) ? p.cs : known(p.lane_cs)&&known(p.jungle_cs) ? p.lane_cs+p.jungle_cs : null],
-      ["gold","Mais Ouro","gold",p=>p.gold],["vision","Mais Visão","vision",p=>p.vision],
-    ];
-    for(const [id,label,tone,read] of metrics){
-      const values=players.map(read);if(!values.every(known))continue;
-      const max=Math.max(...values);if(max<=0)continue;
-      const ties=values.filter(value=>value===max).length;
-      values.forEach((value,index)=>{if(value===max)result[index].push({id,label,tone,tooltip:`${label}: ${value.toLocaleString("pt-BR")} · comparação dos 10 jogadores${ties>1 ? ` · empate entre ${ties}` : ""}. Dados registrados, não avaliação oficial da Riot.`});});
+  }
+  function matchAchievementPill(tag) {
+    const badge = element("span", `scoreboard-highlight is-${tag.tone}`);
+    if (tag.tooltip) badge.title = tag.tooltip;
+    if (tag.id) badge.dataset.highlight = tag.id;
+    badge.append(icon(`tag-${tag.icon}`), element("span", "scoreboard-highlight-label", tag.label));
+    return badge;
+  }
+  function scoreboardHighlightBadges(tags, limit = 2) {
+    if (!tags?.length) return null;
+    const group = element("span", "scoreboard-highlights");
+    group.title = tags.map(tag => `${tag.label} · ${tag.tooltip}`).join("\n");
+    group.setAttribute("aria-label", group.title);
+    for (const tag of tags.slice(0, limit)) group.append(matchAchievementPill(tag));
+    if (tags.length > limit) {
+      const more = element("span", "scoreboard-highlight is-more", `+${tags.length - limit}`);
+      more.title = group.title;
+      group.append(more);
     }
-    return result;
-  }
-  function scoreboardAchievements(scoreboard,row={}) {
-    const players=Array.isArray(scoreboard?.participants) ? scoreboard.participants : [],known=value=>Number.isFinite(value)&&value>=0;
-    const labels={damage:"Máquina de Dano",farm:"Mestre do Farm",gold:"Cofre Cheio",vision:"Olho de Águia"};
-    const duration=Number.isInteger(row.duration)&&row.duration>0&&row.duration<=86400 ? row.duration : null,minutes=duration===null ? null : duration/60;
-    const queue=row.queue_id,rift=![450,2400,1700,1710].includes(queue) && ([400,420,430,440,490,700].includes(queue) || row.map_id===11);
-    return scoreboardHighlights(scoreboard).map((tags,index)=>{
-      const p=players[index];if(!p || typeof p!=="object")return [];
-      const result=tags.filter(tag=>tag.id!=="vision" || rift && known(p.vision)&&p.vision>=25).map(tag=>{
-        const amount=tag.id==="farm" ? (known(p.cs) ? p.cs : p.lane_cs+p.jungle_cs) : p[({damage:"damage",gold:"gold",vision:"vision"})[tag.id]];
-        const descriptions={damage:"Maior dano a campeões da partida",farm:"Maior farm da partida",gold:"Maior ouro obtido na partida",vision:"Maior placar de visão da partida"};
-        return {...tag,label:labels[tag.id] || tag.label,tooltip:descriptions[tag.id] ? `${descriptions[tag.id]}: ${amount.toLocaleString("pt-BR")}${tag.tooltip.includes("empate entre") ? ` (${tag.tooltip.match(/empate entre \d+/)?.[0]})` : ""}.` : tag.tooltip};
-      });
-      const add=(id,label,tooltip,tone="positive")=>{if(!result.some(tag=>tag.id===id))result.push({id,label,tooltip,tone});};
-      const cs=known(p.cs) ? p.cs : known(p.lane_cs)&&known(p.jungle_cs) ? p.lane_cs+p.jungle_cs : null;
-      const farm=minutes && cs!==null ? cs/minutes : null;
-      const role=p.role || (p.selected ? row.role : null),support=["UTILITY","SUPPORT"].includes(role),positionKnown=["TOP","JUNGLE","MID","MIDDLE","ADC","BOTTOM","UTILITY","SUPPORT"].includes(role);
-      if(rift && farm!==null && farm>=7.5)add("farm","Mestre do Farm",`${cs.toLocaleString("pt-BR")} CS · ${farm.toFixed(1).replace(".",",")} CS/min em Summoner's Rift.`);
-      const team=players.filter(other=>other.team===p.team),teamKills=team.length===5 && team.every(other=>known(other.kills)) ? team.reduce((total,other)=>total+other.kills,0) : null;
-      const participation=teamKills>0 && known(p.kills)&&known(p.assists) && p.kills+p.assists<=teamKills ? (p.kills+p.assists)/teamKills : null;
-      if(participation!==null && participation>=.65 || known(p.assists)&&p.assists>=15)add("team-player","Jogador de Equipe",`${known(p.assists) ? `${p.assists} assistências` : ""}${participation===null ? "" : ` · ${(100*participation).toFixed(0)}% dos ${teamKills} abates do time`}.`);
-      if(minutes>=10 && p.deaths===0)add("untouchable","Intocável",`Nenhuma morte em ${Math.floor(minutes)} minutos de partida.`,"gold");
-      if(known(p.kills)&&p.kills>=10)add("hunter","Caçador",`${p.kills} abates registrados na partida.`,"gold");
-      if(rift && minutes>=15 && known(p.vision) && p.vision/minutes<.4)add("low-vision","Sem Visão",`${p.vision} de visão · ${(p.vision/minutes).toFixed(2).replace(".",",")}/min em ${Math.floor(minutes)} minutos (limite local: 0,4/min).`,"alert");
-      if(known(p.deaths)&&p.deaths>=10)add("easy-target","Alvo Fácil",`${p.deaths} mortes registradas na partida.`,"alert");
-      if(rift && minutes>=15 && farm!==null && farm<4.5 && positionKnown && !support)add("low-farm","Farm Baixo",`${cs.toLocaleString("pt-BR")} CS · ${farm.toFixed(1).replace(".",",")} CS/min (limite local: 4,5/min para não-suporte).`,"alert");
-      return result;
-    });
-  }
-  function scoreboardHighlightBadges(tags,limit=2) {
-    if(!tags?.length)return null;
-    const group=element("span","scoreboard-highlights");group.title=tags.map(tag=>`${tag.label} · ${tag.tooltip}`).join("\n");group.setAttribute("aria-label",group.title);
-    for(const tag of tags.slice(0,limit)){const badge=element("span",`scoreboard-highlight is-${tag.tone}`,tag.label);badge.title=tag.tooltip;badge.dataset.highlight=tag.id;group.append(badge);}
-    if(tags.length>limit){const more=element("span","scoreboard-highlight is-more",`+${tags.length-limit}`);more.title=group.title;group.append(more);}
     return group;
   }
-  function ownMatchAchievements(row,board) {
-    const index=board?.participants?.findIndex(player=>player.selected===true);
-    return Number.isInteger(index)&&index>=0 ? scoreboardAchievements(board,row)[index] : [];
+  function ownMatchAchievements(row, board) {
+    const players = board?.participants;
+    if (Array.isArray(players) && players.filter(player => player?.selected === true).length === 1) {
+      return scoreboardAchievements(board, row)[players.findIndex(player => player?.selected === true)];
+    }
+    return scoreboardAchievements({participants: [{...row, selected: true}]}, row)[0];
+  }
+  function appendMatchAchievements(container, row, board) {
+    const strip = scoreboardHighlightBadges(ownMatchAchievements(row, board), 4);
+    if (!strip) return;
+    strip.classList.add("match-achievement-strip");
+    container.append(strip);
   }
   function matchAchievementSummary(tags) {
-    const section=element("section","history-kit-achievements");section.append(element("h4","","Conquistas da Partida"));
-    if(!tags.length){section.append(element("p","","Sem conquistas ou alertas identificados nos dados disponíveis."));return section;}
-    const list=element("ul");
-    for(const tag of tags){const item=element("li",`is-${tag.tone}`),icon=element("span","achievement-symbol",tag.tone==="alert" ? "!" : "✓"),text=element("div");icon.setAttribute("aria-hidden","true");text.append(element("strong","",tag.label),element("p","",tag.tooltip));item.append(icon,text);list.append(item);}
-    section.append(list);return section;
+    const section = element("section", "history-kit-achievements");
+    section.append(element("h4", "", "Conquistas da Partida"));
+    if (!tags.length) {
+      section.append(element("p", "", "Sem conquistas ou alertas identificados nos dados disponíveis."));
+      return section;
+    }
+    const list = element("ul");
+    for (const tag of tags) {
+      const item = element("li", `is-${tag.tone}`);
+      const symbol = element("span", "achievement-symbol");
+      symbol.append(icon(`tag-${tag.icon}`));
+      const content = element("div");
+      content.append(element("strong", "", tag.label), element("p", "", tag.tooltip));
+      item.append(symbol, content);
+      list.append(item);
+    }
+    section.append(list);
+    return section;
   }
+  const profileTagTiers = {legendary: "Lendário", diamond: "Diamante", gold: "Ouro", emerald: "Esmeralda", alert: "Alerta"};
+  const profileTagTierOrder = Object.keys(profileTagTiers);
+  const profileTagDefinitions = {
+    "high-elo": {label: "High Elo", tier: "legendary", icon: "star", criterion: "Elo atual Mestre, Grão-Mestre ou Desafiante no Solo/Duo ou Flex."},
+    undefeated: {label: "Invicto", tier: "legendary", icon: "damage", criterion: "Cinco ou mais vitórias seguidas nas partidas mais recentes."},
+    carry: {label: "Carregador", tier: "diamond", icon: "star", criterion: "SOMON Score médio de pelo menos 72 ou KDA médio de pelo menos 3,8."},
+    aggressive: {label: "Agressivo", tier: "diamond", icon: "hunter", criterion: "Média de pelo menos 8 abates no Rift ou 12 no ARAM. Tudo ou Nada tem prioridade sobre esta tag."},
+    "all-or-nothing": {label: "Tudo ou Nada", tier: "diamond", icon: "damage", criterion: "Média de pelo menos 7 abates e 7 mortes nas partidas de Rift com as duas estatísticas."},
+    snowball: {label: "Snowball", tier: "diamond", icon: "damage", criterion: "Pelo menos 70% de vitórias em uma amostra de 4 ou mais partidas que duraram até 25 min."},
+    "one-trick": {label: "Mono [Campeão]", tier: "gold", icon: "star", criterion: "O mesmo campeão aparece em pelo menos 55% das partidas. Esta tag tem prioridade sobre as demais tags de pool."},
+    specialist: {label: "Especialista", tier: "gold", icon: "hunter", criterion: "Dois ou três campeões concentram pelo menos 65% das partidas, sem atingir o critério de Mono."},
+    versatile: {label: "Versátil", tier: "gold", icon: "team", criterion: "Pelo menos 8 campeões diferentes, com o mais jogado em menos de 25% das partidas da amostra."},
+    marathoner: {label: "Maratonista", tier: "gold", icon: "clock", criterion: "Uma sequência de pelo menos 5 partidas com menos de 90 min entre os horários de início."},
+    "roller-coaster": {label: "Montanha-Russa", tier: "gold", icon: "damage", criterion: "Em pelo menos 8 partidas com SOMON Score, duas ou mais tiveram nota de 75 para cima e duas ou mais tiveram nota de 38 para baixo."},
+    "hot-streak": {label: "Em Alta", tier: "emerald", icon: "damage", criterion: "Três ou quatro vitórias seguidas nas partidas mais recentes."},
+    "solid-farm": {label: "Farm Sólido", tier: "emerald", icon: "farm", criterion: "Média de pelo menos 7 CS/min no Rift, excluindo as partidas como Suporte."},
+    "vision-master": {label: "Mestre da Visão", tier: "emerald", icon: "vision", criterion: "Média de pelo menos 1,3 de visão/min como Suporte ou 0,8/min nas demais rotas do Rift. Vale o grupo com mais partidas avaliadas."},
+    survivor: {label: "Sobrevivente", tier: "emerald", icon: "shield", criterion: "Média de até 4 mortes por partida no Rift."},
+    "team-player": {label: "Jogador de Time", tier: "emerald", icon: "team", criterion: "Participação média de pelo menos 60% nos abates do time ou média de pelo menos 10 assistências. Passivo tem prioridade sobre esta tag."},
+    "late-game-king": {label: "Rei do Late Game", tier: "emerald", icon: "clock", criterion: "Pelo menos 65% de vitórias em uma amostra de 4 ou mais partidas que duraram 32 min ou mais."},
+    consistent: {label: "Consistente", tier: "emerald", icon: "shield", criterion: "Pelo menos 8 partidas com SOMON Score, média de 58 ou mais e desvio-padrão de até 10 pontos. Montanha-Russa tem prioridade sobre esta tag."},
+    "cold-streak": {label: "Em Baixa", tier: "alert", icon: "alert", criterion: "Três ou mais derrotas seguidas nas partidas mais recentes."},
+    "weak-vision": {label: "Visão Fraca", tier: "alert", icon: "vision-off", criterion: "Média abaixo de 0,9 de visão/min como Suporte ou 0,4/min nas demais rotas do Rift. Vale o grupo com mais partidas avaliadas."},
+    "many-deaths": {label: "Morre Muito", tier: "alert", icon: "alert", criterion: "Média de pelo menos 7,5 mortes por partida no Rift. Tudo ou Nada tem prioridade sobre esta tag."},
+    "irregular-farm": {label: "Farm Irregular", tier: "alert", icon: "farm-low", criterion: "Média abaixo de 5 CS/min no Rift, excluindo as partidas como Suporte."},
+    "tilt-prone": {label: "Propenso a Tilt", tier: "alert", icon: "alert", criterion: "Em pelo menos 4 partidas disputadas logo após uma derrota, venceu no máximo 30%."},
+    "slow-starter": {label: "Frio no 1º Jogo", tier: "alert", icon: "clock", criterion: "Em pelo menos 4 sessões, venceu no máximo 30% das partidas de abertura. Uma nova sessão começa após 4 h ou mais entre os horários de início dos jogos."},
+    passive: {label: "Passivo", tier: "alert", icon: "team", criterion: "Participação média abaixo de 38% nos abates em partidas de Rift com placar completo."}
+  };
+
+  function profileTagMean(games, field) {
+    const values = games.map(game => game[field]).filter(Number.isFinite);
+    if (values.length < 5) return null;
+    return {value: values.reduce((sum, value) => sum + value, 0) / values.length, count: values.length};
+  }
+
+  function profileTagWinRate(results) {
+    const played = results.filter(result => result === "win" || result === "loss");
+    if (played.length < 4) return null;
+    const wins = played.filter(result => result === "win").length;
+    return {wins, count: played.length, rate: wins / played.length};
+  }
+
+  function profileTagSessionStats(recent) {
+    const dated = recent.filter(match => match.time !== null).reverse();
+    const afterLoss = [], opening = [];
+    let previous = null, consecutive = 0, longest = 0;
+    const minute = 60 * 1000;
+    for (const match of dated) {
+      const gap = previous ? match.time - previous.time : Infinity;
+      if (previous?.result === "loss") afterLoss.push(match.result);
+      if (gap >= 4 * 60 * minute) opening.push(match.result);
+      consecutive = gap < 90 * minute ? consecutive + 1 : 1;
+      longest = Math.max(longest, consecutive);
+      previous = match;
+    }
+    return {afterLoss: profileTagWinRate(afterLoss), opening: profileTagWinRate(opening), longest};
+  }
+
+  function profileTagMatchTime(row) {
+    for (const value of [row.created_at, row.timestamp, row.created]) {
+      const numeric = typeof value === "string" && /^\d{9,13}$/.test(value) ? Number(value) : value;
+      const time = typeof numeric === "number" && numeric > 0
+        ? numeric < 100_000_000_000 ? numeric * 1000 : numeric
+        : typeof value === "string" ? Date.parse(value) : NaN;
+      if (Number.isFinite(time)) return time;
+    }
+    return null;
+  }
+
+  function computeProfileTags(matches = [], profileInfo = {}) {
+    const recent = matches.filter(row => row && row.completed !== false)
+      .map(row => ({...row, time: profileTagMatchTime(row),
+        result: ["win", "loss"].includes(row.result) ? row.result : row.win === true ? "win" : row.win === false ? "loss" : null}))
+      .sort((a, b) => (b.time ?? 0) - (a.time ?? 0));
+    const tags = [];
+    const add = (id, tooltip, customLabel) => {
+      const {label, tier, icon} = profileTagDefinitions[id];
+      tags.push({id, label: customLabel ?? label, tier, icon, tooltip});
+    };
+    const eliteTiers = {CHALLENGER: "Desafiante", GRANDMASTER: "Grão-Mestre", MASTER: "Mestre"};
+    const queueNames = {solo: "Solo/Duo", flex: "Flex"};
+    const rankTier = rank => (typeof rank === "string" ? rank : rank?.tier)?.toUpperCase?.();
+    const rankKeys = {solo: "RANKED_SOLO_5x5", flex: "RANKED_FLEX_SR"};
+    const ranks = Object.entries(rankKeys).map(([queue, key]) => ({
+      queue, tier: rankTier(profileInfo.ranks?.[queue] ?? profileInfo.ranks?.[key])
+    }));
+    const directRank = profileInfo.rank ?? profileInfo.ranked ?? profileInfo.elo ?? profileInfo.tier;
+    ranks.push({queue: directRank?.queue ?? profileInfo.queue, tier: rankTier(directRank)});
+    const elite = ranks.find(rank => rank.queue === profileInfo.queue && Object.hasOwn(eliteTiers, rank.tier)) ||
+      ranks.find(rank => Object.hasOwn(eliteTiers, rank.tier));
+    if (elite) {
+      const queue = Object.hasOwn(queueNames, elite.queue) ? ` · ${queueNames[elite.queue]}` : "";
+      add("high-elo", `Elo atual ${eliteTiers[elite.tier]}${queue}.`);
+    }
+    const lastResult = recent[0]?.result, nextResult = recent.findIndex(row => row.result !== lastResult);
+    const streak = nextResult < 0 ? recent.length : nextResult;
+    if (lastResult === "win" && streak >= 3) {
+      add(streak >= 5 ? "undefeated" : "hot-streak", `${streak} vitórias seguidas nas partidas mais recentes.`);
+    }
+    if (lastResult === "loss" && streak >= 3) {
+      add("cold-streak", `${streak} derrotas seguidas nas partidas mais recentes.`);
+    }
+    const {afterLoss, opening, longest} = profileTagSessionStats(recent);
+    if (afterLoss?.rate <= .3) {
+      add("tilt-prone",
+        `Venceu ${afterLoss.wins} de ${afterLoss.count} partidas jogadas logo após uma derrota (${achievementPercent.format(afterLoss.rate)}).`);
+    }
+    if (opening?.rate <= .3) {
+      add("slow-starter",
+        `Venceu a primeira partida em ${opening.wins} de ${opening.count} sessões (${achievementPercent.format(opening.rate)}).`);
+    }
+    if (longest >= 5) {
+      add("marathoner", `${longest} partidas seguidas, com menos de 90 min entre os inícios.`);
+    }
+
+    const known = value => Number.isFinite(value) && value >= 0;
+    const readRole = source => rosterRole({role: String(source?.role || source?.teamPosition || source?.individualPosition || "").toUpperCase()});
+    const games = recent.map(row => {
+      const details = profileInfo.details?.[row.match_id];
+      const board = row.scoreboard || details?.scoreboard;
+      const players = Array.isArray(board?.participants) ? board.participants : [];
+      const selected = players.filter(player => player?.selected === true);
+      const player = selected.length === 1 ? selected[0] : null;
+      const stat = (...keys) => [player, details, row].flatMap(source => keys.map(key => source?.[key])).find(known);
+      const category = homeQueueCategory(row);
+      const queue = Number(row.queue_id ?? row.queueId ?? row.queue), map = Number(row.map_id ?? row.mapId);
+      const aram = category === "aram" || map === 12;
+      const rift = !aram && ![1700, 1710].includes(queue) &&
+        (["solo", "flex", "normal"].includes(category) || (row.game_mode ?? row.gameMode ?? row.mode) === "RIFT" || map === 11);
+      const playerRole = board?.source === "lcu" && player?.role === "BOTTOM" ? "" : readRole(player);
+      const role = playerRole || readRole(row);
+      const duration = row.duration ?? row.seconds ?? row.gameDuration;
+      const seconds = duration > 86400 ? duration / 1000 : duration;
+      const minutes = known(seconds) && seconds > 0 && seconds <= 86400 ? seconds / 60 : null;
+      const kills = stat("kills"), deaths = stat("deaths"), assists = stat("assists");
+      const laneCs = stat("lane_cs", "totalMinionsKilled", "minionsKilled"), jungleCs = stat("jungle_cs", "neutralMinionsKilled");
+      const vision = stat("vision", "vision_score", "visionScore");
+      const cs = stat("cs") ?? (known(laneCs) && known(jungleCs) ? laneCs + jungleCs : undefined);
+      const team = player ? players.filter(member => member?.team === player.team) : [];
+      const teamKills = team.length === 5 && [100, 200].includes(player.team) && team.every(member => known(member.kills))
+        ? team.reduce((sum, member) => sum + member.kills, 0) : stat("team_kills");
+      const takedowns = known(kills) && known(assists) ? kills + assists : null;
+      const observedKp = stat("kp_pct");
+      const kp = teamKills > 0 && takedowns !== null && takedowns <= teamKills ? takedowns / teamKills
+        : known(observedKp) && observedKp <= 100 ? observedKp / 100 : null;
+      const score = stat("somon_score", "somonScore") ?? profileInfo.scores?.get(row.match_id);
+      const championId = stat("champion_id", "championId") ?? (Number.isInteger(row.champion) ? row.champion : null);
+      const name = [row.champion, row.champion_name, row.championName, player?.champion, player?.championName]
+        .map(value => typeof value === "string" ? value.trim() : value?.name).find(Boolean);
+      const champion = name || (championId ? quickBuildChampion({champion_id: championId})?.name : "");
+      return {rift, aram, role, kills, deaths, assists, takedowns, kp, minutes, result: row.result, champion, championId,
+        completeRift: rift && officialHistoryHasScoreboard({scoreboard: board}),
+        score: known(score) && score <= 100 ? score : null,
+        csRate: minutes && known(cs) ? cs / minutes : stat("cs_per_min"),
+        visionRate: minutes && known(vision) ? vision / minutes : undefined};
+    });
+    const rift = games.filter(game => game.rift), aram = games.filter(game => game.aram);
+    const fights = rift.filter(game => known(game.kills) && known(game.deaths));
+    const fightKills = profileTagMean(fights, "kills"), fightDeaths = profileTagMean(fights, "deaths");
+    const allOrNothing = fightKills?.value >= 7 && fightDeaths?.value >= 7;
+    if (allOrNothing) {
+      add("all-or-nothing",
+        `Média de ${achievementRate.format(fightKills.value)} abates e ${achievementRate.format(fightDeaths.value)} mortes em ${fights.length} partidas de Rift.`);
+    }
+    const score = profileTagMean(games, "score");
+    const kdas = games.filter(game => game.takedowns !== null && known(game.deaths));
+    const kda = kdas.length >= 5 ? kdas.reduce((sum, game) => sum + game.takedowns, 0) /
+      Math.max(1, kdas.reduce((sum, game) => sum + game.deaths, 0)) : null;
+    if (score?.value >= 72 || kda >= 3.8) {
+      add("carry", score?.value >= 72
+        ? `Média de ${achievementRate.format(score.value)}/100 no SOMON Score em ${score.count} partidas.`
+        : `KDA médio de ${achievementRate.format(kda)} em ${kdas.length} partidas.`);
+    }
+    const shortGames = profileTagWinRate(games.filter(game => game.minutes !== null && game.minutes <= 25).map(game => game.result));
+    if (shortGames?.rate >= .7) {
+      add("snowball",
+        `Venceu ${shortGames.wins} de ${shortGames.count} partidas de até 25 min (${achievementPercent.format(shortGames.rate)}).`);
+    }
+    const aggression = [{sample: profileTagMean(rift, "kills"), mode: "Rift", target: 8},
+      {sample: profileTagMean(aram, "kills"), mode: "ARAM", target: 12}]
+      .filter(({sample, target}) => sample?.value >= target).sort((a, b) => b.sample.count - a.sample.count)[0];
+    if (aggression && !allOrNothing) {
+      const {sample, mode} = aggression;
+      add("aggressive",
+        `Média de ${achievementRate.format(sample.value)} abates em ${sample.count} partidas de ${mode}.`);
+    }
+    const scores = games.map(game => game.score).filter(Number.isFinite);
+    if (scores.length >= 8) {
+      const high = scores.filter(value => value >= 75).length;
+      const low = scores.filter(value => value <= 38).length;
+      if (high >= 2 && low >= 2) {
+        add("roller-coaster",
+          `Em ${scores.length} partidas com SOMON Score, ${high} tiveram nota 75 ou mais e ${low} tiveram nota 38 ou menos.`);
+      } else {
+        const deviation = Math.sqrt(scores.reduce((sum, value) => sum + (value - score.value) ** 2, 0) / scores.length);
+        if (score.value >= 58 && deviation <= 10) {
+          add("consistent",
+            `SOMON Score médio de ${achievementRate.format(score.value)} em ${scores.length} partidas, com desvio-padrão de ${achievementRate.format(deviation)} pontos.`);
+        }
+      }
+    }
+    const longGames = profileTagWinRate(games.filter(game => game.minutes >= 32).map(game => game.result));
+    if (longGames?.rate >= .65) {
+      add("late-game-king",
+        `Venceu ${longGames.wins} de ${longGames.count} partidas de 32 min ou mais (${achievementPercent.format(longGames.rate)}).`);
+    }
+    const riftKp = profileTagMean(rift.filter(game => game.completeRift), "kp");
+    const passive = riftKp?.value < .38;
+    if (passive) {
+      add("passive",
+        `Participou em média de ${achievementPercent.format(riftKp.value)} dos abates em ${riftKp.count} partidas de Rift com placar completo.`);
+    }
+
+    const champions = new Map();
+    for (const {champion: name, championId} of games) {
+      if (!name && !championId) continue;
+      const key = championId || championNameKey(name);
+      const champion = champions.get(key) || {name, count: 0};
+      if (!champion.name && name) champion.name = name;
+      champion.count++;
+      champions.set(key, champion);
+    }
+    const pool = [...champions.values()].sort((a, b) => b.count - a.count);
+    const mono = pool[0]?.count / recent.length;
+    const specialty = [2, 3].find(size => pool.length >= size &&
+      pool.slice(0, size).reduce((sum, champion) => sum + champion.count, 0) >= recent.length * .65);
+    const oneTrick = recent.length >= 5 && mono >= .55;
+    if (oneTrick) {
+      const name = pool[0].name;
+      add("one-trick", `${name || "Mesmo campeão"} em ${pool[0].count} das últimas ${recent.length} partidas (${achievementPercent.format(mono)}).`,
+        name ? `Mono ${name}` : "Mono");
+    }
+    if (!oneTrick && recent.length >= 5 && specialty) {
+      const count = pool.slice(0, specialty).reduce((sum, champion) => sum + champion.count, 0);
+      add("specialist",
+        `${specialty} campeões concentram ${count} das últimas ${recent.length} partidas (${achievementPercent.format(count / recent.length)}).`);
+    }
+    if (pool.length >= 8 && mono < .25) {
+      add("versatile", `${pool.length} campeões em ${recent.length} partidas. O mais jogado apareceu em ${pool[0].count} delas (${achievementRate.format(mono * 100)}%).`);
+    }
+
+    const farm = profileTagMean(rift.filter(game => game.role && game.role !== "SUPPORT"), "csRate");
+    const supportVision = profileTagMean(rift.filter(game => game.role === "SUPPORT"), "visionRate");
+    const laneVision = profileTagMean(rift.filter(game => game.role && game.role !== "SUPPORT"), "visionRate");
+    // Use the better-covered role group to avoid mixing two different vision targets.
+    const support = (supportVision?.count || 0) > (laneVision?.count || 0);
+    const vision = support ? supportVision : laneVision;
+    const deaths = profileTagMean(rift, "deaths");
+    const kp = profileTagMean(games, "kp"), assists = profileTagMean(games, "assists");
+    if (farm?.value >= 7 || farm?.value < 5) {
+      const solid = farm.value >= 7;
+      add(solid ? "solid-farm" : "irregular-farm",
+        `Média de ${achievementRate.format(farm.value)} CS/min em ${farm.count} partidas de Rift.`);
+    }
+    if (vision?.value >= (support ? 1.3 : .8) || vision?.value < (support ? .9 : .4)) {
+      const solid = vision.value >= (support ? 1.3 : .8);
+      add(solid ? "vision-master" : "weak-vision",
+        `Média de ${achievementRate.format(vision.value)} de visão/min em ${vision.count} partidas de Rift ${support ? "como Suporte" : "em outras rotas"}.`);
+    }
+    if (!allOrNothing && (deaths?.value <= 4 || deaths?.value >= 7.5)) {
+      const solid = deaths.value <= 4;
+      add(solid ? "survivor" : "many-deaths",
+        `Média de ${achievementRate.format(deaths.value)} mortes em ${deaths.count} partidas de Rift.`);
+    }
+    if (!passive && (kp?.value >= .6 || assists?.value >= 10)) {
+      add("team-player", kp?.value >= .6
+        ? `Participação média de ${achievementPercent.format(kp.value)} nos abates em ${kp.count} partidas.`
+        : `Média de ${achievementRate.format(assists.value)} assistências em ${assists.count} partidas.`);
+    }
+
+    return tags.sort((a, b) => profileTagTierOrder.indexOf(a.tier) - profileTagTierOrder.indexOf(b.tier));
+  }
+
+  function profileTagPill(tag, nodeName = "li") {
+    const pill = element(nodeName, `profile-tag is-${tag.tier}`);
+    if (tag.tooltip) pill.title = tag.tooltip;
+    pill.append(icon(`tag-${tag.icon}`), element("span", "", tag.label));
+    return pill;
+  }
+  function scoutingTagPill(tag) {
+    if (!Object.hasOwn(profileTagDefinitions, tag.id)) return null;
+    const definition = profileTagDefinitions[tag.id];
+    const champion = tag.id === "one-trick" && tag.label === "Mono"
+      ? quickBuildChampion({champion_id: tag.champion_id})?.name : null;
+    return profileTagPill({...definition, ...tag, label: champion ? `Mono ${champion}` : tag.label || definition.label}, "span");
+  }
+
+  const tagGuideDialog = $("tag-guide-dialog");
+  const tagGuideTabs = [...tagGuideDialog.querySelectorAll('[role="tab"]')];
+  const tagGuideBody = tagGuideDialog.querySelector(".tag-guide-body");
+
+  function tagGuideEntry(pill, criterion, active = false) {
+    const item = element("li", "tag-guide-entry");
+    const heading = element("div", "tag-guide-entry-heading");
+    heading.append(pill);
+    if (active) heading.append(element("span", "tag-guide-active", "Ativa"));
+    item.append(heading, element("p", "", criterion));
+    return item;
+  }
+
+  function renderTagGuideProfile(tags) {
+    const activeById = new Map(tags.map(tag => [tag.id, tag]));
+    const definitions = Object.entries(profileTagDefinitions);
+    $("tag-guide-profile-list").replaceChildren(...profileTagTierOrder.map(tier => {
+      const group = element("section", "tag-guide-group");
+      const list = element("ul", "tag-guide-grid");
+      for (const [id, definition] of definitions.filter(([, tag]) => tag.tier === tier)) {
+        const active = activeById.get(id);
+        list.append(tagGuideEntry(profileTagPill(active || definition, "span"), definition.criterion, Boolean(active)));
+      }
+      group.append(element("h3", "", profileTagTiers[tier]), list);
+      return group;
+    }));
+  }
+
+  function selectTagGuideTab(selected) {
+    for (const tab of tagGuideTabs) {
+      const active = tab === selected;
+      tab.setAttribute("aria-selected", String(active));
+      tab.tabIndex = active ? 0 : -1;
+      $(tab.getAttribute("aria-controls")).hidden = !active;
+    }
+    tagGuideBody.scrollTop = 0;
+  }
+
+  document.addEventListener("click", event => {
+    const trigger = event.target.closest("[data-open-tag-guide]");
+    if (!trigger || tagGuideDialog.open) return;
+    const profileTags = trigger.closest(".profile-tag-area")?.querySelector(".profile-tags");
+    renderTagGuideProfile(JSON.parse(profileTags?.dataset.profileTags || "[]"));
+    const matches = $("tag-guide-match-list");
+    if (!matches.childElementCount) {
+      const definitions = [...Object.values(matchAchievementDefinitions), ...Object.values(multiKillAchievements)]
+        .sort((a, b) => achievementToneOrder[a.tone] - achievementToneOrder[b.tone]);
+      matches.append(...definitions.map(tag => tagGuideEntry(matchAchievementPill(tag), tag.criterion)));
+    }
+    tagGuideDialog.showModal();
+    selectTagGuideTab(tagGuideTabs[0]);
+  });
+
+  tagGuideDialog.addEventListener("click", event => {
+    const tab = event.target.closest('[role="tab"]');
+    if (tagGuideTabs.includes(tab)) selectTagGuideTab(tab);
+    if (event.target !== tagGuideDialog) return;
+    const {top, right, bottom, left} = tagGuideDialog.getBoundingClientRect();
+    if (event.clientX < left || event.clientX > right || event.clientY < top || event.clientY > bottom) {
+      tagGuideDialog.close();
+    }
+  });
+  tagGuideDialog.addEventListener("keydown", event => {
+    if (!tagGuideTabs.includes(event.target) || !["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
+    event.preventDefault();
+    const tab = event.key === "Home" ? tagGuideTabs[0] : event.key === "End" ? tagGuideTabs[1]
+      : tagGuideTabs.find(candidate => candidate !== event.target);
+    selectTagGuideTab(tab);
+    tab.focus();
+  });
+
+  function renderProfileTags(container, matches, profileInfo) {
+    const tags = computeProfileTags(matches, profileInfo);
+    const signature = JSON.stringify(tags.map(({id, label, tooltip}) => [id, label, tooltip]));
+    if (container.dataset.profileTagSignature === signature) return;
+    container.dataset.profileTagSignature = signature;
+    container.dataset.profileTags = JSON.stringify(tags);
+    container.hidden = !tags.length;
+    container.replaceChildren(...tags.map(tag => profileTagPill(tag)));
+    const view = container.id === "home-profile-tags" ? "home" : "summoner-profile";
+    if (tagGuideDialog.open && currentView === view) renderTagGuideProfile(tags);
+  }
+
+  function renderHomeProfileTags(profile) {
+    const id = profile?.id;
+    const rows = id && homeMatchProfile === id && homeMatchData?.profile_id === id
+      ? homePeriodMatches(homeMatchData.matches, id).filter(row => homeQueueMatches(row, homeQueueSelection)) : [];
+    const ranks = id && homeRankProfile === id && homeRankData?.has_cache ? homeRankData.entries : null;
+    renderProfileTags($("home-profile-tags"), rows, {
+      queue: homeQueueSelection, ranks: {solo: ranks?.RANKED_SOLO_5x5, flex: ranks?.RANKED_FLEX_SR},
+      details: homeDetails, scores: homeProfileScores
+    });
+  }
+
   function scoreboardRating(player, row) {
-    const badge = somonScoreBadge(player, row);
-    if (badge) return badge;
-    const empty = element("span", "d07-muted", "—");
-    empty.title = "SOMON Score indisponível para este placar.";
-    return empty;
+    return somonScoreBadge(player, row) || somonScorePlaceholder();
   }
   function homeMatchTeams(scoreboard,loading=false,issue="",duration=null) {
     const holder=element("div","dv-match-teams"),teams=scoreboard ? scoreboardTeams(scoreboard) : [],ready=Boolean(scoreboard && homeHasScoreboard({scoreboard}) && teams.every(team=>team.players.length===5));
@@ -1973,8 +2488,7 @@
     const date = new Date(value);
     return value && Number.isFinite(date.getTime()) ? date.toLocaleDateString("pt-BR") : "Data indisponível";
   }
-  function homePeriodMatches(rows, profileId) {
-    const year = typeof homeYearSelection === "undefined" ? "all" : homeYearSelection;
+  function homePeriodMatches(rows, profileId, year = homeYearSelection) {
     return (Array.isArray(rows) ? rows : []).filter(row => row?.profile_id === profileId &&
       (year === "all" || reliableHomeTimestamp(row.created_at) !== null && String(new Date(row.created_at).getFullYear()) === year));
   }
@@ -1986,12 +2500,13 @@
   }
   // Bounded recovery for modal assets only; closing/replacing the match cancels retries.
   function bindHomeScoreboardImage(image,url,fallback=url,{recent=false,historyProfile=null,readOnly=false}={}) {
+    if (historyProfile!==null || readOnly) image.decoding="async";
     if(readOnly){
       image.addEventListener("error",()=>{
         if(fallback!==url && image.getAttribute("src")===url)image.src=fallback;
         else image.hidden=true;
       });
-      image.loading="lazy";image.src=url;return;
+      image.src=url;return;
     }
     const dialog=recent || historyProfile!==null ? null : homeScoreboard,serial=homeScoreboardSerial,profileId=homeMatchProfile;
     let current=url,retries=0,timer=null;
@@ -2053,10 +2568,15 @@
       if(data.locale!=="pt_BR" || !data.item_names || typeof data.item_names!=="object" || Array.isArray(data.item_names))return;
       loadHomeItemNames.done=data.complete!==false;
       loadHomeItemNames.catalog=Object.fromEntries(Object.entries(data.item_names).filter(([id,name])=>/^[1-9]\d{0,6}$/.test(id) && typeof name==="string" && name.trim() && name.length<=200));
-      document.querySelectorAll(":is(#home-match-list,#home-match-modal,#official-history-list,#summoner-profile-matches) [data-home-item-id]").forEach(slot=>{slot.title=`${slot.getAttribute("data-home-item-label")}: ${homeItemName(slot.getAttribute("data-home-item-id"))}`;const image=slot.querySelector("img");if(image)image.alt=slot.title;});
+      document.querySelectorAll(":is(#home-match-list,#home-match-modal,#official-history-list,#summoner-profile-matches,#match-xray-body) [data-home-item-id]").forEach(slot=>{
+        const {homeItemId,homeItemLabel}=slot.dataset, name=homeItemName(homeItemId);
+        slot.title=homeItemLabel ? `${homeItemLabel}: ${name}` : name;
+        const image=slot.querySelector("img");
+        if (image) image.alt=slot.title;
+      });
     }).catch(()=>{}).finally(()=>{loadHomeItemNames.request=null;});
   }
-  function homeMatchBuild(row, data, {modal=false,recent=false,historyProfile=null,readOnly=false}={}) {
+  function homeMatchBuild(row, data, {modal=false,recent=false,historyProfile=null,readOnly=false,iconsOnly=false}={}) {
     const list = element("div", "dv-final-items");
     list.setAttribute("aria-label", "Build final e amuleto");
     const patchMatch = typeof row.patch === "string" && row.patch.match(/^(\d{1,3}\.\d{1,3})(?:\.|$)/);
@@ -2064,18 +2584,23 @@
     const slots = Array.from({length:6}, (_, index) => data?.item_slots?.[index] ?? row.item_slots?.[index] ?? row.items?.[index] ?? null);
     slots.push(data?.trinket ?? row.trinket ?? row.items?.[6] ?? null);
     slots.forEach((id, index) => {
-      const slot = element("span", `dv-final-slot${index === 6 ? " is-trinket" : ""}${modal && id===0 ? " is-empty" : ""}`);
-      const label = index === 6 ? "Amuleto" : `Slot ${index + 1}`;
-      slot.title = `${label}: ${id === 0 ? "vazio" : Number.isInteger(id) && id > 0 ? homeItemName(id) : "indisponível"}`;
-      if (Number.isInteger(id) && id > 0 && id <= 9999999) {
-        slot.setAttribute("data-home-item-id",String(id));slot.setAttribute("data-home-item-label",label);
-        const img = element("img"); img.alt = slot.title; img.loading = "lazy";
-        const url=`/assets/game/match-item/${patch}/${id}.png`;
-        if(modal||recent||historyProfile!==null||readOnly)bindHomeScoreboardImage(img,url,`/assets/game/match-item/current/${id}.png`,{recent,historyProfile,readOnly});
-        else {img.src=url;img.addEventListener("error",()=>{img.hidden=true;});}
-        slot.append(img);
-      }
+      const isItem=Number.isInteger(id) && id>0 && id<=9999999;
+      if (iconsOnly && !isItem) return;
+      const slot = element("span", `dv-final-slot${index === 6 ? " is-trinket" : ""}${isItem ? "" : " item-slot-empty"}`);
       list.append(slot);
+      if (!isItem) {
+        slot.setAttribute("aria-hidden","true");
+        return;
+      }
+      const label = index === 6 ? "Amuleto" : `Slot ${index + 1}`;
+      slot.title = iconsOnly ? homeItemName(id) : `${label}: ${homeItemName(id)}`;
+      slot.setAttribute("data-home-item-id",String(id));slot.setAttribute("data-home-item-label",iconsOnly ? "" : label);
+      const img = element("img"); img.alt = slot.title;
+      if (historyProfile===null && !readOnly) img.loading = "lazy";
+      const url=`/assets/game/match-item/${patch}/${id}.png`;
+      if(modal||recent||historyProfile!==null||readOnly)bindHomeScoreboardImage(img,url,`/assets/game/match-item/current/${id}.png`,{recent,historyProfile,readOnly});
+      else {img.src=url;img.addEventListener("error",()=>{img.hidden=true;});}
+      slot.append(img);
     });
     return list;
   }
@@ -2184,28 +2709,34 @@
   function homeHasScoreboard(data) {
     const players=Array.isArray(data?.scoreboard?.participants) ? data.scoreboard.participants.filter(p=>p?.selected===true) : [];return Array.isArray(data?.scoreboard?.participants) && data.scoreboard.participants.length<=10 && players.length===1 && [100,200].includes(players[0].team);
   }
-  function loadHomeScoreboard(row,{profileId,valid,display,status,cacheOnly=false,cache=homeDetails,hasScoreboard=homeHasScoreboard,onUpdate=null}) {
+  function loadHomeScoreboard(row,{profileId,valid,display,status,cacheOnly=false,cache=homeDetails,hasScoreboard=homeHasScoreboard,onUpdate=null,onLoadingChange=null}) {
     if (hasScoreboard(cache[row.match_id])) { if(valid())display(cache[row.match_id]); return; }
+    const unavailable=message=>{status.textContent=message;onLoadingChange?.(false);};
     const fail=result=>{
-      if(!valid())return;const failure=scoreboardFailure(result,row.match_id);status.replaceChildren();status.textContent=failure.message;
+      if(!valid())return;const failure=scoreboardFailure(result,row.match_id);unavailable(failure.message);
       if(failure.retryable && !cacheOnly){
         const retry=element("button","text-button scoreboard-retry","Tentar novamente");retry.type="button";retry.disabled=failure.seconds>0;
-        retry.addEventListener("click",()=>{if(!valid() || retry.disabled)return;status.replaceChildren();status.textContent="Carregando placar completo…";start();});status.append(retry);
+        retry.addEventListener("click",()=>{
+          if(!valid() || retry.disabled)return;
+          status.textContent="Carregando placar completo…";
+          onLoadingChange?.(true);
+          start();
+        });status.append(retry);
         if(failure.seconds)setTimeout(()=>{if(valid())retry.disabled=false;},failure.seconds*1000);
       }
     };
     const poll = () => valid() && api(`/api/riot/match-details?match_id=${encodeURIComponent(row.match_id)}`).then(result => {
       if (!valid()) return;
-      if(result.profile_id!==profileId){status.textContent="Placar indisponível para a conta selecionada.";return;}
+      if(result.profile_id!==profileId){unavailable("Placar indisponível para a conta selecionada.");return;}
       const data = result.details?.[row.match_id];
       if (hasScoreboard(data)) { cache[row.match_id] = {...cache[row.match_id],...data}; display(data);if(onUpdate)onUpdate();else renderFrequentTeammates();if(cache===homeDetails)queueHomePerformance(); }
       else if(result.state==="loading" || result.state==="busy")setTimeout(poll,1500);
-      else if(cacheOnly)status.textContent="Placar completo indisponível no cache local.";
+      else if(cacheOnly)unavailable("Placar completo indisponível no cache local.");
       else fail(result);
     }).catch(error=>fail({error:"local_request",validation:error?.message}));
     const start = () => valid() && api("/api/riot/match-details", {method:"POST",body:{profile_id:profileId,match_ids:[row.match_id],full:true}}).then(result => {
       if (!valid()) return;
-      if(result.profile_id!==profileId){status.textContent="Placar indisponível para a conta selecionada.";return;}
+      if(result.profile_id!==profileId){unavailable("Placar indisponível para a conta selecionada.");return;}
       if (result.state === "busy") setTimeout(start,1500);
       else if (result.state === "loading") setTimeout(poll,1000);
       else if (result.state === "ready") poll();
@@ -2223,7 +2754,7 @@
     if(!valid())return;
     const visible=()=>typeof homeMatchData!=="undefined" && Array.isArray(homeMatchData?.matches) ? homeMatchRows(homeMatchData.matches,id) : task.rows;
     const repaint=ids=>{for(const row of visible().filter(row=>ids.includes(row.match_id))){const old=Array.from($("home-match-list")?.children || []).find(node=>node.getAttribute?.("data-match-key")===row.match_id);if(old?.replaceWith){const focus=old.matches?.(":focus"),next=renderHomeMatchButton(row,id);old.replaceWith(next);if(focus)next.focus({preventScroll:true});}}};
-    const accept=result=>{if(!valid() || result.profile_id!==id)return false;const changed=[];for(const [key,incoming] of Object.entries(result.details || {})){const previous=homeDetails[key],merged={...previous,...incoming,...(homeHasScoreboard(previous)&&!homeHasScoreboard(incoming) ? {scoreboard:previous.scoreboard} : {})};if(JSON.stringify(previous)!==JSON.stringify(merged))changed.push(key);homeDetails[key]=merged;if(homeHasScoreboard(merged))task.issues.delete(key);}homeDetailsState=result.error || result.state;repaint(changed);if(changed.length)queueHomePerformance();if(typeof renderFrequentTeammates==="function")renderFrequentTeammates();return true;};
+    const accept=result=>{if(!valid() || result.profile_id!==id)return false;const changed=[];for(const [key,incoming] of Object.entries(result.details || {})){const previous=homeDetails[key],merged={...previous,...incoming,...(homeHasScoreboard(previous)&&!homeHasScoreboard(incoming) ? {scoreboard:previous.scoreboard} : {})};if(JSON.stringify(previous)!==JSON.stringify(merged))changed.push(key);homeDetails[key]=merged;if(homeHasScoreboard(merged))task.issues.delete(key);}homeDetailsState=result.error || result.state;repaint(changed);if(changed.length){renderHomeProfileTags(selectedRiotProfile(riotAccounts));queueHomePerformance();}if(typeof renderFrequentTeammates==="function")renderFrequentTeammates();return true;};
     const finish=(follow=false)=>{if(!valid())return;task.running=false;const pending=Array.from(task.pending);task.pending.clear();repaint(pending);if(follow && visible().slice(0,10).some(row=>!homeHasScoreboard(homeDetails[row.match_id]) && !task.attempted.has(`true:${row.match_id}`)))refreshHomeDetails(id,visible(),true);};
     const schedule=(fn,delay=3000)=>{if(!valid())return;homeDetailsTimer=setTimeout(()=>{homeDetailsTimer=null;if(valid())fn();},delay);};
     const fatal=result=>["missing_key","invalid_key","client_blocked","missing_identity","storage"].includes(result?.error);
@@ -2276,15 +2807,56 @@
       if(delay)schedule(next,delay);else next();
     }).catch(()=>{if(valid()){homeDetailsState="unavailable";finish();}});
   }
-  const homeRadarPoints = new Map();
+  const radarCharts = new WeakMap();
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-  let homeRadarFrame = 0, homeRadarChartKey = "", homeRadarKey = "";
+  let homeRadarKey = "";
+  let coachDetails = null, coachDashboard = null, coachCenter = null, nextCoachRefresh = 0;
+  const evolutionQueuePreference = "somon.evolutionQueue.v1";
+  let evolutionCenterQueue = "solo", evolutionFade = null, homeVisiblePerformance = null;
+  try { if (localStorage.getItem(evolutionQueuePreference)==="flex") evolutionCenterQueue="flex"; } catch {}
+  const coachPerformances = new Map();
+  const coachPreferences = new Map();
+  const coachViewActive = () => currentView==="home" || currentView==="evolution";
+  const coachFilters = () => currentView==="evolution" ?
+    {queue:evolutionCenterQueue,year:"all"} : {queue:homeQueueSelection,year:homeYearSelection};
+  const coachGoalSlots = [
+    {id:"daily", label:"Diária", target:2, period:"hoje", choices:["deaths","score","kp","kda"]},
+    {id:"focus", label:"Semanal", target:4, period:"nos últimos 7 dias", choices:["kp","deaths","kda","steady"]},
+    {id:"score", label:"Semanal", target:4, period:"nos últimos 7 dias", choices:["score","steady"]}
+  ];
+  const coachRoleMissions = {
+    TOP:["farm","damage"], JUNGLE:["dragons","barons","jungleFarm","kp"], MID:["damage","kp"],
+    ADC:["safeFarm","farm","deaths"], SUPPORT:["vision","assists"]
+  };
+  const coachRoleSlot = {id:"route",target:4,period:"nos últimos 7 dias"};
+  const coachPillarMetrics = {combate:"kda",sobrevivencia:"deaths",agressividade:"kp",consistencia:"steady",impacto:"kp"};
+  const coachMetrics = {
+    deaths: {name:"Sobrevivência", label:"mortes por partida", step:1, digits:0, lower:true, title:value=>`Termine com até ${value} mortes`},
+    score: {name:"Impacto", label:"pontos de SOMON Score", step:5, digits:0, max:100, title:value=>`Alcance SOMON Score de ${value}+`},
+    steady: {name:"Consistência", label:"pontos de SOMON Score", field:"score", step:2, digits:0, max:100, title:value=>`Mantenha SOMON Score de ${value}+`},
+    kp: {name:"Participação em abates", label:"% de participação em abates", step:5, digits:0, max:100, title:value=>`Participe de ${value}% ou mais dos abates`},
+    farm: {name:"Farm na rota", label:"CS/min", step:.5, digits:1, title:value=>`Alcance ${value}+ CS/min`},
+    safeFarm: {name:"Farm seguro", label:"CS/min", field:"farm", step:.5, digits:1, cap:"deaths",
+      title:(value,cap)=>`Alcance ${value}+ CS/min com até ${cap} mortes`},
+    vision: {name:"Controle de visão", label:"de visão/min", step:.15, digits:2, title:value=>`Alcance ${value}+ de visão/min`},
+    kda: {name:"Combate", label:"de KDA", step:.3, digits:1, title:value=>`Alcance ${value}+ de KDA`},
+    damage: {name:"Dano a campeões", label:"de dano a campeões/min", step:40, digits:0, title:value=>`Cause ${value}+ de dano a campeões/min`},
+    assists: {name:"Assistências", label:"assistências por partida", step:2, digits:0, title:value=>`Registre ${value}+ assistências`},
+    dragons: {name:"Dragões da equipe", label:"dragões da equipe por partida", step:1, digits:0,
+      title:value=>`Sua equipe garante ${value}+ dragões`},
+    barons: {name:"Barões da equipe", label:"barões da equipe por partida", step:1, digits:0,
+      title:value=>`Sua equipe garante ${value}+ barões`},
+    jungleFarm: {name:"Farm da selva", label:"tropas da selva/min", step:.3, digits:1, title:value=>`Alcance ${value}+ tropas da selva/min`}
+  };
+  const coachNumber = new Intl.NumberFormat("pt-BR", {maximumFractionDigits:2});
+  const coachDayStart = (now, daysAgo=0) => new Date(now.getFullYear(),now.getMonth(),now.getDate()-daysAgo).getTime();
 
   function somonMotionAllowed() {
     return !reducedMotion.matches && !document.body.classList.contains("performance-game");
   }
 
   function renderHomePerformance(data, message) {
+    homeVisiblePerformance=data;
     const sample = data?.sample_size || 0;
     const progress = $("home-somon-progress");
     progress.hidden = !sample;
@@ -2329,17 +2901,18 @@
     $("home-radar-sample").hidden = !ready;
     $("home-radar-empty").hidden = ready;
     if (!ready) {
-      cancelAnimationFrame(homeRadarFrame);
-      homeRadarPoints.clear();
-      homeRadarChartKey = homeRadarKey = "";
+      const svg=$("home-radar-svg");
+      cancelAnimationFrame(radarCharts.get(svg)?.frame || 0);
+      radarCharts.delete(svg);
+      homeRadarKey = "";
       setText("home-radar-empty", message || "São necessárias pelo menos 3 partidas completas com placar neste recorte.");
       return;
     }
-    setText("home-radar-sample", `${radar.sample_size} de até 20 partidas`);
-    const key = JSON.stringify(radar);
+    setText("home-radar-sample", `Radar · ${radar.sample_size} de até 20 partidas`);
+    const key = JSON.stringify(radar.pillars);
     if (key === homeRadarKey) return;
     homeRadarKey = key;
-    renderHomeRadarChart(radar.pillars);
+    renderRadarChart($("home-radar-svg"),radar.pillars);
 
     const insights = [];
     for (const [label, kind, pillar] of [
@@ -2352,37 +2925,836 @@
       insights.push(insight);
     }
     $("home-radar-insights").replaceChildren(...insights);
-
-    const labels = new Map(radar.pillars.map(pillar => [pillar.key, pillar.label]));
-    $("home-radar-goals").replaceChildren(...radar.goals.map(goal => {
-      const card = element("li", `somon-radar-goal${goal.completed ? " is-complete" : ""}`);
-      const top = element("div", "somon-radar-goal-top");
-      top.append(element("span", "somon-radar-goal-tag", labels.get(goal.pillar)),
-        element("strong", "somon-radar-goal-count", goal.completed ? "Concluída ✓" : `${goal.current} / ${goal.target}`));
-      const progress = element("progress", "somon-radar-goal-progress");
-      progress.max = 100;
-      progress.value = goal.progress_pct;
-      progress.setAttribute("aria-label", goal.title);
-      const track = element("div", "somon-radar-goal-track");
-      const fill = element("span", "somon-radar-goal-fill");
-      const ratio = progress.value / progress.max;
-      fill.style.transform = `scaleX(${ratio})`;
-      fill.setAttribute("aria-hidden", "true");
-      track.append(progress, fill);
-      const target = goal.sample_size === 5 ? goal.target_label
-        : `${goal.target_label} · ${goal.sample_size} ${goal.sample_size === 1 ? "avaliada" : "avaliadas"}`;
-      card.append(top, element("h4", "", goal.title),
-        element("p", "", target), track);
-      return card;
-    }));
   }
 
-  function renderHomeRadarChart(pillars) {
+  function coachMatchRows(rows, now) {
+    const seen = new Set(), dated = [];
+    for (const row of rows) {
+      const time = reliableHomeTimestamp(row?.created_at);
+      if (time===null || time>now || row.completed!==true || row.completeness==="partial" ||
+          !["win","loss"].includes(row.result) || seen.has(row.match_id || row.id || row)) continue;
+      seen.add(row.match_id || row.id || row);
+      const duration = Number.isFinite(row.duration) && row.duration>0 ? row.duration : 0;
+      dated.push({row,time,end:Math.min(now,time+duration*1000),result:row.result});
+    }
+    return dated.sort((a,b)=>b.time-a.time);
+  }
+
+  function coachMeasurements(match, detail, score) {
+    const {row} = match;
+    const board = detail?.scoreboard, metrics = homeRecentMetrics(row,board), player = metrics.player;
+    const stat = value => Number.isFinite(value) && value>=0 ? value : null;
+    const minutes = row.duration>0 ? row.duration/60 : null;
+    const role = String(player?.role || row.role || "").toUpperCase();
+    const isSupport = ["UTILITY","SUPPORT"].includes(role);
+    const deaths = stat(player?.deaths ?? row.deaths), kills = stat(player?.kills ?? row.kills);
+    const assists = stat(player?.assists ?? row.assists), vision = stat(player?.vision ?? row.vision ?? row.ward_score);
+    const rating = stat(player?.somon_score ?? score ?? row.somon_score);
+    const kp = stat(metrics.kp ?? row.kp_pct);
+    const objectives = board?.team_objectives?.[player?.team];
+    const jungleCs = stat(player?.jungle_cs ?? row.jungle_cs);
+    return {
+      deaths, assists, kp:kp!==null && kp<=100 ? kp : null, score:rating!==null && rating<=100 ? rating : null,
+      dragons:stat(objectives?.dragon),barons:stat(objectives?.baron),
+      jungleFarm:minutes && jungleCs!==null ? jungleCs/minutes : null,
+      farm:!metrics.aram && !isSupport ? stat(metrics.csPerMin) : null,
+      vision:!metrics.aram && minutes && vision!==null ? vision/minutes : null,
+      damage:minutes && metrics.damage!==null ? metrics.damage/minutes : null,
+      kda:[kills,deaths,assists].every(value=>value!==null) ? (kills+assists)/Math.max(1,deaths) : null
+    };
+  }
+
+  function coachAverage(matches, metric) {
+    let total = 0, count = 0;
+    for (const match of matches) {
+      const value = match.metrics[metric];
+      if (value!==null && Number.isFinite(value)) {total+=value;count++;}
+    }
+    return {value:count ? total/count : null,count};
+  }
+
+  function evaluateSessionGuardian(matches, now = new Date()) {
+    const dayStart = coachDayStart(now), gap = 3*60*60*1000;
+    const today = matches.filter(match=>match.time>=dayStart);
+    const session = [];
+    let nextStart = now.getTime();
+    for (const match of today) {
+      if (nextStart-match.end>=gap) break;
+      session.push(match);
+      nextStart = match.time;
+    }
+    const result = session[0]?.result || null;
+    const breakAt = session.findIndex(match=>match.result!==result);
+    const streak = breakAt<0 ? session.length : breakAt;
+    const todayScore = coachAverage(today,"score").value;
+    const reference = coachAverage(matches.slice(2,22),"score");
+    const summary = {games_today:today.length,session_size:session.length,streak,streak_result:result,
+      avg_score:todayScore===null ? null : Math.round(todayScore),reference_score:reference.count>=2 ? Math.round(reference.value) : null};
+    if (result==="loss" && streak>=2) {
+      return {...summary,tone:"alert",title:"Pausa anti-tilt",
+        message:`Você perdeu ${streak} partidas seguidas nesta sessão. Que tal uma pausa de 15 min ou um ARAM para aliviar a pressão?`};
+    }
+    if (session.length>=4 && reference.count>=2 &&
+        session.slice(0,2).every(match=>match.metrics.score!==null && reference.value-match.metrics.score>=10)) {
+      return {...summary,tone:"warn",title:"Alerta de fadiga",
+        message:"Seu SOMON Score ficou pelo menos 10 pontos abaixo da sua média recente nos últimos dois jogos. Uma pausa curta pode ajudar a recuperar o foco."};
+    }
+    if (result==="win" && streak>=3) {
+      return {...summary,tone:"hot",title:"Sequência de vitórias",
+        message:`${streak} vitórias seguidas! Você está no ritmo. É um bom momento para manter seus Power Picks.`};
+    }
+    const games = `${today.length} ${today.length===1 ? "jogo" : "jogos"} hoje`;
+    return {...summary,tone:"calm",title:"Ritmo equilibrado",
+      message:today.length ? `${games}${todayScore===null ? "" : ` · SOMON Score médio ${summary.avg_score}`}` : "Pronto para a primeira partida do dia."};
+  }
+
+  function isCoachPowerPick(count, winRate, score) {
+    return count>=3 && (winRate>=55 || score!==null && score>=62);
+  }
+
+  function coachChampionName(match) {
+    const name=championCatalogEntry(match.row)?.name || match.row.champion;
+    return championNameKey(name) ? name.trim() : "";
+  }
+
+  function coachRecentPowerPick(matches) {
+    const recent=matches.slice(0,20);
+    const rankGroups=(sample, identify)=>{
+      const groups=new Map();
+      for (const match of sample) {
+        const key=identify(match);
+        if (!key) continue;
+        if (!groups.has(key)) groups.set(key,[]);
+        groups.get(key).push(match);
+      }
+      return [...groups].filter(([, games])=>games.length>=3).map(([key,games])=>({
+        key,games,winRate:100*games.filter(match=>match.result==="win").length/games.length
+      })).sort((a,b)=>b.winRate-a.winRate || b.games.length-a.games.length);
+    };
+    const topPick=sample=>{
+      const picks=rankGroups(sample,match=>championNameKey(coachChampionName(match)));
+      for (const {key,games,winRate} of picks) {
+        const {value,count}=coachAverage(games,"score");
+        if (isCoachPowerPick(games.length,winRate,count>=3 ? value : null)) {
+          return {key,name:coachChampionName(games[0]),games:games.length,winRate,score:value,scored:count};
+        }
+      }
+      return null;
+    };
+    const bestLane=rankGroups(recent,match=>match.role)[0];
+    const lanePick=bestLane && topPick(bestLane.games);
+    return lanePick ? {...lanePick,role:bestLane.key} : topPick(recent);
+  }
+
+  const coachRolePhrase = {TOP:"no Topo",JUNGLE:"na Selva",MID:"no Meio",ADC:"como Atirador",SUPPORT:"de Suporte"};
+
+  function personalizeCoachGuardian(guardian, matches, now) {
+    if (guardian.tone==="alert" || guardian.tone==="warn") return guardian;
+    const latest=matches[0];
+    if (guardian.games_today && latest?.result==="win") {
+      const champion=coachChampionName(latest);
+      if (!champion) return guardian;
+      const lane=latest.role ? ` ${coachRolePhrase[latest.role]}` : "";
+      const message=guardian.streak>=2 ?
+        `${guardian.streak} vitórias seguidas hoje! A mais recente foi de ${champion}${lane}.` :
+        `Sua última partida de hoje foi uma vitória de ${champion}${lane}.`;
+      return {...guardian,message};
+    }
+    let lastChampion="";
+    if (guardian.games_today) {
+      const previous=matches[1];
+      if (latest?.result!=="loss" || previous?.result==="loss" && previous.time>=coachDayStart(now)) return guardian;
+      lastChampion=coachChampionName(latest);
+      if (!lastChampion) return guardian;
+    }
+    const pick=coachRecentPowerPick(matches);
+    if (!pick || championNameKey(lastChampion)===pick.key) return guardian;
+    const lane=pick.role ? ` ${coachRolePhrase[pick.role]}` : "";
+    const record=`${pick.name} tem ${Math.round(pick.winRate)}% de vitórias em ${pick.games} jogos recentes${lane}`;
+    const form=pick.winRate>=55 ? record :
+      `${record} e SOMON Score médio de ${Math.round(pick.score)} em ${pick.scored} partidas com nota`;
+    const message=lastChampion ? `Derrota de ${lastChampion}. ${form}. Vale voltar ao seu pick de conforto.` :
+      `Pronto para começar. ${form}.`;
+    return {...guardian,message};
+  }
+
+  function buildCoachEvolutionContext(guardian, goals, radar, plan=null) {
+    const weakest = radar?.weakest;
+    return JSON.stringify({sessao:guardian,
+      metas:goals.map(({label,title,period,metric,baseline,baselineCount,threshold,cap,role,current,target,completed})=>({
+        tipo:label,meta:title,periodo:period,metrica:metric,media:Number(baseline.toFixed(2)),partidas_da_media:baselineCount,
+        alvo:threshold,rota:role ? roleNames[role] : undefined,maximo_de_mortes:cap,
+        progresso:current,partidas_necessarias:target,concluida:completed
+      })),
+      pior_pilar:weakest ? {nome:weakest.label,nota:weakest.score} : null,
+      ...(plan ? {fila:plan.queue,ano:plan.year,
+        concluidas:{hoje:plan.tally.today,semana:plan.tally.weekly},
+        pilares:plan.pillars.map(({label,score,na,detail})=>({nome:label,nota:score,nao_aplicavel:na,detalhe:detail})),
+        pool:plan.pool.map(champion=>({campeao:champion.name,maestria:champion.mastery,jogos:champion.count,
+          vitorias:champion.wins,taxa_vitoria:Number(champion.winRate.toFixed(1)),
+          kda:champion.kdaAvailable===false ? null : champion.kda,
+          somon_score:champion.score,partidas_com_nota:champion.scored,avaliacao:champion.badge}))
+      } : {})}, null, 2);
+  }
+
+  function coachProgress(profileId, scope) {
+    const key = `somon.coachGoals.v2.${profileId}`;
+    const record = value => value && typeof value==="object" && !Array.isArray(value) ? value : {};
+    const read = storageKey => {
+      try {return record(JSON.parse(localStorage.getItem(storageKey)));}
+      catch {return {};}
+    };
+    if (!coachPreferences.has(key)) {
+      const stored=read(key);
+      coachPreferences.set(key,{scopes:record(stored.scopes),tally:record(stored.tally)});
+    }
+    const preferences=coachPreferences.get(key);
+    const saved=preferences.scopes[scope]=record(preferences.scopes[scope] ?? read(`somon.coachGoals.v1.${scope}`));
+    return {preferences,saved,save:()=>{
+      try {localStorage.setItem(key,JSON.stringify(preferences));} catch {}
+    }};
+  }
+
+  function coachGoalsForScope(progress, matches, radar, now, ready, action, route) {
+    const {preferences,saved}=progress;
+    const day=coachDayStart(now), week=coachDayStart(now,(now.getDay()+6)%7);
+    const prior=preferences.tally;
+    const count=value=>Number.isSafeInteger(value) && value>=0 ? value : 0;
+    const tally={day,week,today:prior.day===day ? count(prior.today) : 0,weekly:prior.week===week ? count(prior.weekly) : 0};
+    preferences.tally=tally;
+    const weakest = radar?.weakest, priority = coachPillarMetrics[weakest?.key];
+    const roleSlot=route.role ? {...coachRoleSlot,role:route.role,label:`Rota · ${roleNames[route.role]}`,choices:coachRoleMissions[route.role]} : null;
+    const slots=roleSlot ? [...coachGoalSlots,roleSlot] : coachGoalSlots;
+    let changed = false;
+    const goals = [];
+    for (const slot of slots) {
+      const isDaily = slot.id==="daily", start = coachDayStart(now,isDaily ? 0 : 6);
+      const slotMatches=slot.role ? matches.filter(match=>match.role===slot.role) : matches;
+      const recent=slotMatches.slice(0,20);
+      const choices = slot.id==="focus" && priority ? [...new Set([priority,...slot.choices])] : slot.choices;
+      const candidates = choices.flatMap(metric=>{
+        const spec = coachMetrics[metric];
+        const {value,count} = coachAverage(recent,spec.field || metric);
+        const cap=spec.cap ? coachAverage(recent,spec.cap) : null;
+        if (count<3 || cap && cap.count<3 || (spec.lower ? value<=0 : value>=(spec.max ?? Infinity))) return [];
+        const step = metric==="score" && isDaily ? 4 : spec.step;
+        const factor = 10**spec.digits;
+        const threshold = spec.lower ? Math.max(0,Math.floor(value-step)) :
+          Math.min(spec.max ?? Infinity,Math.ceil((value+step)*factor-1e-8)/factor);
+        return [{metric,threshold,cap:cap ? Math.floor(cap.value) : undefined,baseline:value,baselineCount:count,calibratedAt:now.getTime(),
+          pillar:slot.id==="focus" && metric===priority ? weakest.label : ""}];
+      });
+      const savedId=slot.role ? `route:${slot.role}` : slot.id;
+      let goal = saved[savedId];
+      if (!goal || !choices.includes(goal.metric) || !Number.isFinite(goal.threshold) || !Number.isFinite(goal.baseline) ||
+          !(goal.calibratedAt>=start && goal.calibratedAt<=now.getTime())) goal=null;
+      if (ready && slot.id==="focus" && !goal?.pillar && !goal?.manual && candidates[0]?.pillar) goal=null;
+      const measure = target => {
+        const spec=coachMetrics[target.metric];
+        return slotMatches.filter(match=>{
+          const value=match.metrics[spec.field || target.metric];
+          return match.time>=start && match.time>(target.countAfter || 0) && value!==null &&
+            (!spec.cap || Number.isFinite(match.metrics[spec.cap]) && match.metrics[spec.cap]<=target.cap) &&
+            (spec.lower ? value<=target.threshold : value>=target.threshold);
+        }).length;
+      };
+      const alternatives=()=>{
+        const index=candidates.findIndex(candidate=>candidate.metric===goal?.metric);
+        return index<0 ? candidates : [...candidates.slice(index+1),...candidates.slice(0,index)];
+      };
+      const selected=action?.id===slot.id;
+      let current=goal ? measure(goal) : 0;
+      if (selected && action.claim && goal && current>=slot.target) {
+        const next=alternatives()[0] || candidates[0] || goal;
+        goal={...next,calibratedAt:now.getTime(),countAfter:now.getTime(),manual:true};
+        current=0;
+        tally.today++;
+        tally.weekly++;
+        saved[savedId]=goal;changed=true;
+      } else if (ready && (!goal || selected && !action.claim && current<slot.target)) {
+        const next=alternatives()[0];
+        if (next) {
+          goal={...next,countAfter:goal?.countAfter,manual:selected};
+          current=measure(goal);
+          saved[savedId]=goal;changed=true;
+        }
+      }
+      if (!goal) continue;
+      const spec = coachMetrics[goal.metric];
+      goals.push({...slot,...goal,current,completed:current>=slot.target,canSwap:ready && alternatives().length>0,
+        title:spec.title(coachNumber.format(goal.threshold),goal.cap)});
+    }
+    if (changed) progress.save();
+    return {goals,tally};
+  }
+
+  function renderSessionGuardian(container, guardian) {
+    container.hidden = !guardian;
+    if (!guardian) return;
+    container.className = `coach-guardian is-${guardian.tone}`;
+    if (container.dataset.message===guardian.message) return;
+    container.dataset.message = guardian.message;
+    container.replaceChildren(element("strong","",guardian.title),element("p","",guardian.message));
+  }
+
+  async function readCoachDetails(profileId, ids, signal, accept) {
+    for (let start=0;start<ids.length && !signal.aborted;start+=7) {
+      const params = new URLSearchParams(ids.slice(start,start+7).map(id=>["match_id",id]));
+      const result = await api(`/api/riot/match-details?${params}`,{signal});
+      if (signal.aborted || result.profile_id!==profileId) return;
+      accept(result.details || {});
+    }
+  }
+
+  function renderCoachEvolution(action=null) {
+    if (!coachViewActive()) return;
+    const center=currentView==="evolution";
+    nextCoachRefresh=Date.now()+30000;
+    const profileId = selectedRiotProfile(riotAccounts)?.id;
+    if (coachDetails && coachDetails.profileId!==profileId) {
+      coachDetails.request?.abort();
+      coachDetails=null;
+    }
+    const source = homeMatchData?.profile_id===profileId ? homeMatchData?.matches : null;
+    const list=$(center ? "evolution-center-goals" : "home-radar-goals");
+    const statusId=center ? "evolution-center-goals-status" : "coach-goals-status";
+    const footer=$("coach-ai-slot"), guard=$("home-session-guardian");
+    if (!profileId || !Array.isArray(source)) {
+      list.replaceChildren();
+      if (center) {
+        coachCenter=null;
+        renderEvolutionCenter(null);
+      } else {
+        coachDashboard=null;footer.hidden=true;
+        renderSessionGuardian(guard,null);
+        $("coach-week-count").hidden=true;
+        setText(statusId,!profileId ? "Selecione um perfil Riot." :
+          homeMatchLoading ? "Carregando histórico local…" : "Histórico local indisponível.");
+      }
+      return;
+    }
+    coachDetails ??= {profileId,byId:{},checked:new Map(),request:null};
+    const now = new Date(), local = coachDetails;
+    const {queue,year}=coachFilters();
+    const scope=`${profileId}:${queue}:${year}`;
+    const key=`${profileId}:${new URLSearchParams({queue,year})}`;
+    const perf=coachPerformances.get(key);
+    const performancePending=!perf && Boolean(homePerformanceRequest);
+    const old=center ? coachCenter : coachDashboard;
+    const switching=Boolean(center && old?.profileId===profileId && old.queue!==queue);
+    if (switching && performancePending) {
+      const content=$("evolution-center-content");
+      content.inert=true;
+      content.setAttribute("aria-busy","true");
+      setText("evolution-center-sample",`Carregando ${queue==="flex" ? "Flex" : "Solo/Duo"}…`);
+      return;
+    }
+    const radar = perf?.radar_goals || null;
+    const scores = new Map((perf?.recent_scores || []).map(row=>[row.match_id,row.somon_score]));
+    const rows = coachMatchRows(homePeriodMatches(source,profileId,year).filter(row=>homeQueueMatches(row,queue)),now.getTime());
+    const detailFor = id => officialHistoryHasScoreboard(homeDetails[id]) ? homeDetails[id] : local.byId[id] || homeDetails[id];
+    const routeAvailable=queue!=="aram" && queue!=="other";
+    const progress=coachProgress(profileId,scope), roleCounts=new Map();
+    if (routeAvailable) {
+      if (action?.role==="auto" || Object.hasOwn(coachRoleMissions,action?.role)) {
+        progress.saved.selectedRole=action.role;
+        progress.save();
+      }
+      for (const match of rows) {
+        const role=rosterRole(match.row) || rosterRole(detailFor(match.row.match_id)?.scoreboard?.participants?.find(player=>player.selected===true));
+        match.role=role;
+        if (role) roleCounts.set(role,(roleCounts.get(role) || 0)+1);
+      }
+    }
+    const override=routeAvailable && Object.hasOwn(coachRoleMissions,progress.saved.selectedRole) ? progress.saved.selectedRole : "auto";
+    const role=override==="auto" ? [...roleCounts].sort((a,b)=>b[1]-a[1])[0]?.[0] : override;
+    const route={available:routeAvailable,role,override};
+    const roleSample=new Set(role ? rows.filter(match=>match.role===role).slice(0,20) : []);
+    const weekStart = coachDayStart(now,6);
+    const relevant = rows.filter((match,index)=>index<22 || match.time>=weekStart || roleSample.has(match));
+    const ids = relevant.map(match=>match.row.match_id).filter(id=>typeof id==="string" && /^[A-Z0-9]+_[0-9]{1,20}$/.test(id) &&
+      !officialHistoryHasScoreboard(homeDetails[id]) && !officialHistoryHasScoreboard(local.byId[id]) &&
+      now.getTime()-(local.checked.get(id) || 0)>=5*60*1000);
+    if (ids.length && !local.request) {
+      const request=new AbortController();
+      local.request=request;
+      for (const id of ids) local.checked.set(id,now.getTime());
+      readCoachDetails(profileId,ids,request.signal,details=>Object.assign(local.byId,details)).catch(()=>{}).finally(()=>{
+        if (coachDetails!==local) return;
+        for (const id of ids) local.checked.set(id,Date.now());
+        local.request=null;
+        renderCoachEvolution();
+      });
+    }
+    const matches = relevant.map(match=>{
+      const id=match.row.match_id;
+      return {...match,metrics:coachMeasurements(match,detailFor(id),scores.get(id))};
+    });
+    const guardian=personalizeCoachGuardian(evaluateSessionGuardian(matches,now),matches,now);
+    const ready=!local.request && !homeMatchLoading && (Boolean(perf) || homePerformanceKey===key && !homePerformanceRequest);
+    const {goals,tally}=coachGoalsForScope(progress,matches,radar,now,ready,action,route);
+    const previous=old?.scope===scope ? old : null;
+    const signature=JSON.stringify([guardian,goals,ready,tally,route]);
+    const model={scope,profileId,queue,year,source,rows,scores,perf,performancePending,guardian,goals,radar,tally,signature};
+    const paint=()=>{
+      if (center) {
+        coachCenter=model;
+        renderEvolutionCenter(model);
+      } else {
+        coachDashboard=model;
+        renderSessionGuardian(guard,guardian);
+        footer.hidden=false;
+        renderCoachTally($("coach-week-count"),tally);
+      }
+      if (previous?.signature===signature) return;
+      if (!previous) {
+        setText(center ? "evolution-copy-status" : "coach-copy-status","");
+        $(center ? "evolution-copy-fallback" : "coach-copy-fallback").hidden=true;
+      }
+      const status=ready || goals.length===coachGoalSlots.length+1 ? "" : "Lendo a amostra recente…";
+      setText(statusId,status);
+      renderCoachGoalList(list,goals,previous?.goals,route,!center);
+      if (coachMissionsDialog.open) renderCoachMissionsCatalog(goals);
+    };
+    if (switching) {
+      preserveViewScroll($("view-evolution"),paint);
+      evolutionFade?.cancel();
+      if (somonMotionAllowed()) evolutionFade=$("evolution-center-content").animate?.(
+        [{opacity:.45},{opacity:1}],{duration:180,easing:"ease-out"});
+    } else paint();
+  }
+
+  function renderCoachTally(holder,tally) {
+    holder.hidden=false;
+    holder.title=`${numberText(tally.today)} ${tally.today===1 ? "concluída" : "concluídas"} hoje`;
+    setText(holder.id,`${numberText(tally.weekly)} ${tally.weekly===1 ? "concluída" : "concluídas"} esta semana`);
+  }
+
+  function renderCoachGoalList(list, goals, previousGoals, route, compact) {
+    const active=list.contains(document.activeElement) ? document.activeElement : null;
+    const routePicker=()=>{
+      const select=element("select","coach-route-select");
+      select.dataset.coachRoute="";
+      select.setAttribute("aria-label","Rota da missão");
+      select.append(new Option("Automática","auto"),...Object.keys(coachRoleMissions).map(role=>new Option(roleNames[role],role)));
+      select.value=route.override;
+      return select;
+    };
+    const routeLabel=route.role ? roleNames[route.role] : "Rota";
+    const slots=[...coachGoalSlots,{...coachRoleSlot,label:route.role ? `Rota · ${routeLabel}` : "Missão de Rota"}];
+    list.replaceChildren(...slots.map(slot=>{
+      const goal=goals.find(candidate=>candidate.id===slot.id), isRoute=slot.id==="route";
+      const tag=element("span",`coach-goal-tag is-${slot.id}`,compact && isRoute ? routeLabel : slot.label);
+      const top=element("div","coach-goal-top");
+      top.append(tag);
+      if (!goal) {
+        const card=element("li","coach-goal is-waiting");
+        const unavailable=isRoute && !route.available;
+        const message=unavailable ? "Disponível nas filas de Summoner’s Rift." :
+          isRoute && !route.role ? (compact ? "Aguardando partidas com rota registrada." :
+            "Escolha uma rota ou aguarde partidas com rota registrada.") :
+          "Aguardando 3 partidas com dados válidos para calibrar a missão.";
+        if (compact) {
+          card.title=message;
+          top.append(element("h4","",unavailable ? "Só no Summoner’s Rift" : "Aguardando amostra"),
+            element("span","coach-goal-count","—"));
+          const track=element("div","coach-goal-track");
+          track.setAttribute("aria-hidden","true");
+          card.append(top,track);
+          return card;
+        }
+        if (isRoute && route.available) top.append(routePicker());
+        card.append(top,element("p","",message));
+        return card;
+      }
+      const spec=coachMetrics[goal.metric], count=element("strong","coach-goal-count");
+      count.textContent=goal.completed ? "Concluída ✓" : `${goal.current} / ${goal.target}`;
+      const lane=goal.role ? ` de ${roleNames[goal.role]}` : "";
+      const description=`${goal.title} em ${goal.target} partidas${lane} ${goal.period}.`;
+      const title=element("h4","",compact ? goal.title : description);
+      if (compact) top.append(title);
+      top.append(count);
+      const suffix=spec.label.startsWith("%") ? spec.label : ` ${spec.label}`;
+      let calibration=`Baseado na sua média de ${coachNumber.format(goal.baseline)}${suffix} (${goal.baselineCount} partidas).`;
+      if (goal.cap!==undefined) calibration+=` Limite de ${goal.cap} mortes pela sua média na rota.`;
+      const track=element("div","coach-goal-track"), fill=element("span");
+      const progress=Math.min(100,goal.current/goal.target*100);
+      const old=previousGoals?.find(other=>other.id===goal.id && other.role===goal.role &&
+        other.metric===goal.metric && other.countAfter===goal.countAfter);
+      fill.style.setProperty("--coach-progress",`${progress}%`);
+      if (progress!==Math.min(100,(old?.current || 0)/goal.target*100)) {
+        fill.style.setProperty("--coach-progress-from",`${Math.min(100,(old?.current || 0)/goal.target*100)}%`);
+        fill.classList.add("is-updated");
+      }
+      track.setAttribute("role","progressbar");
+      track.setAttribute("aria-label",description);
+      track.setAttribute("aria-valuemax",String(goal.target));
+      track.setAttribute("aria-valuenow",String(Math.min(goal.current,goal.target)));
+      track.append(fill);
+      const card=element("li",`coach-goal${goal.completed ? " is-complete" : ""}`);
+      card.append(top);
+      if (compact) {
+        card.title=`${description} ${calibration}`;
+        if (!goal.completed) {
+          card.append(track);
+          return card;
+        }
+      } else {
+        card.append(title,element("p","",calibration));
+        if (goal.pillar) card.append(element("p","coach-goal-pillar",`Foco do Radar · ${goal.pillar}`));
+        card.append(track);
+      }
+      const label=goal.completed ? "+ Novo desafio" : "Trocar meta";
+      const change=element("button",goal.completed ? "button button-primary coach-goal-new" : "text-button coach-goal-swap",label);
+      change.type="button";change.dataset.coachSwap=goal.id;change.dataset.coachClaim=String(goal.completed);
+      change.disabled=!goal.completed && !goal.canSwap;
+      change.setAttribute("aria-label",`${label} · ${goal.label.toLowerCase()} · ${goal.title}`);
+      if (compact) {
+        const progressLine=element("div","coach-goal-progress-line");
+        progressLine.append(track,change);
+        card.append(progressLine);
+        return card;
+      }
+      const actions=element("div","coach-goal-actions");
+      actions.append(change);
+      if (isRoute) actions.append(routePicker());
+      card.append(actions);
+      return card;
+    }));
+    if (active?.matches("[data-coach-route]")) list.querySelector("[data-coach-route]")?.focus({preventScroll:true});
+    else if (active?.dataset.coachSwap) list.querySelector(`[data-coach-swap="${active.dataset.coachSwap}"]`)?.focus({preventScroll:true});
+  }
+
+  function changeCoachGoal(event) {
+    const button=event.target.closest("[data-coach-swap]");
+    if (button && !button.disabled) renderCoachEvolution({id:button.dataset.coachSwap,claim:button.dataset.coachClaim==="true"});
+  }
+  $("home-radar-goals").addEventListener("click",changeCoachGoal);
+  $("evolution-center-goals").addEventListener("click",changeCoachGoal);
+  $("evolution-center-goals").addEventListener("change",event=>{
+    if (event.target.matches("[data-coach-route]")) renderCoachEvolution({role:event.target.value});
+  });
+  $("coach-copy-context").addEventListener("click",()=>{
+    if (!coachDashboard) return;
+    const {guardian,goals,radar}=coachDashboard, fallback=$("coach-copy-fallback");
+    fallback.value=buildCoachEvolutionContext(guardian,goals,radar);
+    copyQuickBuild(fallback.value,$("coach-copy-status"),fallback);
+  });
+
+  const coachMissionsDialog=$("coach-missions-catalog");
+  const coachMissionsBody=$("coach-missions-catalog-body");
+  function renderCoachMissionsCatalog(goals) {
+    const group=(heading,slot,role)=>{
+      const section=element("section","tag-guide-group"), list=element("ul","tag-guide-grid");
+      for (const metric of new Set(slot.choices)) {
+        const spec=coachMetrics[metric];
+        const active=goals.find(goal=>goal.metric===metric && (role ? goal.role===role : !goal.role && goal.label===slot.label));
+        const unit=spec.cap ? "CS/min com limite de mortes" : metric==="kp" ?
+          "Participação em abates (%)" : spec.label.replace(/^de /,"");
+        const criterion=`${unit.charAt(0).toUpperCase()+unit.slice(1)} em ${slot.target} partidas${role ? ` de ${roleNames[role]}` : ""} ${slot.period}.`;
+        const calibration=active ? ` Alvo atual: ${active.title}.` : " O alvo é calibrado pela sua média recente.";
+        const pill=element("strong",`coach-goal-tag is-${role ? "route" : slot.id}`,spec.name);
+        list.append(tagGuideEntry(pill,criterion+calibration,Boolean(active)));
+      }
+      section.append(element("h4","",heading),list);
+      return section;
+    };
+    const general=element("section","coach-catalog-section"), routes=element("section","coach-catalog-section");
+    const [daily,...weekly]=coachGoalSlots;
+    general.append(element("h3","","Missões gerais"),group("Diárias",daily),group("Semanais",{
+      ...weekly[0],choices:weekly.flatMap(slot=>slot.choices)
+    }));
+    routes.append(element("h3","","Missões por rota"),...Object.entries(coachRoleMissions).map(([role,choices])=>
+      group(roleNames[role],{...coachRoleSlot,choices},role)));
+    coachMissionsBody.replaceChildren(general,routes);
+  }
+  document.addEventListener("click",event=>{
+    if (!event.target.closest("[data-open-coach-catalog]") || coachMissionsDialog.open) return;
+    renderCoachMissionsCatalog((currentView==="evolution" ? coachCenter : coachDashboard)?.goals || []);
+    coachMissionsDialog.showModal();
+    coachMissionsBody.scrollTop=0;
+  });
+  coachMissionsDialog.addEventListener("click",event=>{
+    if (event.target!==coachMissionsDialog) return;
+    const {top,right,bottom,left}=coachMissionsDialog.getBoundingClientRect();
+    if (event.clientX<left || event.clientX>right || event.clientY<top || event.clientY>bottom) coachMissionsDialog.close();
+  });
+
+  const evolutionPillarNotes = {
+    combate:["Combate","Escolha uma luta em que seu time esteja por perto e reserve uma habilidade para sair em segurança."],
+    dano:["Dano","Use a janela em que as habilidades defensivas do adversário estiverem em recarga."],
+    farm:["Farm","Escolha duas ondas seguras para coletar antes de sair da rota."],
+    visao:["Visão","Coloque visão em uma entrada do rio antes de disputar um objetivo."],
+    sobrevivencia:["Sobrevivência","Reveja sua primeira morte e escolha uma posição mais segura para a mesma situação."],
+    agressividade:["Agressividade","Aproxime-se do time antes da próxima disputa por um objetivo."],
+    consistencia:["Consistência","Repita um campeão e uma prioridade de jogo nas próximas partidas para comparar o resultado."],
+    impacto:["Impacto","Depois de uma luta ganha, ajude o time a converter a vantagem em torre ou objetivo."]
+  };
+  const evolutionCenterFilters=$("evolution-center-filters");
+  function syncEvolutionCenterFilters() {
+    for (const option of evolutionCenterFilters.children) {
+      option.setAttribute("aria-pressed",String(option.dataset.evolutionQueue===evolutionCenterQueue));
+    }
+  }
+  syncEvolutionCenterFilters();
+  function setEvolutionCenterQueue(queue) {
+    if (!["solo","flex"].includes(queue) || queue===evolutionCenterQueue) return false;
+    evolutionCenterQueue=queue;
+    try { localStorage.setItem(evolutionQueuePreference,queue); } catch {}
+    syncEvolutionCenterFilters();
+    return true;
+  }
+  evolutionCenterFilters.addEventListener("click",event=>{
+    const queue=event.target.closest("[data-evolution-queue]")?.dataset.evolutionQueue;
+    if (!setEvolutionCenterQueue(queue)) return;
+    loadHomePerformance();
+    renderCoachEvolution();
+  });
+
+  function evolutionChampionPool(model) {
+    const {source,profileId,queue,year,rows,scores}=model;
+    const mastery=homeMasteryProfile===profileId ? homeMasteryData?.entries || [] : [];
+    const levels=new Map(mastery.map(entry=>[entry.champion_id,entry.level]));
+    const cohort=homeChampionCohort(source,profileId,queue,year);
+    const totals=new Map(), championKeys=new Map(), championIds=new Map();
+    const local=coachDetails?.profileId===profileId ? coachDetails.byId : {};
+    const ownScore=detail=>detail?.scoreboard?.participants?.find(player=>player.selected===true)?.somon_score;
+    for (const {row} of rows) {
+      if (!row.champion) continue;
+      if (!championKeys.has(row.champion)) championKeys.set(row.champion,homeChampionKey(row.champion));
+      const key=championKeys.get(row.champion);
+      if (!championIds.has(key) && Number.isSafeInteger(row.champion_id) && row.champion_id>0) championIds.set(key,row.champion_id);
+      const id=row.match_id;
+      const score=scores.get(id) ?? ownScore(homeDetails[id]) ?? ownScore(local[id]) ?? row.somon_score;
+      if (!Number.isFinite(score) || score<0 || score>100) continue;
+      const total=totals.get(key) || {sum:0,count:0};
+      total.sum+=score;
+      total.count++;
+      totals.set(key,total);
+    }
+    return homeChampionOrder(cohort.entries,"most").map(champion=>{
+      const key=homeChampionKey(champion.name);
+      const championId=championIds.get(key) ?? championCatalogEntry({champion:champion.name})?.id;
+      const total=totals.get(key);
+      const score=total ? total.sum/total.count : null;
+      let badge="Estável", tone="stable", advice="";
+      if (isCoachPowerPick(champion.count,champion.winRate,score)) {
+        badge="Power Pick";tone="power";advice="Continue usando para subir";
+      } else if (champion.count>=3 && champion.winRate<=42 && score!==null && score<52) {
+        badge="Atenção";tone="alert";advice="Vale treinar antes da Ranqueada";
+      }
+      return {...champion,championId,mastery:levels.get(championId) ?? null,score,scored:total?.count || 0,badge,tone,advice};
+    });
+  }
+
+  function renderEvolutionRank(model) {
+    const holder=$("evolution-center-rank"), perf=model.perf;
+    const rankEntries=homeRankProfile===model.profileId ? homeRankData?.entries || {} : {};
+    const {RANKED_SOLO_5x5:solo,RANKED_FLEX_SR:flex}=rankEntries;
+    const current=model.queue==="flex" ? flex : model.queue==="solo" ? solo : model.queue==="all" ? solo || flex : null;
+    const key=JSON.stringify([model.queue,perf,model.performancePending,current]);
+    if (holder._key===key) return;
+    holder._key=key;
+    const average=element("p","evolution-rank-average");
+    average.append(element("strong","",numberText(perf?.avg_score,true)),element("span","","/ 100 · SOMON Score médio"));
+    const summary=element("div","evolution-rank-meta");
+    const tier=perf?.sample_size ? perf.performance_tier : model.performancePending ?
+      "Calculando o recorte…" : "Aguardando placares com SOMON Score";
+    summary.append(element("strong","",tier));
+    if (current) {
+      const rankQueue=current===flex ? "Flex" : "Solo/Duo";
+      summary.append(element("span","",`Elo atual · ${trendRankName(current)} · ${numberText(current.lp)} PDL · ${rankQueue}`));
+    }
+    if (perf?.estimated_rank) summary.append(element("span","",perf.estimated_rank));
+    const scores=(perf?.recent_scores || []).map(match=>match.somon_score).filter(Number.isFinite);
+    const size=Math.min(5,Math.floor(scores.length/2));
+    let trend="Tendência disponível a partir de 4 partidas com nota.", tone="stable";
+    if (size>=2) {
+      const mean=values=>values.reduce((sum,value)=>sum+value,0)/values.length;
+      const difference=Math.round((mean(scores.slice(-size))-mean(scores.slice(-2*size,-size)))*10)/10;
+      const change=difference===0 ? "Estável" : `${difference>0 ? "+" : "−"}${numberText(Math.abs(difference),true)} pts`;
+      trend=`${change} · últimas ${size} × ${size} anteriores`;
+      tone=difference>0 ? "power" : difference<0 ? "alert" : "stable";
+    }
+    holder.replaceChildren(average,summary,element("p",`evolution-score-trend is-${tone}`,trend));
+  }
+
+  function renderEvolutionPillars(pillars) {
+    syncEvolutionPillarChart(pillars);
+    const bars=$("evolution-center-pillars");
+    const key=JSON.stringify(pillars);
+    if (bars._key===key) return;
+    bars._key=key;
+    const old=bars._items || new Map(), items=new Map();
+    for (const [index,pillar] of pillars.entries()) {
+      let cell=old.get(pillar.key);
+      if (!cell) {
+        const item=element("li"), label=element("div","evolution-pillar-label");
+        const name=element("span"), value=element("strong"), track=element("div","evolution-pillar-track"), fill=element("span");
+        track.setAttribute("aria-hidden","true");
+        label.append(name,value);track.append(fill);item.append(label,track);
+        cell={item,name,value,fill};
+      }
+      const rated=Number.isFinite(pillar.score) && !pillar.na;
+      cell.name.textContent=pillar.label;
+      cell.value.textContent=rated ? numberText(pillar.score) : pillar.na ? "N/A" : "—";
+      cell.fill.style.setProperty("--evolution-fill-width",`${rated ? Math.max(0,Math.min(100,pillar.score)) : 0}%`);
+      cell.item.title=pillar.detail || "";
+      if (bars.children[index]!==cell.item) bars.insertBefore(cell.item,bars.children[index] || null);
+      items.set(pillar.key,cell);
+    }
+    while (bars.children.length>items.size) bars.lastElementChild.remove();
+    bars._items=items;
+    const rated=pillars.filter(pillar=>!pillar.na && Number.isFinite(pillar.score)).sort((a,b)=>b.score-a.score);
+    for (const [id,picks,focus] of [
+      ["evolution-center-strengths",rated.slice(0,3),false],
+      ["evolution-center-focus",rated.slice(-3).reverse(),true]
+    ]) {
+      const list=$(id);
+      list.replaceChildren(...picks.map(pillar=>{
+        const item=element("li",focus ? "is-focus" : "is-strength");
+        item.append(element("strong","",`${pillar.label} · ${numberText(pillar.score)}/100`));
+        if (focus) item.append(element("p","",evolutionPillarNotes[pillar.key]?.[1] || ""));
+        else {
+          const track=element("div","evolution-pillar-track"), fill=element("span");
+          track.setAttribute("aria-hidden","true");
+          fill.style.setProperty("--evolution-fill-width",`${Math.max(0,Math.min(100,pillar.score))}%`);
+          track.append(fill);
+          item.append(track);
+          if (pillar.detail) {
+            const detail=element("p","evolution-strength-detail",pillar.detail);
+            detail.title=pillar.detail;
+            item.append(detail);
+          }
+        }
+        return item;
+      }));
+      if (!picks.length) list.append(element("li","coach-goals-status","Disponível a partir de 3 partidas com placar."));
+    }
+  }
+
+  const evolutionPillarModes=$("evolution-pillar-modes");
+  const evolutionPillarPreference="somon.evolutionPillars.v1";
+  let evolutionPillarMode="radar";
+  try {if (localStorage.getItem(evolutionPillarPreference)==="bars") evolutionPillarMode="bars";} catch {}
+  function syncEvolutionPillarChart(pillars) {
+    const radar=evolutionPillarMode==="radar";
+    $("evolution-pillar-radar").hidden=!radar;
+    $("evolution-center-pillars").hidden=radar;
+    for (const button of evolutionPillarModes.children) button.setAttribute("aria-pressed",String(button.dataset.pillarMode===evolutionPillarMode));
+    if (radar && pillars) renderRadarChart($("evolution-radar-svg"),pillars);
+  }
+  evolutionPillarModes.addEventListener("click",event=>{
+    const button=event.target.closest("[data-pillar-mode]");
+    if (!button || button.dataset.pillarMode===evolutionPillarMode) return;
+    evolutionPillarMode=button.dataset.pillarMode;
+    try {localStorage.setItem(evolutionPillarPreference,evolutionPillarMode);} catch {}
+    preserveViewScroll($("view-evolution"),()=>syncEvolutionPillarChart(coachCenter?.plan?.pillars));
+  });
+
+  function createEvolutionPoolCard() {
+    const card=element("li","evolution-pool-card"), heading=element("div","evolution-pool-identity");
+    const portrait=element("div","evolution-pool-portrait"), mastery=element("span","evolution-pool-mastery");
+    const name=element("strong"), badge=element("span");
+    portrait.append(mastery);heading.append(portrait,name,badge);card.append(heading);
+    const metric=(label,kind)=>{
+      const section=element("div",`evolution-pool-metric is-${kind}`), line=element("div","evolution-pool-metric-line");
+      const value=element("strong"), side=element("span","evolution-pool-side");
+      const track=element("div","evolution-pool-track"), fill=element("span");
+      track.setAttribute("aria-hidden","true");
+      line.append(element("span","",label),value,side);track.append(fill);
+      section.append(line,track);card.append(section);
+      return {section,value,side,fill};
+    };
+    return {card,portrait,mastery,name,badge,win:metric("Vitórias","win"),score:metric("SOMON Score","score")};
+  }
+
+  function renderEvolutionPool(pool) {
+    const list=$("evolution-center-pool"), shown=pool.slice(0,12), key=JSON.stringify(shown);
+    setText("evolution-center-pool-sample",pool.length ?
+      `${shown.length<pool.length ? `${shown.length} mais jogados · ` : ""}SOMON Score usa as partidas com nota disponível` : "");
+    if (list._key===key) return;
+    list._key=key;
+    const old=list._cards || new Map(), cards=new Map();
+    for (const [index,champion] of shown.entries()) {
+      const key=championNameKey(champion.name), cell=old.get(key) || createEvolutionPoolCard();
+      const {card,portrait,mastery,name,badge,win,score}=cell;
+      const portraitKey=`${champion.name}:${champion.championId || ""}`;
+      if (portrait.dataset.champion!==portraitKey) {
+        portrait.dataset.champion=portraitKey;
+        portrait.replaceChildren(championPortrait({champion:champion.name,champion_id:champion.championId}),mastery);
+      }
+      mastery.hidden=champion.mastery===null;
+      mastery.textContent=champion.mastery===null ? "" : `Nv. ${numberText(champion.mastery)}`;
+      if (!mastery.hidden) mastery.title=`Nível de maestria ${numberText(champion.mastery)}`;
+      name.textContent=champion.name;
+      badge.className=`evolution-pool-badge is-${champion.tone}`;
+      badge.textContent=champion.badge;
+      badge.title=champion.advice || "Desempenho estável neste recorte.";
+      win.value.textContent=`${numberText(champion.winRate,true)}%`;
+      win.side.textContent=`${numberText(champion.wins)}V · ${numberText(champion.count-champion.wins)}D`;
+      win.fill.style.setProperty("--evolution-fill-width",`${champion.winRate}%`);
+      score.value.textContent=numberText(champion.score,true);
+      score.side.textContent=Number.isFinite(champion.kda) && champion.kdaAvailable!==false ?
+        `${numberText(champion.kda,true)} KDA` : homeChampionKda(champion);
+      score.section.dataset.scoreBand=champion.score===null ? "none" : somonScoreBand(champion.score);
+      score.section.title=champion.scored ? `Média de ${champion.scored} ${champion.scored===1 ? "partida" : "partidas"} com nota` : "Sem partidas com SOMON Score";
+      score.fill.style.setProperty("--evolution-fill-width",`${champion.score ?? 0}%`);
+      if (list.children[index]!==card) list.insertBefore(card,list.children[index] || null);
+      cards.set(key,cell);
+    }
+    while (list.children.length>cards.size) list.lastElementChild.remove();
+    list._cards=cards;
+    if (!pool.length) list.append(element("li","coach-goals-status","Nenhum campeão jogado neste recorte."));
+  }
+
+  function renderEvolutionCenter(model) {
+    if (currentView!=="evolution") return;
+    if (model && model.queue!==evolutionCenterQueue) return;
+    const content=$("evolution-center-content");
+    content.inert=false;
+    content.removeAttribute("aria-busy");
+    const empty=!model || model.profileId!==selectedRiotProfile(riotAccounts)?.id;
+    content.hidden=false;
+    content.toggleAttribute("data-no-history",empty);
+    $("evolution-center-missions-week").hidden=empty;
+    if (empty) {
+      $("evolution-center-goals").replaceChildren();
+      setText("evolution-center-goals-status","");
+      setText("evolution-center-sample",homeMatchLoading ? "Carregando histórico local…" : selectedRiotProfile(riotAccounts) ?
+        "Histórico local indisponível." : "Selecione um perfil Riot para ver sua evolução.");
+      return;
+    }
+    const sample=model.perf?.sample_size || 0;
+    const queue=evolutionCenterFilters.querySelector('[aria-pressed="true"]')?.textContent || "";
+    const year=model.year==="all" ? "" : ` · ${model.year}`;
+    const coverage=model.performancePending ? "Calculando notas…" : `${numberText(sample)} com nota na amostra recente`;
+    setText("evolution-center-sample",`${queue}${year} · ${numberText(model.rows.length)} partidas locais · ${coverage}`);
+    renderCoachTally($("evolution-center-week"),model.tally);
+    renderCoachTally($("evolution-center-missions-week"),model.tally);
+    renderSessionGuardian($("evolution-center-guardian"),model.guardian);
+    renderEvolutionRank(model);
+    const pillars=model.radar?.pillars || Object.entries(evolutionPillarNotes).map(([key,[label]])=>({key,label,score:null,na:false}));
+    const pool=evolutionChampionPool(model);
+    renderEvolutionPillars(pillars);
+    renderEvolutionPool(pool);
+    model.plan={queue,year:model.year,tally:model.tally,pillars,pool};
+  }
+
+  $("evolution-copy-plan").addEventListener("click",()=>{
+    if (!coachCenter?.plan || coachCenter.queue!==evolutionCenterQueue) return;
+    const {guardian,goals,radar,plan}=coachCenter, fallback=$("evolution-copy-fallback");
+    fallback.value=buildCoachEvolutionContext(guardian,goals,radar,plan);
+    copyQuickBuild(fallback.value,$("evolution-copy-status"),fallback);
+  });
+
+  function renderRadarChart(svg,pillars) {
     const key = JSON.stringify(pillars);
-    if (key === homeRadarChartKey) return;
-    homeRadarChartKey = key;
-    cancelAnimationFrame(homeRadarFrame);
-    const svg = $("home-radar-svg");
+    let chart = radarCharts.get(svg);
+    if (!chart) {chart={key:"",frame:0,points:new Map()};radarCharts.set(svg,chart);}
+    if (key === chart.key) return;
+    chart.key = key;
+    cancelAnimationFrame(chart.frame);
     const graph = svg.parentElement;
     const tooltip = graph.querySelector(".somon-radar-tooltip") || element("div", "somon-radar-tooltip");
     tooltip.hidden = true;
@@ -2445,7 +3817,7 @@
       dot.append(trendSvg("circle", {class: "somon-radar-hit", r: 12}),
         trendSvg("circle", {class: "somon-radar-dot", r: 3}));
       bindTooltip(dot, axis.tooltip);
-      return {axis, dot, from:homeRadarPoints.get(axis.key) ?? 0, to:radius * axis.score / 100};
+      return {axis, dot, from:chart.points.get(axis.key) ?? 0, to:radius * axis.score / 100};
     });
     const polygon = trendSvg("polygon", {class: "somon-radar-profile"});
     const labels = axes.map((axis, index) => {
@@ -2463,11 +3835,11 @@
     svg.setAttribute("aria-label", `Radar de 0 a 100. ${axes.map(axis => `${axis.label} ${axis.valueLabel}`).join(", ")}.`);
     svg.replaceChildren(...spokes, ...rings, polygon, ...vertices.map(vertex => vertex.dot), ...labels);
     const draw = progress => {
-      homeRadarPoints.clear();
+      chart.points.clear();
       const points = vertices.map(({axis, dot, from, to}) => {
         const distance = from + (to - from) * progress;
         const [x, y] = axis.point(distance).map(value => value.toFixed(2));
-        homeRadarPoints.set(axis.key, distance);
+        chart.points.set(axis.key, distance);
         dot.setAttribute("transform", `translate(${x} ${y})`);
         return `${x},${y}`;
       });
@@ -2482,25 +3854,34 @@
     const step = now => {
       const progress = somonMotionAllowed() ? Math.max(0, Math.min(1, (now - start) / 360)) : 1;
       draw(1 - (1 - progress) ** 3);
-      if (progress < 1) homeRadarFrame = requestAnimationFrame(step);
+      if (progress < 1) chart.frame = requestAnimationFrame(step);
     };
-    homeRadarFrame = requestAnimationFrame(step);
+    chart.frame = requestAnimationFrame(step);
   }
 
   function queueHomePerformance() {
-    if (currentView !== "home") return;
+    if (!coachViewActive()) return;
     clearTimeout(homePerformanceTimer);
     homePerformanceTimer = setTimeout(() => loadHomePerformance(true), 400);
   }
 
   async function loadHomePerformance(force = false) {
     const id = selectedRiotProfile(riotAccounts)?.id;
-    if (!id || currentView !== "home") return;
-    const params = new URLSearchParams({queue: homeQueueSelection, year: homeYearSelection});
+    if (!id || !coachViewActive()) return;
+    const {queue,year}=coachFilters();
+    const params = new URLSearchParams({queue,year});
     const key = `${id}:${params}`;
+    const dashboard=()=>currentView==="home" && homeQueueSelection===queue && homeYearSelection===year;
+    const paintDashboard=result=>{
+      homeProfileScores = new Map((result.recent_scores || []).map(row => [row.match_id, row.somon_score]));
+      renderHomeProfileTags(selectedRiotProfile(riotAccounts));
+      renderHomePerformance(result, "");
+    };
+    const cached=coachPerformances.get(key);
+    if (dashboard() && cached && cached!==homeVisiblePerformance) paintDashboard(cached);
     if (!force && key === homePerformanceKey && (homePerformanceRequest || Date.now() < homePerformanceNextRead)) return;
-    const keepPerformance = homePerformanceKey.startsWith(`${id}:`) && !$("home-somon-progress").hidden;
-    if (key !== homePerformanceKey) {
+    const keepPerformance = homeVisiblePerformance?.profile_id===id && !$("home-somon-progress").hidden;
+    if (dashboard() && !cached && key !== homePerformanceKey) {
       if (keepPerformance) {
         setText("home-somon-sample", "Atualizando o recorte…");
         if (!$("home-radar-content").hidden) {
@@ -2515,9 +3896,12 @@
     homePerformanceKey = key;
     try {
       const result = await api(`/api/riot/dashboard-performance?${params}`, {signal: request.signal});
-      if (!request.signal.aborted && result.profile_id === id) renderHomePerformance(result, "");
+      if (!request.signal.aborted && result.profile_id === id && selectedRiotProfile(riotAccounts)?.id === id) {
+        coachPerformances.set(key,result);
+        if (dashboard()) paintDashboard(result);
+      }
     } catch {
-      if (!request.signal.aborted) {
+      if (!request.signal.aborted && dashboard() && !cached) {
         if (keepPerformance) {
           const message = "Recorte indisponível · exibindo os dados anteriores";
           setText("home-somon-sample", message);
@@ -2529,12 +3913,15 @@
       if (homePerformanceRequest === request) {
         homePerformanceRequest = null;
         homePerformanceNextRead = Date.now() + 30000;
+        renderCoachEvolution();
       }
     }
   }
 
   function renderHomeMatches() {
     loadHomePerformance();
+    renderCoachEvolution();
+    if (currentView==="evolution") return;
     refreshHomeProfileRole();
     renderHomeAggregates();
     renderFrequentTeammates();
@@ -2590,7 +3977,9 @@
     rating.append(homeMatchRating(row, board, kda));
     const detail=element("div","dv-match-detail");detail.append(homeMatchBuild(row,metrics.player || data,{recent:true}));
     const task=typeof refreshHomeDetails==="function" ? refreshHomeDetails.task : null,teams=homeMatchTeams(board,task?.id===profileId && task.pending.has(row.match_id),task?.id===profileId ? task.issues?.get(row.match_id) : "",row.duration);
-    match.append(outcome,subject,kda,rating,detail,teams);return match;
+    match.append(outcome,subject,kda,rating,detail,teams);
+    appendMatchAchievements(match,row,board);
+    return match;
   }
 
   function syncHomeMatches(force = false) {
@@ -2624,10 +4013,12 @@
       }
       if (typeof homeRefreshPending !== "undefined") finishHomeRefresh(result);
       loadHomeRank();
-      refreshHomeExtended(id, serial);
-      refreshHomeDetails(id, homeMatchRows(result.matches, id), true);
+      if (currentView!=="evolution") {
+        refreshHomeExtended(id, serial);
+        refreshHomeDetails(id, homeMatchRows(result.matches, id), true);
+      }
       if (homeMatchTimer) clearTimeout(homeMatchTimer);
-      if (result.sync?.running && result.sync?.profile_id === id && currentView === "home")
+      if (result.sync?.running && result.sync?.profile_id === id && coachViewActive())
         homeMatchTimer = setTimeout(() => syncHomeMatches(true), 5000);
     }).catch(() => {
       if (serial !== homeMatchSerial || selectedRiotProfile(riotAccounts)?.id !== id) return;
@@ -3040,31 +4431,113 @@
   }
   // A área das bolhas acompanha os pontos; o raio mínimo mantém itens pequenos acessíveis.
   function packMasteries(entries) {
-    const sorted=entries.slice().sort((a,b)=>b.points-a.points || a.champion_id-b.champion_id), max=Math.max(1,...sorted.map(row=>row.points));
-    const placed=[], grid=new Map(), cell=112;
+    const sorted=masteryPointsOrder(entries), max=Math.max(1,...sorted.map(row=>row.points));
+    const placed=[], candidates=[], grid=new Map(), cell=128;
+    let previousRadius=0, firstCandidate=0;
     for (const row of sorted) {
-      const radius=Math.max(8,55*Math.sqrt(Math.max(0,row.points)/max)); let x=0,y=0,found=false;
-      for (let step=0;step<12000;step++) {
-        const angle=step*2.3999632297, distance=Math.max(0,Math.sqrt(placed.length)*radius*1.2-55)+5*Math.sqrt(step);x=Math.cos(angle)*distance;y=Math.sin(angle)*distance;
-        const gx=Math.floor(x/cell),gy=Math.floor(y/cell);let collision=false;
+      const radius=Math.max(12,55*Math.sqrt(Math.max(0,row.points)/max));
+      if (radius!==previousRadius) firstCandidate=0;
+      previousRadius=radius;
+      let x=0,y=0,found=false;
+      for (let step=firstCandidate;step<12000;step++) {
+        let candidate=candidates[step];
+        if (!candidate) {
+          const angle=step*2.3999632297, distance=6*Math.sqrt(step);
+          candidate=candidates[step]={x:Math.cos(angle)*distance,y:Math.sin(angle)*distance};
+        }
+        ({x,y}=candidate);
+        const gx=Math.floor(x/cell),gy=Math.floor(y/cell);
+        let collision=false;
         for(let dx=-1;dx<=1 && !collision;dx++) for(let dy=-1;dy<=1 && !collision;dy++) {
-          for(const other of grid.get(`${gx+dx},${gy+dy}`)||[]) {
-            const gap=radius+other.r+2;
+          const neighbors=grid.get(`${gx+dx},${gy+dy}`);
+          if (!neighbors) continue;
+          for(const other of neighbors) {
+            const gap=radius+other.r+Math.max(radius,other.r)*.12+4;
             if ((x-other.x)**2+(y-other.y)**2<gap*gap) {collision=true;break;}
           }
         }
-        if (!collision) {found=true;break;}
+        if (!collision) {
+          found=true;
+          firstCandidate=step+1;
+          break;
+        }
       }
-      if (!found) {x=placed.reduce((right,p)=>Math.max(right,p.x+p.r),0)+radius+2;y=0;}
-      const point={row,x,y,r:radius};placed.push(point);
+      if (!found) {x=placed.reduce((right,p)=>Math.max(right,p.x+p.r),0)+radius+11;y=0;}
+      const phase=placed.length*2.3999632297;
+      const point={row,x,y,r:radius,homeX:x,homeY:y,vx:0,vy:0,
+        inverseMass:Math.sqrt(12/radius),spring:.014+radius*.00027,gravity:.0002+radius*.000014,
+        waveSin:Math.sin(phase),waveCos:Math.cos(phase)};
+      placed.push(point);
       const key=`${Math.floor(x/cell)},${Math.floor(y/cell)}`;if (!grid.has(key))grid.set(key,[]);grid.get(key).push(point);
     }
     return placed;
+  }
+  function masteryPointsOrder(rows) {
+    return rows.slice().sort((a,b)=>b.points-a.points || a.champion_id-b.champion_id);
+  }
+  function preloadMasteryPortraits(rows) {
+    const cache=masteryPortraits;
+    for (const {champion_id:id} of masteryPointsOrder(rows)) {
+      if (cache.images.has(id)) continue;
+      cache.images.set(id,"");
+      cache.queue.push(id);
+    }
+    startMasteryPortraitLoads(cache);
+  }
+  async function rasterizeMasteryPortrait(cache, id) {
+    const image=new Image();
+    image.decoding="async";
+    image.src=`/assets/game/champion/${id}.png`;
+    await image.decode();
+    if (masteryPortraits!==cache || !cache.context) return null;
+    const {canvas,context}=cache;
+    const size=canvas.width, sourceSize=Math.min(image.naturalWidth,image.naturalHeight);
+    const sourceX=(image.naturalWidth-sourceSize)/2, sourceY=(image.naturalHeight-sourceSize)/2;
+    context.clearRect(0,0,size,size);
+    context.save();
+    context.beginPath();
+    context.arc(size/2,size/2,size/2,0,2*Math.PI);
+    context.clip();
+    context.drawImage(image,sourceX,sourceY,sourceSize,sourceSize,0,0,size,size);
+    context.restore();
+    const png=await new Promise(resolve=>canvas.toBlob(resolve,"image/png"));
+    if (!png || masteryPortraits!==cache) return null;
+    // A CSP local permite imagens data: e a rota do retrato usa no-store.
+    return new Promise((resolve,reject)=>{
+      const reader=new FileReader();
+      reader.onload=()=>resolve(reader.result);
+      reader.onerror=()=>reject(reader.error);
+      reader.readAsDataURL(png);
+    });
+  }
+  function startMasteryPortraitLoads(cache) {
+    if (masteryPortraits!==cache) return;
+    while (cache.active<8 && cache.queue.length) {
+      const id=cache.queue.shift();
+      cache.active++;
+      rasterizeMasteryPortrait(cache,id).then(src=>{
+        if (!src || masteryPortraits!==cache) return;
+        cache.images.set(id,src);
+        const map=masteryMap, portrait=map?.byId.get(id)?.portrait;
+        if (!portrait) return;
+        if (map.gesture?.dragging) map.portraitsPending=true;
+        else portrait.setAttribute("href",src);
+      }).catch(()=>{
+        // As iniciais permanecem visíveis quando o retrato está indisponível.
+      }).finally(()=>{
+        cache.active--;
+        startMasteryPortraitLoads(cache);
+      });
+    }
   }
   function closeMasteryExplorer() {
     masteryExplorerSerial++; masteryDetailSerial++;
     if (masteryExplorerTimer) clearTimeout(masteryExplorerTimer);
     masteryExplorerTimer=null;masteryExplorerProfile=null;masteryExplorerRows=[];masteryExplorerSelection=null;
+    pauseMasteryMap();
+    masteryMap=null;
+    masteryPortraits=null;
+    $("mastery-map").replaceChildren();
     const dialog=$("mastery-explorer");if (dialog.open) dialog.close();
   }
   function masteryName(row) {
@@ -3075,8 +4548,332 @@
   }
   function masteryPointsProgress(row) {
     const since=row.points_since,remaining=row.points_to_next;
+    if (remaining===0) return 100;
     if (!Number.isSafeInteger(since) || since<0 || !Number.isSafeInteger(remaining) || remaining<0 || since+remaining<=0)return null;
     return Math.max(0,Math.min(100,100*since/(since+remaining)));
+  }
+  function masteryLevelBand(level) {
+    return level>=10 ? "10" : level>=7 ? "7" : level>=4 ? "4" : "1";
+  }
+  function masteryRowsInBand() {
+    const band=$("mastery-level-filters").querySelector('[aria-pressed="true"]').dataset.masteryLevel;
+    return band==="all" ? masteryExplorerRows : masteryExplorerRows.filter(row=>masteryLevelBand(row.level)===band);
+  }
+  function masteryMapVisible() {
+    return masteryExplorerTab==="map" && $("mastery-explorer").open && !document.hidden;
+  }
+  function paintMasteryBubbles(map) {
+    for (const bubble of map.bubbles) {
+      if (Math.abs(bubble.x-bubble.paintedX)<.08 && Math.abs(bubble.y-bubble.paintedY)<.08) continue;
+      bubble.translation.setTranslate(bubble.x,bubble.y);
+      bubble.paintedX=bubble.x;
+      bubble.paintedY=bubble.y;
+    }
+  }
+  function paintMasteryCamera(map) {
+    const {x,y,zoom}=map.camera;
+    const transform=`translate(${x} ${y}) scale(${zoom})`;
+    if (transform!==map.transform) map.world.setAttribute("transform",transform);
+    map.transform=transform;
+  }
+  function separateMasteryBubbles(a, b, grabbed, impulse=0) {
+    const gap=a.r+b.r+2, dx=a.x-b.x, dy=a.y-b.y;
+    if (Math.abs(dy)>=gap || Math.abs(dx)>=gap) return 0;
+    const squared=dx*dx+dy*dy;
+    if (squared>=gap*gap) return 0;
+    const distance=Math.sqrt(squared);
+    const nx=distance ? dx/distance : 1, ny=distance ? dy/distance : 0;
+    const weight=a===grabbed ? 0 : a.inverseMass, otherWeight=b===grabbed ? 0 : b.inverseMass;
+    const overlap=gap-distance, push=overlap*weight/(weight+otherWeight);
+    const ax=nx*push, ay=ny*push, bx=nx*(overlap-push), by=ny*(overlap-push);
+    a.x+=ax;
+    a.y+=ay;
+    b.x-=bx;
+    b.y-=by;
+    if (impulse) {
+      a.vx+=ax*impulse;
+      a.vy+=ay*impulse;
+      b.vx-=bx*impulse;
+      b.vy-=by*impulse;
+    }
+    return overlap;
+  }
+  function collideMasteryBubbles(map, grabbed) {
+    // A ordem muda pouco entre quadros e só visitamos pares cujas faixas em X se cruzam.
+    const sweep=map.sweep;
+    for (const bubble of sweep) {
+      bubble.left=bubble.x-bubble.r;
+      bubble.right=bubble.x+bubble.r+2;
+    }
+    sweep.sort((a,b)=>a.left-b.left);
+    let overlap=0;
+    for (let index=0;index<sweep.length;index++) {
+      const bubble=sweep[index];
+      for (let next=index+1;next<sweep.length && sweep[next].left<bubble.right;next++) {
+        overlap=Math.max(overlap,separateMasteryBubbles(bubble,sweep[next],grabbed));
+      }
+    }
+    return overlap;
+  }
+  function moveMasteryBubble(map, gesture, delta, moving) {
+    const grabbed=gesture.bubble, dx=gesture.targetX-grabbed.x, dy=gesture.targetY-grabbed.y;
+    const distance=Math.hypot(dx,dy);
+    if (distance<.04) return false;
+    const travel=moving ? Math.min(48,distance*(1-.48**delta)) : distance;
+    const steps=Math.min(moving ? 4 : 12,Math.max(1,Math.ceil(travel/12)));
+    const stepX=dx*travel/(distance*steps), stepY=dy*travel/(distance*steps);
+    const endX=grabbed.x+steps*stepX, endY=grabbed.y+steps*stepY;
+    const nearby=map.dragNeighbors;
+    nearby.length=0;
+    for (const bubble of map.bubbles) {
+      if (bubble===grabbed) continue;
+      const padding=grabbed.r+bubble.r+2;
+      if (bubble.x>=Math.min(grabbed.x,endX)-padding && bubble.x<=Math.max(grabbed.x,endX)+padding &&
+          bubble.y>=Math.min(grabbed.y,endY)-padding && bubble.y<=Math.max(grabbed.y,endY)+padding) nearby.push(bubble);
+    }
+    grabbed.vx=grabbed.vy=0;
+    for (let index=0;index<steps;index++) {
+      grabbed.x+=stepX;
+      grabbed.y+=stepY;
+      for (const bubble of nearby) separateMasteryBubbles(grabbed,bubble,grabbed,moving ? .08 : 0);
+    }
+    return true;
+  }
+  function advanceMasteryBubbles(map, delta, moving) {
+    const gesture=map.gesture;
+    const grabbed=gesture?.dragging ? gesture.bubble : null;
+    const dragged=grabbed && moveMasteryBubble(map,gesture,delta,moving);
+    if (!moving && !dragged) return;
+    let maxSpeed=0;
+    if (moving) {
+      map.time+=delta;
+      const damping=.84**delta;
+      // Compartilha as ondas do quadro e só mantém flutuação contínua nos mapas menores.
+      const waveX=map.drift ? 1.45*Math.sin(map.time*.023) : 0;
+      const waveY=map.drift ? 1.45*Math.cos(map.time*.023) : 0;
+      for (const bubble of map.bubbles) {
+        if (bubble===grabbed) continue;
+        const targetX=bubble.homeX+waveX*bubble.waveCos+waveY*bubble.waveSin;
+        const targetY=bubble.homeY+waveY*bubble.waveCos-waveX*bubble.waveSin;
+        const ax=(targetX-bubble.x)*bubble.spring-bubble.x*bubble.gravity;
+        const ay=(targetY-bubble.y)*bubble.spring-bubble.y*bubble.gravity;
+        bubble.vx=(bubble.vx+ax*delta)*damping;
+        bubble.vy=(bubble.vy+ay*delta)*damping;
+        bubble.x+=bubble.vx*delta;
+        bubble.y+=bubble.vy*delta;
+        maxSpeed=Math.max(maxSpeed,Math.abs(bubble.vx),Math.abs(bubble.vy));
+      }
+    }
+    const overlap=collideMasteryBubbles(map,grabbed);
+    if (overlap>.08) collideMasteryBubbles(map,grabbed);
+    if (moving) {
+      map.quiet=dragged || maxSpeed>.055 || overlap>.14 ? 0 : map.quiet+delta;
+      map.settling=map.quiet<10;
+    }
+    paintMasteryBubbles(map);
+  }
+  function resetMasteryBubbles(map) {
+    for (const bubble of map.bubbles) {
+      bubble.x=bubble.homeX;
+      bubble.y=bubble.homeY;
+      bubble.vx=bubble.vy=0;
+    }
+    paintMasteryBubbles(map);
+  }
+  function animateMasteryMap(map, now) {
+    map.frame=0;
+    if (masteryMap!==map || !masteryMapVisible()) return;
+    const movedBubble=applyMasteryMapPointer(map);
+    if (reducedMotion.matches) {
+      if (movedBubble) advanceMasteryBubbles(map,1,false);
+      return;
+    }
+    const delta=map.lastFrame ? Math.min(1.8,(now-map.lastFrame)/(1000/60)) : 1;
+    map.lastFrame=now;
+    if (masteryCameraMoving(map)) {
+      const ease=1-.72**delta;
+      for (const key of ["x","y","zoom"]) {
+        const difference=map.goal[key]-map.camera[key];
+        map.camera[key]=Math.abs(difference)<.001 ? map.goal[key] : map.camera[key]+difference*ease;
+      }
+      paintMasteryCamera(map);
+    }
+    if (map.drift || map.settling) advanceMasteryBubbles(map,delta,true);
+    if (!startMasteryMap()) map.lastFrame=0;
+  }
+  function masteryCameraMoving(map) {
+    return map.camera.x!==map.goal.x || map.camera.y!==map.goal.y || map.camera.zoom!==map.goal.zoom;
+  }
+  function startMasteryMap() {
+    const map=masteryMap;
+    if (!map || !masteryMapVisible()) return false;
+    const active=map.gesture?.pending || (!reducedMotion.matches && (map.drift || map.settling || masteryCameraMoving(map)));
+    if (active && !map.frame) map.frame=requestAnimationFrame(now=>animateMasteryMap(map,now));
+    return active;
+  }
+  function pauseMasteryMap() {
+    $("mastery-map-tooltip").hidden=true;
+    const map=masteryMap;
+    if (!map) return;
+    if (map.frame) cancelAnimationFrame(map.frame);
+    map.frame=map.lastFrame=0;
+    finishMasteryMapGesture(map);
+  }
+  function masteryMapPosition(map, event) {
+    const matrix=map.svg.getScreenCTM();
+    return matrix ? new DOMPoint(event.clientX,event.clientY).matrixTransform(matrix.inverse()) : null;
+  }
+  function applyMasteryMapPointer(map) {
+    const gesture=map.gesture;
+    if (!gesture?.pending) return false;
+    gesture.pending=false;
+    const position=new DOMPoint(gesture.pointerX,gesture.pointerY).matrixTransform(gesture.inverse);
+    const {x,y,zoom}=map.camera;
+    if (gesture.bubble) {
+      gesture.targetX=(position.x-x)/zoom+gesture.offsetX;
+      gesture.targetY=(position.y-y)/zoom+gesture.offsetY;
+      map.settling=true;
+      map.quiet=0;
+      return true;
+    }
+    map.camera={x:gesture.panX+position.x-gesture.position.x,
+      y:gesture.panY+position.y-gesture.position.y,zoom};
+    map.goal={...map.camera};
+    paintMasteryCamera(map);
+    return false;
+  }
+  function finishMasteryMapGesture(map) {
+    const gesture=map.gesture;
+    if (!gesture) return;
+    map.gesture=null;
+    map.svg.classList.remove("is-dragging");
+    gesture.bubble?.group.classList.remove("is-grabbed");
+    if (map.svg.hasPointerCapture(gesture.id)) map.svg.releasePointerCapture(gesture.id);
+    if (map.portraitsPending && masteryPortraits) {
+      map.portraitsPending=false;
+      for (const {row,portrait} of map.bubbles) {
+        if (portrait.hasAttribute("href")) continue;
+        const src=masteryPortraits.images.get(row.champion_id);
+        if (src) portrait.setAttribute("href",src);
+      }
+    }
+    if (gesture.dragging && gesture.bubble) {
+      if (reducedMotion.matches) resetMasteryBubbles(map);
+      else {
+        map.settling=true;
+        map.quiet=0;
+      }
+    }
+  }
+  function setMasteryCamera(map, goal, immediate=false) {
+    map.goal=goal;
+    if (immediate || reducedMotion.matches) {
+      map.camera={...goal};
+      paintMasteryCamera(map);
+    }
+    startMasteryMap();
+  }
+  function bindMasteryMapGestures() {
+    const svg=$("mastery-map"), panel=$("mastery-map-panel"), tooltip=$("mastery-map-tooltip");
+    const center=element("button","mastery-map-center","Centralizar");
+    center.id="mastery-map-center";
+    center.type="button";
+    center.setAttribute("aria-label","Centralizar mapa e restaurar o zoom");
+    center.hidden=true;
+    center.addEventListener("click",()=>{
+      if (!masteryMap || masteryMap.gesture) return;
+      tooltip.hidden=true;
+      setMasteryCamera(masteryMap,{x:0,y:0,zoom:1});
+    });
+    panel.append(center);
+    svg.addEventListener("pointerdown",event=>{
+      const map=masteryMap;
+      if (!event.isPrimary || event.button!==0 || !map?.bubbles.length || map.gesture) return;
+      const inverse=svg.getScreenCTM()?.inverse();
+      if (!inverse) return;
+      const position=new DOMPoint(event.clientX,event.clientY).matrixTransform(inverse);
+      const group=event.target.closest(".mastery-bubble");
+      const bubble=map.byId.get(Number(group?.dataset.masteryChampion));
+      const {x,y,zoom}=map.camera;
+      map.goal={x,y,zoom};
+      map.gesture={id:event.pointerId,clientX:event.clientX,clientY:event.clientY,inverse,position,bubble,panX:x,panY:y,
+        offsetX:bubble ? bubble.x-(position.x-x)/zoom : 0,
+        offsetY:bubble ? bubble.y-(position.y-y)/zoom : 0};
+      svg.setPointerCapture(event.pointerId);
+      event.preventDefault();
+    });
+    svg.addEventListener("pointermove",event=>{
+      const map=masteryMap, gesture=map?.gesture;
+      if (!gesture || event.pointerId!==gesture.id) return;
+      if (!gesture.dragging && Math.hypot(event.clientX-gesture.clientX,event.clientY-gesture.clientY)<5) return;
+      if (!gesture.dragging) {
+        gesture.dragging=true;
+        svg.classList.add("is-dragging");
+        gesture.bubble?.group.classList.add("is-grabbed");
+        tooltip.hidden=true;
+      }
+      gesture.pointerX=event.clientX;
+      gesture.pointerY=event.clientY;
+      gesture.pending=true;
+      startMasteryMap();
+    });
+    svg.addEventListener("pointerup",event=>{
+      const map=masteryMap,gesture=map?.gesture;
+      if (!gesture || event.pointerId!==gesture.id) return;
+      const tapped=gesture.bubble && !gesture.dragging &&
+        Math.hypot(event.clientX-gesture.clientX,event.clientY-gesture.clientY)<5;
+      if (applyMasteryMapPointer(map) && !reducedMotion.matches) advanceMasteryBubbles(map,1,true);
+      finishMasteryMapGesture(map);
+      startMasteryMap();
+      if (tapped) {
+        gesture.bubble.group.focus({preventScroll:true});
+        masterySelect(gesture.bubble.row,true);
+      }
+    });
+    for (const type of ["pointercancel","lostpointercapture"]) {
+      svg.addEventListener(type,event=>{
+        if (masteryMap?.gesture?.id!==event.pointerId) return;
+        finishMasteryMapGesture(masteryMap);
+        startMasteryMap();
+      });
+    }
+    svg.addEventListener("wheel",event=>{
+      const map=masteryMap;
+      if (!map?.bubbles.length || map.gesture || event.ctrlKey) return;
+      const anchor=masteryMapPosition(map,event);
+      if (!anchor) return;
+      event.preventDefault();
+      tooltip.hidden=true;
+      const {x,y,zoom}=map.goal;
+      const pixels=event.deltaY*(event.deltaMode===1 ? 16 : event.deltaMode===2 ? svg.clientHeight : 1);
+      const next=Math.min(2.6,Math.max(.7,zoom*Math.exp(Math.max(-2,Math.min(2,-pixels*.0018)))));
+      const ratio=next/zoom;
+      setMasteryCamera(map,{x:anchor.x-(anchor.x-x)*ratio,y:anchor.y-(anchor.y-y)*ratio,zoom:next});
+    },{passive:false});
+    document.addEventListener("visibilitychange",()=>document.hidden ? pauseMasteryMap() : startMasteryMap());
+    reducedMotion.addEventListener("change",()=>{
+      if (!reducedMotion.matches) {
+        startMasteryMap();
+      } else if (masteryMap) {
+        pauseMasteryMap();
+        resetMasteryBubbles(masteryMap);
+        setMasteryCamera(masteryMap,masteryMap.goal,true);
+      }
+    });
+  }
+  function renderMasterySummary(available) {
+    let points=0, levels=0, advanced=0, experienced=0;
+    for (const row of masteryExplorerRows) {
+      points+=row.points;
+      levels+=row.level;
+      if (row.level>=10) advanced++;
+      else if (row.level>=7) experienced++;
+    }
+    for (const [id, value] of [["mastery-total-points",points], ["mastery-total-levels",levels],
+      ["mastery-level-10-count",advanced], ["mastery-level-7-count",experienced],
+      ["mastery-champion-count",masteryExplorerRows.length]]) {
+      setText(id, available ? numberText(value) : "—");
+    }
   }
   function renderMasteryLocal(container,result) {
     let view=container._masteryLocal;
@@ -3084,11 +4881,11 @@
       const section=element("section","mastery-local-visual"),chart=element("div","mastery-win-row"),ring=element("div","mastery-win-ring"),rate=element("span","","—"),record=element("div","mastery-win-record"),wins=element("strong","","— vitórias"),losses=element("span","","— derrotas"),stats=element("div","mastery-stat-grid"),count=element("strong","","—"),kda=element("strong","","—"),message=element("p","mastery-detail-note","");
       ring.setAttribute("role","img");ring.append(rate);record.append(wins,losses);chart.append(ring,record);
       for(const [value,label] of [[count,"Partidas locais"],[kda,"KDA agregado"]]) {const item=element("div","mastery-stat");item.append(value,element("span","",label));stats.append(item);}
-      section.append(element("h4","","Histórico local"),chart,stats,message);container.replaceChildren(section);
+      section.append(element("h4","","Desempenho local"),chart,stats,message);container.replaceChildren(section);
       view=container._masteryLocal={ring,rate,wins,losses,count,kda,message};
     }
     const valid=result.available && result.count>0, percent=valid ? Math.round(result.wins/result.count*100) : null;
-    view.ring.style.background=valid ? `conic-gradient(#21d3b4 0 ${percent}%, #d25768 ${percent}% 100%)` : "#164053";
+    view.ring.style.background=valid ? `conic-gradient(#53D9AC 0 ${percent}%, #F25F73 ${percent}% 100%)` : "#252A31";
     view.ring.setAttribute("aria-label",valid ? `${percent}% de vitórias no histórico local` : "Taxa de vitórias indisponível");
     view.rate.textContent=valid ? `${percent}%` : "—";
     view.wins.textContent=valid ? `${result.wins} vitórias` : "— vitórias";
@@ -3108,26 +4905,91 @@
     });
     masteryDetailAssets.set(src,record);return record.promise;
   }
-  function masteryAssetInto(image,src,serial,fallback) {
-    if (!src) {image.hidden=true;if(fallback)fallback.hidden=false;return;}
-    if (image.getAttribute('src')===src && !image.hidden)return;
-    image.hidden=true;if(fallback)fallback.hidden=false;
-    masteryAsset(src).then(ok=>{
-      if(serial!==masteryDetailSerial)return;
-      if (ok) {image.onerror=()=>{if(serial===masteryDetailSerial){image.hidden=true;if(fallback)fallback.hidden=false;}};image.src=src;image.hidden=false;if(fallback)fallback.hidden=true;}
-    });
+  async function masteryAssetInto(image, src, serial, fallback) {
+    if (src && image.getAttribute("src")===src && !image.hidden) return;
+    image.hidden=true;
+    fallback.hidden=false;
+    if (!src || !(await masteryAsset(src)) || serial!==masteryDetailSerial) return;
+    image.onerror=()=>{
+      if (serial!==masteryDetailSerial) return;
+      image.hidden=true;
+      fallback.hidden=false;
+    };
+    image.src=src;
+    image.hidden=false;
+    fallback.hidden=true;
+  }
+  function openMasteryChampion() {
+    const id=masteryExplorerSelection?.champion_id;
+    const catalog=championCatalogEntry({champion_id:id}) || preparationCatalog.find(row=>row.id===id);
+    if (!catalog || !connected || stopped || preparationApplying || preparationPlanning) {
+      setText("mastery-explorer-status","A ficha do campeão está indisponível agora.");
+      return;
+    }
+    closeMasteryExplorer();
+    setPreparationFollowing(false,{query:false});
+    if (preparationMode()!=="RIFT") setPreparationMode("RIFT",{manual:true});
+    showView("builds",{focus:true});
+    fillPreparationChampions([...preparationCatalog,catalog]);
+    selectPreparationChampion(catalog);
   }
   function masteryDetailView(detail) {
     if(detail._masteryView)return detail._masteryView;
-    const hero=element("div","mastery-detail-hero"),image=element("img","mastery-detail-art"),title=element("h3"),summary=element("div","mastery-detail-summary"),crest=element("div","mastery-detail-crest"),fallback=element("span","mastery-crest-fallback","✦"),crestImage=element("img","mastery-crest-image"),number=element("b","mastery-crest-number"),points=element("div","mastery-detail-points"),pointsValue=element("strong"),progress=element("div","mastery-detail-progress"),bar=element("div","mastery-progress-track"),fill=element("i"),remaining=element("p"),last=element("p"),local=element("div","mastery-local");
-    image.alt="";image.hidden=true;crestImage.alt="";crestImage.hidden=true;
-    hero.append(image,element("span","mastery-detail-eyebrow","MAESTRIA DO CAMPEÃO"),title);
-    crest.append(fallback,crestImage,number);points.append(element("span","","MAESTRIA OFICIAL"),pointsValue,element("small","","pontos de maestria"));summary.append(crest,points);
-    bar.setAttribute("role","progressbar");bar.setAttribute("aria-label","Progresso apenas em pontos");bar.setAttribute("aria-valuemin","0");bar.setAttribute("aria-valuemax","100");bar.append(fill);progress.append(bar,remaining,last);
-    detail.replaceChildren(hero,summary,progress,local);renderMasteryLocal(local,{loading:true});
-    return detail._masteryView={image,title,crestImage,fallback,number,pointsValue,bar,fill,remaining,last,local};
+    const hero=element("div","mastery-detail-hero"), heading=element("div","mastery-detail-heading"), title=element("h3");
+    const content=element("div","mastery-detail-content");
+    const crest=element("div","mastery-detail-crest"), fallback=element("span","mastery-crest-fallback","✦");
+    const crestImage=element("img","mastery-crest-image"), number=element("b","mastery-crest-number");
+    const summary=element("div","mastery-detail-summary"), points=element("div","mastery-detail-points"), pointsValue=element("strong");
+    const progress=element("div","mastery-detail-progress"), bar=element("div","mastery-progress-track"), fill=element("i");
+    const remaining=element("p"), last=element("p"), local=element("div","mastery-local");
+    fallback.setAttribute("aria-hidden","true");
+    crestImage.alt="";crestImage.hidden=true;
+    title.tabIndex=-1;
+    crest.append(fallback,crestImage,number);
+    heading.append(title,crest);
+    hero.append(heading);
+    points.append(pointsValue,element("small","","pontos de maestria"));summary.append(points);
+    bar.setAttribute("role","progressbar");bar.setAttribute("aria-label","Progresso em pontos para o próximo nível");bar.setAttribute("aria-valuemin","0");bar.setAttribute("aria-valuemax","100");bar.append(fill);progress.append(remaining,bar,last);
+    const action=element("button","mastery-open-champion","Abrir ficha do campeão");
+    action.type="button";
+    action.append(icon("arrow"));
+    action.addEventListener("click",openMasteryChampion);
+    content.append(summary,progress,local,action);
+    detail.replaceChildren(hero,content);renderMasteryLocal(local,{loading:true});
+    return detail._masteryView={hero,heading,title,content,crestImage,fallback,number,pointsValue,bar,fill,remaining,last,local};
   }
-  function masterySelect(row) {
+  function renderMasteryArt(view, championId) {
+    const version=state?.champion_card_assets?.version || "", key=`${championId}:${version}`;
+    if (view.artKey===key) return;
+    view.artKey=key;
+    view.pendingArt?.remove();
+    const art=championCardImage(`/assets/game/champion-card/${championId}/skin/0/splash`,
+      `/assets/game/champion-portrait/${championId}.jpg`,false,version);
+    view.pendingArt=art;
+    art.className="mastery-detail-art";
+    const retireCurrent=()=>{
+      view.leavingArt?.remove();
+      const previous=view.art;
+      view.art=null;
+      if (!previous) return;
+      view.leavingArt=previous;
+      previous.classList.remove("is-visible");
+      if (somonMotionAllowed()) setTimeout(()=>previous.remove(),260);
+      else previous.remove();
+    };
+    art.addEventListener("load",()=>{
+      if (view.pendingArt!==art || !art.isConnected) return;
+      retireCurrent();
+      view.pendingArt=null;
+      view.art=art;
+      art.classList.add("is-visible");
+    });
+    art.addEventListener("error",()=>{
+      if (view.pendingArt===art && art.hidden) retireCurrent();
+    });
+    view.hero.insertBefore(art,view.heading);
+  }
+  function masterySelect(row, reveal = false) {
     const detail=$("mastery-detail"), changed=masteryExplorerSelection?.champion_id!==row.champion_id;
     masteryExplorerSelection=row;
     for(const host of [$("mastery-map"),$("mastery-list")]){
@@ -3135,15 +4997,31 @@
         button.setAttribute("aria-pressed",String(Number(button.dataset.masteryChampion)===row.champion_id));
       }
     }
-    const serial=++masteryDetailSerial,id=masteryExplorerProfile,view=masteryDetailView(detail),catalog=championCatalogEntry({champion_id:row.champion_id});
-    view.title.textContent=masteryName(row);view.number.textContent=String(row.level);view.pointsValue.textContent=row.points.toLocaleString("pt-BR");
+    const serial=++masteryDetailSerial,id=masteryExplorerProfile,view=masteryDetailView(detail);
+    view.title.textContent=masteryName(row);view.number.textContent=`Nv. ${numberText(row.level)}`;view.pointsValue.textContent=numberText(row.points);
     const tier=masteryCrestTier(row.level),fraction=masteryPointsProgress(row);
-    view.bar.hidden=fraction===null;if(fraction!==null){view.fill.style.width=`${fraction}%`;view.bar.setAttribute("aria-valuenow",String(Math.round(fraction)));}
-    view.remaining.textContent=Number.isSafeInteger(row.points_to_next) && row.points_to_next>=0 ? `${row.points_to_next.toLocaleString("pt-BR")} pontos restantes · podem ser necessárias marcas de maestria` : "";
+    const revealProgress=view.bar.hidden || !view.fill.style.width;
+    view.bar.hidden=fraction===null;
+    if (fraction!==null) {
+      const width=`${fraction}%`;
+      view.fill.style.width=width;
+      view.bar.setAttribute("aria-valuenow",String(Math.round(fraction)));
+      if (revealProgress && somonMotionAllowed()) {
+        view.fill.animate?.([{width:"0%"},{width}],{duration:240,easing:"ease-out"});
+      }
+    }
+    const remaining=row.points_to_next, nextLevel=numberText(row.level+1);
+    view.remaining.textContent=remaining===0 ? `Pontos completos para o nível ${nextLevel}`
+      : Number.isSafeInteger(remaining) && remaining>0 ? `Faltam ${numberText(remaining)} pts para o nível ${nextLevel}`
+      : "Progresso em pontos indisponível.";
     view.last.textContent=Number.isSafeInteger(row.last_played) && row.last_played>0 ? `Última partida conhecida: ${homeMatchDate(new Date(row.last_played).toISOString())}` : "";
-    masteryAssetInto(view.image,catalog ? `/assets/game/champion-portrait/${catalog.id}.jpg` : "",serial);
+    renderMasteryArt(view,row.champion_id);
     masteryAssetInto(view.crestImage,tier ? `/assets/game/mastery-crest/${tier}.png` : "",serial,view.fallback);
-    if(changed)animateDashboardUpdate(detail,true);
+    if(changed){
+      animateDashboardUpdate(view.heading,true);
+      animateDashboardUpdate(view.content,true);
+    }
+    if(reveal && matchMedia("(max-width: 820px)").matches) view.title.focus();
     const key=`${id}:${row.champion_id}`,cached=masteryDetailLocalCache.get(key);
     if(cached){renderMasteryLocal(view.local,cached);return;}
     renderMasteryLocal(view.local,{loading:true});
@@ -3156,93 +5034,226 @@
   }
   function renderMasteryMap() {
     const svg=$("mastery-map"),ns="http://www.w3.org/2000/svg";
+    const make=(tag, attributes, text)=>{
+      const node=document.createElementNS(ns,tag);
+      for (const [name,value] of Object.entries(attributes)) node.setAttribute(name,value);
+      if (text) node.textContent=text;
+      return node;
+    };
+    masteryMapDirty=false;
+    const tooltip=$("mastery-map-tooltip");
     const activeId=svg.contains(document.activeElement) ? document.activeElement.dataset.masteryChampion : null;
+    pauseMasteryMap();
+    masteryMap=null;
     svg.replaceChildren();
-    const packed=packMasteries(masteryExplorerRows);if (!packed.length)return;
-    const minX=Math.min(...packed.map(p=>p.x-p.r))-5,maxX=Math.max(...packed.map(p=>p.x+p.r))+5;
-    const minY=Math.min(...packed.map(p=>p.y-p.r))-5,maxY=Math.max(...packed.map(p=>p.y+p.r))+5;
-    svg.setAttribute("viewBox",`${minX} ${minY} ${maxX-minX} ${maxY-minY}`);
-    const defs=document.createElementNS(ns,"defs");svg.append(defs);
-    for (const point of packed) {
-      const {row,x,y,r}=point,clip=document.createElementNS(ns,"clipPath"),circle=document.createElementNS(ns,"circle");
-      const clipId=`mastery-clip-${row.champion_id}`;clip.setAttribute("id",clipId);circle.setAttribute("cx",x);circle.setAttribute("cy",y);circle.setAttribute("r",r-1);clip.append(circle);defs.append(clip);
-      const group=document.createElementNS(ns,"g"),background=document.createElementNS(ns,"circle"),text=document.createElementNS(ns,"text"),img=document.createElementNS(ns,"image"),title=document.createElementNS(ns,"title");
-      group.setAttribute("role","button");group.setAttribute("tabindex","0");group.setAttribute("aria-label",`${masteryName(row)} · ${row.points.toLocaleString("pt-BR")} pontos`);group.setAttribute("class","mastery-bubble");
-      group.dataset.masteryChampion=row.champion_id;
-      group.setAttribute("aria-pressed",String(masteryExplorerSelection?.champion_id===row.champion_id));
-      background.setAttribute("cx",x);background.setAttribute("cy",y);background.setAttribute("r",r);group.append(background);
-      text.setAttribute("x",x);text.setAttribute("y",y);text.setAttribute("text-anchor","middle");text.setAttribute("dominant-baseline","middle");text.setAttribute("font-size",Math.max(6,r*.42));text.textContent=masteryName(row).slice(0,2);group.append(text);
-      img.setAttribute("x",x-r);img.setAttribute("y",y-r);img.setAttribute("width",2*r);img.setAttribute("height",2*r);img.setAttribute("clip-path",`url(#${clipId})`);img.setAttribute("href",`/assets/game/champion/${row.champion_id}.png`);group.append(img);
-      title.textContent=`${masteryName(row)} · nível ${row.level} · ${row.points.toLocaleString("pt-BR")} pontos`;group.append(title);
-      group.addEventListener("click",()=>masterySelect(row));group.addEventListener("keydown",event=>{if(event.key==="Enter" || event.key===" "){event.preventDefault();masterySelect(row);}});svg.append(group);
-      if(Number(activeId)===row.champion_id)group.focus({preventScroll:true});
+    const packed=packMasteries(masteryRowsInBand());
+    const dense=packed.length>=72;
+    $("mastery-map-empty").hidden=packed.length>0;
+    $("mastery-map-center").hidden=!packed.length;
+    svg.classList.toggle("is-empty",!packed.length);
+    svg.classList.toggle("is-dense",dense);
+    if (!packed.length) return;
+    const halfWidth=Math.max(80,...packed.map(p=>Math.abs(p.x)+p.r+16));
+    const halfHeight=Math.max(80,...packed.map(p=>Math.abs(p.y)+p.r+16));
+    svg.setAttribute("viewBox",`${-halfWidth} ${-halfHeight} ${2*halfWidth} ${2*halfHeight}`);
+    const world=document.createElementNS(ns,"g");
+    svg.append(world);
+    const map={svg,world,bubbles:packed,byId:new Map(),sweep:packed.slice(),dragNeighbors:[],
+      drift:!dense,settling:true,quiet:0,frame:0,lastFrame:0,time:0,
+      camera:{x:0,y:0,zoom:1},goal:{x:0,y:0,zoom:1}};
+    masteryMap=map;
+    for (const [index,bubble] of packed.entries()) {
+      const {row,r}=bubble;
+      const name=masteryName(row),reading=`Nível ${numberText(row.level)} · ${numberText(row.points)} pts`;
+      const geometry={cx:0,cy:0,r};
+      const group=make("g",{role:"button",tabindex:0,class:"mastery-bubble","aria-label":`${name} · ${reading}`,
+        "aria-pressed":String(masteryExplorerSelection?.champion_id===row.champion_id),
+        "data-mastery-champion":row.champion_id,"data-mastery-band":masteryLevelBand(row.level)});
+      group.style.setProperty("--bubble-delay",`${Math.min(index*18,240)}ms`);
+      const core=make("g",{class:"mastery-bubble-core","aria-hidden":"true"});
+      const inset=r-.75;
+      const portrait=make("image",{x:-inset,y:-inset,width:2*inset,height:2*inset});
+      const src=masteryPortraits.images.get(row.champion_id);
+      if (src) portrait.setAttribute("href",src);
+      core.append(make("circle",{...geometry,class:"mastery-bubble-base"}),
+        make("text",{x:0,y:0,"font-size":Math.max(6,r*.42),class:"mastery-bubble-initials"},name.slice(0,2)),
+        portrait,
+        make("circle",{...geometry,class:"mastery-bubble-ring"}),
+        make("circle",{...geometry,r:r+2,class:"mastery-bubble-selection"}));
+      if (r>=20) {
+        const level=`Nv. ${numberText(row.level)}`, badgeWidth=Math.min(r*1.65,10+level.length*4.7);
+        const badgeY=r*.66;
+        core.append(make("rect",{x:-badgeWidth/2,y:badgeY-6,width:badgeWidth,height:12,rx:4,class:"mastery-bubble-badge"}),
+          make("text",{x:0,y:badgeY,class:"mastery-bubble-level","font-size":Math.min(8,(badgeWidth-4)/(level.length*.62))},level));
+      }
+      const hit=make("circle",{...geometry,class:"mastery-bubble-hit","aria-hidden":"true"});
+      group.append(core,hit);
+      group.addEventListener("pointerenter",()=>showMasteryMapTooltip(hit,row.champion_id,name,reading));
+      group.addEventListener("pointerleave",()=>{
+        if (!group.matches(":focus-visible") && tooltip.dataset.champion===String(row.champion_id)) tooltip.hidden=true;
+      });
+      group.addEventListener("focus",()=>showMasteryMapTooltip(hit,row.champion_id,name,reading));
+      group.addEventListener("blur",()=>{
+        if (!group.matches(":hover") && tooltip.dataset.champion===String(row.champion_id)) tooltip.hidden=true;
+      });
+      group.addEventListener("click",event=>{if (event.detail===0) masterySelect(row,true);});
+      group.addEventListener("keydown",event=>{
+        if (event.key!=="Enter" && event.key!==" ") return;
+        event.preventDefault();
+        masterySelect(row,true);
+      });
+      bubble.group=group;
+      bubble.portrait=portrait;
+      bubble.translation=group.transform.baseVal.appendItem(svg.createSVGTransform());
+      map.byId.set(row.champion_id,bubble);
+      world.append(group);
     }
+    paintMasteryBubbles(map);
+    map.byId.get(Number(activeId))?.group.focus({preventScroll:true});
+    startMasteryMap();
+  }
+  function showMasteryMapTooltip(hit, id, name, reading) {
+    if (masteryMap?.gesture?.dragging) return;
+    const tooltip=$("mastery-map-tooltip"), panel=$("mastery-map-panel");
+    const bounds=panel.getBoundingClientRect(), bubble=hit.getBoundingClientRect();
+    tooltip.dataset.champion=id;
+    tooltip.firstElementChild.textContent=name;
+    tooltip.lastElementChild.textContent=reading;
+    tooltip.hidden=false;
+    const maxLeft=Math.max(6,bounds.width-tooltip.offsetWidth-6);
+    const left=(bubble.left+bubble.right)/2-bounds.left-tooltip.offsetWidth/2;
+    const above=bubble.top-bounds.top-tooltip.offsetHeight-9;
+    const below=bubble.bottom-bounds.top+9;
+    tooltip.style.left=`${Math.max(6,Math.min(left,maxLeft))}px`;
+    tooltip.style.top=`${above>=6 ? above : Math.max(6,Math.min(below,bounds.height-tooltip.offsetHeight-6))}px`;
   }
   function renderMasteryList(animate=false) {
-    const query=$('mastery-search').value.trim().toLocaleLowerCase('pt-BR'),queryKey=championNameKey(query),sort=$('mastery-sort').value,holder=$('mastery-list');
-    const rows=masteryExplorerRows.filter(row=>masteryName(row).toLocaleLowerCase('pt-BR').includes(query) || (queryKey && championNameKey(masteryName(row)).includes(queryKey))).slice();
-    rows.sort((a,b)=>sort==='name' ? masteryName(a).localeCompare(masteryName(b),'pt-BR') : sort==='level' ? b.level-a.level || b.points-a.points : b.points-a.points || b.level-a.level);
-    const key=JSON.stringify(rows.map(row=>[row.champion_id,masteryName(row),row.level,row.points]));
+    const query=$("mastery-search").value.trim().toLocaleLowerCase("pt-BR");
+    const queryKey=championNameKey(query), sort=$("mastery-sort").value, holder=$("mastery-list");
+    const entries=masteryRowsInBand().map(row=>({row,name:masteryName(row),band:masteryLevelBand(row.level)}))
+      .filter(entry=>entry.name.toLocaleLowerCase("pt-BR").includes(query) ||
+        (queryKey && championNameKey(entry.name).includes(queryKey)));
+    entries.sort((a,b)=>sort==="name" ? a.name.localeCompare(b.name,"pt-BR") : sort==="level"
+      ? b.row.level-a.row.level || b.row.points-a.row.points : b.row.points-a.row.points || b.row.level-a.row.level);
+    const key=JSON.stringify(entries.map(({row,name})=>[row.champion_id,name,row.level,row.points,row.points_since,row.points_to_next]));
     if(holder._masteryKey===key)return;
     holder._masteryKey=key;
     const activeId=holder.contains(document.activeElement) ? document.activeElement.dataset.masteryChampion : null;
     holder.replaceChildren();
-    for(const row of rows){
-      const button=element('button','mastery-list-row');button.type='button';button.dataset.masteryChampion=row.champion_id;
-      button.setAttribute('aria-pressed',String(masteryExplorerSelection?.champion_id===row.champion_id));
-      button.append(championPortrait({champion_id:row.champion_id}),element('span','',masteryName(row)),element('span','',`Nível ${row.level}`),element('strong','',`${row.points.toLocaleString('pt-BR')} pontos`));
-      button.addEventListener('click',()=>masterySelect(masteryExplorerRows.find(current=>current.champion_id===row.champion_id) || row));holder.append(button);
+    for(const {row,name,band} of entries){
+      const button=element("button","mastery-list-row");
+      button.type="button";
+      button.dataset.masteryChampion=row.champion_id;
+      button.dataset.masteryBand=band;
+      button.setAttribute("aria-pressed",String(masteryExplorerSelection?.champion_id===row.champion_id));
+      const copy=element("span","mastery-list-copy");
+      const heading=element("span","mastery-list-heading");
+      heading.append(element("strong","",name),element("span","mastery-list-level",`Nv. ${numberText(row.level)}`));
+      copy.append(heading,element("span","mastery-list-points",`${numberText(row.points)} pts`));
+      const fraction=masteryPointsProgress(row);
+      if (fraction!==null) {
+        const track=element("span","mastery-progress-track"), fill=element("i");
+        track.setAttribute("aria-label",`${Math.round(fraction)}% dos pontos para o próximo nível`);
+        track.setAttribute("role","img");
+        fill.style.width=`${fraction}%`;
+        track.append(fill);
+        copy.append(track);
+      } else if (Number.isSafeInteger(row.points_to_next) && row.points_to_next>0) {
+        copy.append(element("span","mastery-list-next",`Faltam ${numberText(row.points_to_next)} pts`));
+      }
+      button.append(championPortrait({champion_id:row.champion_id}),copy);
+      button.addEventListener("click",()=>masterySelect(masteryExplorerRows.find(current=>current.champion_id===row.champion_id) || row,true));
+      holder.append(button);
       if(Number(activeId)===row.champion_id)button.focus({preventScroll:true});
     }
-    if (!rows.length)holder.append(element('p','','Nenhuma maestria encontrada.'));
-    if(animate)animateDashboardUpdate(holder);
+    if (!entries.length) holder.append(element("p","mastery-empty","Nenhuma maestria encontrada."));
+    if (animate) {
+      holder.scrollTop=0;
+      animateDashboardUpdate(holder);
+    }
   }
   function selectMasteryTab(tab) {
     const changed=masteryExplorerTab!==tab;
     masteryExplorerTab=tab;
+    if (changed && tab!=="map") pauseMasteryMap();
+    if (tab==="map" && masteryMapDirty) renderMasteryMap();
     for (const value of ['map','list']) {const active=value===tab,button=$(`mastery-tab-${value}`);button.setAttribute('aria-selected',String(active));button.tabIndex=active ? 0 : -1;$(`mastery-${value}-panel`).hidden=!active;}
-    if(changed && $('mastery-explorer').open)animateDashboardUpdate($(`mastery-${tab}-panel`));
+    if (tab==="map") startMasteryMap();
+    if (changed && $("mastery-explorer").open) animateDashboardUpdate($(`mastery-${tab}-panel`));
   }
   function openMasteryExplorer(championId=null) {
     if ($('mastery-explorer').open) return;
     const id=selectedRiotProfile(riotAccounts)?.id;
     if(!id){setText('home-mastery-status','Selecione um perfil Riot.');return;}
     closeMasteryExplorer();masteryExplorerProfile=id;const serial=masteryExplorerSerial,dialog=$('mastery-explorer');
-    masteryExplorerRows=homeMasteryProfile===id && Array.isArray(homeMasteryData?.entries) ? homeMasteryData.entries : [];
+    const cached=homeMasteryProfile===id ? homeMasteryData : null;
+    masteryExplorerRows=Array.isArray(cached?.entries) ? cached.entries : [];
+    const canvas=document.createElement("canvas");
+    canvas.width=canvas.height=128;
+    masteryPortraits={images:new Map(),queue:[],active:0,canvas,context:canvas.getContext("2d")};
+    preloadMasteryPortraits(masteryExplorerRows);
     const detail=$('mastery-detail');detail._masteryView=null;
     detail.replaceChildren(element('p','mastery-detail-initial','Selecione um campeão para ver os detalhes.'));
     setText('mastery-explorer-status','Carregando lista completa…');
-    $('mastery-list')._masteryKey=null;
-    renderMasteryMap();renderMasteryList();selectMasteryTab('map');dialog.showModal();$('mastery-explorer-close').focus();
-    const selectRequested=()=>{
-      if(masteryExplorerSelection || !Number.isSafeInteger(championId))return;
+    $("mastery-search").value="";
+    $("mastery-sort").value="points";
+    for (const button of $("mastery-level-filters").children) {
+      button.setAttribute("aria-pressed",String(button.dataset.masteryLevel==="all"));
+    }
+    $("mastery-list")._masteryKey=null;
+    masteryMapDirty=true;
+    renderMasterySummary(masteryExplorerRows.length>0 || cached?.complete);
+    renderMasteryList();
+    selectMasteryTab("list");
+    dialog.showModal();
+    $("mastery-list").scrollTop=0;
+    dialog.querySelector(".mastery-explorer-layout").scrollTop=0;
+    $("mastery-explorer-close").focus();
+    const selectInitial=(allowFallback)=>{
+      if (masteryExplorerSelection) return;
       const requested=masteryExplorerRows.find(row=>row.champion_id===championId);
-      if(requested){
-        const focus=document.activeElement===$('mastery-explorer-close');
-        masterySelect(requested);
-        if(focus){const title=detail._masteryView.title;title.tabIndex=-1;title.focus();}
-      }
+      const row=requested || (allowFallback ? masteryExplorerRows[0] : null);
+      if (!row) return;
+      masterySelect(row);
+      if (requested && document.activeElement===$("mastery-explorer-close")) detail._masteryView.title.focus();
     };
-    selectRequested();
+    selectInitial(championId===null || cached?.complete);
     const poll=()=>api('/api/riot/mastery?all=1').then(result=>{
       if(serial!==masteryExplorerSerial || masteryExplorerProfile!==id || selectedRiotProfile(riotAccounts)?.id!==id || result.profile_id!==id)return;
       const entries=Array.isArray(result.entries) ? result.entries : [];
       if(entries.length || result.complete){
         const changed=JSON.stringify(entries)!==JSON.stringify(masteryExplorerRows);
         masteryExplorerRows=entries;
-        if(changed){renderMasteryMap();renderMasteryList();}
+        if(changed){
+          preloadMasteryPortraits(entries);
+          masteryMapDirty=true;
+          if(masteryExplorerTab==="map")renderMasteryMap();
+          renderMasteryList();
+        }
+        renderMasterySummary(true);
         const current=masteryExplorerRows.find(row=>row.champion_id===masteryExplorerSelection?.champion_id);
         if(current && JSON.stringify(current)!==JSON.stringify(masteryExplorerSelection))masterySelect(current);
-        selectRequested();
+        else if (!current && masteryExplorerSelection) {
+          masteryDetailSerial++;
+          masteryExplorerSelection=null;
+          detail._masteryView=null;
+          detail.replaceChildren(element("p","mastery-detail-initial","Selecione um campeão para ver os detalhes."));
+        }
+        selectInitial(championId===null || result.state!=="loading");
       }
       const note=result.complete ? 'Maestria oficial · cache local' : result.state==='loading' ? 'Buscando lista completa · cache parcial' : 'Lista completa indisponível · cache parcial';
       setText('mastery-explorer-status',`${note} · ${masteryExplorerRows.length} campeões${result.error ? ' · atualização indisponível' : ''}`);
       if(result.state==='loading')masteryExplorerTimer=setTimeout(poll,3000);
       if(result.complete){homeMasteryData=result;homeMasteryProfile=id;renderHomeMastery();}
-    }).catch(()=>{if(serial===masteryExplorerSerial)setText('mastery-explorer-status','Maestria indisponível; tente novamente mais tarde.');});
+    }).catch(()=>{
+      if(serial!==masteryExplorerSerial) return;
+      selectInitial(true);
+      setText("mastery-explorer-status","Maestria indisponível no momento.");
+    });
     poll();
   }
   function renderHomeMastery() {
+    if (currentView==="evolution") renderEvolutionCenter(coachCenter);
     const selected=selectedRiotProfile(riotAccounts), holder=$("home-mastery-cards");
     if (!selected || selected.id!==homeMasteryProfile || !homeMasteryData) {
       if(holder.children.length)holder.replaceChildren();
@@ -3301,7 +5312,7 @@
     if (!id)return;
     if (homeMasteryProfile!==id) {homeMasteryProfile=id;homeMasteryData=null;}
     const serial=++homeMasterySerial; renderHomeMastery();
-    api("/api/riot/mastery").then(result=>{
+    api(currentView==="evolution" ? "/api/riot/mastery?all=1" : "/api/riot/mastery").then(result=>{
       if (serial!==homeMasterySerial || selectedRiotProfile(riotAccounts)?.id!==id || result.profile_id!==id)return;
       homeMasteryData=result;renderHomeMastery();
       if (homeMasteryTimer) clearTimeout(homeMasteryTimer);
@@ -3532,11 +5543,14 @@
     if(typeof renderHomeRefreshStatus==="function" && !homeRefreshBusy && !["success","error"].includes($("home-refresh").dataset.state))renderHomeRefreshStatus(loading ? "loading" : unavailable ? "error" : selected ? "idle" : "empty",unavailable ? "Não foi possível consultar o perfil. Tente atualizar novamente." : selected ? "Dados da conta selecionada." : "Selecione uma conta para consultar seus dados.",selected ? profile.id : null);
     setText("home-profile-name", loading ? "Carregando perfil" : unavailable ? "Perfil indisponível" : selected ? name : "Nenhuma conta selecionada");
     setText("home-profile-tag", selected && parts.length === 2 ? "#" + parts[1] : "");
+    if (!selected || profile.id !== homeMatchProfile) renderHomeProfileTags(null);
     const profileStatus = $("home-profile-status");
     profileStatus.textContent = unavailable ? "Perfil indisponível. Tente atualizar." : selected && dashboardAccountState === "cached" ? "Não foi possível atualizar o perfil." : !loading && !selected ? "Selecione uma conta para começar." : "";
     profileStatus.hidden = !profileStatus.textContent;
-    setText("home-profile-region", selected ? profile.region || "Região não informada" : "—");
-    setText("home-account-region", selected ? profile.region || "—" : "—");
+    const region = selected ? profile.region || "" : "", regionBadge = $("home-profile-region");
+    regionBadge.textContent = region;
+    regionBadge.hidden = !region;
+    setText("home-account-region", region || "—");
     $("home-profile-link").hidden = Boolean(selected) || loading;
     const level = selected ? profile.profile_icon?.summoner_level : null;
     const levelBadge = $("home-profile-level");
@@ -3888,7 +5902,7 @@
     $("connection-pill").dataset.status = app.connection;
     setText("connection-label", clientSessionConnectionLabel() || connectionLabels[app.connection] || "Aplicativo conectado");
     publishNativeHeaderIndicators();
-    setText("app-version", `v${app.version || "1.4.0"}`);
+    setText("app-version", `v${app.version || "1.5.0"}`);
     updateSidebarNews(app.version);
     publishNativeHeaderIdentity();
     $("demo-banner").hidden = !isDemo;
@@ -3921,6 +5935,8 @@
     });
     renderVoices();
     if (!settingsInitialized || !settingsDirty) syncSettings();
+    else syncOverlayLayout(settings.overlay_layouts);
+    renderOverlayMaster();
     renderClientSession();
     renderSnapshot();
     renderCoachContext();
@@ -3934,6 +5950,9 @@
     renderHistory();
     renderOllama();
     renderSelectedSummary();
+    syncPostgameXray();
+    if (coachViewActive() && Date.now()>=nextCoachRefresh) renderCoachEvolution();
+    document.querySelectorAll("[data-xray-analysis]").forEach(panel=>panel._refreshXrayAnalysis());
     renderPreparationContext();
     refreshChampionPortraits();
     if(currentView==="home")loadHomeItemNames();
@@ -5698,6 +7717,74 @@
     return matches.length === 1 ? matches[0] : null;
   }
 
+  const championBuildStyles = {
+    standard:{label:"Padrão", tip:"Referência para a rota ou modo"},
+    burst:{label:"Burst", tip:"Contra alvos frágeis ou em trocas curtas",
+      items:[3031,3032,3089,3100,3142,3152,4645,6655,6676,6692,6696,6698,126697], runes:[8112,8128,9923]},
+    bruiser:{label:"Tank / Bruiser", tip:"Para trocar por mais tempo ou fazer a linha de frente",
+      items:[2502,3053,3065,3068,3071,3074,3075,3083,3084,3110,3119,3143,3742,3748,4401,4633,6333,6610,6662,6665], runes:[8437,8439]},
+    utility:{label:"Utilidade", tip:"Para desgastar, controlar ou proteger aliados",
+      items:[2065,3107,3109,3116,3118,3190,3222,3504,4005,4628,6616,6617,6620,6621], runes:[8214,8229,8230,8465]},
+    offmeta:{label:"Off-Meta", tip:"Alternativa fora do meta"}
+  };
+  const championBuildStyleOrder=Object.keys(championBuildStyles);
+  function championBuildSignature(build) {
+    const core=[...build.items.core].sort((a,b)=>a-b);
+    // Same keystone can still be a distinct choice when the secondary runes or shards differ.
+    const runes=build.runes[0] ? build.runes : build.id;
+    return JSON.stringify([build.mode,build.role,core,runes]);
+  }
+
+  function classifyChampionBuild(build, primary) {
+    if (build.offmeta_id) return "offmeta";
+    if (build===primary) return "standard";
+    const normalize=value=>value.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+    const name=normalize(build.name);
+    const plan=normalize(build.style || "").split(/\.\s|;/,1)[0];
+    for (const text of [name,plan]) {
+      if (/\b(tank|bruiser|frontline|lutador|resistencias?|sustentacao|sustento|combate prolongado|troca curta resistente)\b/.test(text)) return "bruiser";
+      if (/\b(utilidade|suporte|poke|desgaste|artilharia|protecao|escudos|peel com|kite|aceleracao)\b/.test(text)) return "utility";
+      if (/\b(explos[a-z]+|letalidade|critico|execucao|pickoff|alvos frageis|janela curta|trocas curtas)\b/.test(text)) return "burst";
+    }
+    const evidence=["burst","bruiser","utility"].map(key=>({
+      key,items:build.items.core.filter(id=>championBuildStyles[key].items.includes(id)).length,
+      rune:championBuildStyles[key].runes.includes(build.runes[0])
+    })).sort((a,b)=>b.items-a.items || Number(b.rune)-Number(a.rune));
+    const [first,second]=evidence;
+    return first.items>second.items || first.rune ? first.key : "standard";
+  }
+
+  function championStyleOptions(editorial, offmeta) {
+    const primary=editorial.find(build=>/^Principal\b/i.test(build.name)) || editorial[0];
+    const inputs=[primary,...editorial.filter(build=>build!==primary),
+      ...offmeta.filter(build=>build.offmeta_source==="imported"),...offmeta.filter(build=>build.offmeta_source!=="imported")];
+    const seen=new Set(), options=[];
+    for (const build of inputs) {
+      if (!build?.items.core.length) continue;
+      const signature=championBuildSignature(build);
+      if (seen.has(signature)) continue;
+      seen.add(signature);
+      options.push({build,signature,style:classifyChampionBuild(build,primary)});
+    }
+    return options.sort((a,b)=>championBuildStyleOrder.indexOf(a.style)-championBuildStyleOrder.indexOf(b.style));
+  }
+
+  function renderChampionStyleSpells(host, {build,style}) {
+    const role=build.role;
+    const second=build.mode==="ARAM" ? ({burst:21,utility:3}[style] || 32) :
+      ({TOP:12,JUNGLE:11,MID:style==="utility" ? 12 : 14,ADC:21,SUPPORT:style==="burst" ? 14 : 3})[role];
+    if (!second) return;
+    const names={3:"Exaustão",4:"Flash",11:"Golpear",12:"Teleporte",14:"Incendiar",21:"Barreira",32:"Marca"};
+    const icons=element("div","aram-detail-spells");
+    for (const id of [4,second]) {
+      const name=quickBuildCatalog.spell_names?.[id] || names[id];
+      const choice=element("span","aram-detail-spell");
+      choice.append(gameIcon(`/assets/game/match-spell/current/${id}.png`,name),element("span","",name));
+      icons.append(choice);
+    }
+    host.append(icons);
+  }
+
   function quickBuildOptions(subject, view) {
     const mode = subject.mode || "RIFT";
     const rows = quickBuildCatalog?.byChampion?.get(`${mode}:${subject.id}`);
@@ -5707,16 +7794,21 @@
     const manualRoles = !roles.length && subject.mode === "RIFT" ? d07TabRoles : roles;
     const role = knownRole || pinned?.role || (manualRoles.includes(view.role) ? view.role : roles.length === 1 ? roles[0] : "");
     const editorial = rows?.get(role) || [];
-    const options = subject.preparation && quickBuildCatalog ? [...editorial, ...offmetaBuildOptions(subject.id, mode)] : editorial;
+    const offmeta = subject.preparation && quickBuildCatalog ? offmetaBuildOptions(subject.id, mode) : [];
+    const options = [...editorial,...offmeta];
+    const styleOptions = subject.buildStyles ? championStyleOptions(editorial,offmeta) : null;
     const context = quickBuildContext(subject.id, mode, role, subject.demo);
     const variant = subject.preparation ? preparationBuildVariants.get(context) : view.build;
-    const build = (!subject.preparation && pinned?.id && pinned) || options.find(row => row.id === variant) ||
-      options.find(row => row.id === (pinned?.id || subject.preferredBuild)) || options[0];
+    const selected = (!subject.preparation && pinned?.id && pinned) || options.find(row => row.id === variant) ||
+      options.find(row => row.id === (pinned?.id || subject.preferredBuild)) || styleOptions?.[0]?.build || options[0];
+    const signature = styleOptions && selected ? championBuildSignature(selected) : null;
+    const styleSelection = styleOptions?.find(entry=>entry.signature===signature);
+    const build = styleOptions ? styleSelection?.build : selected;
     const editKey = quickBuildEditKey(subject.self ? context : JSON.stringify([subject.session, context]), build);
     const edits = subject.self ? preparationBuildEdits : view.allyEdits;
     const record = (!subject.self || subject.preparation || pinned) ? edits.get(editKey) : null;
     return {mode, knownRole:subject.suggestedRole ? "" : knownRole, roles, role, options, build, pinned,
-      context, editKey, edits, record, editable:subject.mode === "RIFT" && Boolean(role)};
+      context, editKey, edits, record, styleOptions, styleSelection, editable:subject.mode === "RIFT" && Boolean(role)};
   }
 
   function quickBuildContext(id, mode, role, demo) {
@@ -6035,7 +8127,7 @@
   function refreshPreparedCardImages(status) {
     if (!status?.recent?.length) return;
     const ready = new Map(status.recent);
-    for (const image of document.querySelectorAll("#preparation-quick-build img[data-card-pending], #preparation-champion-options img[data-card-pending], .patch-note-skill img[data-card-pending], .champion-combos img[data-card-pending]")) {
+    for (const image of document.querySelectorAll("#preparation-quick-build img[data-card-pending], #preparation-champion-options img[data-card-pending], .patch-note-skill img[data-card-pending], .champion-combos img[data-card-pending], #mastery-explorer[open] .mastery-detail-art[data-card-pending], #match-xray-hero img[data-card-pending]")) {
       const event = ready.get(image.dataset.cardRoute);
       if (!event || image.dataset.cardReadyEvent === String(event)) continue;
       image.dataset.cardReadyEvent = String(event);
@@ -6099,7 +8191,7 @@
       }
       return;
     }
-    if(panel.id === "preparation-quick-build") subject={...subject,preparation:true};
+    if(panel.id === "preparation-quick-build") subject={...subject,preparation:true,buildStyles:true};
     const {id, name, self, identity, mode, role, session} = subject;
     panel.dataset.mode = mode || "RIFT";
     const stable = subject.preparation;
@@ -7188,7 +9280,7 @@
     loadDraftPersonal(id, account, personal.performance, personal.mastery, null, personal.request.signal, paintSummary);
   }
 
-  function renderQuickBuildOption(panel, card, view, {build, options, pinned, editable, context}, model, visual, variantCard) {
+  function renderQuickBuildOption(panel, card, view, {build, options, pinned, editable, context, styleSelection}, model, visual, variantCard) {
     const updates = [];
     const runeName = (id, fallback) => view.championCard?.rune_names?.[id] || fallback;
     const assetVersion = visual && build.mode === "RIFT" ? view.subject.assetVersion || view.championCard?.asset_version : "";
@@ -7311,6 +9403,12 @@
       const content = element("div", "d085-build-content");
       if (tabs) folder.append(tabs);
       if (priorityInfo) content.append(priorityInfo);
+      if (styleSelection) {
+        const spells=element("section","champion-build-spells");
+        spells.append(element("h5","","Feitiços sugeridos"));
+        renderChampionStyleSpells(spells,styleSelection);
+        content.append(spells);
+      }
       if (build.offmeta_id) {
         const selected = element("div", "d085-offmeta-selected");
         selected.append(element("p", "", build.style || build.name));
@@ -10032,13 +12130,26 @@
     const main = d07RoleLabels[recent?.main_role], current = d07RoleLabels[profile.current_role];
     if (main) details.append(element("span", "tab-scout-metric", `Main ${main}${current && current !== main ? ` · Atual ${current}` : ""}`));
     if (Number.isInteger(recent?.games_12h)) details.append(element("span", "tab-scout-metric", `12 h · ${recent.games_12h} ${recent.games_12h === 1 ? "jogo" : "jogos"}`));
+    const profileTags = recent?.profile_tags || [];
+    const covered = new Set(profileTags.map(tag => tag.id));
+    const badges = element("span", "profile-tags scouting-profile-tags");
+    for (const tag of profileTags) {
+      const badge = scoutingTagPill(tag);
+      if (badge) badges.append(badge);
+    }
+    if (badges.childElementCount) details.append(badges);
     const labels = {
       otp:"OTP",hot:"Hot Streak",damage:"Alto Dano",kda:"Bom KDA",vision_high:"Boa Visão",
       autofill:"Autofilled?",waking:"Acordando",casual:"Casual",cold:"Cold Streak",deaths:"Morre muito",
       vision_low:"Visão Baixa",champion_low:"Ruim com"
     };
+    const equivalents = {
+      otp: ["one-trick"], hot: ["undefeated", "hot-streak"], cold: ["cold-streak"],
+      kda: ["carry"], deaths: ["many-deaths", "all-or-nothing"],
+      vision_high: ["vision-master", "weak-vision"], vision_low: ["vision-master", "weak-vision"]
+    };
     for (const tag of recent?.tags || []) {
-      if (!Object.hasOwn(labels, tag.code)) continue;
+      if (!Object.hasOwn(labels, tag.code) || equivalents[tag.code]?.some(id => covered.has(id))) continue;
       const champion = tag.champion_id ? quickBuildChampion({champion_id:tag.champion_id})?.name || `campeão ${tag.champion_id}` : "";
       const badge = element("span", "tab-scout-tag", [labels[tag.code],champion].filter(Boolean).join(" "));
       badge.dataset.tone = tag.tone;
@@ -10508,7 +12619,7 @@
         try {
           const response = await api("/api/overlay/preview",{method:"POST",body:{
             unified: true, mode: overlayLayoutMode, modules: {purchase: true},
-            layout: layoutComponent("purchase"),
+            layout: {...layoutComponent("purchase"), display: "always", visible: true},
             monitor:$("overlay-monitor").value || "primary",
             transparency:Number($("purchase-overlay-transparency").value)
           }});
@@ -12000,10 +14111,6 @@
     }
     setText("test-notification-label", available ? "Testar notificação" : "Notificação indisponível");
     setText("test-notification-settings-label", available ? "Testar notificação" : "Indisponível neste sistema");
-    const overlay = state.app.overlay || {};
-    const overlayEnabled = state.settings.overlay_enabled === true;
-    const overlayStatus = state.app.paused ? "Sobreposição pausada." : overlayEnabled ? "Cartões do Coach ativados." : "Cartões do Coach desligados.";
-    setText("overlay-settings-status", `${overlayStatus} ${overlay.message || "Disponível no Windows após iniciar a versão atual do aplicativo."}`);
     updateOverlayPreviewButton();
   }
 
@@ -12014,7 +14121,8 @@
     if (app.mode === "live" && app.match_session) {
       return "A prévia fica disponível fora da partida.";
     }
-    if (!$("overlay-enabled").checked && !Object.values(overlayFixedModules()).some(Boolean)) {
+    const fixed = overlayFixedModules();
+    if (!visibleOverlayPanels().some((name) => overlayPanelOn(name, fixed))) {
       return "Ative ao menos um módulo para testar neste modo.";
     }
     return "";
@@ -12044,16 +14152,44 @@
     setText("voice-settings-status", voice.message || (voice.available ? "Vozes disponíveis neste computador." : "Nenhuma voz disponível. Os avisos continuam no painel."));
   }
 
-  const defaultOverlayLayouts = {
-    RIFT: { alerts: { x: .385, y: .025, w: .23, h: .11, visible: true }, purchase: { x: .05, y: .09, w: .34, h: .36, visible: true } },
-    ARAM: { alerts: { x: .37, y: .025, w: .26, h: .13, visible: true }, purchase: { x: .05, y: .09, w: .34, h: .16, visible: true } }
+  const overlayPresets = {
+    minimalist: ["alerts"],
+    complete: ["alerts", "purchase"],
+    distributed: ["alerts", "farm", "objectives", "next_purchase"]
   };
+  const overlayPanelDimensions = { alerts: [352, 110], purchase: [352, 268], farm: [352, 102],
+                                   objectives: [352, 118], next_purchase: [352, 120] };
+  const overlayPanelScales = { compact: .85, large: 1.15 };
+
+  function centeredOverlayAlert(size) {
+    const [width, height] = overlayPanelDimensions.alerts;
+    const scale = overlayPanelScales[size];
+    const w = width * scale / 1920;
+    return {x: Math.round((1 - w) * 5000) / 10000, y: 0, w, h: height * scale / 1080, centered: true};
+  }
+
+  const defaultOverlayLayouts = Object.fromEntries(["RIFT", "ARAM"].map((mode) => [mode,
+    {
+      alerts: {...centeredOverlayAlert("compact"), display: "hidden", size: "compact"},
+      purchase: {x: .05, y: .13, display: "always", size: "compact"},
+      farm: {x: .03, y: .15, display: "hidden", size: "compact"},
+      objectives: {x: .80, y: .15, display: "hidden", size: "compact"},
+      next_purchase: {x: .03, y: .72, display: "hidden", size: "compact"}
+    }
+  ]));
+
+  function overlayModuleDisplay(name, layouts = overlayLayoutDraft?.[overlayLayoutMode], preset = overlayPreset) {
+    const display = layouts?.[name]?.display ?? "hidden";
+    return name !== "alerts" && preset === "complete" && display !== "hidden"
+      ? layouts.purchase?.display ?? "always"
+      : display;
+  }
 
   function overlayFixedModules() {
     return {
-      purchase: $("purchase-overlay-enabled").checked,
-      objectives: overlayLayoutMode === "RIFT" && $("objective-overlay-enabled").checked,
-      farm: overlayLayoutMode === "RIFT" && $("farm-overlay-enabled").checked
+      purchase: overlayModuleDisplay("next_purchase") !== "hidden",
+      objectives: overlayLayoutMode === "RIFT" && overlayModuleDisplay("objectives") !== "hidden",
+      farm: overlayLayoutMode === "RIFT" && overlayModuleDisplay("farm") !== "hidden"
     };
   }
 
@@ -12065,25 +14201,15 @@
     return overlayLayoutDraft?.[overlayLayoutMode]?.[name];
   }
 
-  function presetOverlayLayout(name, mode = overlayLayoutMode) {
-    const layout = copyOverlayLayouts(defaultOverlayLayouts)[mode];
-    if (name === "minimal") {
-      layout.alerts = { x: .76, y: .03, w: .22, h: .12, visible: true };
-      layout.purchase = { x: .02, y: .76, w: .26, h: .22, visible: true };
-    } else if (name === "distributed") {
-      layout.alerts = { x: .08, y: .10, w: .38, h: .17, visible: true };
-      layout.purchase = { x: .56, y: .50, w: .38, h: .29, visible: true };
-    } else if (name === "complete") {
-      layout.alerts = { x: .64, y: .03, w: .34, h: .16, visible: true };
-      layout.purchase = { x: .02, y: .70, w: .30, h: .26, visible: true };
-    }
-    return layout;
+  function visibleOverlayPanels() {
+    return overlayPresets[overlayPreset].filter((name) =>
+      overlayLayoutMode === "RIFT" || !["farm", "objectives"].includes(name));
   }
 
-  function selectedOverlayPreset(layout, mode) {
-    const same = (left, right) => ["alerts", "purchase"].every((panel) =>
-      ["x", "y", "w", "h", "visible"].every((key) => left?.[panel]?.[key] === right[panel][key]));
-    return ["minimal", "complete", "distributed"].find((name) => same(layout, presetOverlayLayout(name, mode))) || "custom";
+  function overlayPanelOn(name, fixed) {
+    if (name === "alerts") return overlayModuleDisplay(name) !== "hidden";
+    if (name === "purchase") return Object.values(fixed).some(Boolean);
+    return fixed[name === "next_purchase" ? "purchase" : name];
   }
 
   function layoutStatus(message, status = "") {
@@ -12092,39 +14218,88 @@
     node.dataset.state = status;
   }
 
+  function overlayStudioArea() {
+    const selected = $("overlay-monitor").value;
+    const area = overlayDisplayAreas?.[selected] || overlayDisplayAreas?.primary;
+    return { width: area?.width || window.screen.width || 1920,
+      height: area?.height || window.screen.height || 1080, dpi: area?.dpi || 96 };
+  }
+
+  function overlayPanelExtent(name, size, area = overlayStudioArea()) {
+    const sizes = overlayGeometry?.sizes || overlayPanelDimensions;
+    const [w, maxHeight] = sizes[name];
+    const modules = overlayFixedModules();
+    const content = [["purchase", "next_purchase"], ["farm", "farm"], ["objectives", "objectives"]];
+    const h = name === "purchase" && Object.values(modules).some(Boolean)
+      ? content.reduce((sum, [module, panel]) => sum + (modules[module] ? sizes[panel][1] - 36 : 0), 36)
+      : maxHeight;
+    const factor = overlayGeometry?.scales?.[size] || overlayPanelScales[size] || overlayPanelScales.compact;
+    const scale = Math.min(factor * Math.max(1, area.dpi / 96), area.width / w, area.height / h);
+    return {w: Math.round(w * scale) / area.width, h: Math.round(h * scale) / area.height};
+  }
+
+  function overlayPanelAnchor(box, {w, h}) {
+    return box.centered ? {x: (1 - w) / 2, y: 0}
+      : {x: Math.max(0, Math.min(1 - w, box.x)), y: Math.max(0, Math.min(1 - h, box.y))};
+  }
+
+  function renderOverlayMaster() {
+    const control = $("overlay-master-enabled");
+    if (!overlayMasterBusy) control.checked = state?.settings?.overlay_master_enabled !== false;
+    control.disabled = overlayMasterBusy;
+    setText("overlay-master-status", overlayMasterBusy ? "Salvando…" : control.checked ? "Ativado" : "Desativado");
+    $("overlay-studio").classList.toggle("is-paused", !control.checked);
+  }
+
   function renderOverlayStudio() {
     if (!overlayLayoutDraft) return;
     $("overlay-layout-mode").value = overlayLayoutMode;
-    document.querySelectorAll("[data-layout-preset]").forEach((button) => {
-      const selected = button.dataset.layoutPreset === overlayPresetSelection[overlayLayoutMode];
+    for (const button of document.querySelectorAll("[data-layout-preset]")) {
+      const selected = button.dataset.layoutPreset === overlayPreset;
       button.classList.toggle("selected", selected);
       button.setAttribute("aria-pressed", String(selected));
-    });
-    const selectedMonitor = $("overlay-monitor").value;
-    const area = overlayDisplayAreas?.[selectedMonitor === "secondary" ? "secondary" : "primary"];
-    const width = area?.width || window.screen.availWidth || 1920;
-    const height = area?.height || window.screen.availHeight || 1080;
-    $("overlay-preview-stage").style.aspectRatio = `${width} / ${height}`;
-    const monitorName = { active: "Monitor da janela ativa", secondary: "Monitor secundário", primary: "Monitor principal" };
-    setText("overlay-preview-monitor", `${monitorName[selectedMonitor]} · ${width} × ${height}`);
+    }
+    const monitorNames = {active: "Monitor da janela ativa", secondary: "Monitor secundário", primary: "Monitor principal"};
+    const area = overlayStudioArea();
+    $("overlay-preview-stage").style.aspectRatio = area.width + " / " + area.height;
+    setText("overlay-preview-monitor", monitorNames[$("overlay-monitor").value] + " · " + area.width + " × " + area.height);
     const fixed = overlayFixedModules();
-    const alertsOn = $("overlay-enabled").checked;
-    const fixedOn = Object.values(fixed).some(Boolean);
-    for (const name of ["alerts", "purchase"]) {
+    const allowed = visibleOverlayPanels();
+    const shown = allowed.filter((name) => overlayPanelOn(name, fixed));
+    const sized = shown.length ? shown : allowed;
+    for (const button of $("overlay-size-options").querySelectorAll("[data-overlay-size]")) {
+      const selected = sized.every((name) => layoutComponent(name).size === button.dataset.overlaySize);
+      button.setAttribute("aria-pressed", String(selected));
+    }
+    for (const node of $("overlay-preview-stage").querySelectorAll("[data-layout-component]")) {
+      const name = node.dataset.layoutComponent;
       const box = layoutComponent(name);
-      const node = document.querySelector(`[data-layout-component="${name}"]`);
-      node.classList.toggle("is-inactive", name === "alerts" ? !alertsOn : !fixedOn);
-      node.style.left = `${box.x * 100}%`;
-      node.style.top = `${box.y * 100}%`;
-      node.style.width = `${box.w * 100}%`;
-      node.style.height = `${box.h * 100}%`;
+      node.hidden = !shown.includes(name);
+      const {w, h} = overlayPanelExtent(name, box.size, area);
+      const {x, y} = overlayPanelAnchor(box, {w, h});
+      node.style.left = (x * 100) + "%";
+      node.style.top = (y * 100) + "%";
+      node.style.width = (w * 100) + "%";
+      node.style.height = (h * 100) + "%";
       const slider = $(name === "alerts" ? "overlay-transparency" : "purchase-overlay-transparency");
       node.style.opacity = String((100 - Number(slider.value)) / 100);
+      node.dataset.tabOnly = String(box.display === "tab");
     }
+    for (const row of $("overlay-panel-options").querySelectorAll("[data-overlay-panel]")) {
+      const name = row.dataset.overlayPanel;
+      row.hidden = overlayPreset === "minimalist" && name !== "alerts";
+      const disabled = overlayLayoutMode === "ARAM" && ["farm", "objectives"].includes(name);
+      const display = disabled ? "hidden" : overlayModuleDisplay(name);
+      const selected = name === "alerts" && display === "tab" ? "always" : display;
+      for (const button of row.querySelectorAll("[data-overlay-display]")) {
+        button.disabled = disabled;
+        button.setAttribute("aria-pressed", String(button.dataset.overlayDisplay === selected));
+      }
+    }
+    const alertsOn = overlayPanelOn("alerts", fixed);
     setText("overlay-alert-sample", alertsOn ? "Objetivo confirmado" : "Avisos desligados");
     $("overlay-alert-sample-duration").hidden = !alertsOn;
-    setText("overlay-alert-sample-duration", `Exemplo de aviso · ${$("overlay-duration").value} s`);
-    $("overlay-fixed-empty").hidden = fixedOn;
+    setText("overlay-alert-sample-duration", "Exemplo de aviso · " + $("overlay-duration").value + " s");
     for (const sample of document.querySelectorAll("[data-overlay-sample]")) {
       sample.hidden = !fixed[sample.dataset.overlaySample];
     }
@@ -12137,48 +14312,92 @@
     try {
       const result = await api("/api/overlay/displays");
       overlayDisplayAreas = result.areas;
+      overlayGeometry = result;
       renderOverlayStudio();
     } catch (_) { /* Browser dimensions remain a safe approximation. */ }
   }
 
-  function markLayoutChanged(message = "Layout alterado. Salve as preferências para aplicar no Companion.") {
+  function markLayoutChanged(message = "Layout alterado. Salve as preferências para aplicar no jogo.") {
     settingsDirty = true;
     layoutStatus(message, "dirty");
     updateSaveStatus();
   }
 
   function applyOverlayPreset(name) {
-    if (!overlayLayoutDraft) return;
-    overlayLayoutDraft[overlayLayoutMode] = name === "custom"
-      ? copyOverlayLayouts(overlayCustomDraft)[overlayLayoutMode] : presetOverlayLayout(name);
-    overlayPresetSelection[overlayLayoutMode] = name;
+    if (!overlayLayoutDraft || name === overlayPreset) return;
+    overlayPreset = name;
     renderOverlayStudio();
-    const label = { minimal: "Minimalista", complete: "Completo", distributed: "Distribuído", custom: "Personalizado" }[name];
-    markLayoutChanged(`Preset ${label} aplicado a ${overlayLayoutMode}. Salve para usar no jogo.`);
+    markLayoutChanged();
+  }
+
+  function setOverlaySize(size) {
+    const layout = overlayLayoutDraft?.[overlayLayoutMode];
+    if (!layout) return;
+    const panels = Object.values(layout);
+    if (panels.every((box) => box.size === size)) return;
+    for (const box of panels) box.size = size;
+    if (layout.alerts.centered) Object.assign(layout.alerts, centeredOverlayAlert(size));
+    renderOverlayStudio();
+    markLayoutChanged();
   }
 
   function setOverlayComponent(name, updates) {
     const old = layoutComponent(name);
     if (!old) return;
     const next = { ...old, ...updates };
-    next.w = Math.max(.08, Math.min(.8, next.w));
-    next.h = Math.max(.08, Math.min(.8, next.h));
-    next.x = Math.max(0, Math.min(1 - next.w, next.x));
-    next.y = Math.max(0, Math.min(1 - next.h, next.y));
+    if (name === "alerts" && ("x" in updates || "y" in updates)) next.centered = false;
+    if (next.centered) Object.assign(next, centeredOverlayAlert(next.size));
+    else if (name !== "alerts" || "x" in updates || "y" in updates) {
+      Object.assign(next, overlayPanelAnchor(next, overlayPanelExtent(name, next.size)));
+    }
+    next.visible = next.display !== "hidden";
     overlayLayoutDraft[overlayLayoutMode][name] = next;
-    overlayCustomDraft[overlayLayoutMode] = copyOverlayLayouts(overlayLayoutDraft)[overlayLayoutMode];
-    overlayPresetSelection[overlayLayoutMode] = "custom";
+    settingsDirty = true;
     renderOverlayStudio();
+  }
+
+  function setOverlayDisplay(name, display) {
+    const layouts = overlayLayoutDraft[overlayLayoutMode];
+    if (overlayPreset === "complete" && name !== "alerts" && display !== "hidden") {
+      if (layouts.purchase.display === "hidden") {
+        for (const module of ["farm", "objectives", "next_purchase"]) {
+          Object.assign(layouts[module], {display: "hidden", visible: false});
+        }
+      }
+      Object.assign(layouts.purchase, {display, visible: true});
+      // Active modules share the combined window; keep each separate panel's rule.
+      if (layouts[name].display !== "hidden") display = layouts[name].display;
+    }
+    setOverlayComponent(name, {display});
+  }
+
+  function syncOverlayLayout(layouts) {
+    if (!layouts || !overlayLayoutsSaved || overlayPointerDrag) return;
+    let changed = false;
+    for (const [mode, panels] of Object.entries(layouts)) {
+      for (const [name, fresh] of Object.entries(panels)) {
+        const previous = overlayLayoutsSaved[mode]?.[name];
+        const draft = overlayLayoutDraft[mode]?.[name];
+        if (!draft || !previous) continue;
+        if ((fresh.x !== previous.x || fresh.y !== previous.y || fresh.centered !== previous.centered) &&
+            draft.x === previous.x && draft.y === previous.y && draft.centered === previous.centered) {
+          Object.assign(draft, {x: fresh.x, y: fresh.y, centered: fresh.centered});
+          changed = true;
+        }
+        if (fresh.display !== previous.display && draft.display === previous.display) {
+          Object.assign(draft, {display: fresh.display, visible: fresh.visible});
+          changed = true;
+        }
+      }
+    }
+    overlayLayoutsSaved = copyOverlayLayouts(layouts);
+    if (changed) renderOverlayStudio();
   }
 
   function syncSettings() {
     const settings = state.settings;
     moduleNames.forEach((name) => { $("module-" + name).checked = Boolean(settings.modules?.[name]); });
     $("notification-enabled").checked = settings.notification_enabled !== false;
-    $("overlay-enabled").checked = settings.overlay_enabled === true;
-    $("purchase-overlay-enabled").checked = settings.purchase_overlay_enabled === true;
-    $("objective-overlay-enabled").checked = settings.objective_overlay_enabled === true;
-    $("farm-overlay-enabled").checked = settings.farm_overlay_enabled === true;
     $("opponent-comparison-enabled").checked = settings.opponent_comparison_enabled === true;
     $("lane-deficit-enabled").checked = settings.lane_deficit_enabled === true;
     setValue("lane-cs-threshold", settings.lane_cs_threshold ?? 10);
@@ -12190,10 +14409,8 @@
     $("performance-game").checked = settings.performance_mode === "game";
     $("performance-auto").checked = settings.performance_auto === true;
     overlayLayoutDraft = copyOverlayLayouts(settings.overlay_layouts);
-    overlayCustomDraft = copyOverlayLayouts(settings.overlay_custom_layouts || settings.overlay_layouts);
-    for (const mode of ["RIFT", "ARAM"]) {
-      overlayPresetSelection[mode] = selectedOverlayPreset(overlayLayoutDraft[mode], mode);
-    }
+    overlayLayoutsSaved = copyOverlayLayouts(overlayLayoutDraft);
+    overlayPreset = Object.hasOwn(overlayPresets, settings.overlay_preset) ? settings.overlay_preset : "complete";
     $("coach-profile").value = settings.coach_profile === "focused" ? "focused" : "custom";
     $("overlay-duration").value = settings.overlay_duration ?? 7;
     $("overlay-transparency").value = settings.overlay_transparency ?? 0;
@@ -12236,13 +14453,10 @@
   function settingsFromForm() {
     return {
       notification_enabled: $("notification-enabled").checked,
-      overlay_enabled: $("overlay-enabled").checked,
-      objective_overlay_enabled: $("objective-overlay-enabled").checked,
-      farm_overlay_enabled: $("farm-overlay-enabled").checked,
       performance_mode: $("performance-complete").checked ? "complete" : $("performance-game").checked ? "game" : "normal",
       performance_auto: $("performance-auto").checked,
+      overlay_preset: overlayPreset,
       overlay_layouts: copyOverlayLayouts(overlayLayoutDraft),
-      overlay_custom_layouts: copyOverlayLayouts(overlayCustomDraft),
       opponent_comparison_enabled: $("opponent-comparison-enabled").checked,
       lane_deficit_enabled: $("lane-deficit-enabled").checked,
       lane_cs_threshold: Number($("lane-cs-threshold").value),
@@ -12956,22 +15170,21 @@
     return offmetaRows.filter(row => row.champion_id === championId && row.mode === mode).map(offmetaQuickBuild);
   }
 
-  async function loadOffmeta() {
-    if (offmetaLoading || offmetaLoaded) return;
-    offmetaLoading = true;
+  function loadOffmeta() {
+    if (offmetaLoaded) return;
+    if (offmetaLoading) return offmetaLoading;
     offmetaError = "";
     offmetaRevision++;
-    try {
-      const response = await api("/api/offmeta-builds");
+    offmetaLoading = api("/api/offmeta-builds").then(response=>{
       offmetaRows = Array.isArray(response.builds) ? response.builds : [];
       offmetaLoaded = true;
-    } catch(error) { offmetaError = error.message; }
-    finally {
+    }).catch(error=>{ offmetaError = error.message; }).finally(()=>{
       offmetaLoading = false;
       offmetaRevision++;
       renderOffmeta();
       if (currentView === "dashboard") renderDraft();
-    }
+    });
+    return offmetaLoading;
   }
 
   function renderOffmeta() {
@@ -12979,53 +15192,72 @@
     if (view?.subject?.preparation) renderQuickBuild(panel,view.subject,view.actions);
   }
 
-  function renderPreparationBuildChoices(panel, card, view, {build, options, context}) {
+  function championStyleButton({build,style}, current, select) {
+    const {label,tip}=championBuildStyles[style];
+    const button=quickEquipmentButton("",select,false,"d085-card-variant champion-build-style");
+    button.dataset.buildId=build.id;
+    button.dataset.style=style;
+    button.setAttribute("aria-pressed",String(build.id===current?.id));
+    const keystone=build.runes[0];
+    const runeName=keystone && (quickBuildCatalog.rune_names?.[keystone] || EDITORIAL_NAMES[keystone] || `Runa ${keystone}`);
+    if (runeName) button.append(gameIcon(`/assets/game/perk/${keystone}.png`,runeName));
+    const caption=element("span","d085-build-choice-caption");
+    const labels=element("span","d085-build-choice-labels");
+    labels.append(element("span","champion-build-style-badge",label));
+    if (build.offmeta_source==="imported") labels.append(element("small","","Autoral"));
+    if (build.offmeta_id && build.mode==="RIFT") labels.append(element("small","",d07RoleLabels[build.role] || build.role));
+    caption.append(labels,element("strong","",build.name),element("span","champion-build-style-tip",tip));
+    button.append(caption);
+    const icon=build.items.core[0];
+    if (icon) button.append(gameIcon(`/assets/game/item/${icon}.png`,quickItemName(icon),"d085-card-variant-item"));
+    const runeLabel=runeName && !build.name.includes(runeName) ? runeName : "";
+    button.title=[label,build.name,runeLabel,build.style].filter(Boolean).join(" · ");
+    return button;
+  }
+
+  function renderPreparationBuildChoices(panel, card, view, {build, options, styleOptions, context}) {
     const chooser = element("section", "d085-build-choices");
-    chooser.setAttribute("aria-label", "Opções de runas e builds");
+    chooser.setAttribute("aria-label", "Estilos de build");
     const status = view.shell?.offmetaTools?.querySelector("#offmeta-status");
     if (status) {
       status.textContent = offmetaMessage || offmetaError || (offmetaLoading ? "Carregando Off-Meta…" : "");
       if (offmetaError) status.append(quickEquipmentButton("Tentar carregar Off-Meta", () => {loadOffmeta();renderOffmeta();}, false, "text-button"));
     }
+    const importBox=view.shell?.offmetaTools?.querySelector("#offmeta-import-box");
+    if (importBox) {
+      importBox.querySelector(".champion-build-duplicates")?.remove();
+      const shown=new Set(styleOptions.map(entry=>entry.build.id));
+      const repeated=options.filter(option=>option.offmeta_source==="imported" && !shown.has(option.id));
+      if (repeated.length) {
+        const list=element("div","champion-build-duplicates");
+        list.append(element("strong","","Importadas com os mesmos itens e runas na mesma rota"));
+        for (const option of repeated) {
+          const row=element("div");
+          row.append(element("span","",option.name),quickEquipmentButton("Excluir",()=>deleteOffmetaBuild(option)));
+          list.append(row);
+        }
+        importBox.append(list);
+      }
+    }
     const variants = element("div", "preparation-variant-options");
     variants.setAttribute("role", "group");
-    variants.setAttribute("aria-label", "Todas as builds do campeão e modo selecionados");
-    let editorialIndex = 0;
-    for (const option of options) {
-      const source = option.offmeta_id ? option.offmeta_source === "imported" ? "Importada" : "Off-Meta · Pronta" :
-        ["Principal", "Estratégia 2", "Contextual 3"][editorialIndex++] || `Estratégia ${editorialIndex}`;
-      const button = quickEquipmentButton("", () => {
-        if (option.id === build?.id) return;
-        const scrollLeft = variants.scrollLeft;
-        const previousContent = card.querySelector(".d085-build-content");
-        preparationBuildVariants.set(context,option.id);
+    variants.setAttribute("aria-label", "Estilos disponíveis");
+    for (const entry of styleOptions) {
+      const {id}=entry.build;
+      variants.append(championStyleButton(entry,build,()=>{
+        if (id === build?.id) return;
+        preparationBuildVariants.set(context,id);
         renderQuickBuild(panel,view.subject,view.actions);
-        const content = panel.querySelector(".d085-build-content");
-        if (content !== previousContent) content?.classList.add("d085-pane-enter");
-        const freshStrip = panel.querySelector(".preparation-variant-options");
-        if (freshStrip) freshStrip.scrollLeft = scrollLeft;
-        const fresh = panel.querySelectorAll(".preparation-variant-options > button");
-        Array.from(fresh).find(node => node.dataset.buildId === option.id)?.focus({preventScroll:true});
-      }, false, "d085-card-variant");
-      button.dataset.buildId = option.id;
-      button.dataset.source = option.offmeta_id ? option.offmeta_source : "editorial";
-      button.setAttribute("aria-pressed",String(option.id === build?.id));
-      const rune = option.runes[0];
-      if (rune) button.append(gameIcon(`/assets/game/perk/${rune}.png`,quickBuildCatalog.rune_names?.[rune] || "Runa principal"));
-      const caption = element("span", "d085-build-choice-caption");
-      const labels = element("span", "d085-build-choice-labels");
-      labels.append(element("span", "d085-build-choice-source", source));
-      if (option.offmeta_id && option.mode === "RIFT") labels.append(element("small", "", d07RoleLabels[option.role] || option.role));
-      caption.append(labels,element("strong", "",option.name));
-      button.append(caption);
-      const icon = option.items.core[0];
-      if (icon) button.append(gameIcon(`/assets/game/item/${icon}.png`,quickItemName(icon),"d085-card-variant-item"));
-      button.title = [source,option.name,option.style,option.runes.length ? "Runas incluídas" : "Somente itens"].filter(Boolean).join(" · ");
-      button.setAttribute("aria-label",button.title);
-      variants.append(button);
+        panel.querySelector(".d085-build-content")?.classList.add("champion-build-style-enter");
+        view.purchase?.classList.add("champion-build-style-enter");
+        const freshStrip = card.querySelector(".preparation-variant-options");
+        Array.from(freshStrip?.children || []).find(node=>node.dataset.buildId===id)?.focus({preventScroll:true});
+      }));
     }
-    chooser.append(variants);
-    card.append(chooser);
+    if (styleOptions.length) {
+      chooser.append(variants);
+      card.append(chooser);
+    }
     if (!offmetaLoaded && !offmetaLoading && !offmetaError) loadOffmeta();
   }
 
@@ -13351,52 +15583,61 @@
   }
 
   function purchaseOverlayControls() {
-    const enabled = state?.settings?.purchase_overlay_enabled === true;
+    const snapshot = state?.snapshot;
+    const mode = snapshot?.map_number === 12 || ["ARAM", "KIWI"].includes(snapshot?.game_mode) ? "ARAM" : "RIFT";
+    const preset = state?.settings?.overlay_preset || "complete";
+    const layouts = state?.settings?.overlay_layouts?.[mode];
+    const enabled = preset !== "minimalist" && overlayModuleDisplay("next_purchase", layouts, preset) !== "hidden";
+    const masterEnabled = state?.settings?.overlay_master_enabled !== false;
     const hasPlan = Boolean(typeof state?.purchase_guide?.champion === "string" && state.purchase_guide.champion.trim());
-    const allowed = Boolean(connected && !stopped && !purchaseOverlayBusy && !settingsSaving && (enabled || state?.app?.overlay?.available));
-    const matchAllowed = allowed && (enabled || state?.app?.mode === "live" && !state.app.paused && hasPlan);
-    return {enabled, hasPlan, allowed, matchAllowed};
+    const matchAllowed = Boolean(connected && !stopped && !purchaseOverlayBusy && !settingsSaving && masterEnabled &&
+      preset !== "minimalist" && (enabled || state?.app?.overlay?.available && state.app.mode === "live" && !state.app.paused && hasPlan));
+    return {enabled, hasPlan, matchAllowed, masterEnabled, mode, preset};
   }
 
   function renderPurchaseOverlayControls() {
     const controls = purchaseOverlayControls();
-    const toggle = $("purchase-overlay-toggle"), checkbox = $("purchase-overlay-enabled");
+    const toggle = $("purchase-overlay-toggle");
     toggle.textContent = purchaseOverlayBusy ? "Salvando…" : controls.enabled ? "Ocultar itens no jogo" : "Mostrar itens no jogo";
     toggle.hidden = !controls.hasPlan && !controls.enabled;
     toggle.disabled = Boolean(retainedMatchReading()) || !controls.matchAllowed;
     toggle.setAttribute("aria-pressed", String(controls.enabled));
-    const moduleChanged = checkbox.checked !== controls.enabled;
-    checkbox.checked = controls.enabled;
-    checkbox.disabled = !controls.allowed;
     const choose = $("purchase-choose-build");
     choose.textContent = "Abrir Preparação";
     choose.disabled = !connected || stopped || purchaseOverlayBusy;
     let status = controls.enabled ? "Painel de itens ativado; aguardando dados atuais da partida." : "Painel de itens no jogo oculto.";
     if (!connected || stopped) status = "Aguardando conexão com o Coach.";
+    else if (!controls.masterEnabled) status = "Overlay no jogo desligado nas configurações.";
     else if (!state.app.overlay?.available) status = `${state.app.overlay?.message || "O painel de itens no jogo está indisponível."} O guia continua nesta página.`;
+    else if (controls.preset === "minimalist") status = "O formato Minimalista exibe só os Avisos do Coach.";
     else if (!controls.hasPlan) status = controls.enabled ? "Painel de itens ativado. Ele aparece em jogo real assim que houver uma build disponível." : "O guia usa a build salva ou a mais escolhida disponível no cache.";
     else if (controls.enabled && state.app.mode !== "live") status = "Painel de itens ativado; aparece somente em Jogo real.";
     else if (controls.enabled && state.app.paused) status = "Painel de itens ativado; oculto enquanto o Coach está pausado.";
     else if (controls.enabled && state.app.session_complete) status = "Partida encerrada; o painel de itens está oculto.";
     else if (controls.enabled && state.purchase_guide?.available && state.app.connection === "connected") status = `Painel de itens ativado · ${numberText(state.purchase_guide.gold)} de ouro atual. As opções abaixo são independentes.`;
     toggle.title = controls.matchAllowed ? controls.enabled ? "Ocultar Compras no Painel Fixo" : "Ativar Compras no Painel Fixo com a build escolhida" : status;
-    checkbox.title = controls.allowed ? "Salvar a preferência do painel de itens no jogo" : status;
     setText("purchase-overlay-status", status);
-    setText("purchase-overlay-settings-status", status);
-    if (moduleChanged) renderOverlayStudio();
   }
 
   async function setPurchaseOverlay(enabled) {
     if (typeof enabled !== "boolean" || purchaseOverlayBusy) return false;
     const controls = purchaseOverlayControls();
-    if (!controls.allowed || enabled === controls.enabled) { renderPurchaseOverlayControls(); return false; }
+    if (!controls.matchAllowed || enabled === controls.enabled) { renderPurchaseOverlayControls(); return false; }
     purchaseOverlayBusy = true;
     renderPurchaseOverlayControls();
     try {
-      const response = await api("/api/settings", { method: "POST", body: { purchase_overlay_enabled: enabled } });
-      if (typeof response.settings?.purchase_overlay_enabled !== "boolean") throw new Error("O Coach não confirmou a preferência do painel de itens. Atualize o painel e tente novamente.");
+      const layouts = copyOverlayLayouts(state.settings.overlay_layouts);
+      const settings = layouts[controls.mode];
+      const panel = settings.next_purchase;
+      const display = panel.display === "hidden" ? "always" : panel.display;
+      Object.assign(panel, {display: enabled ? display : "hidden", visible: enabled});
+      if (enabled && controls.preset === "complete" && settings.purchase.display === "hidden") {
+        Object.assign(settings.purchase, {display: "always", visible: true});
+      }
+      const response = await api("/api/settings", { method: "POST", body: {overlay_layouts: layouts} });
+      if (!response.settings?.overlay_layouts) throw new Error("O Coach não confirmou a preferência do painel de itens.");
       if (stopped) return false;
-      if (state?.settings) state.settings.purchase_overlay_enabled = response.settings.purchase_overlay_enabled;
+      if (state?.settings) state.settings = response.settings;
       await refreshState();
       toast(enabled ? "Painel de itens ativado. Ele aparece quando há dados atuais da partida." : "Painel de itens ocultado.");
       return true;
@@ -15330,32 +17571,13 @@
   }
   $("riot-key-test").addEventListener("click", testRiotCloudConnection);
 
-  function animateOfficialHistoryCard(entry,panel,opening,finish=()=>{}) {
-    const snapshot = () => {
-      const style = getComputedStyle(panel);
-      return {height:`${panel.getBoundingClientRect().height}px`, paddingTop:style.paddingTop,
-        paddingBottom:style.paddingBottom, opacity:style.opacity};
-    };
-    const previous=entry._historyAnimation, current=previous ? snapshot() : null;
-    previous?.cancel();entry._historyAnimation=null;
-    if(!somonMotionAllowed() || typeof panel.animate!=="function"){entry.classList.remove("is-animating");finish();return;}
-    const collapsed={height:"0px",paddingTop:"0px",paddingBottom:"0px",opacity:0};
-    const expanded = snapshot();
-    entry.classList.add("is-animating");
-    const animation=panel.animate(opening ? [current || collapsed,expanded] : [current || expanded,collapsed],
-      {duration:180,easing:"ease-out",fill:"both"});
-    entry._historyAnimation=animation;
-    animation.onfinish=()=>{if(entry._historyAnimation!==animation)return;entry._historyAnimation=null;entry.classList.remove("is-animating");finish();animation.cancel();};
-    animation.oncancel=()=>{if(entry._historyAnimation===animation){entry._historyAnimation=null;entry.classList.remove("is-animating");}};
-  }
-
   function officialHistoryHasScoreboard(data) {
     return homeHasScoreboard(data) && data.scoreboard.participants.length===10 && scoreboardTeams(data.scoreboard).every(team=>team.players.length===5);
   }
 
   function historyKitNumber(value) {return Number.isFinite(value) && value>=0 ? value.toLocaleString("pt-BR",{maximumFractionDigits:1}) : "—";}
 
-  function historyKitTable(container,row,board,{assets,valid,lookupRegion}) {
+  function historyKitTable(container,row,board,{assets,lookupRegion}) {
     const teams=scoreboardTeams(board),highlights=scoreboardAchievements(board,row),maxDamage=Math.max(0,...board.participants.map(p=>Number.isFinite(p.damage)&&p.damage>=0 ? p.damage : 0));
     const patch=typeof row.patch==="string" ? row.patch.match(/^\d{1,3}\.\d{1,3}(?=\.|$)/)?.[0] || "current" : "current";
     for(const team of teams){
@@ -15382,7 +17604,7 @@
           const image=element("img");image.alt=frame.title;bindHomeScoreboardImage(image,index===2 ? `/assets/game/perk/${id}.png` : `/assets/game/match-spell/${patch}/${id}.png`,index===2 ? `/assets/game/perk/${id}.png` : `/assets/game/match-spell/current/${id}.png`,assets);frame.append(image);icons.append(frame);
         }identityContent.append(icons);
         const name=element("span","history-kit-name"),nick=summonerName(player.name,lookupRegion || row.match_id?.split("_")[0],"Jogador indisponível",player.selected ? lookupRegion ? " · Perfil" : " · Você" : "");
-        name.append(nick,element("small","",player.champion || "Campeão indisponível"));const badges=scoreboardHighlightBadges(highlights[board.participants.indexOf(player)]);if(badges)name.append(badges);identityContent.append(name);identity.append(identityContent);
+        name.append(nick,element("small","",player.champion || "Campeão indisponível"));const badges=scoreboardHighlightBadges(highlights[board.participants.indexOf(player)],Infinity);if(badges)name.append(badges);identityContent.append(name);identity.append(identityContent);
         const performance=element("td","history-kit-performance");performance.append(scoreboardRating(player,row));
         const kda=element("td",`history-kit-kda${homeScoreboardKdaClass(player)}`);kda.append(element("strong","",[player.kills,player.deaths,player.assists].map(historyKitNumber).join(" / ")),element("small","",homeMatchKda(player)));
         const damage=element("td",`history-kit-damage${maxDamage>0 && player.damage===maxDamage ? " is-max" : ""}`),track=element("span","history-kit-track"),fill=element("i");fill.style.width=Number.isFinite(player.damage)&&player.damage>=0 ? `${100*player.damage/Math.max(1,maxDamage)}%` : "0%";track.append(fill);damage.append(element("strong","",historyKitNumber(player.damage)),track);
@@ -15391,20 +17613,184 @@
         const items=element("td","history-kit-items");items.append(homeMatchBuild(player.selected ? row : {patch:row.patch},player,assets));tr.append(identity,performance,kda,damage,cs,economy,items);body.append(tr);
       }table.append(body);section.append(table);container.append(section);
     }
-    if(!lookupRegion)groupScoreboardAssets(container,valid);
   }
 
-  function historyKitCharts(container,board,region) {
-    const teams=scoreboardTeams(board);
-    for(const [field,label] of [["damage","Dano causado a campeões"],["gold","Ouro obtido"]]){
-      const chart=element("section","history-kit-chart");chart.append(element("h4","",label));
-      const max=Math.max(0,...board.participants.map(player=>Number.isFinite(player[field])&&player[field]>=0 ? player[field] : 0));
-      teams.forEach((team,index)=>team.players.forEach(player=>{
-        const line=element("div",`history-kit-bar ${index===0 ? "is-ally" : "is-enemy"}${player.selected ? " is-self" : ""}`),name=summonerName(player.name,region,player.champion, "", {tag:"span"});
-        const track=element("span","history-kit-track"),fill=element("i");fill.style.width=Number.isFinite(player[field])&&player[field]>=0 ? `${100*player[field]/Math.max(1,max)}%` : "0%";track.append(fill);
-        line.append(name,track,element("strong","",historyKitNumber(player[field])));chart.append(line);
-      }));container.append(chart);
+  const xrayMetricLabels = {
+    score:"SOMON Score",damage:"Dano a Campeões",gold:"Ouro",cs:"CS",vision:"Visão",kp:"Participação em Abates (KP)",
+    damageTaken:"Dano Sofrido"
+  };
+  const xrayStat = value => Number.isFinite(value) && value>=0 ? value : null;
+
+  function xrayMatchup(row, board, choice) {
+    if (!board) return null;
+    const [allies,enemies]=scoreboardTeams(board);
+    const owner=allies.players.find(player=>player.selected);
+    const aram=homeQueueCategory(row)==="aram";
+    const roleOf=player=>board.source==="lcu" && player.role==="BOTTOM" ? "" : rosterRole(player);
+    const role=roleOf(owner) || rosterRole(row);
+    let automatic=null, reason="Escolha um adversário para comparar.";
+    if (aram) {
+      automatic=enemies.players.filter(player=>xrayStat(player.somon_score)!==null)
+        .sort((a,b)=>b.somon_score-a.somon_score || (a.rank ?? 10)-(b.rank ?? 10))[0] || null;
+      if (automatic) reason="Maior SOMON Score do time inimigo no ARAM.";
+    } else if ((row.game_mode==="RIFT" || homeQueueMatches(row,"all")) &&
+        role && allies.players.filter(player=>(player===owner ? role : roleOf(player))===role).length===1) {
+      const candidates=enemies.players.filter(player=>roleOf(player)===role);
+      if (candidates.length===1) {
+        automatic=candidates[0];
+        reason=`Confronto pela rota ${roleNames[role]}.`;
+      }
     }
+    const opponent=choice==="" ? automatic : enemies.players[Number(choice)] || automatic;
+    if (choice!=="" && opponent) reason="Adversário selecionado.";
+    const values=opponent ? ["score","damage","gold","cs","vision","kp"].map(key=>{
+      const read=player=>xrayMetricValue(key,player,row,player===owner ? allies : enemies);
+      const own=read(owner), enemy=read(opponent);
+      return {key,own,enemy,leader:own===null || enemy===null || own===enemy ? "" : own>enemy ? "ally" : "enemy"};
+    }) : [];
+    return {owner,opponent,enemies:enemies.players,reason,values};
+  }
+
+  function xrayMetricValue(key,player,row,team) {
+    if (key==="cs") {
+      const {cs}=homeRecentMetrics(player.selected ? row : {duration:row.duration},{participants:[{...player,selected:true}]});
+      return cs;
+    }
+    if (key==="kp") {
+      const kills=xrayStat(player.kills), assists=xrayStat(player.assists);
+      if (team.kills>0 && kills!==null && assists!==null && kills+assists<=team.kills) {
+        return Math.round(1000*(kills+assists)/team.kills)/10;
+      }
+      return player.selected && xrayStat(row.kp_pct)!==null && row.kp_pct<=100 ? row.kp_pct : null;
+    }
+    const field=key==="score" ? "somon_score" : key==="damageTaken" ? "damage_taken" : key;
+    return xrayStat(player[field] ?? (key==="damageTaken" ? player.totalDamageTaken : null));
+  }
+
+  function xrayMetricText(key,value,row,withRate=false) {
+    const formatted=historyKitNumber(value);
+    if (value===null) return formatted;
+    if (key==="kp") return `${formatted}%`;
+    if (key==="cs" && withRate && row.duration>0) return `${formatted} · ${historyKitNumber(value*60/row.duration)}/min`;
+    return formatted;
+  }
+
+  function updateXrayBar(fill,number,width,value) {
+    fill.style.setProperty("--xray-bar-width",`${width}%`);
+    if (number.textContent!==value) number.textContent=value;
+  }
+
+  function xrayDuel(container,row,matchup,region,choice,onSelect) {
+    if (!matchup) {
+      container.append(element("p","history-kit-status","O confronto direto precisa do placar completo."));
+      return;
+    }
+    const teams=element("div","xray-duel-players"), metrics=element("div","xray-duel-metrics");
+    const controls=element("div","xray-duel-controls"), reason=element("p");
+    const label=element("label","","Adversário"), select=element("select");
+    select.append(new Option("Automático",""),...matchup.enemies.map((player,i)=>new Option(player.champion || `Jogador ${i+1}`,String(i))));
+    select.value=choice;
+    label.append(select);
+    controls.append(label,reason);
+    container.append(controls,teams,metrics);
+
+    const bars=new Map();
+    const update=duel=>{
+      reason.textContent=duel.reason;
+      teams.hidden=metrics.hidden=!duel.opponent;
+      if (!duel.opponent) return;
+      teams.replaceChildren();
+      for (const [side,player] of [["ally",duel.owner],["enemy",duel.opponent]]) {
+        const card=element("div",`xray-duel-player is-${side}`), copy=element("div");
+        copy.append(element("strong","xray-duel-name",player.champion || "Campeão indisponível"),
+          summonerName(player.name,region,"Jogador indisponível","",{tag:"span"}),
+          element("small","xray-duel-kda",`${[player.kills,player.deaths,player.assists].map(historyKitNumber).join(" / ")} · ${homeMatchKda(player)}`));
+        card.append(championPortrait(player),copy,scoreboardRating(player,row));
+        teams.append(card);
+      }
+      for (const {key,own,enemy,leader} of duel.values) {
+        if (!bars.has(key)) {
+          const line=element("div","xray-duel-metric"), heading=element("div","xray-duel-values");
+          const tracks=element("div","xray-duel-tracks");
+          tracks.setAttribute("aria-hidden","true");
+          const sides=["ally","enemy"].map(side=>{
+            const number=element("strong",`is-${side}`), track=element("span",`history-kit-track is-${side}`);
+            const fill=element("i","xray-metric-fill");
+            if (side==="enemy") heading.append(element("span","",key==="cs" ? "CS / CS/min" : xrayMetricLabels[key]));
+            heading.append(number);
+            track.append(fill);
+            tracks.append(track);
+            return {side,number,track,fill};
+          });
+          line.append(heading,tracks);
+          metrics.append(line);
+          bars.set(key,sides);
+        }
+        const scale=Math.max(1,own ?? 0,enemy ?? 0);
+        for (const {side,number,track,fill} of bars.get(key)) {
+          const value=side==="ally" ? own : enemy, leads=leader===side;
+          number.classList.toggle("is-leading",leads);
+          track.classList.toggle("is-leading",leads);
+          updateXrayBar(fill,number,(value ?? 0)*100/scale,xrayMetricText(key,value,row,true));
+        }
+      }
+    };
+    select.addEventListener("change",()=>update(onSelect(select.value)));
+    update(matchup);
+  }
+
+  function historyKitCharts(container,row,board,region,metric,onSelect) {
+    if (!board) {
+      container.append(element("p","history-kit-status","Os gráficos precisam do placar completo."));
+      return;
+    }
+    const keys=["damage","gold","cs","vision","score"];
+    if (board.participants.some(player=>xrayMetricValue("damageTaken",player,row,null)!==null)) keys.push("damageTaken");
+    if (!keys.includes(metric)) metric=keys[0];
+    const filters=element("div","history-pills xray-chart-filters");
+    filters.setAttribute("role","group"); filters.setAttribute("aria-label","Métrica do gráfico");
+    const chart=element("section","history-kit-chart"), title=element("h4");
+    chart.append(title);
+    const bars=[];
+    scoreboardTeams(board).forEach((team,side)=>{
+      chart.append(element("h5","",team.label));
+      for (const player of team.players) {
+        const line=element("div",`history-kit-bar ${side===0 ? "is-ally" : "is-enemy"}${player.selected ? " is-self" : ""}`);
+        const name=element("span","xray-chart-player"), copy=element("span","xray-chart-name");
+        copy.append(element("strong","xray-chart-champion",player.champion || "Campeão indisponível"),
+          summonerName(player.name,region,"Jogador indisponível","",{tag:"span"}));
+        name.append(championPortrait(player),copy);
+        const track=element("span","history-kit-track"), fill=element("i","xray-metric-fill"), number=element("strong","xray-chart-number");
+        track.setAttribute("aria-hidden","true");
+        track.append(fill);
+        line.append(name,track,number);
+        chart.append(line);
+        bars.push({player,team,fill,number});
+      }
+    });
+    const update=key=>{
+      title.textContent=xrayMetricLabels[key];
+      for (const button of filters.children) button.setAttribute("aria-pressed",String(button.value===key));
+      const values=bars.map(({player,team})=>xrayMetricValue(key,player,row,team));
+      const max=Math.max(1,...values.map(value=>value ?? 0));
+      bars.forEach(({fill,number},index)=>{
+        const value=values[index];
+        updateXrayBar(fill,number,100*(value ?? 0)/max,xrayMetricText(key,value,row));
+      });
+    };
+    for (const key of keys) {
+      const button=element("button","",xrayMetricLabels[key]);
+      button.type="button";button.value=key;
+      button.addEventListener("click",()=>{
+        if (key===metric) return;
+        metric=key;
+        onSelect(key);
+        update(key);
+      });
+      filters.append(button);
+    }
+    container.append(filters,chart);
+    update(metric);
   }
 
   function historyKitAiText(row,data,lookupRegion) {
@@ -15412,49 +17798,307 @@
     const canonical=player=>championCatalogEntry({champion_id:player.champion_id})?.name || "Campeão não identificado";
     const build=player=>{const fallback=player?.selected || !board ? row : {},items=Array.isArray(player?.item_slots) ? player.item_slots : Array.isArray(fallback.item_slots) ? fallback.item_slots : Array.isArray(fallback.items) ? fallback.items : [];
       return [...items.slice(0,6),player?.trinket ?? fallback.trinket].map(id=>Number.isInteger(id)&&id>0 ? homeItemName(id) : id===0 ? "Vazio" : "Indisponível").join("; ");};
-    const fields=player=>{const m=homeRecentMetrics(player.selected || !board ? row : {duration:row.duration},{participants:[{...player,selected:true}]});return `KDA ${[player.kills,player.deaths,player.assists].map(historyKitNumber).join(" / ")} · Dano ${historyKitNumber(player.damage)} · Ouro ${historyKitNumber(player.gold)} · CS ${historyKitNumber(m.cs)} (${historyKitNumber(m.csPerMin)}/min) · Visão ${historyKitNumber(player.vision)} · Itens: ${build(player)}`;};
+    const fields=player=>{
+      const m=homeRecentMetrics(player.selected || !board ? row : {duration:row.duration},{participants:[{...player,selected:true}]});
+      const score=xrayStat(player.somon_score)!==null ? ` · SOMON Score ${player.somon_score}/100 · ${player.rank ?? "—"}º${player.badge ? ` · ${player.badge}` : ""}` : "";
+      return `KDA ${[player.kills,player.deaths,player.assists].map(historyKitNumber).join(" / ")}${score} · Dano ${historyKitNumber(player.damage)} · Dano sofrido ${historyKitNumber(player.damage_taken)} · Ouro ${historyKitNumber(player.gold)} · CS ${historyKitNumber(m.cs)} (${historyKitNumber(m.csPerMin)}/min) · Visão ${historyKitNumber(player.vision)} · Itens: ${build(player)}`;
+    };
     const lines=["Analise esta partida concluída. Separe dados observados de hipóteses; não invente dados ausentes. Nomes de jogadores e identificadores pessoais foram omitidos.",
       `${homeMatchQueue(row)} · ${homeMatchDate(row.created_at)} · ${homeMatchDuration(row.duration)} · ${input.result==="win" ? "Vitória" : input.result==="loss" ? "Derrota" : "Resultado indisponível"}`,
       `${lookupRegion ? "Campeão do invocador" : "Meu campeão"}: ${canonical(own || row)}`,own ? fields(own) : fields({...row,...data}),
-      `Nota estatística local: ${matchPerformanceGrade(input).label} (não oficial da Riot)`];
+      `Tags da partida: ${ownMatchAchievements(row,board).map(tag=>tag.label).join(", ") || "Indisponíveis"}`];
     if(!teams.length)lines.push("Placar completo dos dois times indisponível; resumo parcial do histórico local.");
     for(const team of teams){lines.push(`\n${team.label} · ${historyKitNumber(team.kills)} abates`);for(const player of team.players)lines.push(`${canonical(player)} · ${fields(player)}`);}
     return lines.join("\n");
   }
 
+  function xrayLocalSummary(row, options) {
+    if (options.lookupRegion) return null;
+    if (options.demo) return options.summaryId && state?.demo_summary?.id===options.summaryId ? state.demo_summary : null;
+    if (!options.profileId || selectedRiotProfile(riotAccounts)?.id!==options.profileId) return null;
+    const linked=lastPostgameXray?.profileId===options.profileId && lastPostgameXray.row.match_id===row.match_id
+      ? lastPostgameXray.summaryId : null;
+    return (state?.history || []).find(item=>item.completed===true &&
+      (item.id===(options.summaryId || linked) || item.match_id && item.match_id===row.match_id)) || null;
+  }
+
+  function xrayOllamaContext(row,board) {
+    const aram=homeRecentMetrics(row,board).aram;
+    return {
+      duration:row.duration, result:row.result, queue_id:row.queue_id,
+      game_mode:aram ? "ARAM" : row.game_mode,
+      participants:scoreboardTeams(board).flatMap(team=>team.players.map(player=>({
+        team:team.team, selected:player.selected===true,
+        champion:championCatalogEntry({champion_id:player.champion_id})?.name || player.champion,
+        role:({MIDDLE:"MID",BOTTOM:"ADC",UTILITY:"SUPPORT"})[player.role] || player.role,
+        kills:player.kills, deaths:player.deaths, assists:player.assists,
+        cs:xrayMetricValue("cs",player,row,team), kp_pct:xrayMetricValue("kp",player,row,team),
+        damage:player.damage, damage_taken:player.damage_taken, gold:player.gold, vision:player.vision,
+        somon_score:player.somon_score, rank:player.rank, badge:player.badge,
+        items:player.item_slots, trinket:player.trinket
+      })))
+    };
+  }
+
+  let xrayOllamaProbe=null;
+  function detectXrayOllama() {
+    xrayOllamaProbe ??= api("/api/ollama",{timeout:5000})
+      .catch(()=>null)
+      .finally(()=>{xrayOllamaProbe=null;});
+    return xrayOllamaProbe;
+  }
+
+  function xrayAnalysis(row,options,board,valid,copyContext) {
+    const panel=element("section","xray-analysis");
+    panel.dataset.xrayAnalysis="";
+    const select=element("select"), modelLabel=element("label","","Modelo local");
+    const consent=element("input"), consentLabel=element("label","xray-consent");
+    const run=element("button","button button-primary","Análise detalhada com Ollama local");
+    const copy=element("button","button button-primary","Copiar contexto para IA");
+    const feedback=element("p","history-kit-status"), fallback=element("textarea","history-kit-copy-fallback");
+    const status=element("p","history-kit-status"), output=element("div","analysis-text");
+    consent.type="checkbox";run.type=copy.type="button";output.hidden=true;
+    status.setAttribute("role","status");
+    feedback.setAttribute("role","status");fallback.setAttribute("aria-label","Contexto da partida para copiar");
+    fallback.hidden=true;fallback.readOnly=true;
+    consentLabel.append(consent," Autorizo o envio do resumo agregado ao Ollama local.");
+    modelLabel.append(select);
+    const controls=element("div","xray-analysis-controls"), actions=element("div","xray-analysis-actions");
+    controls.append(modelLabel,consentLabel);
+    actions.append(run,copy);
+    panel.append(controls,actions,status,feedback,fallback,output);
+    if (board && !xrayAnalysisCache.has(row)) xrayAnalysisCache.set(row,new Map());
+    const directCache=xrayAnalysisCache.get(row);
+    let request=null, probe=null, ollama=null, nextProbeAt=0, signature="", error="", disposed=false;
+    const probeOllama=()=>{
+      probe ??= detectXrayOllama().then(result=>{
+        ollama=result;
+        if (!result?.available || !result.models?.length) error="";
+        nextProbeAt=Date.now()+15000;
+      }).finally(()=>{
+        probe=null;
+        if (!disposed && valid()) refresh();
+      });
+      return probe;
+    };
+    const refresh=()=>{
+      const summary=xrayLocalSummary(row,options);
+      const liveBlocked=xrayRealMatchActive(), eligible=Boolean(summary || board);
+      if (!disposed && valid() && connected && eligible && !liveBlocked && !request && Date.now()>=nextProbeAt) probeOllama();
+      const models=ollama?.available && Array.isArray(ollama.models)
+        ? ollama.models.filter(value=>typeof value==="string" && value.length>0) : [];
+      const available=eligible && models.length>0;
+      const key=JSON.stringify(models);
+      if (key!==signature) {
+        const previous=select.value;
+        signature=key;
+        select.replaceChildren(...models.map(model=>new Option(model,model)));
+        if (models.includes(previous)) select.value=previous;
+        else if (models.includes(state?.settings?.ollama_model)) select.value=state.settings.ollama_model;
+      }
+      const cached=summary ? analysisCache.get(`${summary.id}:${select.value}`) : directCache?.get(select.value);
+      if (!available) output.hidden=true;
+      else if (!request && !error) {
+        output.hidden=!cached;
+        if (cached && output.textContent!==cached) output.textContent=cached;
+      }
+      controls.hidden=run.hidden=!available;
+      copy.classList.toggle("button-primary",!available);
+      copy.classList.toggle("button-outline",available);
+      select.disabled=consent.disabled=liveBlocked || Boolean(request);
+      run.disabled=!available || liveBlocked || Boolean(request) || analysisBusy || !connected;
+      const message=!available ? "" : liveBlocked ? "A análise local fica disponível ao fim da partida real."
+        : error || (request ? "Gerando análise local…" : "");
+      status.hidden=!message;
+      if (status.textContent!==message) status.textContent=message;
+    };
+    panel._refreshXrayAnalysis=refresh;
+    panel._cancelXrayAnalysis=()=>{disposed=true;request?.abort();};
+    copy.addEventListener("click",()=>{
+      if (!valid()) return;
+      fallback.value=copyContext();
+      copyQuickBuild(fallback.value,feedback,fallback);
+    });
+    for (const input of [select,consent]) input.addEventListener("change",()=>{error="";refresh();});
+    run.addEventListener("click",async()=>{
+      refresh();
+      if (!valid() || run.disabled) return;
+      if (!consent.checked) {
+        error="Marque a autorização para analisar esta partida no Ollama local.";
+        refresh();
+        return;
+      }
+      const summary=xrayLocalSummary(row,options);
+      const model=select.value;
+      const controller=new AbortController();
+      request=controller;error="";
+      output.hidden=true;
+      refresh();
+      try {
+        const source=summary ? {summary_id:summary.id} : {match_context:xrayOllamaContext(row,board)};
+        const result=await api("/api/analyze",{method:"POST",body:{...source,model,consent:true},
+          timeout:95000,signal:controller.signal});
+        const response=String(result.text || "O modelo não retornou uma análise.");
+        if (summary) analysisCache.set(`${summary.id}:${model}`,response);
+        else directCache.set(model,response);
+      } catch (reason) {
+        if (!disposed && valid() && !controller.signal.aborted) {
+          if (!xrayRealMatchActive()) await probeOllama();
+          if (ollama?.available && ollama.models?.length) error=reason.message;
+        }
+      } finally {
+        request=null;
+        if (!disposed && valid()) refresh();
+      }
+    });
+    refresh();
+    return panel;
+  }
+
+  function xraySummary(container,row,data,board,matchup,options,valid) {
+    const metrics=homeRecentMetrics(row,board), own=metrics.player;
+    const tags=ownMatchAchievements(row,board);
+    const card=element("section","xray-score-summary");
+    const stats=element("div","history-kit-summary");
+    for (const [label,value] of [["KDA",homeMatchKda(homeMatchGradeInput(row,board))],
+      ["Dano",historyKitNumber(own?.damage ?? data?.damage)],["Ouro",historyKitNumber(own?.gold ?? data?.gold)],
+      ["CS",historyKitNumber(metrics.cs)],["CS/min",historyKitNumber(metrics.csPerMin)],["Visão",historyKitNumber(own?.vision ?? data?.vision)]]) {
+      const stat=element("div");
+      stat.append(element("small","",label),element("strong","",value));
+      stats.append(stat);
+    }
+    loadHomeItemNames();
+    const build=homeMatchBuild(row,own || data,{...options.assets,iconsOnly:true});
+    card.append(element("h4","",options.lookupRegion ? "Desempenho do invocador" : "Seu desempenho"),
+      scoreboardRating(own || row,row),stats,element("h4","","Build final"),
+      build.children.length ? build : element("p","","Itens indisponíveis."));
+    card.append(matchAchievementSummary(tags));
+    const insights=element("div","xray-insights");
+    for (const [side,title] of [["ally",options.lookupRegion ? "Pontos fortes do invocador" : "O que você mandou bem"],["enemy","Pontos para ajustar"]]) {
+      const section=element("section",`xray-insight is-${side}`), list=element("ul");
+      section.append(element("h4","",title));
+      const addTopic=content=>{
+        const item=element("li"), marker=element("span","xray-insight-marker",side==="ally" ? "✓" : "!");
+        marker.setAttribute("aria-hidden","true");
+        item.append(marker,content);list.append(item);
+      };
+      for (const tag of tags.filter(tag=>(tag.tone==="alert")===(side==="enemy"))) {
+        const text=element("span");
+        text.append(element("strong","",tag.label),` · ${tag.tooltip}`);
+        addTopic(text);
+      }
+      for (const metric of matchup?.values || []) {
+        if (metric.leader!==side) continue;
+        const comparison=side==="ally" ? "Superou o oponente em" : "Ficou abaixo do oponente em";
+        addTopic(element("span","",`${comparison} ${xrayMetricLabels[metric.key]} (${xrayMetricText(metric.key,metric.own,row)} × ${xrayMetricText(metric.key,metric.enemy,row)}).`));
+      }
+      section.append(list.children.length ? list : element("p","","Sem destaques nos dados disponíveis."));
+      insights.append(section);
+    }
+    container.append(card,insights,xrayAnalysis(row,options,board,valid,()=>historyKitAiText(row,data,options.lookupRegion)));
+  }
+
+  function createMatchXrayKit(container,row,options) {
+    const {data,assets,valid,lookupRegion,onOpenFull}=options;
+    const region=lookupRegion || row.match_id?.split("_")[0];
+    const id=`xray-${createMatchXrayKit.serial=(createMatchXrayKit.serial || 0)+1}`;
+    const toolbar=element("div","xray-kit-toolbar"), tabs=element("div","history-kit-tabs");
+    const status=element("div","history-kit-status"), panels=[];
+    tabs.setAttribute("role","tablist");tabs.setAttribute("aria-label","Raio-X da Partida");
+    status.setAttribute("role","status");
+    let selected=0, metric="damage", opponent="";
+    const disposePanel=panel=>{
+      panel.querySelector("[data-xray-analysis]")?._cancelXrayAnalysis();
+      panel.replaceChildren();
+    };
+    const setLoading=loading=>{
+      status.classList.toggle("xray-scoreboard-loading",loading);
+      if (loading) status.textContent="Carregando placar completo…";
+    };
+    const paint=()=>{
+      const current=data(), board=officialHistoryHasScoreboard(current) ? current.scoreboard : null;
+      if (!board && status.classList.contains("xray-scoreboard-loading")) return;
+      if (board) {
+        status.replaceChildren();
+        setLoading(false);
+      }
+      const panel=panels[selected];
+      disposePanel(panel);
+      if (selected===0) {
+        if (board) historyKitTable(panel,row,board,{assets,lookupRegion});
+        else if (!status.hasChildNodes()) panel.append(element("p","","Placar completo indisponível. Consulte os dados disponíveis em Resumo & IA."));
+      } else if (selected===1) {
+        xrayDuel(panel,row,xrayMatchup(row,board,opponent),region,opponent,value=>{
+          opponent=value;
+          return xrayMatchup(row,board,opponent);
+        });
+      } else if (selected===2) {
+        historyKitCharts(panel,row,board,region,metric,value=>{metric=value;});
+      } else {
+        xraySummary(panel,row,current,board,xrayMatchup(row,board,opponent),options,valid);
+      }
+    };
+    const select=(index,animate=false)=>{
+      const switched=selected!==index;
+      if (switched) disposePanel(panels[selected]);
+      selected=index;
+      panels.forEach((panel,i)=>{
+        panel.hidden=i!==index;
+        if (switched || !animate) panel.classList.toggle("is-switching",animate && i===index);
+        tabs.children[i].setAttribute("aria-selected",String(i===index));
+        tabs.children[i].tabIndex=i===index ? 0 : -1;
+      });
+      if (valid() && !panels[index].hasChildNodes()) paint();
+    };
+    const labels=["Placar Geral","Confronto Direto","Gráficos","Resumo & IA"];
+    labels.forEach((label,index)=>{
+      const tab=element("button","",label),panel=element("div","history-kit-panel");
+      tab.type="button";tab.id=`${id}-tab-${index}`;panel.id=`${id}-panel-${index}`;
+      tab.setAttribute("role","tab");tab.setAttribute("aria-controls",panel.id);
+      panel.setAttribute("role","tabpanel");panel.setAttribute("aria-labelledby",tab.id);
+      tab.addEventListener("click",()=>select(index,true));tabs.append(tab);panels.push(panel);
+    });
+    tabs.addEventListener("keydown",event=>{
+      const index=[...tabs.children].indexOf(event.target);
+      if (index<0 || !["ArrowLeft","ArrowRight","Home","End"].includes(event.key)) return;
+      event.preventDefault();
+      const next=event.key==="Home" ? 0 : event.key==="End" ? labels.length-1 :
+        (index+labels.length+(event.key==="ArrowRight" ? 1 : -1))%labels.length;
+      select(next,true);tabs.children[next].focus({preventScroll:true});
+    });
+    toolbar.append(tabs);
+    if (onOpenFull) {
+      const full=element("button","button button-outline button-small","Abrir Raio-X →");
+      full.type="button";full.addEventListener("click",()=>{if(valid())onOpenFull(full);});
+      toolbar.append(full);
+    }
+    container.replaceChildren(toolbar,status,...panels);
+    return {paint,status,select,setLoading,close:()=>panels.forEach(disposePanel)};
+  }
+
   function createOfficialMatchKit(container,row,entry,updateHeader,{profileId,lookupRegion,assets,data}) {
     const cache=lookupRegion ? null : refreshOfficialHistoryCache.cache;
-    const id=`history-kit-${createOfficialMatchKit.serial=(createOfficialMatchKit.serial || 0)+1}`;
-    const tabs=element("div","history-kit-tabs"),status=element("div","history-kit-status"),panels=[];tabs.setAttribute("role","tablist");tabs.setAttribute("aria-label","Detalhes da partida");status.setAttribute("role","status");
-    let selected=0,serial=0,copyTimer=null;
-    const valid=()=>entry.open && entry.dataset.historyClosing!=="true" && entry.isConnected &&
+    let serial=0;
+    const valid=()=>entry.open && entry.isConnected &&
       (lookupRegion ? currentView==="summoner-profile" : currentView==="history" && officialHistory?.profile_id===profileId &&
         selectedRiotProfile(riotAccounts)?.id===profileId && refreshOfficialHistoryCache.cache===cache);
-    const select=index=>{selected=index;panels.forEach((panel,i)=>{panel.hidden=i!==index;tabs.children[i].setAttribute("aria-selected",String(i===index));tabs.children[i].tabIndex=i===index ? 0 : -1;});};
-    ["Placar Geral","Gráficos","Resumo & IA"].forEach((label,index)=>{
-      const tab=element("button","",label),panel=element("div",`history-kit-panel${index===1 ? " history-kit-charts" : ""}`);tab.type="button";tab.id=`${id}-tab-${index}`;panel.id=`${id}-panel-${index}`;tab.setAttribute("role","tab");tab.setAttribute("aria-controls",panel.id);panel.setAttribute("role","tabpanel");panel.setAttribute("aria-labelledby",tab.id);tab.addEventListener("click",()=>select(index));tabs.append(tab);panels.push(panel);
-    });
-    tabs.addEventListener("keydown",event=>{const index=Array.from(tabs.children).indexOf(event.target);if(index<0 || !["ArrowLeft","ArrowRight","Home","End"].includes(event.key))return;event.preventDefault();const next=event.key==="Home" ? 0 : event.key==="End" ? 2 : (index+(event.key==="ArrowRight" ? 1 : 2))%3;select(next);tabs.children[next].focus();});
-    container.replaceChildren(tabs,status,...panels);
-    const paint=()=>{
-      const current=data(),board=officialHistoryHasScoreboard(current) ? current.scoreboard : null;panels.forEach(panel=>{panel._scoreboardAssetsCancel?.();panel.replaceChildren();});
-      if(board){status.replaceChildren();historyKitTable(panels[0],row,board,{assets,valid,lookupRegion});historyKitCharts(panels[1],board,lookupRegion || row.match_id?.split("_")[0]);}
-      else {panels[0].append(element("p","",lookupRegion ? "Placar completo indisponível para esta partida." : "O placar completo aparece após a consulta desta partida."));panels[1].append(element("p","","Gráficos disponíveis quando houver placar completo."));}
-      const metrics=homeRecentMetrics(row,board),own=metrics.player,summary=element("div","history-kit-summary");
-      for(const [label,value] of [["KDA",homeMatchKda(homeMatchGradeInput(row,board))],["Dano",historyKitNumber(own?.damage ?? current?.damage)],["Ouro",historyKitNumber(own?.gold ?? current?.gold)],["CS",historyKitNumber(metrics.cs)],["CS/min",historyKitNumber(metrics.csPerMin)],["Visão",historyKitNumber(own?.vision ?? current?.vision)]]){const metric=element("div");metric.append(element("small","",label),element("strong","",value));summary.append(metric);}
-      const build=homeMatchBuild(row,own || current,assets),copy=element("button","button history-kit-copy","Copiar partida p/ IA"),feedback=element("p",""),fallback=element("textarea","history-kit-copy-fallback");copy.type="button";feedback.setAttribute("role","status");fallback.hidden=true;fallback.readOnly=true;fallback.setAttribute("aria-label","Resumo da partida para copiar manualmente");
-      const names=element("p","history-kit-build-names");names.textContent=Array.from(build.children).map(slot=>slot.title).join(" · ");
-      copy.addEventListener("click",async()=>{if(!valid())return;clearTimeout(copyTimer);await copyQuickBuild(historyKitAiText(row,data(),lookupRegion),feedback,fallback);if(!valid())return;copy.textContent=fallback.hidden ? "✓ Copiado!" : "Use Ctrl+C";copyTimer=setTimeout(()=>{if(copy.isConnected)copy.textContent="Copiar partida p/ IA";},2200);});
-      panels[2].append(summary,element("h4","","Build final"),build,names,matchAchievementSummary(ownMatchAchievements(row,board)),copy,feedback,fallback);select(selected);
-    };
+    const kit=createMatchXrayKit(container,row,{profileId,lookupRegion,assets,data,valid,
+      onOpenFull:trigger=>openMatchXray({row,profileId,lookupRegion,detail:data()},trigger)});
     const open=()=>{
-      const token=++serial;select(0);paint();
-      if(lookupRegion || officialHistoryHasScoreboard(data()))return;
-      if(!row.match_id){status.textContent="Partida sem identificador disponível para consulta.";return;}
-      status.textContent="Carregando placar completo…";
-      loadHomeScoreboard(row,{profileId,valid:()=>valid() && token===serial,status,cache:cache.details,hasScoreboard:officialHistoryHasScoreboard,onUpdate:()=>{},display:()=>{if(valid()){cache.checked.set(row.match_id,Date.now());updateHeader();paint();}}});
+      const token=++serial;
+      const needsScoreboard=Boolean(!lookupRegion && row.match_id && cache && !officialHistoryHasScoreboard(data()));
+      kit.status.replaceChildren();
+      kit.setLoading(needsScoreboard);
+      kit.select(0);
+      if (!needsScoreboard) return;
+      loadHomeScoreboard(row,{profileId,valid:()=>valid() && token===serial && !officialHistoryHasScoreboard(data()),
+        status:kit.status,cache:cache.details,
+        hasScoreboard:officialHistoryHasScoreboard,onUpdate:()=>{},onLoadingChange:kit.setLoading,display:()=>{
+          if (!valid()) return;
+          cache.checked.set(row.match_id,Date.now());updateHeader();kit.paint();
+        }});
     };
-    return {open,close:()=>{serial++;clearTimeout(copyTimer);panels[0]._scoreboardAssetsCancel?.();},refresh:()=>{if(valid())paint();}};
+    return {open,close:()=>{serial++;kit.close();},refresh:()=>{if(valid())kit.paint();}};
   }
 
   function officialHistoryMatchHeader(header,row,data,{assets,lookupRegion}) {
@@ -15477,7 +18121,7 @@
       const id=index===2 ? player?.rune ?? row.rune : player?.spells?.[index] ?? row.spells?.[index];if(!Number.isInteger(id) || id<=0)continue;
       const slot=element("span",index===2 ? "is-keystone" : ""),name=index===2 ?
         (typeof quickBuildCatalog!=="undefined" ? quickBuildCatalog?.rune_names?.[id] : null) || "Runa principal" : (typeof quickBuildCatalog !== "undefined" && quickBuildCatalog?.spell_names?.[id]) || spellNames[id] || "Feitiço de invocador";
-      slot.title=name;const image=element("img");image.alt=name;image.loading="lazy";
+      slot.title=name;const image=element("img");image.alt=name;
       bindHomeScoreboardImage(image,index===2 ? `/assets/game/perk/${id}.png` : `/assets/game/match-spell/${patch}/${id}.png`,
         index===2 ? `/assets/game/perk/${id}.png` : `/assets/game/match-spell/current/${id}.png`,assets);slot.append(image);loadout.append(slot);
     }
@@ -15499,44 +18143,375 @@
       }rosters.append(group);
     }else {rosters.className+=" is-unavailable";rosters.append(element("span","",lookupRegion ? "Ver detalhes ▾" : "Ver placar ▾"));rosters.title=lookupRegion ? "Abra a partida para ver os dados disponíveis." : "Abra a partida para consultar os detalhes disponíveis. Os times aparecem quando o placar estiver salvo localmente.";}
     header.replaceChildren(outcome,champion,kda,performance,items,rosters);
-    const achievements=ownMatchAchievements(row,complete ? board : null);
-    if(achievements.length){const strip=element("div","official-match-achievements"),ordered=[...achievements.filter(tag=>tag.tone==="alert"),...achievements.filter(tag=>tag.tone!=="alert")];strip.setAttribute("aria-label","Suas conquistas e alertas da partida");const tags=scoreboardHighlightBadges(ordered.slice(0,4),4);tags.title=achievements.map(tag=>`${tag.label}: ${tag.tooltip}`).join("\n");strip.append(tags);header.append(strip);}
+    appendMatchAchievements(header,row,board);
+  }
+
+  const officialMatchScrollFrames = new WeakMap();
+
+  function officialMatchTransition(card) {
+    return card.getAnimations?.().find(animation=>animation.transitionProperty==="margin-bottom");
+  }
+
+  function openOfficialHistoryMatch(entry,header,render) {
+    const list=entry.parentElement, scroller=summonerScroller(), view=currentView;
+    const contentTop=()=>header.getBoundingClientRect().top+scroller.scrollTop;
+    let lastTop=contentTop(), offset=0;
+    cancelAnimationFrame(officialMatchScrollFrames.get(list));
+    officialMatchScrollFrames.delete(list);
+
+    const previous=list.querySelector(":scope > .official-match[open]");
+    if (previous) previous.open=false;
+    entry.open=true;
+    render();
+
+    const compensate=()=>{
+      // Measure in scroll coordinates so manual scrolling doesn't count as a layout shift.
+      const top=contentTop();
+      offset+=top-lastTop;
+      lastTop=top;
+      if (Math.abs(offset)<.5) return;
+      const target=scroller.scrollTop+offset;
+      scroller.scrollTo({top:target,behavior:"instant"});
+      const remainder=target-scroller.scrollTop;
+      offset=Math.abs(remainder)<1 ? remainder : 0;
+    };
+    compensate();
+    if (!somonMotionAllowed()) return;
+
+    const transitions=[];
+    for (let card=entry.previousElementSibling;card;card=card.previousElementSibling) {
+      const transition=officialMatchTransition(card);
+      if (transition) transitions.push(transition);
+    }
+    if (!transitions.length) return;
+
+    const track=()=>{
+      if (entry.isConnected && currentView===view) {
+        compensate();
+        if (transitions.some(transition=>transition.pending || transition.playState==="running")) {
+          officialMatchScrollFrames.set(list,requestAnimationFrame(track));
+          return;
+        }
+      }
+      officialMatchScrollFrames.delete(list);
+    };
+    officialMatchScrollFrames.set(list,requestAnimationFrame(track));
   }
 
   function createOfficialHistoryMatch(row,{profileId=null,lookupRegion=null}={}) {
     const result=row.result === "win" ? "win" : row.result === "loss" ? "loss" : "unknown";
     const entry=element("details", `official-match is-${result}`), header=element("summary", "official-match-main");
     const detail=element("div","official-match-expanded");
+    entry.setAttribute("name",lookupRegion ? "summoner-profile-matches" : "official-history-list");
     entry.dataset.matchId=row.match_id || "";
     entry.append(header,detail);
     const assets=lookupRegion ? {readOnly:true} : {historyProfile:profileId};
     const data=()=>lookupRegion ? row : refreshOfficialHistoryCache.cache?.profileId===profileId ?
       refreshOfficialHistoryCache.cache.details[row.match_id] : null;
     const updateHeader=()=>officialHistoryMatchHeader(header,row,data(),{assets,lookupRegion});
-    let kit=null;
+    let kit=null, renderedOpen=false, toggleGeneration=0;
     const update=()=>{
       if(!lookupRegion && officialHistory?.profile_id!==profileId)return;
       updateHeader();kit?.refresh();
     };
-    const open=()=>{
-      entry.dataset.historyClosing="false";
+    const syncOpen=()=>{
+      if (renderedOpen===entry.open) return;
+      renderedOpen=entry.open;
+      const generation=++toggleGeneration;
+      if (!renderedOpen) {
+        const dispose=()=>{if (generation===toggleGeneration && !entry.open) kit?.close();};
+        // The card margin runs on the same timeline as the details content.
+        const transition=somonMotionAllowed() ? officialMatchTransition(entry) : null;
+        if (transition) transition.finished.then(dispose,dispose);
+        else dispose();
+        return;
+      }
       if(!kit)kit=createOfficialMatchKit(detail,row,entry,updateHeader,{profileId,lookupRegion,assets,data});
-      kit.open();animateOfficialHistoryCard(entry,detail,true);
+      kit.open();
     };
     header.addEventListener("click",event=>{
       event.preventDefault();
-      if(entry.dataset.historyClosing==="true"){open();return;}
-      if(!entry.open){entry.open=true;return;}
-      entry.dataset.historyClosing="true";kit?.close();
-      animateOfficialHistoryCard(entry,detail,false,()=>{entry.open=false;entry.dataset.historyClosing="false";});
+      if (entry.open) {
+        entry.open=false;
+        syncOpen();
+      } else {
+        openOfficialHistoryMatch(entry,header,syncOpen);
+      }
     });
-    entry.addEventListener("toggle",()=>{
-      if(!entry.open){kit?.close();return;}
-      if(entry.dataset.historyClosing!=="true")open();
-    });
+    entry.addEventListener("toggle",syncOpen);
     update();
     return {entry,update};
   }
+
+  function renderMatchXrayHero(context) {
+    const {row,detail,lookupRegion,demo}=context;
+    const holder=$("match-xray-hero"), board=detail?.scoreboard, metrics=homeRecentMetrics(row,board);
+    const player=metrics.player;
+    const outcome=typeof player?.win==="boolean" ? (player.win ? "win" : "loss") : row.result || "unknown";
+    const champion=player?.champion || row.champion || "Campeão indisponível", id=player?.champion_id ?? row.champion_id;
+    holder.className=`match-xray-hero is-${outcome}`;
+    const content=element("div","xray-hero-content"), heading=element("div","xray-hero-heading"), copy=element("div");
+    const info=[demo ? "Demonstração" : "",homeMatchQueue(row),homeMatchDuration(row.duration),row.created_at ? homeMatchDate(row.created_at) : ""].filter(Boolean);
+    copy.append(element("p","xray-hero-meta",info.join(" · ")),
+      element("h2","",outcome==="win" ? "Vitória" : outcome==="loss" ? "Derrota" : "Resultado indisponível"),
+      element("strong","xray-hero-champion",champion));
+    if (lookupRegion && player) copy.append(summonerName(player.name,lookupRegion,"Jogador indisponível","",{tag:"span"}));
+    heading.append(championPortrait({champion_id:id,champion}),copy);
+    const stats=element("div","xray-hero-stats"), gold=xrayStat(player?.gold ?? detail?.gold);
+    const score=element("div","xray-hero-stat");
+    score.append(element("span","","SOMON Score"),scoreboardRating(player || row,row));
+    stats.append(
+      summonerMetric("KDA",[player?.kills ?? row.kills,player?.deaths ?? row.deaths,player?.assists ?? row.assists].map(historyKitNumber).join(" / ")),
+      summonerMetric("CS/min",historyKitNumber(metrics.csPerMin)),
+      summonerMetric("Ouro/min",historyKitNumber(gold!==null && row.duration>0 ? gold*60/row.duration : null)),
+      score
+    );
+    content.append(heading,stats);
+    const tags=scoreboardHighlightBadges(ownMatchAchievements(row,board),Infinity);
+    if (tags) content.append(tags);
+    if (context.postgame) {
+      const guardian=element("div");
+      guardian.id="match-xray-session-guardian";
+      guardian.setAttribute("role","region");
+      guardian.setAttribute("aria-label","Guardião de Sessão");
+      guardian.setAttribute("aria-live","polite");
+      renderSessionGuardian(guardian,context.guardian);
+      content.append(guardian);
+    }
+    holder.replaceChildren();
+    if (Number.isSafeInteger(id) && id>0) {
+      const image=championCardImage(`/assets/game/champion-card/${id}/skin/0/splash`,`/assets/game/champion-portrait/${id}.jpg`,false,state?.champion_card_assets?.version || "");
+      image.className="xray-hero-art";holder.append(image);
+    }
+    holder.append(content);
+  }
+
+  function loadPostgameGuardian(context) {
+    const now=new Date(context.coachTime || Date.now());
+    const rows=coachMatchRows([context.row,...context.coachHistory],now.getTime());
+    const today=coachDayStart(now), loaded={};
+    const relevant=rows.filter((match,index)=>index<22 || match.time>=today);
+    const detail=id=>{
+      if (id===context.row.match_id) return context.detail;
+      return loaded[id] || (coachDetails?.profileId===context.profileId ? coachDetails.byId[id] : null) ||
+        (homeMatchProfile===context.profileId ? homeDetails[id] : null);
+    };
+    const paint=()=>{
+      if (matchXray!==context) return;
+      const matches=relevant.map(match=>({...match,metrics:coachMeasurements(match,detail(match.row.match_id))}));
+      context.guardian=evaluateSessionGuardian(matches,now);
+      renderSessionGuardian($("match-xray-session-guardian"),context.guardian);
+    };
+    paint();
+    const ids=relevant.map(match=>match.row.match_id).filter(id=>typeof id==="string" && /^[A-Z0-9]+_[0-9]{1,20}$/.test(id) &&
+      !officialHistoryHasScoreboard(detail(id)));
+    if (!ids.length) return;
+    const request=new AbortController();
+    context.coachRequest=request;
+    readCoachDetails(context.profileId,ids,request.signal,details=>Object.assign(loaded,details)).catch(()=>{}).finally(paint);
+  }
+
+  function openMatchXray(options, trigger=document.activeElement) {
+    if (options.profileId && selectedRiotProfile(riotAccounts)?.id!==options.profileId) return;
+    const origin=currentView==="match-xray" && matchXray ? matchXray.origin :
+      {view:currentView,trigger,scroll:summonerScroller().scrollTop};
+    clearMatchXray();
+    if (currentView==="summoner-profile") cancelSummonerRequest();
+    if (currentView==="history") {
+      clearTimeout(officialTimer);officialTimer=null;
+      refreshOfficialHistoryCache.cancel?.();
+    }
+    if (homeScoreboard) closeHomeScoreboard(false);
+    closeSummonerMenu();
+    const context={...options,origin};
+    matchXray=context;
+    if (currentView!=="match-xray") switchSummonerView("match-xray");
+    else $("view-match-xray").hidden=false;
+    summonerScroller().scrollTop=0;
+    const valid=()=>matchXray===context && currentView==="match-xray" &&
+      (!context.profileId || context.profileId===selectedRiotProfile(riotAccounts)?.id);
+    const kit=createMatchXrayKit($("match-xray-body"),context.row,{...context,data:()=>context.detail,valid,assets:{readOnly:true}});
+    context.kit=kit;
+    renderMatchXrayHero(context);
+    if (context.postgame) loadPostgameGuardian(context);
+    const details=context.row.match_id ? {[context.row.match_id]:context.detail} : {};
+    context.load=()=>{
+      if (!valid()) return;
+      const needsScoreboard=Boolean(context.profileId && context.row.match_id && !officialHistoryHasScoreboard(context.detail));
+      kit.setLoading(needsScoreboard);
+      kit.select(0);
+      if (!needsScoreboard) return;
+      const generation=context.loads=(context.loads || 0)+1;
+      loadHomeScoreboard(context.row,{profileId:context.profileId,valid:()=>valid() && context.loads===generation,
+        cache:details,status:kit.status,hasScoreboard:officialHistoryHasScoreboard,onUpdate:()=>{},onLoadingChange:kit.setLoading,display:data=>{
+          context.detail=data;
+          const history=refreshOfficialHistoryCache.cache;
+          if (history?.profileId===context.profileId) {
+            history.details[context.row.match_id]=data;
+            history.checked.set(context.row.match_id,Date.now());
+          }
+          renderMatchXrayHero(context);kit.paint();
+        }});
+    };
+    context.load();
+    $("match-xray-title").focus({preventScroll:true});
+  }
+
+  function clearMatchXray() {
+    if (!matchXray) return;
+    matchXray.coachRequest?.abort();
+    matchXray.kit?.close();
+    matchXray=null;
+    $("view-match-xray").hidden=true;
+    $("match-xray-body").replaceChildren();
+    $("match-xray-hero").replaceChildren();
+  }
+
+  function backFromMatchXray() {
+    const origin=matchXray?.origin, matchId=matchXray?.row.match_id;
+    if (!origin) return;
+    clearMatchXray();
+    switchSummonerView(origin.view);
+    summonerScroller().scrollTop=origin.scroll;
+    if (origin.view==="summoner-profile" && summonerProfile) setSummonerProfileStatus(summonerProfile.message || "");
+    if (origin.view==="history") {
+      refreshOfficialHistoryCache.cache?.entries?.get(matchId)?.();
+      officialTimer=setTimeout(refreshHistoryWhenIdle,15000);
+    }
+    if (origin.trigger?.isConnected && origin.trigger.closest(".view")?.id===`view-${origin.view}`) {
+      origin.trigger.focus({preventScroll:true});
+    } else {
+      const heading=$(`${origin.view}-title`);
+      if (heading) {heading.tabIndex=-1;heading.focus({preventScroll:true});}
+    }
+  }
+
+  function xrayRealMatchActive() {
+    const app=state?.app, client=state?.client_session;
+    const phase=client?.available && client.fresh ? client.phase : null;
+    if (["GameStart","InProgress","Reconnect"].includes(phase)) return true;
+    return app?.mode==="live" && app.connection==="connected" && !app.session_complete && Boolean(state?.snapshot) &&
+      !["WaitingForStats","PreEndOfGame","EndOfGame","Lobby","None"].includes(phase);
+  }
+
+  function xrayPostgameRow(matches, candidate) {
+    if (candidate.matchId) return matches.find(row=>row.match_id===candidate.matchId);
+    const summary=state?.latest_summary;
+    if (!candidate.identityConfirmed || summary?.id!==candidate.session || summary.completed!==true) return null;
+    const champion=championNameKey(summary.champion);
+    const recent=matches.filter(row=>row.completed===true && champion && championNameKey(row.champion)===champion &&
+      Math.abs(row.duration-summary.duration)<=90 &&
+      Math.abs(Date.parse(row.created_at)+row.duration*1000-candidate.endedAt)<=150000);
+    return recent.length===1 ? recent[0] : null;
+  }
+
+  async function loadPostgameXray(candidate) {
+    const {profileId}=candidate;
+    const valid=()=>postgameCandidate===candidate && state?.app?.mode==="live" && !xrayRealMatchActive() &&
+      selectedRiotProfile(riotAccounts)?.id===profileId;
+    candidate.busy=true;
+    candidate.nextAt=Date.now()+6500;
+    try {
+      if (!candidate.row) {
+        const history=await api("/api/riot/history");
+        if (!valid() || history.profile_id!==profileId) return;
+        candidate.row=xrayPostgameRow(history.matches || [],candidate);
+        const now=new Date(), today=coachDayStart(now);
+        candidate.coachHistory=coachMatchRows(history.matches || [],now.getTime())
+          .filter((match,index)=>index<23 || match.time>=today).map(match=>match.row);
+      }
+      if (!candidate.row || !valid()) return;
+      const matchId=candidate.row.match_id, url=`/api/riot/match-details?match_id=${encodeURIComponent(matchId)}`;
+      const status=await api(url);
+      if (!valid() || status.profile_id!==profileId) return;
+      const data=status.details?.[matchId];
+      if (officialHistoryHasScoreboard(data)) {
+        candidate.ready={row:candidate.row,detail:data,profileId,summaryId:candidate.session,postgame:true,
+          coachHistory:candidate.coachHistory || [],coachTime:candidate.endedAt};
+        lastPostgameXray=candidate.ready;
+        return;
+      }
+      if (!candidate.started && !["loading","busy"].includes(status.state) && status.error!=="rate_limit") {
+        const started=await api("/api/riot/match-details",{method:"POST",body:{profile_id:profileId,match_ids:[matchId],full:true}});
+        if (valid()) {
+          candidate.started=started.state!=="busy";
+          if (started.state==="ready") candidate.nextAt=Date.now();
+        }
+      }
+    } catch { /* O próximo ciclo lê o cache enquanto a partida recente é elegível. */ }
+    finally {candidate.busy=false;}
+  }
+
+  function syncPostgameXray() {
+    const app=state.app, client=state.client_session, profile=selectedRiotProfile(riotAccounts);
+    const demo=app.mode==="demo";
+    $("demo-match-xray").hidden=!demo;
+    $("reopen-match-xray").hidden=demo || !lastPostgameXray || lastPostgameXray.profileId!==profile?.id;
+    if (demo || !profile || postgameCandidate && postgameCandidate.profileId!==profile.id) {
+      postgameCandidate=null;
+      if (demo || !profile) return;
+    }
+    const phase=client?.available && client.fresh ? client.phase : null;
+    if (xrayRealMatchActive()) {
+      if (!app.match_session || !state?.snapshot || app.session_complete) return;
+      if (postgameCandidate?.session!==app.match_session) {
+        postgameCandidate={session:app.match_session,profileId:profile.id};
+      }
+      const scout=phase ? client.scouting : null;
+      const id=scout?.game_id;
+      const own=summonerRiotId(state.match_panel?.tab?.own_riot_id || scout?.allies?.find(slot=>slot.self)?.riot_id);
+      if (own && own.toLowerCase()!==profile.riot_id?.toLowerCase()) {postgameCandidate=null;return;}
+      if (own) postgameCandidate.identityConfirmed=true;
+      if (Number.isSafeInteger(id) && id>0) postgameCandidate.matchId=`${profile.region}_${id}`;
+      return;
+    }
+    const candidate=postgameCandidate;
+    if (!candidate || candidate.opened) return;
+    const finished=app.session_complete || ["WaitingForStats","PreEndOfGame","EndOfGame"].includes(phase) ||
+      (state.latest_summary?.id===candidate.session && state.latest_summary.completed===true);
+    if (!finished && !candidate.endedAt) return;
+    const now=Date.now();
+    candidate.endedAt ||= now;
+    if (candidate.ready) {
+      if (document.hidden || document.querySelector("dialog[open]")) return;
+      candidate.opened=true;
+      openMatchXray(candidate.ready);
+    } else if (now-candidate.endedAt<=125000 && !candidate.busy && now>=(candidate.nextAt || 0) &&
+        (candidate.matchId || candidate.identityConfirmed)) {
+      loadPostgameXray(candidate);
+    }
+  }
+
+  function openDemoMatchXray(trigger) {
+    if (state?.app?.mode!=="demo") return;
+    const example=[
+      [8,3,11,223,17660,28300,29400,26,88], [5,4,14,164,13340,17200,23000,29,73],
+      [7,5,8,209,14720,23800,19800,19,76], [9,4,11,248,16880,32000,21400,16,84],
+      [2,5,18,38,10325,9400,24600,43,68], [6,7,6,186,13170,21600,33600,17,66],
+      [5,6,9,144,11790,16200,25900,18,55], [4,6,9,206,13480,19700,19200,15,58],
+      [7,5,6,231,15400,26400,20200,12,71], [1,7,14,35,9460,7850,28200,32,48]
+    ];
+    const players=["ally","enemy"].flatMap((team,index)=>d07ExampleRoster(team).map((player,slot)=>{
+      const [kills,deaths,assists,cs,gold,damage,damage_taken,vision,somon_score]=example[index*5+slot];
+      return {...player,team:index===0 ? 100 : 200,selected:index===0 && slot===0,win:index===0,
+        name:`Jogador ${index*5+slot+1}`,kills,deaths,assists,cs,gold,damage,damage_taken,vision,somon_score,
+        item_slots:player.items.map(item=>item.id)};
+    }));
+    const ranking=[...players].sort((a,b)=>b.somon_score-a.somon_score);
+    ranking.forEach((player,index)=>{player.rank=index+1;});
+    ranking.find(player=>player.win).badge="MVP";
+    ranking.find(player=>!player.win).badge="ACE";
+    const own=players[0];
+    const row={champion:own.champion,champion_id:own.champion_id,role:own.role,created_at:new Date().toISOString(),
+      game_mode:"RIFT",queue_id:430,duration:1802,result:"win",kills:own.kills,deaths:own.deaths,assists:own.assists};
+    openMatchXray({row,detail:{scoreboard:{participants:players}},demo:true},trigger);
+  }
+
+  $("match-xray-back").addEventListener("click",backFromMatchXray);
+  $("reopen-match-xray").addEventListener("click",event=>{
+    if (lastPostgameXray) openMatchXray(lastPostgameXray,event.currentTarget);
+  });
+  $("demo-match-xray").addEventListener("click",event=>openDemoMatchXray(event.currentTarget));
 
   // GET only: hydrate saved scoreboards without starting Riot/LCU workers.
   function refreshOfficialHistoryCache(profileId,entries) {
@@ -15571,12 +18546,17 @@
   const officialHistoryFilterGroups = [...$("view-history").querySelectorAll("[data-history-filter]")];
   const officialHistoryPercent = new Intl.NumberFormat("pt-BR", {style:"percent", maximumFractionDigits:1});
   let officialHistoryFilterAnimation;
+  let officialHistoryFilterFrame=0, officialHistoryLoading=false;
 
   function renderOfficialHistorySummary(rows, selectedChampion) {
+    $("official-history-cut").hidden = false;
     $("official-cut-empty").hidden = rows.length > 0;
     $("official-cut-content").hidden = !rows.length;
     setText("official-history-summary", `${rows.length} ${rows.length === 1 ? "partida" : "partidas"} no recorte`);
-    if (!rows.length) return;
+    if (!rows.length) {
+      setText("official-cut-empty","Nenhuma partida no recorte.");
+      return;
+    }
 
     let wins = 0, losses = 0, kdaCount = 0;
     const totals = [0, 0, 0], champions = new Map();
@@ -15640,10 +18620,26 @@
     }));
   }
 
+  function syncOfficialHistoryFilterButtons() {
+    for (const group of officialHistoryFilterGroups) {
+      const value = $(group.dataset.historyFilter).value;
+      for (const button of group.querySelectorAll("button")) button.setAttribute("aria-pressed", String(button.value === value));
+    }
+  }
+
+  function setOfficialHistoryBusy(busy) {
+    const list=$("official-history-list");
+    list.setAttribute("aria-busy",String(busy));
+    setLoadingSkeleton(list,busy);
+  }
+
   function renderOfficialHistory() {
+    if (officialHistoryFilterFrame) return;
     if(arguments.length)renderOfficialHistory.focus=typeof arguments[0]==="string" ? {profileId:officialHistory?.profile_id,matchId:arguments[0]} : null;
     const focusMatchId=renderOfficialHistory.focus?.profileId===officialHistory?.profile_id ? renderOfficialHistory.focus?.matchId : null;
     const list = $("official-history-list");
+    syncOfficialHistoryFilterButtons();
+    if (!officialHistory) return;
     $("history-count").hidden = !officialHistory?.profile_id;
     setText("history-count", officialHistory?.matches?.length || 0);
     const rows = officialHistory?.matches || [];
@@ -15664,10 +18660,6 @@
     options("official-champion", [...new Set(rows.map(r=>r.champion).filter(x=>typeof x === "string" && x))].sort((a,b)=>a.localeCompare(b,"pt-BR")), "Todos");
     const queue = $("official-queue")?.value || "all";
     const year=$("official-year").value, season=$("official-season").value, champion=$("official-champion").value;
-    for (const group of officialHistoryFilterGroups) {
-      const value = $(group.dataset.historyFilter).value;
-      for (const button of group.querySelectorAll("button")) button.setAttribute("aria-pressed", String(button.value === value));
-    }
     let visible = focusMatchId ? rows.filter(row => row.match_id === focusMatchId) : rows.filter(row => {
       const actualYear=localYear(row.created_at);
       return homeQueueMatches(row, queue) && (!year || year === actualYear) &&
@@ -15688,44 +18680,58 @@
     if (renderOfficialHistory.signature === signature) {
       refreshOfficialHistoryCache(officialHistory?.profile_id,renderOfficialHistory.entries || new Map());return;
     }
-    renderOfficialHistory.signature = signature;
-    renderOfficialHistorySummary(visible, champion);
-    list.replaceChildren();
     const entries=new Map();renderOfficialHistory.entries=entries;
-    if (!visible.length) { refreshOfficialHistoryCache(officialHistory?.profile_id,entries);list.append(element("p", "", rows.length ? "Nenhuma partida corresponde aos filtros." : "Nenhuma partida salva para esta conta.")); return true; }
-    const profileId = officialHistory.profile_id;
-    loadHomeItemNames();
-    function card(row) {
-      const {entry,update}=createOfficialHistoryMatch(row,{profileId});
-      if(row.match_id)entries.set(row.match_id,update);
-      return entry;
+    if (!visible.length) {
+      refreshOfficialHistoryCache(officialHistory?.profile_id,entries);
+      list.replaceChildren(element("p","official-history-empty",rows.length ? "Nenhuma partida corresponde aos filtros." : "Nenhuma partida salva para esta conta."));
+    } else {
+      const profileId = officialHistory.profile_id;
+      loadHomeItemNames();
+      let offset=0, more=null;
+      function appendPage() {
+        const page=document.createDocumentFragment(), firstPage=offset===0;
+        const end=Math.min(offset+20,visible.length);
+        for (;offset<end;offset++) {
+          const row=visible[offset], {entry,update}=createOfficialHistoryMatch(row,{profileId});
+          if (row.match_id) entries.set(row.match_id,update);
+          page.append(entry);
+        }
+        more?.remove();
+        if (offset<visible.length) {
+          more=element("button", "button button-outline official-history-more", `Mostrar mais (${visible.length-offset})`);
+          more.type="button"; more.addEventListener("click",appendPage); page.append(more);
+        } else more=null;
+        if (firstPage) list.replaceChildren(page);
+        else list.append(page);
+        refreshOfficialHistoryCache(profileId,entries);
+      }
+      appendPage();
     }
-    let offset=0, more=null;
-    function appendPage() {
-      if (more) more.remove();
-      const end=Math.min(offset+20,visible.length);
-      for (;offset<end;offset++) list.append(card(visible[offset]));
-      if (offset<visible.length) {
-        more=element("button", "button button-outline official-history-more", `Mostrar mais (${visible.length-offset})`);
-        more.type="button"; more.addEventListener("click",appendPage); list.append(more);
-      } else more=null;
-      refreshOfficialHistoryCache(profileId,entries);
-    }
-    appendPage();
+    renderOfficialHistorySummary(visible, champion);
+    renderOfficialHistory.signature=signature;
     return true;
   }
 
   async function loadOfficialHistory() {
+    if (officialHistoryLoading) return;
+    officialHistoryLoading=true;
     if (officialTimer) { clearTimeout(officialTimer); officialTimer = null; }
-    const list = $("official-history-list");
-    if (!officialHistory) setLoadingSkeleton(list, true);
+    const view=$("view-history");
+    if (!renderOfficialHistory.signature) view.setAttribute("aria-busy","true");
     try {
       officialHistory = await api("/api/riot/history");
-      renderOfficialHistory();
-      if (typeof applyHomeChampionHistoryRequest === "function") applyHomeChampionHistoryRequest();
-      if (currentView === "history") officialTimer = setTimeout(refreshHistoryWhenIdle, officialHistory.sync?.running ? 5000 : 15000);
-    } catch (error) { $("official-history-status").textContent = error.message; }
-    finally { setLoadingSkeleton(list, false); }
+      if (currentView === "history") {
+        if (!officialHistoryFilterFrame) {
+          renderOfficialHistory();
+          view.removeAttribute("aria-busy");
+          applyHomeChampionHistoryRequest();
+        }
+        officialTimer = setTimeout(refreshHistoryWhenIdle, officialHistory.sync?.running ? 5000 : 15000);
+      }
+    } catch (error) {
+      setText("official-history-status",error.message);
+      view.removeAttribute("aria-busy");
+    } finally {officialHistoryLoading=false;}
   }
 
   function refreshHistoryWhenIdle() {
@@ -15740,14 +18746,38 @@
     loadOfficialHistory();
   }
 
-  function updateOfficialHistoryFilters() {
+  function applyOfficialHistoryFilters() {
     const scroller = nativeWebHeader ? $("main-content") : document.scrollingElement;
     const top = scroller?.scrollTop;
     if (!renderOfficialHistory(null)) return;
     if (scroller) scroller.scrollTop = top;
     const list = $("official-history-list");
-    if (!list.animate || !somonMotionAllowed() || officialHistoryFilterAnimation?.playState === "running") return;
-    officialHistoryFilterAnimation = list.animate([{opacity:.65}, {opacity:1}], {duration:180, easing:"ease-out"});
+    if (!list.animate || !somonMotionAllowed()) return;
+    officialHistoryFilterAnimation?.cancel();
+    officialHistoryFilterAnimation = list.animate([{opacity:.55}, {opacity:1}], {duration:150, easing:"ease-out"});
+  }
+
+  function updateOfficialHistoryFilters(event) {
+    syncOfficialHistoryFilterButtons();
+    if (!officialHistory || officialHistoryFilterFrame) return;
+    if (event.target.id !== "official-queue") {
+      applyOfficialHistoryFilters();
+      return;
+    }
+    officialHistoryFilterAnimation?.cancel();
+    setOfficialHistoryBusy(true);
+    // Give the skeleton a paint before building the next set of cards.
+    officialHistoryFilterFrame=requestAnimationFrame(()=>{
+      officialHistoryFilterFrame=requestAnimationFrame(()=>{
+        officialHistoryFilterFrame=0;
+        try {
+          if (currentView==="history") {
+            applyOfficialHistoryFilters();
+            applyHomeChampionHistoryRequest();
+          }
+        } finally {setOfficialHistoryBusy(false);}
+      });
+    });
   }
 
   for (const id of ["official-limit", "official-queue", "official-year", "official-season", "official-champion"]) {
@@ -15893,11 +18923,26 @@
   $("home-mastery-open").addEventListener("click",()=>openMasteryExplorer());
   $("mastery-explorer-close").addEventListener("click",closeMasteryExplorer);
   $("mastery-explorer").addEventListener("cancel",event=>{event.preventDefault();closeMasteryExplorer();});
+  bindMasteryMapGestures();
   $("mastery-tab-map").addEventListener("click",()=>selectMasteryTab('map'));
   $("mastery-tab-list").addEventListener("click",()=>selectMasteryTab('list'));
-  for(const id of ['mastery-tab-map','mastery-tab-list']) $(id).addEventListener('keydown',event=>{if(['ArrowLeft','ArrowRight','Home','End'].includes(event.key)){event.preventDefault();const next=event.key==='Home'?'map':event.key==='End'?'list':masteryExplorerTab==='map'?'list':'map';selectMasteryTab(next);$(`mastery-tab-${next}`).focus();}});
+  for (const id of ["mastery-tab-list","mastery-tab-map"]) $(id).addEventListener("keydown",event=>{
+    if (!["ArrowLeft","ArrowRight","Home","End"].includes(event.key)) return;
+    event.preventDefault();
+    const next=event.key==="Home" ? "list" : event.key==="End" ? "map" : masteryExplorerTab==="map" ? "list" : "map";
+    selectMasteryTab(next);
+    $(`mastery-tab-${next}`).focus();
+  });
   $("mastery-search").addEventListener("input",()=>renderMasteryList(true));
   $("mastery-sort").addEventListener("change",()=>renderMasteryList(true));
+  $("mastery-level-filters").addEventListener("click",event=>{
+    const button=event.target.closest("[data-mastery-level]");
+    if (!button || button.getAttribute("aria-pressed")==="true") return;
+    for (const item of event.currentTarget.children) item.setAttribute("aria-pressed",String(item===button));
+    masteryMapDirty=true;
+    if (masteryExplorerTab==="map") renderMasteryMap();
+    renderMasteryList(true);
+  });
   $("home-backfill-action").addEventListener("click", changeHomeBackfill);
   try { renderHomeDashboard(); }
   catch { console.warn("Inicialização: apresentação do perfil indisponível."); }
@@ -17152,21 +20197,24 @@
     return panel;
   }
 
-  function renderAramDetailLoadout(host, build, mode) {
+  function renderAramDetailLoadout(host, entry, mode) {
+    const {build}=entry;
     const items = aramDetailPanel("Itens da build");
     items.classList.add("aram-detail-items");
     if (build.style) items.append(element("p", "", build.style));
-    for (const [key, label] of [["starter", "Iniciais"], ["boots", "Botas"], ["core", "Principais"], ["complement", "Complementos"]]) {
-      if (!build.items[key]?.length) continue;
+    for (const [ids,label] of [[build.items.starter,"Iniciais"],[build.items.boots,"Botas"],
+      [build.items.core,"Principais"],[build.items.complement,"Complementos"],[build.items.situational,"Situacionais"],
+      [build.purchase_order,"Trilha de Compras"]]) {
+      if (!ids?.length) continue;
       const icons = element("div", "aram-detail-icons");
-      icons.append(...build.items[key].map(id => gameIcon(`/assets/game/item/${id}.png`, quickItemName(id))));
+      icons.append(...ids.map(id => gameIcon(`/assets/game/item/${id}.png`, quickItemName(id))));
       items.append(element("h4", "", label), icons);
     }
 
     const runes = aramDetailPanel("Runas");
     if (mode === "CAOS") {
       runes.append(element("p", "", "O ARAM Caos usa aprimoramentos no lugar de runas."));
-    } else {
+    } else if (build.runes.length) {
       const model = quickBuildModel(build);
       for (const [label, rows] of [[model.primary, model.runes.slice(0, 4)], [model.secondary, model.runes.slice(4, 6)],
         ["Fragmentos", model.runes.slice(6)]]) {
@@ -17174,17 +20222,10 @@
         icons.append(...rows.map(rune => gameIcon(`/assets/game/perk/${rune.id}.png`, rune.name)));
         runes.append(element("h4", "", label), icons);
       }
-    }
+    } else runes.append(element("p","","Esta build não inclui uma página de runas."));
 
-    const spells = aramDetailPanel("Feitiços do modo");
-    const spellOptions = element("div", "aram-detail-spells");
-    for (const [id, fallback] of [[4, "Flash"], [32, "Marca"], [3, "Exaustão"], [21, "Barreira"]]) {
-      const name = quickBuildCatalog.spell_names?.[id] || fallback;
-      const option = element("span", "aram-detail-spell");
-      option.append(gameIcon(`/assets/game/match-spell/current/${id}.png`, name), element("span", "", name));
-      spellOptions.append(option);
-    }
-    spells.append(spellOptions);
+    const spells = aramDetailPanel("Feitiços sugeridos");
+    renderChampionStyleSpells(spells,entry);
 
     const skills = element("div", "aram-detail-panel aram-detail-skill-order d085-header-skill-order");
     const order = build.skill_order;
@@ -17223,31 +20264,34 @@
     aramDetailDialog.scrollTop = 0;
 
     if (quickBuildCatalog === false) quickBuildCatalog = undefined;
-    const request = loadQuickBuildCatalog();
-    if (request) await request;
+    await Promise.all([loadQuickBuildCatalog(),loadOffmeta()]);
     if (!aramDetailDialog.open || aramDetail !== selection) return;
     host.setAttribute("aria-busy", "false");
     const builds = quickBuildCatalog?.byChampion.get(`ARAM:${row.id}`)?.get("ARAM") || [];
-    if (!builds.length) {
+    const styles = quickBuildCatalog ? championStyleOptions(builds,offmetaBuildOptions(row.id,"ARAM")) : [];
+    if (!styles.length) {
       host.replaceChildren(element("p", "aram-detail-loading", "Build indisponível no catálogo local."));
       return;
     }
-    const options = element("div", "aram-pills aram-detail-variants");
+    const options = element("div", "aram-detail-variants");
     options.setAttribute("role", "group");
-    options.setAttribute("aria-label", "Estratégias de build");
+    options.setAttribute("aria-label", "Estilos disponíveis");
     const grid = element("div", "aram-detail-build-grid");
-    builds.forEach((build, index) => {
-      const button = quickEquipmentButton(build.name, () => {
-        if (button.getAttribute("aria-pressed") === "true") return;
-        options.querySelector('[aria-pressed="true"]').setAttribute("aria-pressed", "false");
-        button.setAttribute("aria-pressed", "true");
-        renderAramDetailLoadout(grid, build, mode);
-        animateDashboardUpdate(grid, true);
+    const context=quickBuildContext(row.id,"ARAM","ARAM",state?.app?.mode==="demo");
+    const currentId=preparationBuildVariants.get(context);
+    const initial=styles.find(({build})=>build.id===currentId) || styles[0];
+    selection.build=initial.build;
+    for (const entry of styles) {
+      const button = championStyleButton(entry,initial.build,()=>{
+        if (selection.build===entry.build) return;
+        selection.build=entry.build;
+        for (const option of options.children) option.setAttribute("aria-pressed",String(option===button));
+        renderAramDetailLoadout(grid,entry,mode);
+        animateDashboardUpdate(grid);
       });
-      button.setAttribute("aria-pressed", String(index === 0));
       options.append(button);
-    });
-    renderAramDetailLoadout(grid, builds[0], mode);
+    }
+    renderAramDetailLoadout(grid,initial,mode);
     host.replaceChildren(options, grid);
   }
 
@@ -17285,8 +20329,10 @@
   $("aram-detail-full").addEventListener("click", () => {
     if (!aramDetail || !connected || stopped || preparationApplying || preparationPlanning) return;
     const {id, name} = aramDetail.row;
+    const demo=state?.app?.mode==="demo";
+    if (aramDetail.build) preparationBuildVariants.set(quickBuildContext(id,"ARAM","ARAM",demo),aramDetail.build.id);
     aramDetailDialog.close();
-    openTabPreparation({id, name, role:"ARAM", mode:"ARAM", demo:state?.app?.mode === "demo"});
+    openTabPreparation({id, name, role:"ARAM", mode:"ARAM", demo});
   });
 
   document.querySelectorAll("[data-view]").forEach((button) => button.addEventListener("click", () => showView(button.dataset.view, { focus: true })));
@@ -17319,7 +20365,11 @@
     event.preventDefault();const next=event.key==="Home" ? 0 : event.key==="End" ? buttons.length-1 : (index+(event.key==="ArrowRight" ? 1 : buttons.length-1))%buttons.length;selectSettingsTab(buttons[next].dataset.settingsTab,true);
   });
   $("settings-form").addEventListener("invalid",event=>{const panel=event.target.closest("[data-settings-panel]");if(panel)selectSettingsTab(panel.dataset.settingsPanel);},true);
-  document.querySelectorAll("[data-go]").forEach((button) => button.addEventListener("click", () => showView(button.dataset.go, { focus: true, settingsTab: button.dataset.settingsTab })));
+  document.querySelectorAll("[data-go]").forEach((button) => button.addEventListener("click", () => {
+    const {go,settingsTab}=button.dataset;
+    if (go==="evolution" && currentView==="home") setEvolutionCenterQueue(homeQueueSelection);
+    showView(go, {focus:true,settingsTab});
+  }));
   $("brand-link").addEventListener("click", (event) => { event.preventDefault(); showView("home", { focus: true }); });
   $("retry-connection").addEventListener("click", pollState);
   $("preparation-form").addEventListener("submit", togglePreparationAdvanced);
@@ -17490,9 +20540,7 @@
   });
   $("preparation-cache-refresh").addEventListener("click", refreshPreparationCache);
   $("preparation-follow-client").addEventListener("click", () => setPreparationFollowing(!preparationFollowClient));
-  $("purchase-overlay-toggle").addEventListener("click", () => setPurchaseOverlay(state?.settings?.purchase_overlay_enabled !== true));
-  $("purchase-overlay-enabled").addEventListener("input", (event) => event.stopPropagation());
-  $("purchase-overlay-enabled").addEventListener("change", (event) => { event.stopPropagation(); setPurchaseOverlay(event.currentTarget.checked); });
+  $("purchase-overlay-toggle").addEventListener("click", () => setPurchaseOverlay(!purchaseOverlayControls().enabled));
   $("purchase-choose-build").addEventListener("click", openTabPreparation);
   $("pause-coach").addEventListener("click", async () => {
     const paused = !state?.app?.paused;
@@ -17579,33 +20627,17 @@
     const button = event.currentTarget;
     const reason = overlayTestReason();
     if (reason || overlayPreviewBusy || !overlayLayoutDraft) return;
-    const modules = overlayFixedModules();
-    const previewFixed = Object.values(modules).some(Boolean);
-    const previewAlerts = $("overlay-enabled").checked;
-    const monitor = $("overlay-monitor").value;
-    const duration = Number($("overlay-duration").value);
-    const alerts = {...layoutComponent("alerts"), visible: true};
-    const layout = {...layoutComponent("purchase"), visible: true};
-    const fixedTransparency = Number($("purchase-overlay-transparency").value);
-    const mode = overlayLayoutMode;
-    const send = (body) => api("/api/overlay/preview", { method: "POST", body: {
-      monitor, duration_seconds: duration, ...body
-    } });
     overlayPreviewBusy = button.disabled = true;
-    layoutStatus(previewAlerts && previewFixed ? "Prévia em sequência: Avisos do Coach e Painel Fixo." : "Enviando prévia ao monitor…");
+    layoutStatus("Enviando prévia ao monitor…");
     try {
-      if (previewAlerts) {
-        const result = await send({alerts, purchase: {...layout, visible: false},
-                                   transparency: Number($("overlay-transparency").value)});
-        if (!result.ok) { layoutStatus(result.message, "error"); return; }
-        if (previewFixed) await new Promise((resolve) => window.setTimeout(resolve, duration * 1000));
-        else layoutStatus(result.message);
-      }
-      if (previewFixed) {
-        if (!connected || stopped) return;
-        const result = await send({unified: true, mode, modules, layout, transparency: fixedTransparency});
-        layoutStatus(result.message, result.ok ? "" : "error");
-      }
+      const result = await api("/api/overlay/preview", { method: "POST", body: {
+        studio: true, preset: overlayPreset, mode: overlayLayoutMode, modules: overlayFixedModules(),
+        show_alerts: overlayModuleDisplay("alerts") !== "hidden", layouts: overlayLayoutDraft[overlayLayoutMode],
+        monitor: $("overlay-monitor").value, duration_seconds: Number($("overlay-duration").value),
+        transparency: Number($("purchase-overlay-transparency").value),
+        alerts_transparency: Number($("overlay-transparency").value)
+      } });
+      layoutStatus(result.message, result.ok ? "" : "error");
     } catch (error) { layoutStatus(error.message, "error"); }
     finally {
       overlayPreviewBusy = false;
@@ -17627,10 +20659,11 @@
     $("overlay-duration").value = 3;
   });
   $("settings-form").addEventListener("input", (event) => {
-    if (event.target.id === "overlay-layout-mode") return;
+    if (["overlay-layout-mode", "overlay-master-enabled"].includes(event.target.id)) return;
     settingsDirty = true; updateRangeOutputs(); updateSaveStatus();
   });
   $("settings-form").addEventListener("change", (event) => {
+    if (event.target.id === "overlay-master-enabled") return;
     if (event.target.id === "overlay-layout-mode") {
       overlayLayoutMode = event.target.value === "ARAM" ? "ARAM" : "RIFT";
       renderOverlayStudio();
@@ -17639,26 +20672,52 @@
     }
     settingsDirty = true; updateRangeOutputs(); updateSaveStatus();
   });
+  $("overlay-master-enabled").addEventListener("change", async (event) => {
+    const enabled = event.target.checked;
+    overlayMasterBusy = true;
+    renderOverlayMaster();
+    try {
+      await updateSettings({overlay_master_enabled: enabled});
+    } finally {
+      overlayMasterBusy = false;
+      renderOverlayMaster();
+    }
+  });
   document.querySelectorAll("[data-layout-preset]").forEach((button) => button.addEventListener("click", () => applyOverlayPreset(button.dataset.layoutPreset)));
   $("overlay-layout-reset").addEventListener("click", () => {
-    overlayLayoutDraft[overlayLayoutMode] = copyOverlayLayouts(defaultOverlayLayouts)[overlayLayoutMode];
-    overlayCustomDraft[overlayLayoutMode] = copyOverlayLayouts(defaultOverlayLayouts)[overlayLayoutMode];
-    overlayPresetSelection[overlayLayoutMode] = "custom";
+    if (!overlayLayoutDraft) return;
+    for (const [name, position] of Object.entries(defaultOverlayLayouts[overlayLayoutMode])) {
+      const box = layoutComponent(name);
+      Object.assign(box, {x: position.x, y: position.y, size: position.size});
+      if (name === "alerts") Object.assign(box, centeredOverlayAlert(box.size));
+    }
     renderOverlayStudio();
     markLayoutChanged(`Layout padrão de ${overlayLayoutMode} restaurado. Salve para aplicar.`);
   });
+  $("overlay-panel-options").addEventListener("click", (event) => {
+    const button = event.target.closest("[data-overlay-display]");
+    if (!overlayLayoutDraft || !button || button.disabled || button.getAttribute("aria-pressed") === "true") return;
+    const panel = button.closest("[data-overlay-panel]").dataset.overlayPanel;
+    setOverlayDisplay(panel, button.dataset.overlayDisplay);
+    markLayoutChanged();
+  });
+  $("overlay-size-options").addEventListener("click", (event) => {
+    const button = event.target.closest("[data-overlay-size]");
+    if (button) setOverlaySize(button.dataset.overlaySize);
+  });
   const overlayStage = $("overlay-preview-stage");
   overlayStage.addEventListener("pointerdown", (event) => {
-    const handle = event.target.closest("[data-layout-drag],[data-layout-resize]");
+    const handle = event.target.closest("[data-layout-drag]");
     if (!handle || event.button !== 0 || overlayPointerDrag) return;
-    const name = handle.dataset.layoutDrag || handle.dataset.layoutResize;
-    if (!name || !layoutComponent(name)) return;
+    const name = handle.dataset.layoutDrag;
+    const box = layoutComponent(name);
+    if (!box) return;
+    const {x, y} = overlayPanelAnchor(box, overlayPanelExtent(name, box.size));
     event.preventDefault();
     handle.focus({ preventScroll: true });
     handle.setPointerCapture(event.pointerId);
-    overlayPointerDrag = { pointerId: event.pointerId, handle, name,
-      operation: handle.hasAttribute("data-layout-resize") ? "resize" : "move",
-      startX: event.clientX, startY: event.clientY, start: { ...layoutComponent(name) } };
+    overlayPointerDrag = {pointerId: event.pointerId, name, startX: event.clientX, startY: event.clientY,
+      x, y, moved: false};
   });
   overlayStage.addEventListener("pointermove", (event) => {
     const drag = overlayPointerDrag;
@@ -17666,30 +20725,30 @@
     const rect = overlayStage.getBoundingClientRect();
     const dx = (event.clientX - drag.startX) / Math.max(1, rect.width);
     const dy = (event.clientY - drag.startY) / Math.max(1, rect.height);
-    if (drag.operation === "move") setOverlayComponent(drag.name, { x: drag.start.x + dx, y: drag.start.y + dy });
-    else setOverlayComponent(drag.name, { w: Math.min(1 - drag.start.x, drag.start.w + dx),
-                                                 h: Math.min(1 - drag.start.y, drag.start.h + dy) });
+    if (!dx && !dy && !drag.moved) return;
+    drag.moved = true;
+    setOverlayComponent(drag.name, {x: drag.x + dx, y: drag.y + dy});
   });
   const finishOverlayDrag = (event) => {
     if (!overlayPointerDrag || overlayPointerDrag.pointerId !== event.pointerId) return;
+    const moved = overlayPointerDrag.moved;
     overlayPointerDrag = null;
-    markLayoutChanged("Posição ou tamanho alterado. Salve as preferências para aplicar.");
+    if (moved) markLayoutChanged("Posição alterada. Salve as preferências para aplicar.");
   };
   overlayStage.addEventListener("pointerup", finishOverlayDrag);
   overlayStage.addEventListener("pointercancel", finishOverlayDrag);
   overlayStage.addEventListener("lostpointercapture", finishOverlayDrag);
   overlayStage.addEventListener("keydown", (event) => {
-    const handle = event.target.closest("[data-layout-drag],[data-layout-resize]");
+    const handle = event.target.closest("[data-layout-drag]");
     const direction = {ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1]}[event.key];
     if (!handle || !direction) return;
-    const name = handle.dataset.layoutDrag || handle.dataset.layoutResize;
+    const name = handle.dataset.layoutDrag;
     const box = layoutComponent(name);
     if (!box) return;
     event.preventDefault();
     const [dx, dy] = direction.map((axis) => axis * (event.shiftKey ? .05 : .01));
-    setOverlayComponent(name, handle.dataset.layoutResize
-      ? { w: Math.min(1 - box.x, box.w + dx), h: Math.min(1 - box.y, box.h + dy) }
-      : { x: box.x + dx, y: box.y + dy });
+    const {x, y} = overlayPanelAnchor(box, overlayPanelExtent(name, box.size));
+    setOverlayComponent(name, {x: x + dx, y: y + dy});
     markLayoutChanged();
   });
   $("settings-form").addEventListener("submit", async (event) => {
@@ -17987,7 +21046,7 @@
   ];
   const somonScoreHelp = "A nota de 0 a 100 resume o impacto individual e a posição compara os dez jogadores da partida. MVP é a maior nota do time vencedor. ACE é a maior nota do time perdedor. Em Summoner’s Rift, os pesos variam por rota e Suporte não usa CS. Em ARAM, o cálculo dispensa CS e visão.";
   const somonPerformanceHelp = "O card resume até 20 placares completos na fila e no ano selecionados. A partir de cinco partidas, o Elo de Desempenho combina a média da nota e a taxa de vitória com o elo disponível para o recorte. A estimativa é local e não altera seu elo na Riot.";
-  const somonRadarHelp = "O radar resume até 20 placares da fila e do ano selecionados. Exige três partidas e mostra oito notas de 0 a 100. Consistência sobe quando suas notas variam menos. Farm fica fora das partidas de Suporte e do ARAM. Visão fica fora do ARAM. As metas partem dos menores pilares aplicáveis e acompanham as últimas cinco partidas.";
+  const somonRadarHelp = "O Coach usa até 20 partidas da fila e do ano selecionados para calibrar metas acima da sua média. A meta diária conta jogos de hoje e as semanais contam os últimos sete dias. O Radar indica o foco de melhoria. O Guardião acompanha sequências e quedas recentes do SOMON Score. Farm fica fora das partidas de Suporte e do ARAM, e visão fica fora do ARAM.";
   const screenHelpSteps = {
     home: [
       ["#home-profile-card .dv-profile-left, #home-preview .home-profile-card", "Perfil e elo", "Veja a conta selecionada, os emblemas e os PDL disponíveis para suas filas ranqueadas."],
@@ -17995,7 +21054,7 @@
       [".home-global-filters", "Filtros de fila e ano", "Escolha o recorte que alimenta os indicadores e a lista de partidas do Dashboard."],
       ["#home-stats-matrix, #home-preview .dv-kpi-matrix", "Taxa de vitória e KDA", "Confira a proporção de vitórias e o KDA agregado das partidas no recorte escolhido."],
       [".somon-performance", "SOMON Score & Elo de Desempenho", `${somonPerformanceHelp} ${somonScoreHelp}`],
-      [".somon-radar", "Radar de Desempenho & Metas", somonRadarHelp],
+      [".somon-radar", "Coach de Evolução", somonRadarHelp],
       [".dv-current-chart, #home-preview .home-current", "Tendência", "Acompanhe a evolução recente. Em filas ranqueadas, o gráfico usa os registros de elo e PDL observados pelo app."],
       [".home-panel:has(#home-match-list), #home-preview [aria-labelledby='home-matches-title']", "Partidas recentes", "Abra uma partida para ver o placar salvo ou consulte o histórico completo."],
       ["#home-match-list .somon-score-number", "SOMON Score nas partidas recentes", somonScoreHelp]
@@ -18064,7 +21123,7 @@
       ["#settings-panel-coach .notification-choice", "Notificações silenciosas", "Ative os avisos visuais e use o botão de teste para conferir a entrega no Windows."],
       ["#voice-options", "Voz opcional", "Abra as opções para escolher uma voz instalada no Windows, ajustar o volume e testar a narração."],
       [".purchase-overlay-choice", "Mini Overlay de compras", "Ative o painel para ver componentes e preços durante a partida e ajuste sua transparência."],
-      [".overlay-studio", "Prévia do overlay", "Ajuste os blocos do Estúdio e confira o Painel Fixo no monitor. O cartão nativo de Avisos mantém a posição no topo central do Windows."],
+      [".overlay-studio", "Estúdio de overlays", "Escolha o modo e mova os painéis na grade. No jogo, segure TAB e arraste para salvar a posição."],
       [".performance-settings", "Desempenho e sistema", "Consulte os controles de desempenho do aplicativo e o estado do catálogo local."]
     ]
   };
@@ -18077,7 +21136,7 @@
   ];
   const inspectionHelpDetails = [
     [".somon-score-number, .somon-score-badges, .match-card-placement", "SOMON Score", somonScoreHelp],
-    [".somon-radar", "Radar de Desempenho & Metas", somonRadarHelp],
+    [".somon-radar", "Coach de Evolução", somonRadarHelp],
     [".home-stat-card:has(#home-win-ring), .home-stat-card:has(.dv-kpi-win)", "Taxa de vitória", "Divide as vitórias pelas partidas com resultado no recorte escolhido."],
     [".home-stat-card:has(#home-kda), .home-stat-card:has(.dv-kpi-kda)", "KDA agregado", "Relaciona abates e assistências a mortes no conjunto de partidas do recorte."],
     [".home-stat-card:has(#home-total), .home-stat-card:has(.dv-kpi-total)", "Volume de partidas", "Mostra quantas partidas entram no recorte e a duração disponível."],
@@ -18127,7 +21186,7 @@
     [".notification-choice, .voice-master", "Preferência de aviso", "O interruptor controla se o recurso descrito no cartão fica ativo."],
     ["#overlay-preview-purchase", "Painel Fixo do Jogo", "O Painel Fixo reúne Compras, Timers e Ritmo de Farm conforme os módulos disponíveis e ligados para este modo."],
     ["[data-layout-preset]", "Predefinição de overlay", "Selecione para carregar a disposição de painéis indicada na prévia. Salve as preferências para usá-la."],
-    ["#test-overlay-settings", "Prévia no monitor", "Mostra os blocos ativos com dados fictícios. Quando os dois estão ligados, a prévia exibe um de cada vez."],
+    ["#test-overlay-settings", "Prévia no monitor", "Mostra os painéis ativos com dados fictícios, incluindo os que aparecem ao segurar TAB."],
     [".items-filters label, .aram-hub-filters label, .patch-notes-filters label", "Filtro de catálogo", "Use o campo para limitar a lista pelo critério indicado neste rótulo."],
     ["#patch-notes-categories button, #preparation-route-filters button, #home-queue-tabs button, #home-year-tabs button", "Opção de filtro", "Use esta opção para alterar o recorte dos dados exibidos na tela."]
   ];
@@ -18585,7 +21644,7 @@
     $("app-update-banner").hidden = !version || appUpdateDismissed === version ||
       !(update.update_available || downloading || ready);
     setText("app-update-banner-title", version ? `Nova versão do SOMON disponível (v${version})` : "");
-    setText("app-update-current", `v${update.current_version || state?.app?.version || "1.4.0"}`);
+    setText("app-update-current", `v${update.current_version || state?.app?.version || "1.5.0"}`);
     $("app-update-last-check").hidden = !Number.isFinite(checked);
     if (Number.isFinite(checked)) setText("app-update-last-check", `Última checagem em ${appUpdateDate.format(checked)}`);
 
@@ -18950,14 +22009,8 @@
     $("summoner-profile-refresh").disabled = loading;
     summonerContent.setAttribute("aria-busy", String(loading));
     if (summonerProfile) Object.assign(summonerProfile, {message, loading});
-    const samples = $("summoner-profile-samples");
-    if (samples) {
-      for (const button of samples.querySelectorAll("button")) {
-        button.setAttribute("aria-pressed", String(Number(button.value) === summonerProfile.sampleCount));
-        button.setAttribute("aria-disabled", String(loading));
-      }
-      $("summoner-profile-sample-loading").textContent = loading ? `Carregando ${summonerProfile.pendingCount} partidas…` : "";
-    }
+    const indicator = $("summoner-profile-sample-loading");
+    if (indicator) indicator.textContent = loading ? message : "";
   }
 
   function openSummonerProfile(riotId, region, trigger = document.activeElement, modal = null) {
@@ -18974,6 +22027,7 @@
       trigger?.focus({preventScroll: true});
       return;
     }
+    cancelSummonerRequest();
     const profileView = $("view-summoner-profile");
     const origin = {view: currentView, scroll: summonerScroller().scrollTop, trigger, modal,
       minBlockSize: profileView.style.minBlockSize,
@@ -18992,7 +22046,7 @@
   }
 
   function clearSummonerProfile() {
-    summonerRequest?.abort();
+    cancelSummonerRequest();
     closeSummonerMenu();
     summonerBackStack.length = 0;
     summonerProfile = null;
@@ -19005,22 +22059,23 @@
   function backFromSummonerProfile() {
     const origin = summonerBackStack.pop();
     if (!origin) return;
-    summonerRequest?.abort();
+    cancelSummonerRequest();
     closeSummonerMenu();
     summonerProfile = origin.profile;
     summonerContent.replaceChildren(...(origin.nodes || []));
     if (currentView !== origin.view) switchSummonerView(origin.view);
-    if (summonerProfile) {
+    if (summonerProfile && origin.view==="summoner-profile") {
       $("view-summoner-profile").style.minBlockSize = origin.minBlockSize;
-      if (summonerProfile.loading && !summonerProfile.ready) loadSummonerProfile(false, summonerProfile.pendingCount);
+      if (!summonerProfile.ready && !summonerProfile.message) loadSummonerProfile();
       else {
-        setSummonerProfileStatus(summonerProfile.loading ? "" : summonerProfile.message || "");
+        setSummonerProfileStatus(summonerProfile.message || "");
         if (summonerProfile.masteriesPending) {
-          summonerRequest = new AbortController();
-          watchSummonerMasteries(summonerProfile, summonerRequest.signal);
+          summonerRequest = {controller: new AbortController()};
+          watchSummonerMasteries(summonerProfile, summonerRequest.controller.signal);
         }
       }
     }
+    if (origin.view==="match-xray") matchXray?.load?.();
     summonerScroller().scrollTop = origin.scroll;
     if (origin.reopen) origin.reopen();
     else if (origin.modal && !origin.modal.open) {
@@ -19097,16 +22152,16 @@
   function renderSummonerProfile(profile, context) {
     const hero = element("section", "panel summoner-profile-hero");
     const identity = element("div", "summoner-profile-identity");
-    const avatar = summonerArtwork("summoner-profile-avatar", "people",
-      profile.profile_icon?.startsWith("data:image/png;base64,") ? profile.profile_icon : "");
-    const who = element("div", "summoner-profile-who");
-    who.append(summonerName(profile.riot_id,profile.region,undefined,"",{tag:"h2"}), element("small", "", [profile.region,
-      profile.summoner_level ? `Nível ${profile.summoner_level}` : ""].filter(Boolean).join(" · ")));
-    const tags = element("div", "multi-search-tags");
-    who.append(tags);
-    identity.append(avatar, who);
-    hero.append(identity, summonerRank("Solo/Duo", profile.ranks.solo, profile.rank_available),
-      summonerRank("Flex", profile.ranks.flex, profile.rank_available));
+    const tags = element("ul", "profile-tags");
+    tags.setAttribute("aria-label", "Tags de invocador");
+    const tagArea = element("div", "profile-tag-area");
+    const guide = element("button", "text-button profile-tag-guide", "Guia de Tags");
+    guide.type = "button";
+    guide.dataset.openTagGuide = "";
+    guide.setAttribute("aria-haspopup", "dialog");
+    guide.setAttribute("aria-controls", "tag-guide-dialog");
+    tagArea.append(tags, guide);
+    hero.append(identity, tagArea);
 
     const layout = $("summoner-profile-layout").content.cloneNode(true);
     const toolbar = layout.querySelector(".summoner-profile-toolbar");
@@ -19115,43 +22170,82 @@
     const summary = layout.querySelector("#summoner-profile-summary");
     const summaryBody = summary.querySelector("#summoner-profile-summary-body");
     const duos = summary.querySelector(".summoner-profile-duos");
-    const breakdown = layout.querySelector(".summoner-profile-breakdown");
-    const roles = breakdown.querySelector("#summoner-profile-roles");
-    renderSummonerMasteries(breakdown.querySelector("#summoner-profile-masteries"), profile.masteries, profile.masteries_pending);
+    const roles = layout.querySelector("#summoner-profile-roles");
+    const masteries = layout.querySelector("#summoner-profile-masteries");
     const recent = layout.querySelector("#summoner-profile-recent");
+    summary.querySelector("h2").textContent = "Resumo do histórico";
+    duos.querySelector("h3").textContent = "Jogou com";
+    recent.querySelector("h2").textContent = "Histórico de partidas";
     const matches = recent.querySelector("#summoner-profile-matches");
     const matchCount = recent.querySelector("#summoner-profile-match-count");
     const more = recent.querySelector("#summoner-profile-more");
     const cards = new Map();
-    let visible = [];
+    let sample = [];
     const showMatches = () => {
-      const shown = Math.min(visible.length, context.visibleLimit);
-      for (const row of visible.slice(matches.childElementCount, shown)) {
-        if (!cards.has(row)) cards.set(row, createOfficialHistoryMatch(row,{lookupRegion:profile.region}).entry);
-        matches.append(cards.get(row));
+      const count = sample.length;
+      const shown = Math.min(count, context.visibleLimit);
+      const listed = sample.slice(0, shown);
+      for (const [index, row] of listed.entries()) {
+        const key = row.match_id || row;
+        const signature = JSON.stringify(row);
+        const previous = cards.get(key);
+        const card = previous?.signature === signature ? previous
+          : {...createOfficialHistoryMatch(row,{lookupRegion:profile.region}), signature};
+        if (card !== previous) {
+          card.entry.open = previous?.entry.open === true;
+          if (previous?.entry.parentNode === matches) {
+            const focused = previous.entry.contains(document.activeElement);
+            previous.entry.replaceWith(card.entry);
+            if (focused) card.entry.querySelector("summary")?.focus({preventScroll:true});
+          }
+          cards.set(key, card);
+        }
+        if (matches.children[index] !== card.entry) matches.insertBefore(card.entry, matches.children[index] || null);
       }
-      const remaining = visible.length - shown;
+      while (matches.childElementCount > shown) matches.lastElementChild.remove();
+      if (!shown) matches.append(element("p", "summoner-profile-muted", "Nenhuma partida nesta fila."));
+      const remaining = count - shown;
       more.hidden = remaining === 0;
-      if (remaining) more.textContent = `Mostrar mais (+${Math.min(10, remaining)}) · ${shown} de ${visible.length}`;
-      matchCount.textContent = `${shown} de ${visible.length} no recorte · Amostra de ${profile.matches.length} partidas`;
+      if (remaining) more.textContent = `Mostrar mais (+${Math.min(10, remaining)}) · ${numberText(shown)} de ${numberText(count)}`;
+      matchCount.textContent = `${numberText(shown)} de ${numberText(count)} partidas no recorte`;
+      for (const button of samples.querySelectorAll("button")) {
+        button.setAttribute("aria-pressed", String(button.value === String(context.sampleCount)));
+      }
     };
+    let lastMasteries, lastIdentity;
+    let rankCards = [];
     const paint = () => {
+      const data = context.data;
+      const identitySignature = JSON.stringify([
+        data.riot_id, data.region, data.profile_icon, data.summoner_level, data.ranks, data.rank_available
+      ]);
+      if (identitySignature !== lastIdentity) {
+        const who = element("div", "summoner-profile-who");
+        who.append(summonerName(data.riot_id, data.region, undefined, "", {tag:"h2"}),
+          element("small", "", [data.region, data.summoner_level ? `Nível ${data.summoner_level}` : ""].filter(Boolean).join(" · ")));
+        identity.replaceChildren(summonerArtwork("summoner-profile-avatar", "people",
+          data.profile_icon?.startsWith("data:image/png;base64,") ? data.profile_icon : ""), who);
+        for (const card of rankCards) card.remove();
+        rankCards = [summonerRank("Solo/Duo", data.ranks?.solo, data.rank_available),
+          summonerRank("Flex", data.ranks?.flex, data.rank_available)];
+        tagArea.before(...rankCards);
+        lastIdentity = identitySignature;
+      }
       const queue = context.queue || "all";
-      visible = profile.matches.filter(row => homeQueueMatches(row, queue));
+      const filtered = data.matches.filter(row => homeQueueMatches(row, queue));
+      sample = context.sampleCount === "all" ? filtered : filtered.slice(0, context.sampleCount);
       for (const button of pills.children) button.setAttribute("aria-pressed", String(button.value === queue));
-      const stats = profile.summary_by_queue[queue];
-      tags.replaceChildren(...stats.tags.map(tag => {
-        const badge = element("span", "", tag.label);
-        badge.dataset.tone = tag.tone;
-        return badge;
-      }));
-      tags.hidden = !tags.childElementCount;
+      const stats = summonerSampleStats(sample, data.riot_id);
+      renderProfileTags(tags, sample, {...data, queue});
       renderSummonerSummary(summaryBody, stats);
       renderSummonerRoles(roles, stats, queue);
-      renderSummonerTeammates(duos, stats.teammates, profile.region);
-      matches.replaceChildren();
+      renderSummonerTeammates(duos, stats.teammates, data.region);
+      const masteryData = JSON.stringify([data.masteries, data.masteries_pending]);
+      if (masteryData !== lastMasteries) {
+        renderSummonerMasteries(masteries, data.masteries, data.masteries_pending);
+        lastMasteries = masteryData;
+      }
       showMatches();
-      if (!visible.length) matches.append(element("p", "summoner-profile-muted", "Nenhuma partida recente nesta fila."));
     };
     pills.addEventListener("click", event => {
       const button = event.target.closest("button");
@@ -19162,8 +22256,20 @@
     });
     samples.addEventListener("click", event => {
       const button = event.target.closest("button");
-      if (!button || context.loading || Number(button.value) === context.sampleCount) return;
-      loadSummonerProfile(false, Number(button.value));
+      if (!button) return;
+      const count = button.value === "all" ? "all" : Number(button.value);
+      if (context.sampleCount !== count) {
+        context.sampleCount = count;
+        if (count !== "all") context.visibleLimit = Math.min(context.visibleLimit, count);
+        preserveViewScroll($("view-summoner-profile"), paint);
+      }
+      const covered = context.data.history_complete || (count !== "all" &&
+        Math.max(context.data.matches.length, context.loadedCount || 0) >= count);
+      const pending = context.pendingCount;
+      const expanding = pending === "all" || (count !== "all" && pending >= count);
+      if (count !== 20 && !covered && !expanding) {
+        loadSummonerProfile(context.lastExpansionCount === count, count);
+      }
     });
     more.addEventListener("click", () => {
       const next = matches.childElementCount;
@@ -19171,10 +22277,75 @@
       showMatches();
       if (more.hidden) matches.children[next]?.querySelector("summary")?.focus({preventScroll:true});
     });
+    context.paint = paint;
     paint();
     summonerContent.replaceChildren(hero, layout);
     loadHomeItemNames();
     if (!context.ready) animateSummonerContent(summonerContent);
+  }
+
+  function summonerSampleStats(matches, riotId) {
+    const round = (value, digits = 0) => Number(value.toFixed(digits));
+    const average = (field, digits, minimum = 0) => {
+      const values = matches.map(row => row[field]).filter(value => Number.isFinite(value) && value >= minimum);
+      return values.length ? round(values.reduce((sum, value) => sum + value, 0) / values.length, digits) : null;
+    };
+    const record = rows => {
+      const games = rows.length;
+      const wins = rows.filter(row => row.result === "win").length;
+      const valid = rows.filter(({kills, deaths, assists}) => [kills, deaths, assists]
+        .every(value => Number.isSafeInteger(value) && value >= 0 && value <= 1000));
+      let avg_kda = null;
+      if (valid.length) {
+        const kills = valid.reduce((sum, row) => sum + row.kills, 0);
+        const deaths = valid.reduce((sum, row) => sum + row.deaths, 0);
+        const assists = valid.reduce((sum, row) => sum + row.assists, 0);
+        avg_kda = {kills:round(kills / valid.length, 1), deaths:round(deaths / valid.length, 1),
+          assists:round(assists / valid.length, 1), rate:round((kills + assists) / Math.max(1, deaths), 2)};
+      }
+      return {games, wins, losses:games - wins, win_rate:games ? round(wins * 100 / games, 2) : null, avg_kda};
+    };
+    const champions = new Map();
+    const teammates = new Map();
+    const roles = {TOP:0, JUNGLE:0, MID:0, ADC:0, SUPPORT:0};
+    const self = riotId.toLowerCase();
+    for (const row of matches) {
+      if (row.champion_id && row.champion) {
+        if (!champions.has(row.champion_id)) champions.set(row.champion_id, []);
+        champions.get(row.champion_id).push(row);
+      }
+      if (Object.hasOwn(roles, row.role)) roles[row.role]++;
+
+      const players = row.scoreboard?.participants || [];
+      const owner = players.find(player => player.selected === true);
+      if (!owner) continue;
+      const seen = new Set([self]);
+      for (const player of players) {
+        if (player.selected || player.team !== owner.team) continue;
+        const id = summonerRiotId(player.name);
+        if (!id) continue;
+        const key = id.toLowerCase();
+        if (seen.has(key)) continue;
+        seen.add(key);
+        if (!teammates.has(key)) teammates.set(key, {riot_id:id, games:0, wins:0, losses:0});
+        const ally = teammates.get(key);
+        ally.games++;
+        ally[row.result === "win" ? "wins" : "losses"]++;
+      }
+    }
+    const role_sample = Object.values(roles).reduce((sum, games) => sum + games, 0);
+    const top_champions = [...champions].sort((a, b) => b[1].length - a[1].length).slice(0, 5)
+      .map(([id, rows]) => ({id, name:rows[0].champion, ...record(rows)}));
+    return {
+      ...record(matches), top_champions, role_sample,
+      role_distribution:Object.entries(roles).map(([role, games]) => ({
+        role, games, percent:role_sample ? round(games * 100 / role_sample, 1) : null
+      })),
+      teammates:[...teammates.values()].filter(ally => ally.games >= 2).sort((a, b) => b.games - a.games).slice(0, 5),
+      avg_duration_seconds:average("duration", 0, 1),
+      avg_cs_per_min:average("cs_per_min", 1), avg_kp_pct:average("kp_pct", 1),
+      avg_damage:average("damage", 0), avg_somon_score:average("somon_score", 1)
+    };
   }
 
   function renderSummonerSummary(summary, stats) {
@@ -19255,7 +22426,7 @@
     const params = new URLSearchParams({riot_id:context.id, region:context.region, count:"20"});
     const active = () => !signal.aborted && summonerProfile === context;
     for (let attempt = 0; attempt < 9 && active(); attempt++) {
-      await new Promise(resolve => setTimeout(resolve, 1800));
+      await waitSummonerProfile(1800, signal);
       if (!active()) return;
       try {
         const {state, profile} = await api(`/api/summoner-profile?${params}`, {signal, timeout:4000});
@@ -19301,49 +22472,112 @@
       {duration:180, easing:"ease-out"});
   }
 
-  async function loadSummonerProfile(refresh = false, count = summonerProfile?.sampleCount || 20) {
+  function updateSummonerProfileData(context, data) {
+    const previous = context.data;
+    if (previous && data.matches.length < previous.matches.length) {
+      data = {...data, matches:previous.matches, history_complete:previous.history_complete};
+    }
+    Object.assign(context, {data, id: data.riot_id, masteriesPending: data.masteries_pending});
+    if (context.ready) preserveViewScroll($("view-summoner-profile"), context.paint);
+    else renderSummonerProfile(data, context);
+    context.ready = true;
+  }
+
+  function waitSummonerProfile(delay, signal) {
+    return new Promise(resolve => {
+      if (signal.aborted) return resolve();
+      const done = () => {
+        clearTimeout(timer);
+        signal.removeEventListener("abort", done);
+        resolve();
+      };
+      const timer = setTimeout(done, delay);
+      signal.addEventListener("abort", done, {once:true});
+    });
+  }
+
+  function cancelSummonerServerRequest(request) {
+    if (!request.id) return;
+    api("/api/summoner-profile/cancel", {
+      method:"POST", body:{request_id:request.id}, keepalive:true, timeout:4000
+    }).catch(() => {});
+    request.id = null;
+  }
+
+  function cancelSummonerRequest() {
+    if (!summonerRequest) return;
+    summonerRequest.controller.abort();
+    cancelSummonerServerRequest(summonerRequest);
+    summonerRequest = null;
+    if (summonerProfile?.loading) {
+      Object.assign(summonerProfile, {pendingCount:null, loading:false, message:""});
+    }
+  }
+
+  window.addEventListener("pagehide", event => {
+    if (!event.persisted) cancelSummonerRequest();
+  });
+
+  async function loadSummonerProfile(refresh = false, count = 20) {
     const profile = summonerProfile;
     if (!profile) return;
-    summonerRequest?.abort();
-    const request = new AbortController();
+    cancelSummonerRequest();
+    const request = {controller: new AbortController(), id: crypto.randomUUID()};
+    const {signal} = request.controller;
     summonerRequest = request;
     profile.pendingCount = count;
-    if (!profile.ready) summonerContent.replaceChildren(summonerSkeleton());
-    setSummonerProfileStatus(profile.ready ? "" : `Consultando ${profile.id}…`, true);
-    const params = new URLSearchParams({riot_id: profile.id, region: profile.region, count:String(count)});
+    if (count !== 20) profile.lastExpansionCount = count;
+    const active = () => !signal.aborted && summonerProfile === profile;
+    const progress = (loaded = 0) => {
+      const actual = numberText(Math.max(loaded, profile.data?.matches.length || 0));
+      const target = count === "all" ? "Carregando todas as partidas" : `Carregando até ${count} partidas`;
+      setSummonerProfileStatus(`${target} · ${actual} carregadas`, true);
+    };
+    if (count !== 20) progress();
+    else {
+      if (!profile.ready) summonerContent.replaceChildren(summonerSkeleton());
+      setSummonerProfileStatus(`Consultando ${profile.id}…`, true);
+    }
+    const params = new URLSearchParams({
+      riot_id:profile.id, region:profile.region, count:String(count), request_id:request.id
+    });
     if (refresh) params.set("refresh", "1");
     try {
-      for (let attempt = 0; attempt < 95 && !request.signal.aborted; attempt++) {
-        const result = await api(`/api/summoner-profile?${params}`, {signal: request.signal, timeout: 6000});
-        if (request.signal.aborted || summonerProfile !== profile) return;
+      for (let attempt = 0; (count === "all" || attempt < 95) && active(); attempt++) {
+        if (count === "all") params.set("after_count", String(profile.data?.matches.length || 0));
+        const result = await api(`/api/summoner-profile?${params}`, {signal, timeout:6000});
+        if (!active()) return;
+        params.delete("refresh");
+        if (result.profile) updateSummonerProfileData(profile, result.profile);
         if (result.state === "ready") {
-          const focused = document.activeElement;
-          const group = focused?.parentElement?.closest("#summoner-profile-queues,#summoner-profile-samples");
-          profile.sampleCount = result.profile.sample_count;
-          const render = () => renderSummonerProfile(result.profile, profile);
-          if (profile.ready) preserveViewScroll($("view-summoner-profile"), render);
-          else render();
-          if (group) $(group.id)?.querySelector(`button[value="${focused.value}"]`)?.focus({preventScroll:true});
-          profile.id = result.profile.riot_id;
-          profile.ready = true;
-          profile.masteriesPending = result.profile.masteries_pending;
-          const actual = result.profile.matches.length;
-          setSummonerProfileStatus(result.profile.partial && actual < count
-            ? `Amostra parcial: ${actual} partidas disponíveis agora. Use Atualizar para tentar completar a consulta.`
-            : result.profile.partial ? "Parte dos dados está indisponível. Você pode tentar atualizar." : "");
-          if (profile.masteriesPending) watchSummonerMasteries(profile, request.signal);
+          request.id = null;
+          const actual = numberText(profile.data.matches.length);
+          const issue = result.profile.history_issue;
+          if (count !== "all" && !issue && (!result.profile.partial || result.profile.matches.length >= count)) {
+            profile.loadedCount = Math.max(count, profile.loadedCount || 0);
+          }
+          if (issue === "rate_limit") {
+            setSummonerProfileStatus(`Limite temporário da Riot · ${actual} partidas carregadas. Tente novamente daqui a pouco.`);
+          } else if (count === "all" && !result.profile.history_complete) {
+            setSummonerProfileStatus(`${actual} partidas disponíveis agora. Clique em Todas para tentar continuar.`);
+          } else {
+            setSummonerProfileStatus(result.profile.partial ? "Parte dos dados está indisponível. Você pode tentar atualizar." : "");
+          }
+          if (profile.masteriesPending && issue !== "rate_limit") watchSummonerMasteries(profile, signal);
           return;
         }
         if (result.state !== "loading") throw new Error(result.error || "Não foi possível consultar o perfil.");
-        params.delete("refresh");
-        await new Promise(resolve => setTimeout(resolve, 750));
+        if (count !== 20) progress(result.loaded);
+        await waitSummonerProfile(count === "all" ? 1250 : 750, signal);
       }
-      if (!request.signal.aborted) throw new Error("A consulta demorou mais que o esperado. Tente atualizar.");
+      if (active()) throw new Error("A consulta demorou mais que o esperado. Tente atualizar.");
     } catch (error) {
-      if (request.signal.aborted || summonerProfile !== profile) return;
+      if (!active()) return;
       if (!profile.ready) summonerContent.replaceChildren();
       setSummonerProfileStatus(error.message);
-      if (profile.ready && profile.masteriesPending) watchSummonerMasteries(profile, request.signal);
+    } finally {
+      cancelSummonerServerRequest(request);
+      if (active()) profile.pendingCount = null;
     }
   }
 
@@ -19581,11 +22815,12 @@
       }
       card.append(element("h4", "", "Campeões recentes"), champions);
     }
-    if (player.tags.length) {
+    if (player.tags?.length) {
       const tags = element("div", "multi-search-tags");
       for (const tag of player.tags) {
-        const badge = element("span", "", tag.label);
-        badge.dataset.tone = tag.tone;
+        const badge = scoutingTagPill(tag) || element("span", "", tag.label);
+        if (!badge.classList.contains("profile-tag")) badge.dataset.tone = tag.tone;
+        if (tag.tooltip) badge.title = tag.tooltip;
         tags.append(badge);
       }
       card.append(tags);

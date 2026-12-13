@@ -450,8 +450,28 @@ class OverlayWorkerProtocolTests(unittest.TestCase):
         del window._position
         layout = {'x': .2, 'y': .25, 'w': .3, 'h': .2, 'visible': True}
         window._position({'type': 'notify', 'monitor': 'primary', 'transparency': 20, 'layout': layout})
-        self.assertEqual(window.user32.SetWindowPos.call_args.args[2:6], (375, 50, 450, 75))
+        self.assertEqual(window.user32.SetWindowPos.call_args.args[2:6], (300, 250, 450, 75))
         self.assertEqual(window.user32.SetLayeredWindowAttributes.call_args.args, (1, 0, 204, 2))
+
+        window.self_test = False
+        window._notice_started, window._notice_duration, window.deadline = 10, 3, 13
+        edge = {**layout, 'x': .7, 'y': .92, 'h': .08}
+        with patch.object(overlay_worker.time, 'monotonic', return_value=10):
+            window._position({'type': 'notify', 'monitor': 'primary', 'transparency': 20, 'layout': edge})
+        self.assertEqual(window._notice_anchor, (650, 775, 450, 75))
+        self.assertEqual(window.user32.SetWindowPos.call_args.args[2:6], window._notice_anchor)
+        self.assertEqual(window.user32.SetLayeredWindowAttributes.call_args.args, (1, 0, 0, 2))
+        window.user32.SetWindowPos.reset_mock()
+        with patch.object(overlay_worker.time, 'monotonic', return_value=10.08):
+            window._animate_notice()
+        window.user32.SetWindowPos.assert_not_called()
+        self.assertGreater(window.user32.SetLayeredWindowAttributes.call_args.args[2], 0)
+        self.assertLess(window.user32.SetLayeredWindowAttributes.call_args.args[2], 204)
+
+        with patch.object(overlay_worker.time, 'monotonic', return_value=10):
+            window._position({'type': 'notify', 'monitor': 'primary', 'layout': {**layout, 'y': .03}})
+        self.assertEqual(window._notice_anchor, (300, 74, 450, 75))
+        self.assertEqual(window.user32.SetWindowPos.call_args.args[2:6], (300, -1, 450, 75))
 
     def test_purchase_fonts_are_smaller_and_alert_fonts_remain_original(self):
         window = overlay_worker._WindowsOverlay.__new__(overlay_worker._WindowsOverlay)

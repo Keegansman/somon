@@ -70,7 +70,6 @@ class BuildRules:
         self.mode = mode
         self.champion_id = champion_id
         self.champion_key = champion_key
-        self.no_boots = champion_id == 69 or (champion_key or '').casefold() == 'cassiopeia'
         self.catalog = rules or bundled_rules()
         self.items = self.catalog['items']
 
@@ -87,12 +86,11 @@ class BuildRules:
         row = self.item(identifier)
         return bool(row and self.mode in row['modes'] and
                     (row['buyable'] or (inventory and (identifier in PURCHASE_FORM or identifier == 2422))) and
-                    (not row.get('owner') or row['owner'] == self.champion_key) and
-                    not (row['boots'] and self.no_boots))
+                    (not row.get('owner') or row['owner'] == self.champion_key))
 
     def problems(self, identifier, selected, *, inventory=False):
         if not self.allowed(identifier, inventory=inventory):
-            return {'cassiopeia' if self.no_boots and self.item(identifier).get('boots') else 'indisponivel'}
+            return {'indisponivel'}
         if identifier in selected:
             return {'duplicado'}
         return self.groups(identifier) & set().union(*(self.groups(item) for item in selected))

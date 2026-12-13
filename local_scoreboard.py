@@ -4,6 +4,15 @@ from riot_api import PLATFORM_ROUTE
 from match_details import DetailsExtractionError, extract_details, extract_scoreboard
 
 
+def include_damage_taken(board, players):
+    eligible = (p for p in players if isinstance(p, dict) and p.get('teamId') in (100, 200))
+    for player, source in zip(board['participants'], eligible):
+        value = source.get('totalDamageTaken')
+        if type(value) is int and 0 <= value <= 100_000_000:
+            player['damage_taken'] = value
+    return board
+
+
 def lcu_game_details(game, local_puuid, match_id, region, catalog):
     if not isinstance(local_puuid,str) or not re.fullmatch(r'[A-Za-z0-9_-]{20,128}',local_puuid):
         raise DetailsExtractionError('player_unavailable','Identidade local inválida.')
@@ -52,5 +61,6 @@ def lcu_game_details(game, local_puuid, match_id, region, catalog):
         raise DetailsExtractionError('team_unavailable', 'Equipes locais incompletas.')
     normalized = {'metadata': {'matchId': match_id}, 'info': {'participants': players, 'teams': game.get('teams')}}
     details = extract_details(normalized, local_puuid, match_id)
-    details['scoreboard'] = {**extract_scoreboard(normalized, local_puuid, match_id), 'source': 'lcu'}
+    board = include_damage_taken(extract_scoreboard(normalized, local_puuid, match_id), players)
+    details['scoreboard'] = {**board, 'source': 'lcu'}
     return details

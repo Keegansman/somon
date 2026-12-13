@@ -5,13 +5,13 @@
 #error Bootstrapper required
 #endif
 #ifndef PackageVersion
-#define PackageVersion "1.4.0"
+#define PackageVersion "1.5.0"
 #endif
 #ifndef PackageFileVersion
-#define PackageFileVersion "1.4.0.0"
+#define PackageFileVersion "1.5.0.0"
 #endif
 #ifndef PackageFileName
-#define PackageFileName "SetupCoach-1.4.0-Windows-x64-Setup"
+#define PackageFileName "SetupCoach-1.5.0-Windows-x64-Setup"
 #endif
 #ifndef ProductName
 #define ProductName "SOMON"
