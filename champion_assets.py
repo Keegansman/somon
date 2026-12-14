@@ -463,7 +463,9 @@ class ChampionAssets:
 
     @staticmethod
     def _valid_card_asset(spec, raw):
-        return _item_png_valid(raw) if spec.format == 'png' else ChampionAssets._portrait_valid(raw, splash=spec.format == 'splash')
+        if spec.format == 'png':
+            return _item_png_valid(raw, max_dimension=512 if spec.rune else 256)
+        return ChampionAssets._portrait_valid(raw, splash=spec.format == 'splash')
 
     def cached_card_image(self, route, version=None):
         """Read a prepared image, or queue a missing one without waiting for the source."""

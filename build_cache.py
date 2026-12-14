@@ -139,6 +139,7 @@ class RiftMetaSchedule:
             'last_attempt_at': self._date(saved.get('last_attempt_at')),
             'last_attempt_patch': _meta_patch(saved.get('last_attempt_patch')),
             'last_result': saved.get('last_result') if saved.get('last_result') in ('ok', 'partial', 'error') else None,
+            'last_summary': self._summary(saved.get('last_summary')),
             'retry_at': self._date(saved.get('retry_at')),
         }
 
@@ -148,6 +149,17 @@ class RiftMetaSchedule:
             return _iso(_timestamp(value))
         except (ValueError, OSError, OverflowError):
             return None
+
+    @staticmethod
+    def _summary(value):
+        counts = ('total', 'updated', 'cached', 'unavailable')
+        if (not isinstance(value, dict) or type(value.get('tier_updated')) is not bool
+                or any(type(value.get(key)) is not int or not 0 <= value[key] <= MAX_ENTRIES for key in counts)
+                or value['updated'] + value['cached'] + value['unavailable'] != value['total']):
+            return None
+        error = value.get('error')
+        return {**{key: value[key] for key in counts}, 'tier_updated': value['tier_updated'],
+                'error': error[:240] if isinstance(error, str) else ''}
 
     def next_due(self):
         previous = self.record['last_sync_patch']
@@ -176,10 +188,10 @@ class RiftMetaSchedule:
         self.started, self.requested = True, False
         self.round_patch = self.patch
 
-    def finish(self, now, result, synced_patch=None, retry_at=None):
+    def finish(self, now, result, synced_patch=None, retry_at=None, summary=None):
         self.started = False
         retry_at = retry_at or (now + _META_RETRY if result == 'error' else None)
-        self.record.update(last_attempt_at=_iso(now), last_attempt_patch=self.round_patch, last_result=result,
+        self.record.update(last_attempt_at=_iso(now), last_attempt_patch=self.round_patch, last_result=result, last_summary=summary,
                            retry_at=_iso(retry_at) if retry_at else None)
         if synced_patch:
             self.record.update(last_sync_at=_iso(now), last_sync_patch=synced_patch)
@@ -195,7 +207,7 @@ class RiftMetaSchedule:
                  else result if result in ('error', 'partial') else 'ready' if status['last_sync_at'] else 'waiting')
         error = {'error': 'Não foi possível atualizar o meta do Rift agora. O cache local continua disponível.',
                  'partial': 'Parte do meta foi atualizada. As sugestões anteriores continuam disponíveis.'}.get(result)
-        visible = {key: status[key] for key in ('last_sync_at', 'last_sync_patch', 'last_result', 'next_due_at')}
+        visible = {key: status[key] for key in ('last_sync_at', 'last_sync_patch', 'last_result', 'last_summary', 'next_due_at')}
         return {**visible, 'mode': self.mode, 'current_patch': self.patch,
                 'state': state, 'paused_in_match': self.paused, 'last_error': error}
 
@@ -573,6 +585,7 @@ class BuildCache:
         self._meta_probe_after = 0
         self._meta_pairs = []
         self._meta_pending = set()
+        self._meta_errors = {}
         self._tier_due = False
         self._priority.clear()
         self._done.clear()
@@ -618,7 +631,33 @@ class BuildCache:
         with self._lock:
             self._meta.mode = mode
             self._meta.patch = patch or (self._tier_meta['patch'] if self._tier_meta else None)
-            return self._meta.status()
+            return {**self._meta.status(), 'progress': self._meta_progress()}
+
+    def _meta_progress(self):
+        if not (self._meta.started or self._meta.requested):
+            return None
+        if not self._meta.started:
+            stage = 'queued'
+        elif self._catalog_due and not self._control_failed.get('catalog', {}).get('terminal'):
+            stage = 'catalog'
+        else:
+            stage = 'tier' if self._tier_due else 'builds'
+        pairs = set(self._meta_pairs) if stage == 'builds' else set()
+        processed = sum(key in self._done or self._failed.get(key, {}).get('terminal', False) for key in pairs)
+        control = self._control_failed.get(stage, {})
+        retry = max(self._breaker_wall, control.get('next_retry_at', 0))
+        return {'stage': stage, 'total': len(pairs), 'completed': processed,
+                'retry_at': _iso(retry) if retry > self._wall() else None}
+
+    def _finish_meta(self, result, *, error='', retry_at=None):
+        pairs = set(self._meta_pairs)
+        updated = pairs & self._done
+        remaining = pairs - updated
+        cached = len(remaining & self._entries.keys())
+        summary = {'total': len(pairs), 'updated': len(updated), 'cached': cached,
+                   'unavailable': len(remaining) - cached, 'tier_updated': bool(pairs), 'error': error}
+        self._meta.finish(self._wall(), result, self._tier_meta['patch'] if pairs else None,
+                          retry_at=retry_at, summary=summary)
 
     def request_meta_sync(self):
         paused = bool(self._meta_in_match())
@@ -911,6 +950,7 @@ class BuildCache:
             self._done.clear()
             self._failed.clear()
             self._control_failed.clear()
+            self._meta_errors.clear()
             self._rebuild_plan()
         if self._catalog_due:
             failure = self._control_failed.get('catalog')
@@ -919,7 +959,7 @@ class BuildCache:
             if not failure or not failure['terminal']:
                 return None
             if not self._catalog and meta.started:
-                meta.finish(self._wall(), 'error')
+                self._finish_meta('error', error=self._meta_errors.get('catalog', _SAFE_ERROR))
             if not self._catalog:
                 return None
         if meta.started and self._tier_due:
@@ -927,7 +967,7 @@ class BuildCache:
             if can_query and self._eligible(failure):
                 return 'tier', None
             if failure and failure['terminal']:
-                meta.finish(self._wall(), 'error')
+                self._finish_meta('error', error=self._meta_errors.get('tier', _SAFE_ERROR))
             else:
                 return None
         pairs = list(dict.fromkeys([*self._priority, *self._meta_pairs])) if meta.started else list(self._priority)
@@ -938,7 +978,8 @@ class BuildCache:
         if meta.started and all(key in self._done or self._failed.get(key, {}).get('terminal')
                                 for key in self._meta_pairs):
             partial = bool(self._control_failed or set(self._meta_pairs) & self._failed.keys())
-            meta.finish(self._wall(), 'partial' if partial else 'ok', self._tier_meta['patch'])
+            error = (self._meta_errors.get('build') or self._meta_errors.get('catalog', '')) if partial else ''
+            self._finish_meta('partial' if partial else 'ok', error=error)
         return None
 
     def _rank_meta_pairs(self, tier_list):
@@ -969,8 +1010,10 @@ class BuildCache:
             value = _build(self.source.fetch(*key), key)
             if self._meta is not None and self._meta.started:
                 patch = _meta_patch(value['source_trend_version'])
-                if (patch and patch != self._tier_meta['patch']) or not (value['item_builds'] and value['rune_pages']):
-                    raise BuildSourceError(_SAFE_ERROR)
+                if patch and patch != self._tier_meta['patch']:
+                    raise BuildSourceError('A fonte retornou builds e runas de outro patch.')
+                if not (value['item_builds'] and value['rune_pages']):
+                    raise BuildSourceError('A fonte não retornou builds e runas válidas para esta combinação.')
         if self._meta is not None:
             self._guard_meta_request()
         if self._stop.is_set():
@@ -1030,12 +1073,18 @@ class BuildCache:
             if retry_after is not None:
                 self._breaker_until = max(self._breaker_until, self._clock() + delay)
                 self._breaker_wall = max(self._breaker_wall, self._wall() + delay)
-            if self._meta is not None and self._meta.started and kind == 'build':
+            if self._meta is not None and self._meta.started:
+                reason = str(error)[:240] if isinstance(error, BuildSourceError) else (
+                    'Falha de acesso à fonte ou ao cache local.' if isinstance(error, OSError) else
+                    'Os dados recebidos não passaram na validação.' if isinstance(error, ValueError) else _SAFE_ERROR)
+                if kind != 'build' or (key in self._meta_pairs and records[target]['terminal']):
+                    self._meta_errors[kind] = reason
+                if kind != 'build':
+                    return
                 self._meta_transport_failures = self._meta_transport_failures + 1 if transient else 0
                 if self._meta_transport_failures >= MAX_ATTEMPTS:
                     now = self._wall()
-                    self._meta.finish(now, 'partial', self._tier_meta['patch'],
-                                      retry_at=max(now + _META_RETRY, self._breaker_wall))
+                    self._finish_meta('partial', error=reason, retry_at=max(now + _META_RETRY, self._breaker_wall))
                     self._meta_pairs = [pair for pair in self._meta_pairs if pair in self._done or pair in self._failed]
                     self._rebuild_plan()
 

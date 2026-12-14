@@ -93,7 +93,7 @@ from local_scoreboard import lcu_game_details
 from riot_api import RiotAPI, RiotAPIError, load_saved_key, save_key
 from legacy_import import LegacyImport
 
-VERSION = '1.5.0'
+VERSION = '1.5.1'
 OVERLAY_MODULE_FLAGS = {
     'alerts': 'overlay_enabled', 'next_purchase': 'purchase_overlay_enabled',
     'farm': 'farm_overlay_enabled', 'objectives': 'objective_overlay_enabled',
@@ -975,7 +975,9 @@ class CoachApp:
                     if name and str(id) not in package['item_names']:
                         component_names[str(id)] = name
         rune_names, rune_descriptions = self.preparation.assets.cached_rune_labels()
-        rune_names = {**rune_names, **{str(key): row['name'] for key, row in public.get('runes', {}).items()}}
+        editorial_rune_names = (getattr(self, 'champion_cards', None) or {}).get('rune_names', {})
+        rune_names = {**editorial_rune_names, **rune_names,
+                      **{str(key): row['name'] for key, row in public.get('runes', {}).items()}}
         rune_descriptions = {**rune_descriptions, **{str(key): row.get('longDesc', row.get('shortDesc', '')) for key, row in public.get('runes', {}).items()}}
         return {'ok': True, 'editorial': {
             'patch': package['patch'],
@@ -2942,7 +2944,7 @@ class CoachApp:
             sent_alerts = not show_alerts or service.notify(
                 'Aviso de teste · Objetivo em breve', 'Amostra do Coach para conferir a posição.',
                 kind='test', layout=layouts['alerts'], monitor=monitor, duration_seconds=duration,
-                preview=True, transparency=notice_alpha)
+                preview=True, transparency=notice_alpha, preview_mode=mode)
             sent_panels = not panels or service.show_panels(
                 panels, layouts, mode=mode, monitor=monitor, transparency=transparency, preview_seconds=duration)
             ok = sent_alerts and sent_panels and service.wait_for_preview(receipt, timeout=3)
@@ -3319,12 +3321,12 @@ class LocalHTTPServer(ThreadingHTTPServer):
 
 EXTERNAL_HOSTS = {
     'leagueoflegends.com', 'www.leagueoflegends.com', 'support-leagueoflegends.riotgames.com',
-    'youtube.com', 'www.youtube.com', 'youtu.be',
+    'youtube.com', 'www.youtube.com', 'youtu.be', 'arammayhem.com', 'ggez.gg',
 }
 
 
 def open_external_url(url, token):
-    message = 'Escolha um link HTTPS da Riot ou do YouTube.'
+    message = 'Escolha um link HTTPS de uma fonte disponível no SOMON.'
     if not isinstance(url, str) or any(character.isspace() or ord(character) < 32 or ord(character) == 127
                                        for character in url) or '\\' in url:
         raise ValueError(message)

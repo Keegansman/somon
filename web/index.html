@@ -144,7 +144,7 @@
         <button class="nav-item" data-view="settings"><svg class="icon"><use href="#i-nav-settings"/></svg><span>Configurações</span></button>
         <button type="button" class="nav-item" data-view="app-updates"><svg class="icon" aria-hidden="true"><use href="#i-nav-updates"/></svg><span>Novidades do App</span><span class="nav-new-dot" id="somon-changelog-dot" hidden aria-label="Novidades não lidas"></span><span class="nav-active-dot" aria-hidden="true"></span></button>
       </nav>
-      <div class="sidebar-footer"><span class="local-dot"></span><span>Executado neste PC</span><button type="button" class="version" id="app-version" title="Ver novidades e roadmap do SOMON">v1.5.0</button></div>
+      <div class="sidebar-footer"><span class="local-dot"></span><span>Executado neste PC</span><button type="button" class="version" id="app-version" title="Ver novidades e roadmap do SOMON">v1.5.1</button></div>
     </aside>
     <main class="workspace" id="main-content">
       <aside id="app-update-banner" class="app-update-banner" aria-labelledby="app-update-banner-title" hidden>
@@ -165,7 +165,7 @@
       </aside>
       <aside id="patch-banner" class="patch-banner" aria-label="Atualização do catálogo do LoL" hidden><div><strong id="patch-banner-message"></strong><p id="patch-editorial-note" hidden></p></div><button type="button" id="patch-update" class="button button-outline button-small" hidden>Atualizar catálogo</button><button type="button" id="patch-dismiss" class="button button-quiet" aria-label="Dispensar aviso deste patch">×</button></aside>
       <aside id="match-global-status" class="match-global-status" role="status" hidden><span id="match-global-label"></span><button type="button" id="match-global-go" class="text-button">Voltar para a partida →</button></aside>
-      <div class="connection-error" id="connection-error" hidden role="alert"><svg class="icon"><use href="#i-info"/></svg><div><strong id="connection-error-title">Não foi possível conectar ao Coach</strong><p id="connection-error-text"></p></div><button class="button button-small button-outline" id="retry-connection">Tentar novamente</button></div>
+      <div class="connection-error" id="connection-error" hidden role="alert"><svg class="icon"><use href="#i-info"/></svg><div><strong id="connection-error-title">Reconectando ao serviço local do SOMON…</strong><p id="connection-error-text">O serviço local não respondeu. Se a conexão não voltar, reabra o SOMON pelo atalho.</p></div><button class="button button-small button-outline" id="retry-connection">Tentar novamente</button></div>
       <div class="pause-banner storage-warning" id="storage-warning" hidden role="alert"><svg class="icon"><use href="#i-info"/></svg><span id="storage-warning-text"></span></div>
       <div class="demo-banner" id="demo-banner" hidden><span class="demo-tag"><span></span>DEMONSTRAÇÃO</span><p>Dados simulados para conhecer o Coach. Nada daqui entra no seu histórico real.</p><div class="draft-demo-actions"><button type="button" class="text-button" id="open-draft-demo" aria-controls="draft-panel" aria-expanded="false" disabled>Testar Draft Inteligente</button><button class="text-button" id="restart-demo"><svg class="icon"><use href="#i-reset"/></svg><span>Reiniciar</span></button></div></div>
       <section class="onboarding panel" id="first-use-onboarding" aria-labelledby="onboarding-title" hidden><div><p class="eyebrow">PRIMEIROS PASSOS</p><h2 id="onboarding-title">Seu Coach, no seu ritmo.</h2><p>Em <strong>Jogo real</strong>, o Coach acompanha os dados que o cliente e a partida disponibilizam. Use <strong>Demonstração</strong> para conhecer o painel sem misturar dados ao histórico real.</p><p>Builds e runas ficam em <strong>Build e runas</strong>; alertas são silenciosos por padrão e a voz é opcional. Os dados e preferências ficam neste computador.</p><p id="onboarding-connection">A conexão aparece no topo. Abra o cliente do LoL para lobby e seleção; dados da partida só ficam disponíveis com uma partida ativa.</p></div><button type="button" class="button button-quiet button-small" id="dismiss-onboarding">Entendi</button></section>
@@ -486,14 +486,27 @@
               
             </section></details><details id="tab-quick-build-details" class="live-extra" hidden><summary>Consultar e ajustar a build selecionada</summary><section id="tab-quick-build" class="d085-quick-build" aria-label="Build rápida na partida" hidden></section></details></div></section>
       <section class="view" id="view-builds" aria-labelledby="builds-title" hidden>
-        <div class="page-heading preparation-page-heading"><div class="preparation-page-title"><h1 id="builds-title">Campeões</h1><span id="preparation-catalog-count" class="section-description">Carregando…</span></div><div class="preparation-heading-actions"><div id="preparation-selector-actions"></div><details id="preparation-catalog-popover"><summary id="preparation-catalog-label">Catálogo local</summary><div id="preparation-catalog-content"><div class="preparation-cache-panel" id="preparation-cache-panel"><div class="preparation-cache-heading"><div><strong id="preparation-cache-title">Preparando dados locais</strong><p id="preparation-cache-updated">Última atualização ainda não disponível.</p></div><button type="button" class="button button-quiet button-small" id="preparation-cache-refresh" disabled>Atualizar dados</button></div><progress id="preparation-cache-progress" max="1" value="0" aria-label="Progresso da preparação de dados locais"></progress><details class="preparation-cache-details"><summary>Ver detalhes do cache</summary><p id="preparation-cache-counts">Prontos: 0 · aguardando catálogo</p><p id="preparation-cache-message">O aplicativo prepara builds e runas em segundo plano.</p><p id="preparation-native-cache" hidden></p><p class="preparation-cache-help">Atualização diária enquanto o app estiver aberto. Entram no cache as funções com dados na fonte; outras combinações podem não ter sugestão.</p></details></div></div></details><button type="button" class="text-button" id="preparation-gallery-close" hidden>Voltar à ficha</button></div><span id="preparation-mode-source" hidden></span></div>
+        <div class="page-heading preparation-page-heading">
+          <div class="preparation-page-title"><h1 id="builds-title">Campeões</h1><span id="preparation-catalog-count" class="section-description">Carregando…</span></div>
+          <div class="preparation-heading-actions">
+            <div class="preparation-heading-tools">
+              <div id="preparation-selector-actions"></div>
+              <details id="preparation-catalog-popover"><summary id="preparation-catalog-label">Catálogo local</summary><div id="preparation-catalog-content"><div class="preparation-cache-panel" id="preparation-cache-panel"><div class="preparation-cache-heading"><div><strong id="preparation-cache-title">Preparando dados locais</strong><p id="preparation-cache-updated">Última atualização ainda não disponível.</p></div><button type="button" class="button button-quiet button-small" id="preparation-cache-refresh" disabled>Atualizar dados</button></div><progress id="preparation-cache-progress" max="1" value="0" aria-label="Progresso da preparação de dados locais"></progress><details class="preparation-cache-details"><summary>Ver detalhes do cache</summary><p id="preparation-cache-counts">Prontos: 0 · aguardando catálogo</p><p id="preparation-cache-message">O aplicativo prepara builds e runas em segundo plano.</p><p id="preparation-native-cache" hidden></p><p class="preparation-cache-help">Atualização diária enquanto o app estiver aberto. Entram no cache as funções com dados na fonte; outras combinações podem não ter sugestão.</p></details></div></div></details>
+            </div>
+            <div class="preparation-gallery-actions">
+              <button type="button" class="d085-card-action" id="preparation-gallery-toggle" aria-expanded="false" aria-controls="preparation-gallery-search" hidden>Trocar campeão</button>
+              <button type="button" class="d085-card-action" id="preparation-gallery-close" aria-controls="preparation-gallery-search" hidden>Voltar à ficha</button>
+            </div>
+          </div>
+          <span id="preparation-mode-source" hidden></span>
+        </div>
         <div id="preparation-selector-shortcuts" class="preparation-selector-shortcuts"></div>
         <div class="preparation-workspace">
           <aside class="preparation-gallery panel" aria-label="Galeria de campeões">
             <div id="preparation-gallery-search" class="preparation-gallery-search">
             <div class="preparation-gallery-toolbar">
               <div id="preparation-route-filters" class="preparation-route-filters" role="group" aria-label="Filtrar campeões pelas rotas do catálogo local"><button type="button" data-preparation-filter="all" aria-pressed="true">Todos</button><button type="button" data-preparation-filter="favorites" aria-pressed="false">★ Favoritos</button><button type="button" data-preparation-filter="TOP" aria-pressed="false">Topo</button><button type="button" data-preparation-filter="JUNGLE" aria-pressed="false">Selva</button><button type="button" data-preparation-filter="MID" aria-pressed="false">Meio</button><button type="button" data-preparation-filter="ADC" aria-pressed="false">Atirador</button><button type="button" data-preparation-filter="SUPPORT" aria-pressed="false">Suporte</button></div>
-              <div class="preparation-search-tools"><label for="preparation-champion-search" class="live-sr-only">Pesquisar campeão</label><div class="preparation-champion-field"><input id="preparation-champion-search" type="search" aria-controls="preparation-champion-options" placeholder="Pesquisar campeão..." maxlength="120" autocomplete="off" spellcheck="false"></div><button type="button" class="text-button" id="preparation-refresh" disabled>Atualizar lista</button></div>
+              <div class="preparation-search-tools"><label for="preparation-champion-search" class="live-sr-only">Pesquisar campeão</label><div class="preparation-champion-field"><input id="preparation-champion-search" type="search" aria-controls="preparation-champion-options" placeholder="Pesquisar campeão..." maxlength="120" autocomplete="off" spellcheck="false"></div></div>
             </div>
             <p id="preparation-gallery-status" class="section-description" role="status">Carregando catálogo local…</p>
             <div id="preparation-champion-options" class="preparation-champion-options" role="group" aria-label="Campeões do catálogo"></div>
@@ -504,11 +517,10 @@
           <form id="preparation-form"><fieldset id="preparation-fields" disabled>
             <input type="hidden" id="preparation-champion" value="">
             <div class="preparation-fields" id="preparation-toolbar-fields">
-              <button type="button" class="d085-card-action" id="preparation-gallery-toggle" aria-expanded="false" aria-controls="preparation-gallery-search" hidden>Trocar campeão</button>
               <div class="field" id="preparation-mode-field" hidden><span class="field-label" id="preparation-mode-label">Modo</span><select id="preparation-mode" aria-label="Modo escolhido" hidden><option value="" selected>Escolha o modo</option><option value="RIFT">Summoner&rsquo;s Rift</option><option value="ARAM">ARAM</option></select><div class="preparation-mode-choices" role="group" aria-labelledby="preparation-mode-label"><button type="button" class="preparation-choice" data-preparation-mode="RIFT" aria-pressed="false"><svg class="icon"><use href="#i-flag"/></svg><span>Summoner’s Rift</span></button><button type="button" class="preparation-choice" data-preparation-mode="ARAM" aria-pressed="false"><svg class="icon"><use href="#i-spark"/></svg><span>ARAM</span></button></div></div>
               <div class="field" id="preparation-role-field" hidden><span class="field-label" id="preparation-role-label">Função</span><select id="preparation-role" aria-label="Rota escolhida" hidden><option value="">Escolha a rota</option><option value="TOP">Topo</option><option value="JUNGLE">Selva</option><option value="MID">Meio</option><option value="ADC">Atirador</option><option value="SUPPORT">Suporte</option></select><div id="preparation-role-availability" class="preparation-role-availability" role="group" aria-labelledby="preparation-role-label"></div><details id="preparation-other-roles" hidden><summary>Outras funções</summary><div id="preparation-other-role-options" class="preparation-role-availability" role="group" aria-label="Outras funções para consulta"></div></details></div>
               <div class="preparation-follow-control">
-                <button type="button" class="d085-card-action" id="preparation-follow-client" aria-pressed="true" aria-describedby="preparation-follow-status">Seguir LoL</button>
+                <button type="button" class="d085-card-action" id="preparation-follow-client" aria-pressed="true" aria-describedby="preparation-follow-status" title="Acompanha automaticamente o campeão e a rota escolhidos na seleção do LoL.">Seguir LoL</button>
                 <span id="preparation-follow-status" role="status">Habilitado · aguardando seleção</span>
               </div>
               <button type="submit" id="preparation-search" hidden disabled aria-controls="preparation-preview" aria-expanded="false">Consulta legada</button>
@@ -879,6 +891,7 @@
                 <h2 id="meta-sync-title">Atualização Automática de Meta (Summoner's Rift)</h2>
                 <p class="section-description">Atualiza a tier list, builds e runas em segundo plano. Uma troca de patch também dispara a atualização.</p>
                 <p id="meta-sync-status" role="status">Aguardando consulta.</p>
+                <div id="meta-sync-progress" class="meta-sync-progress" role="progressbar" aria-label="Progresso da atualização de meta" aria-describedby="meta-sync-status" hidden></div>
                 <p id="meta-sync-next" hidden></p>
               </div>
               <div class="meta-sync-actions">
@@ -910,7 +923,7 @@
           <section class="panel app-update-settings" aria-labelledby="app-update-settings-title">
               <div class="app-update-copy">
                 <h2 id="app-update-settings-title">Atualizações do SOMON</h2>
-                <p class="section-description">Versão atual <strong id="app-update-current">v1.5.0</strong></p>
+                <p class="section-description">Versão atual <strong id="app-update-current">v1.5.1</strong></p>
                 <p id="app-update-settings-status" class="app-update-status" role="status">Aguardando verificação.</p>
                 <p id="app-update-last-check" class="section-description" hidden></p>
                 <p id="app-update-settings-notes" class="section-description" hidden></p>
@@ -1374,7 +1387,7 @@
         <header class="page-heading">
           <div>
             <p class="eyebrow">SOMON</p>
-            <div class="somon-updates-heading"><h1 id="app-updates-title">Novidades do App</h1><span class="somon-changelog-badge" id="somon-changelog-version">v1.5.0</span></div>
+            <div class="somon-updates-heading"><h1 id="app-updates-title">Novidades do App</h1><span class="somon-changelog-badge" id="somon-changelog-version">v1.5.1</span></div>
             <p class="page-subtitle">Histórico de versões e próximos passos planejados para o aplicativo.</p>
           </div>
           <div class="app-updates-check">

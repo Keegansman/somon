@@ -149,10 +149,13 @@ class WindowsOverlay(WindowsNotifications):
         while len(self._preview_receipts) > 8:
             del self._preview_receipts[next(iter(self._preview_receipts))]
 
-    def notify(self, title, body, kind="info", layout=None, monitor=None, duration_seconds=None, preview=False, transparency=None):
+    def notify(self, title, body, kind="info", layout=None, monitor=None, duration_seconds=None, preview=False,
+               transparency=None, *, preview_mode=None):
         with self._condition:
             if type(preview) is not bool:
                 raise ValueError("Tipo de prévia inválido.")
+            if preview_mode is not None and (not preview or preview_mode not in GAME_MODES):
+                raise ValueError("Modo da prévia inválido.")
             if transparency is not None and (type(transparency) is not int or not 0 <= transparency <= 80):
                 raise ValueError('Transparência da prévia inválida.')
             if duration_seconds is not None and (type(duration_seconds) is not int or not 2 <= duration_seconds <= 8):
@@ -172,9 +175,9 @@ class WindowsOverlay(WindowsNotifications):
                 if preview:
                     self._pending["preview"] = True
                     self._track_preview(self._pending['id'])
-                if self.layout_revision is not None:
-                    self._pending.update(studio_panel='alerts', mode=self.layout_mode,
-                                         revision=self.layout_revision)
+                if self.layout_revision is not None or preview_mode is not None:
+                    self._pending.update(studio_panel='alerts', mode=preview_mode or self.layout_mode,
+                                         revision=self.layout_revision if self.layout_revision is not None else 0)
             return accepted
 
     def show_purchase(self, gold, items, monitor=None, layout=None, preview=False, transparency=None, preview_lease_seconds=5):

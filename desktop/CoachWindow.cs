@@ -22,9 +22,9 @@ using Microsoft.Web.WebView2.WinForms;
 [assembly: AssemblyTitle("SOMON")]
 [assembly: AssemblyProduct("SOMON")]
 [assembly: AssemblyCompany("Setup Pro")]
-[assembly: AssemblyVersion("1.5.0.0")]
-[assembly: AssemblyFileVersion("1.5.0.0")]
-[assembly: AssemblyInformationalVersion("1.5.0")]
+[assembly: AssemblyVersion("1.5.1.0")]
+[assembly: AssemblyFileVersion("1.5.1.0")]
+[assembly: AssemblyInformationalVersion("1.5.1")]
 
 static class CoachWindow
 {
@@ -822,6 +822,14 @@ sealed class CoachForm : Form
     readonly WebView2 view;
     readonly NotifyIcon tray;
     readonly System.Windows.Forms.Timer timer;
+    readonly System.Windows.Forms.Timer windowStateTimer;
+    readonly string windowStatePath;
+    Rectangle lastNormalBounds;
+    bool lastMaximized;
+    string savedWindowState;
+    const string WindowStateField = @"""(?<key>x|y|width|height|maximized)""\s*:\s*(?<value>-?(?:0|[1-9][0-9]*)|true|false)\s*";
+    static readonly Regex WindowStateJson = new Regex(
+        @"\A\s*\{\s*(?:" + WindowStateField + @",\s*){4}" + WindowStateField + @"\}\s*\z");
     readonly HeaderActionButton testNotificationButton;
     readonly HeaderActionButton pauseCoachButton;
     readonly HeaderActionButton helpButton;
@@ -897,11 +905,9 @@ sealed class CoachForm : Form
         MinimizeBox = true;
         MaximizeBox = true;
         StartPosition = FormStartPosition.Manual;
-        Rectangle screen = Screen.FromPoint(Cursor.Position).WorkingArea;
-        Size restoreSize = NativeFrame.InitialWindowSize(screen.Size);
-        Bounds = new Rectangle(screen.Left + (screen.Width - restoreSize.Width) / 2,
-            screen.Top + (screen.Height - restoreSize.Height) / 2, restoreSize.Width, restoreSize.Height);
-        MinimumSize = new Size(Math.Min(800, screen.Width), Math.Min(560, screen.Height));
+        // The launcher puts the WebView profile directly under the backend's data directory.
+        windowStatePath = Path.Combine(Path.GetDirectoryName(profile), "window_state.json");
+        bool startMaximized = RestoreWindowBounds();
         view = new WebView2 { Dock = DockStyle.Fill, DefaultBackgroundColor = BackColor };
         Controls.Add(view);
         testNotificationButton = CreateHeaderButton("Testar notificação");
@@ -943,6 +949,11 @@ sealed class CoachForm : Form
         };
         tray.DoubleClick += (s, e) => RestoreWindow();
         timer = new System.Windows.Forms.Timer { Interval = 250 };
+        windowStateTimer = new System.Windows.Forms.Timer { Interval = 300 };
+        windowStateTimer.Tick += (s, e) => SaveWindowState();
+        LocationChanged += (s, e) => QueueWindowStateSave();
+        SizeChanged += (s, e) => QueueWindowStateSave();
+        ResizeEnd += (s, e) => SaveWindowState();
         timer.Tick += async (s, e) => {
             if (updateExit.WaitOne(0)) { ExitWindow(); return; }
             if (activation.WaitOne(0)) RestoreWindow();
@@ -964,13 +975,18 @@ sealed class CoachForm : Form
             finally { pollBusy = false; }
         };
         Shown += async (s, e) => {
+            QueueWindowStateSave();
             await InitializeView();
         };
-        FormClosing += async (s, e) => await HandleFormClosing(e);
+        FormClosing += async (s, e) => {
+            SaveWindowState();
+            await HandleFormClosing(e);
+        };
         FormClosed += (s, e) => {
             exitRequested = true;
             timer.Stop();
             timer.Dispose();
+            windowStateTimer.Dispose();
             tray.Visible = false;
             tray.Dispose();
             menu.Dispose();
@@ -979,7 +995,162 @@ sealed class CoachForm : Form
             view.Dispose();
         };
         timer.Start();
-        WindowState = FormWindowState.Maximized;
+        if (startMaximized) WindowState = FormWindowState.Maximized;
+    }
+
+    bool TryReadWindowState(out Rectangle bounds, out bool maximized)
+    {
+        bounds = Rectangle.Empty;
+        maximized = false;
+        try
+        {
+            using (FileStream stream = new FileStream(windowStatePath, FileMode.Open, FileAccess.Read, FileShare.Read | FileShare.Delete))
+            using (StreamReader reader = new StreamReader(stream, Encoding.UTF8))
+            {
+                if (stream.Length > 1024) return false;
+                Match match = WindowStateJson.Match(reader.ReadToEnd());
+                if (!match.Success) return false;
+                var fields = new Dictionary<string, string>(StringComparer.Ordinal);
+                for (int i = 0; i < match.Groups["key"].Captures.Count; i++)
+                {
+                    string key = match.Groups["key"].Captures[i].Value;
+                    if (fields.ContainsKey(key)) return false;
+                    fields.Add(key, match.Groups["value"].Captures[i].Value);
+                }
+                int x, y, width, height;
+                if (!Int32.TryParse(fields["x"], NumberStyles.Integer, CultureInfo.InvariantCulture, out x) ||
+                    !Int32.TryParse(fields["y"], NumberStyles.Integer, CultureInfo.InvariantCulture, out y) ||
+                    !Int32.TryParse(fields["width"], NumberStyles.Integer, CultureInfo.InvariantCulture, out width) ||
+                    !Int32.TryParse(fields["height"], NumberStyles.Integer, CultureInfo.InvariantCulture, out height) ||
+                    !Boolean.TryParse(fields["maximized"], out maximized)) return false;
+                bounds = new Rectangle(x, y, width, height);
+                return ValidWindowBounds(bounds);
+            }
+        }
+        catch (IOException) { return false; }
+        catch (UnauthorizedAccessException) { return false; }
+    }
+
+    static bool ValidWindowBounds(Rectangle bounds)
+    {
+        return bounds.Width > 0 && bounds.Height > 0 &&
+            (bounds.X != -32000 || bounds.Y != -32000) &&
+            (long)bounds.X + bounds.Width <= Int32.MaxValue &&
+            (long)bounds.Y + bounds.Height <= Int32.MaxValue;
+    }
+
+    static bool WindowFitsOnScreen(Rectangle bounds, Rectangle work)
+    {
+        Rectangle visible = Rectangle.Intersect(bounds, work);
+        Rectangle header = new Rectangle(bounds.X, bounds.Y, bounds.Width, Math.Min(60, bounds.Height));
+        return visible.Width >= 120 && visible.Height >= 60 &&
+            Rectangle.Intersect(header, work).Height >= 30;
+    }
+
+    static Rectangle ClampWindowBounds(Rectangle bounds, Rectangle work)
+    {
+        int width = Math.Min(bounds.Width, work.Width), height = Math.Min(bounds.Height, work.Height);
+        return new Rectangle(Math.Max(work.Left, Math.Min(bounds.X, work.Right - width)),
+            Math.Max(work.Top, Math.Min(bounds.Y, work.Bottom - height)), width, height);
+    }
+
+    bool RestoreWindowBounds()
+    {
+        Rectangle bounds;
+        bool maximized;
+        bool restored = TryReadWindowState(out bounds, out maximized);
+        Screen screen = Screen.FromPoint(Cursor.Position);
+        bool recenter = false;
+        if (restored)
+        {
+            screen = Screen.FromRectangle(bounds);
+            if (!WindowFitsOnScreen(bounds, screen.WorkingArea))
+            {
+                screen = Screen.AllScreens.FirstOrDefault(candidate => WindowFitsOnScreen(bounds, candidate.WorkingArea));
+                recenter = screen == null;
+                if (recenter) screen = Screen.PrimaryScreen;
+            }
+        }
+        Rectangle work = screen.WorkingArea;
+        MinimumSize = new Size(Math.Min(800, work.Width), Math.Min(560, work.Height));
+        if (restored)
+        {
+            bounds.Size = new Size(Math.Max(MinimumSize.Width, bounds.Width), Math.Max(MinimumSize.Height, bounds.Height));
+            if (recenter) bounds = ClampWindowBounds(bounds, work);
+        }
+        else
+        {
+            Size size = NativeFrame.InitialWindowSize(work.Size);
+            bounds = new Rectangle(work.Left + (work.Width - size.Width) / 2,
+                work.Top + (work.Height - size.Height) / 2, size.Width, size.Height);
+        }
+        Bounds = bounds;
+        lastNormalBounds = Bounds;
+        lastMaximized = !restored || maximized;
+        return lastMaximized;
+    }
+
+    bool CaptureWindowState()
+    {
+        if (!Visible || !IsHandleCreated || WindowState == FormWindowState.Minimized || NativeFrame.IsIconic(Handle))
+            return false;
+        bool maximized = WindowState == FormWindowState.Maximized;
+        Rectangle bounds = maximized ? RestoreBounds : Bounds;
+        if (!ValidWindowBounds(bounds)) return false;
+        if (maximized)
+        {
+            Screen current = Screen.FromHandle(Handle), restore = Screen.FromRectangle(bounds);
+            if (current.DeviceName != restore.DeviceName)
+            {
+                Rectangle from = restore.WorkingArea, to = current.WorkingArea;
+                bounds.Offset(to.Left - from.Left, to.Top - from.Top);
+                bounds = ClampWindowBounds(bounds, to);
+            }
+        }
+        lastNormalBounds = bounds;
+        lastMaximized = maximized;
+        return true;
+    }
+
+    void QueueWindowStateSave()
+    {
+        if (!CaptureWindowState()) return;
+        windowStateTimer.Stop();
+        windowStateTimer.Start();
+    }
+
+    void SaveWindowState()
+    {
+        windowStateTimer.Stop();
+        CaptureWindowState();
+        if (!ValidWindowBounds(lastNormalBounds)) return;
+        string json = String.Format(CultureInfo.InvariantCulture,
+            "{{\"x\":{0},\"y\":{1},\"width\":{2},\"height\":{3},\"maximized\":{4}}}\n",
+            lastNormalBounds.X, lastNormalBounds.Y, lastNormalBounds.Width, lastNormalBounds.Height,
+            lastMaximized ? "true" : "false");
+        if (json == savedWindowState) return;
+        string temporary = Path.Combine(Path.GetDirectoryName(windowStatePath),
+            ".window-state-" + Guid.NewGuid().ToString("N") + ".tmp");
+        try
+        {
+            using (var stream = new FileStream(temporary, FileMode.CreateNew, FileAccess.Write, FileShare.None))
+            {
+                byte[] data = Encoding.UTF8.GetBytes(json);
+                stream.Write(data, 0, data.Length);
+                stream.Flush(true);
+            }
+            if (File.Exists(windowStatePath)) File.Replace(temporary, windowStatePath, null);
+            else File.Move(temporary, windowStatePath);
+            savedWindowState = json;
+        }
+        catch (IOException) { }
+        catch (UnauthorizedAccessException) { }
+        finally
+        {
+            try { File.Delete(temporary); }
+            catch (IOException) { }
+            catch (UnauthorizedAccessException) { }
+        }
     }
 
     void RunWindowButtonCommand(int command)

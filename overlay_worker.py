@@ -1185,11 +1185,11 @@ class _WindowsOverlay:
                 packet, width if studio_panel else work.right - work.left)
             if not studio_panel:
                 width, height = measured_width, measured_height
-            if custom_layout and not studio_panel:
+            if custom_layout:
                 height = min(height, work.bottom - work.top)
                 left = max(work.left, min(work.right - width, left))
                 top = max(work.top, min(work.bottom - height, top))
-            elif not custom_layout:
+            else:
                 center = (work.left + work.right) // 2
                 left = max(work.left, min(work.right - width, center - width // 2))
                 top = work.top
@@ -1197,7 +1197,7 @@ class _WindowsOverlay:
         self._focus_hidden = False
         if notch and getattr(self, '_notice_started', None) is not None:
             self._notice_anchor = (left, top, width, height)
-            self._notice_slide = top <= work.top + round(40 * self.scale)
+            self._notice_slide = not packet.get('preview') and top <= work.top + round(40 * self.scale)
             alpha, offset, _ = _notice_frame(time.monotonic() - self._notice_started, self._notice_duration,
                                             self.self_test or getattr(self, 'reduce_motion', False),
                                             height=height/self.scale, slide=self._notice_slide)
@@ -1310,6 +1310,9 @@ class _WindowsOverlay:
         self._focus_hidden = False
 
     def _studio_positioned(self, packet):
+        # The preview shows the current Studio draft, independently of the last in-game drag.
+        if packet.get('preview'):
+            return packet
         position = self._studio_position
         if position is not None:
             mode, revision, x, y = position

@@ -297,7 +297,7 @@
       return data;
     } catch (error) {
       if (error.name === "AbortError" && timedOut) throw new Error("O aplicativo demorou para responder. Verifique se ele continua aberto e tente novamente.");
-      if (error instanceof TypeError) throw new Error("Não foi possível alcançar o aplicativo local. Abra o Setup Coach pelo atalho do aplicativo.");
+      if (error instanceof TypeError) throw new Error("O serviço local não respondeu. Se a conexão não voltar, reabra o SOMON pelo atalho.");
       throw error;
     } finally {
       window.clearTimeout(timeout);
@@ -5804,11 +5804,11 @@
 
   function showConnectionError(message) {
     $("connection-error").hidden = false;
-    setText("connection-error-title", "Não foi possível conectar ao Coach");
-    setText("connection-error-text", message);
+    setText("connection-error-title", "Reconectando ao serviço local do SOMON…");
+    setText("connection-error-text", message || "O serviço local não respondeu. Reabra o SOMON pelo atalho se a conexão não voltar.");
     $("retry-connection").hidden = false;
     $("connection-pill").dataset.status = "disconnected";
-    setText("connection-label", "Coach indisponível");
+    setText("connection-label", "Reconectando…");
     publishNativeHeaderIndicators();
     setText("match-state", state?.snapshot ? "Sem atualização · dados da última leitura" : "Aguardando o aplicativo local");
     setText("opponent-freshness", state?.snapshot ? "Painel sem atualização · últimos dados" : "Aguardando conexão");
@@ -5902,7 +5902,7 @@
     $("connection-pill").dataset.status = app.connection;
     setText("connection-label", clientSessionConnectionLabel() || connectionLabels[app.connection] || "Aplicativo conectado");
     publishNativeHeaderIndicators();
-    setText("app-version", `v${app.version || "1.5.0"}`);
+    setText("app-version", `v${app.version || "1.5.1"}`);
     updateSidebarNews(app.version);
     publishNativeHeaderIdentity();
     $("demo-banner").hidden = !isDemo;
@@ -7841,12 +7841,15 @@
     return [...equipment.values()].filter(item => terms.every(term => item.search.includes(term)));
   }
 
+  function quickRuneName(id) {
+    return quickBuildCatalog?.rune_names?.[id] || EDITORIAL_NAMES[id] || `Runa ${id}`;
+  }
+
   function quickBuildModel(build) {
     if (quickBuildModels.has(build)) return quickBuildModels.get(build);
-    const runeName = id => quickBuildCatalog.rune_names?.[id] || EDITORIAL_NAMES[id] || `Runa ${id}`;
     const treeName = id => quickBuildCatalog.rune_names?.[id] || ({8000:"Precisão",8100:"Dominação",8200:"Feitiçaria",
       8300:"Inspiração",8400:"Determinação"})[id] || `Árvore ${id}`;
-    const runes = build.runes.map(id => ({id, name:runeName(id), description:quickBuildCatalog.rune_descriptions?.[id]}));
+    const runes = build.runes.map(id => ({id, name:quickRuneName(id), description:quickBuildCatalog.rune_descriptions?.[id]}));
     const final = finalBuildEntries(build.items).map(item => item && {...item, name:quickItemName(item.id)});
     const finalIds = new Set(final.filter(Boolean).map(item => item.id));
     const order = build.order_basis ? [...new Set(build.purchase_order)].filter(id => finalIds.has(id)) : [];
@@ -8108,6 +8111,10 @@
     return `/assets/game/champion-card/${route}?v=${version}`;
   }
 
+  function championBuildRunePath(id, version = state?.champion_card_assets?.version) {
+    return version ? cardAssetPath(`perk/${id}`, version) : `/assets/game/perk/${id}.png`;
+  }
+
   function bindCardAsset(image, route, version, fallback = "") {
     const url = cardAssetPath(route, version);
     image.dataset.cardRoute = route;
@@ -8127,7 +8134,7 @@
   function refreshPreparedCardImages(status) {
     if (!status?.recent?.length) return;
     const ready = new Map(status.recent);
-    for (const image of document.querySelectorAll("#preparation-quick-build img[data-card-pending], #preparation-champion-options img[data-card-pending], .patch-note-skill img[data-card-pending], .champion-combos img[data-card-pending], #mastery-explorer[open] .mastery-detail-art[data-card-pending], #match-xray-hero img[data-card-pending]")) {
+    for (const image of document.querySelectorAll("#preparation-quick-build img[data-card-pending], #preparation-champion-options img[data-card-pending], #aram-detail-build img[data-card-pending], .patch-note-skill img[data-card-pending], .champion-combos img[data-card-pending], #mastery-explorer[open] .mastery-detail-art[data-card-pending], #match-xray-hero img[data-card-pending]")) {
       const event = ready.get(image.dataset.cardRoute);
       if (!event || image.dataset.cardReadyEvent === String(event)) continue;
       image.dataset.cardReadyEvent = String(event);
@@ -9284,7 +9291,8 @@
     const updates = [];
     const runeName = (id, fallback) => view.championCard?.rune_names?.[id] || fallback;
     const assetVersion = visual && build.mode === "RIFT" ? view.subject.assetVersion || view.championCard?.asset_version : "";
-    const runePath = (kind, id) => assetVersion ? cardAssetPath(`${kind}/${id}`, assetVersion) : `/assets/game/${kind}/${id}.png`;
+    const runeVersion = visual ? view.subject.assetVersion || view.championCard?.asset_version || state?.champion_card_assets?.version : "";
+    const runePath = id => championBuildRunePath(id, runeVersion);
     if (!visual) {
       if (options.length > 1 && !pinned) card.append(quickBuildChoice("Configuração editorial", options.map(row => [row.id, row.name]),
         build.id, value => {
@@ -9313,7 +9321,7 @@
       const icons = element("div", visual && tree === null ? "d085-quick-rune-icons d085-card-shards" : "d085-quick-rune-icons");
       for (const rune of entries) {
         const name = runeName(rune.id, rune.name);
-        const perk = gameIcon(runePath("perk", rune.id), name);
+        const perk = gameIcon(runePath(rune.id), name);
         perk.setAttribute("role", "img");
         updates.push(() => {
           perk.title = [runeName(rune.id, rune.name), rune.description].filter(Boolean).join(" · ");
@@ -9331,41 +9339,49 @@
       } else runes.append(title, icons);
     }
     view.refreshRunes = () => updates.forEach(update => update());
-    if (visual && build.runes.length === 9 && quickBuildCatalog.rune_styles?.length) {
+    const runeStyles = quickBuildCatalog.rune_styles || [];
+    const primaryStyle = runeStyles.find(row => row.id === build.primary);
+    const secondaryStyle = runeStyles.find(row => row.id === build.secondary);
+    const primarySlots = primaryStyle?.slots || [];
+    const secondaryPerks = secondaryStyle?.slots.slice(1, 4).flatMap(slot => slot.perks) || [];
+    const treeMatchesPage = build.runes.length === 9 &&
+      build.runes.slice(0, 4).every((id, index) => primarySlots[index]?.perks.includes(id)) &&
+      build.runes.slice(4, 6).every(id => secondaryPerks.includes(id)) &&
+      build.runes.slice(6).every((id, index) => primarySlots[index + 4]?.perks.includes(id));
+    if (visual && treeMatchesPage) {
       runes.replaceChildren();
       const trees = element("div", "d085-rune-trees");
       const detail = element("p", "d085-rune-description");
       detail.setAttribute("aria-live", "polite");
       let activeRune;
       const runeButton = (id, selected, main = false) => {
+        const name = runeName(id, quickRuneName(id));
         const button = quickEquipmentButton("", () => {
           activeRune?.setAttribute("aria-pressed", "false");
           activeRune = button;
           button.setAttribute("aria-pressed", "true");
-          detail.textContent = [runeName(id, quickBuildCatalog.rune_names?.[id] || `Runa ${id}`),
+          detail.textContent = [runeName(id, quickRuneName(id)),
             quickBuildCatalog.rune_descriptions?.[id] || "Descrição indisponível no cache local."].join(" · ");
         }, false, "d085-rune-option");
         button.dataset.selected = String(selected);
         button.dataset.keystone = String(main);
         button.setAttribute("aria-pressed", "false");
-        button.append(gameIcon(runePath("perk", id), "", "", "—"));
+        button.append(gameIcon(runePath(id), name));
         updates.push(() => {
-          button.title = [runeName(id, quickBuildCatalog.rune_names?.[id] || `Runa ${id}`),
+          button.title = [runeName(id, quickRuneName(id)),
             quickBuildCatalog.rune_descriptions?.[id] || "Descrição indisponível no catálogo local."].join(" · ");
           button.setAttribute("aria-label", `${button.title}${selected ? " · escolhida na variante" : ""}`);
         });
         return button;
       };
-      for (const [id, label, selected, secondary] of [[build.primary, model.primary, build.runes.slice(0,4), false],
-        [build.secondary, model.secondary, build.runes.slice(4,6), true]]) {
-        const style = quickBuildCatalog.rune_styles.find(row => row.id === id);
+      for (const [style, label, selected, secondary] of [[primaryStyle, model.primary, build.runes.slice(0,4), false],
+        [secondaryStyle, model.secondary, build.runes.slice(4,6), true]]) {
         const tree = element("div", "d085-rune-tree");
         tree.dataset.secondary = String(secondary);
         const title = element("h5");
-        updates.push(() => { title.textContent = runeName(id, label); });
+        updates.push(() => { title.textContent = runeName(style.id, label); });
         tree.append(title);
-        if (!style) tree.append(element("p", "d07-muted", "Árvore indisponível."));
-        for (const [index, slot] of (style?.slots.slice(0,4) || []).entries()) {
+        for (const [index, slot] of style.slots.slice(0,4).entries()) {
           if (secondary && index === 0) continue;
           const line = element("div", "d085-rune-row");
           line.append(...slot.perks.map(perk => runeButton(perk, selected.includes(perk), index === 0)));
@@ -9375,8 +9391,7 @@
       }
       const shards = element("div", "d085-rune-fragments");
       shards.append(element("h5", "", "Fragmentos"));
-      const style = quickBuildCatalog.rune_styles.find(row => row.id === build.primary);
-      for (const [index, slot] of (style?.slots.slice(4,7) || []).entries()) {
+      for (const [index, slot] of primarySlots.slice(4,7).entries()) {
         const line = element("div", "d085-rune-row");
         line.append(...slot.perks.map(id => runeButton(id, build.runes[index + 6] === id)));
         shards.append(line);
@@ -13421,7 +13436,7 @@
     const snapshot = state?.snapshot, app = state?.app;
     const unavailable = (message) => ({ title: "Sem comparação atual", tone: "unavailable", message, metrics: [], note: "" });
     if (app?.mode === "demo") return unavailable("Demonstração: os números são simulados; aguarde uma partida real para comparar sua rota.");
-    if (!connected || stopped) return unavailable("Aguardando conexão com o Coach.");
+    if (!connected || stopped) return unavailable("Aguardando conexão com o SOMON.");
     if (!snapshot) return unavailable("Aguardando sua partida e um adversário da mesma função.");
     if (app?.session_complete) return unavailable("Partida encerrada. Não há comparação ao vivo.");
     if (app?.paused) return unavailable("Acompanhamento pausado. Retome para ver uma comparação atual.");
@@ -14792,6 +14807,7 @@
   }
 
   const preparationGalleryTiles = new Map();
+  const preparationFollowHelp = "Acompanha automaticamente o campeão e a rota escolhidos na seleção do LoL.";
   let preparationFollowClient = true;
   const preparationRecentChampions = [];
   let preparationGalleryObserver;
@@ -14812,7 +14828,6 @@
       if(follow && follow.parentElement!==fields)fields.insertBefore(follow,shortcuts);
       if(status.parentElement!==$("preparation-form").parentElement)$("preparation-form").parentElement.append(status);
     }
-    $("preparation-gallery-close").hidden=!open || !$("preparation-champion").value;
   }
 
   function renderPreparationCatalogPill() {
@@ -14840,7 +14855,7 @@
     button.disabled = preparationApplying || preparationPlanning;
     setText("preparation-follow-status", !preparationFollowClient ? "Manual" :
       usable ? "Habilitado · seleção disponível" : "Habilitado · aguardando seleção");
-    button.title=$("preparation-follow-status").textContent;
+    button.title=`${preparationFollowHelp}\n${$("preparation-follow-status").textContent}`;
   }
 
   function setPreparationFollowing(enabled, {query = true} = {}) {
@@ -14921,8 +14936,9 @@
   function setPreparationGalleryOpen(open, focus = false) {
     const toggle = $("preparation-gallery-toggle");
     const selected = Boolean($("preparation-champion").value);
-    toggle.hidden = !selected;
     open ||= !selected;
+    toggle.hidden = !selected || open;
+    $("preparation-gallery-close").hidden = !selected || !open;
     $("preparation-gallery-search").hidden = !open;
     toggle.setAttribute("aria-expanded", String(open));
     syncPreparationSelectorLayout(open);
@@ -15199,8 +15215,8 @@
     button.dataset.style=style;
     button.setAttribute("aria-pressed",String(build.id===current?.id));
     const keystone=build.runes[0];
-    const runeName=keystone && (quickBuildCatalog.rune_names?.[keystone] || EDITORIAL_NAMES[keystone] || `Runa ${keystone}`);
-    if (runeName) button.append(gameIcon(`/assets/game/perk/${keystone}.png`,runeName));
+    const runeName=keystone && quickRuneName(keystone);
+    if (runeName) button.append(gameIcon(championBuildRunePath(keystone),runeName));
     const caption=element("span","d085-build-choice-caption");
     const labels=element("span","d085-build-choice-labels");
     labels.append(element("span","champion-build-style-badge",label));
@@ -15606,7 +15622,7 @@
     choose.textContent = "Abrir Preparação";
     choose.disabled = !connected || stopped || purchaseOverlayBusy;
     let status = controls.enabled ? "Painel de itens ativado; aguardando dados atuais da partida." : "Painel de itens no jogo oculto.";
-    if (!connected || stopped) status = "Aguardando conexão com o Coach.";
+    if (!connected || stopped) status = "Aguardando conexão com o SOMON.";
     else if (!controls.masterEnabled) status = "Overlay no jogo desligado nas configurações.";
     else if (!state.app.overlay?.available) status = `${state.app.overlay?.message || "O painel de itens no jogo está indisponível."} O guia continua nesta página.`;
     else if (controls.preset === "minimalist") status = "O formato Minimalista exibe só os Avisos do Coach.";
@@ -15692,7 +15708,7 @@
     const available = Boolean(final && guide?.available || connected && !stopped && state?.app?.mode === "live" && state?.app?.connection === "connected" && !state?.app?.paused && !state?.app?.session_complete && guide?.available);
     renderPurchaseOverlayControls();
     panel.classList.toggle("purchase-unavailable", !available);
-    setText("purchase-message", !connected ? "Aguardando conexão com o Coach." : guide?.message || "O Coach usa sua escolha salva; sem ela, busca a mais escolhida disponível no cache.");
+    setText("purchase-message", !connected ? "Aguardando conexão com o SOMON." : guide?.message || "O Coach usa sua escolha salva; sem ela, busca a mais escolhida disponível no cache.");
     setText("purchase-gold", available ? `${numberText(guide.gold)} de ouro ${final ? "na última leitura" : "disponível"}` : "Aguardando dados atuais");
     setText("purchase-source", purchasePlanSource(guide));
     if (!available) return;
@@ -15739,9 +15755,9 @@
     const selected = preparationSelection();
     const validChampion = preparationCatalog.some((champion) => champion.id === selected.champion_id);
     $("preparation-fields").disabled = !connected || stopped || preparationApplying || preparationPlanning || !preparationCatalog.length;
+    $("preparation-gallery-toggle").disabled = $("preparation-fields").disabled;
     $("preparation-champion-search").disabled = !connected || stopped || preparationApplying || preparationPlanning;
     $("preparation-champion-options").inert = $("preparation-champion-search").disabled;
-    $("preparation-refresh").disabled = !connected || stopped || preparationCatalogLoading || preparationApplying;
     $("preparation-cache-refresh").disabled = !connected || stopped || preparationCacheRefreshing || preparationApplying;
     renderPreparationFollowing();
     $("preparation-search").disabled = !connected || stopped || preparationApplying || preparationSearching || preparationCatalogLoading || !validChampion || !["RIFT", "ARAM"].includes($("preparation-mode").value) || !selected.role;
@@ -19218,8 +19234,10 @@
     event.preventDefault();
     openExternalUrl(link.href);
   }
-  $("view-patch-notes").addEventListener("click", openExternalLink);
-  $("view-patch-notes").addEventListener("auxclick", openExternalLink);
+  for (const id of ["view-patch-notes", "view-aram"]) {
+    $(id).addEventListener("click", openExternalLink);
+    $(id).addEventListener("auxclick", openExternalLink);
+  }
 
   $("patch-youtube-search").addEventListener("submit", event => {
     event.preventDefault();
@@ -19755,7 +19773,7 @@
         recipe.append(itemHubRecipeLink(id,mode));
       }
       const combines = element("span","items-gold",`${from_ids.length ? "+ " : ""}${itemHubGold(item.gold_base)} de combinação`);
-      recipe.append(combines,element("span","items-recipe-arrow","→"),itemHubRecipeLink(item.id,mode));
+      recipe.append(combines);
       section.append(element("h4","","Feito com"),recipe);
       if (recipe_requirements.length) section.append(element("p","items-muted",`Evolução a partir de ${recipe_requirements.join(", ")}.`));
     } else section.append(element("p","items-muted","Compra direta."));
@@ -20219,7 +20237,7 @@
       for (const [label, rows] of [[model.primary, model.runes.slice(0, 4)], [model.secondary, model.runes.slice(4, 6)],
         ["Fragmentos", model.runes.slice(6)]]) {
         const icons = element("div", "aram-detail-icons");
-        icons.append(...rows.map(rune => gameIcon(`/assets/game/perk/${rune.id}.png`, rune.name)));
+      icons.append(...rows.map(rune => gameIcon(championBuildRunePath(rune.id), rune.name)));
         runes.append(element("h4", "", label), icons);
       }
     } else runes.append(element("p","","Esta build não inclui uma página de runas."));
@@ -20381,7 +20399,6 @@
   $("preparation-champion-search").addEventListener("keydown", onPreparationGallerySearch);
   $("preparation-champion-options").addEventListener("keydown", onPreparationGalleryKey);
   document.querySelectorAll("[data-preparation-mode]").forEach((button) => button.addEventListener("click", () => setPreparationMode(button.dataset.preparationMode, { manual: true })));
-  $("preparation-refresh").addEventListener("click", () => { loadPreparationCatalog(); refreshPreparationClient(); loadPreparationRoles({ force: true }); });
   let personalCatalog = null, personalRows = [], personalEditing = null, personalBusy = false;
   const personalGroups = {starter_ids: "Itens iniciais", boots_ids: "Botas", core_ids: "Itens principais", situational_ids: "Itens situacionais"};
   function personalOption(value, label) {
@@ -20627,12 +20644,14 @@
     const button = event.currentTarget;
     const reason = overlayTestReason();
     if (reason || overlayPreviewBusy || !overlayLayoutDraft) return;
+    const mode = overlayLayoutMode;
+    const layouts = copyOverlayLayouts(overlayLayoutDraft[mode]);
     overlayPreviewBusy = button.disabled = true;
     layoutStatus("Enviando prévia ao monitor…");
     try {
       const result = await api("/api/overlay/preview", { method: "POST", body: {
-        studio: true, preset: overlayPreset, mode: overlayLayoutMode, modules: overlayFixedModules(),
-        show_alerts: overlayModuleDisplay("alerts") !== "hidden", layouts: overlayLayoutDraft[overlayLayoutMode],
+        studio: true, preset: overlayPreset, mode, modules: overlayFixedModules(),
+        show_alerts: overlayModuleDisplay("alerts", layouts) !== "hidden", layouts,
         monitor: $("overlay-monitor").value, duration_seconds: Number($("overlay-duration").value),
         transparency: Number($("purchase-overlay-transparency").value),
         alerts_transparency: Number($("overlay-transparency").value)
@@ -20968,22 +20987,52 @@
     return `${date.toLocaleDateString("pt-BR", {day: "2-digit", month: "2-digit"})} às ${date.toLocaleTimeString("pt-BR", {hour: "2-digit", minute: "2-digit"})}`;
   }
 
+  function metaSyncResult(status, stamp) {
+    const summary = status?.last_summary;
+    if (!summary) return [stamp, status?.last_error].filter(Boolean).join(" · ");
+    if (status.last_result === "error") {
+      return [`Falha · ${summary.error || status.last_error}`, stamp].filter(Boolean).join(" · ");
+    }
+    const outcome = status.last_result === "partial" ? "Parcial" : "Concluído";
+    const tier = summary.tier_updated ? "Tier list atualizada" : "";
+    const combinations = summary.updated === 1 ? "combinação de campeão e rota atualizada" : "combinações de campeão e rota atualizadas";
+    const builds = [`${numberText(summary.updated)} ${combinations}`,
+      summary.cached ? `${numberText(summary.cached)} do cache anterior` : "",
+      summary.unavailable ? `${numberText(summary.unavailable)} sem dados disponíveis` : ""].filter(Boolean).join(", ");
+    return [outcome, tier, builds, summary.error, stamp].filter(Boolean).join(" · ");
+  }
+
   function renderMetaSync(status, error = "") {
     const select = $("meta-sync-mode"), run = $("meta-sync-run");
     const statusLine = $("meta-sync-status"), next = $("meta-sync-next");
+    const bar = $("meta-sync-progress"), progress = status?.progress;
+    const sending = Boolean(metaSyncRequest?.run), paused = status?.paused_in_match === true;
     if (!metaSyncSaving) select.value = status?.mode || state?.settings?.meta_auto_sync || "24h";
     select.disabled = metaSyncSaving;
-    run.disabled = Boolean(metaSyncRequest?.run || status?.paused_in_match || status?.state === "updating");
+    const updating = status?.state === "updating";
+    run.disabled = !connected || stopped || sending || paused || updating;
+    const hasCount = progress?.stage === "builds" && progress.total > 0;
+    const percent = hasCount ? Math.floor(100 * progress.completed / progress.total) : 0;
+    bar.hidden = !(sending || updating || paused && progress);
+    bar.toggleAttribute("data-indeterminate", !hasCount && !paused);
+    bar.style.setProperty("--meta-sync-percent", `${percent}%`);
+    if (hasCount) bar.setAttribute("aria-valuenow", String(percent));
+    else bar.removeAttribute("aria-valuenow");
+
     const updated = metaSyncTime(status?.last_sync_at);
-    const states = {paused: "Pausado durante partida real", updating: "Atualizando em segundo plano…"};
     const stamp = updated ? `Atualizado em ${updated}${status?.last_sync_patch ? ` · Patch ${status.last_sync_patch}` : ""}` : "";
-    const message = error || states[status?.state] || [stamp, status?.last_error].filter(Boolean).join(" · ")
-      || "Aguardando a primeira atualização.";
+    const stages = {queued: "Aguardando início da atualização…", catalog: "Atualizando catálogo de campeões…",
+      tier: "Atualizando tier list…", builds: "Atualizando builds e runas"};
+    const count = hasCount ? `${numberText(progress.completed)} / ${numberText(progress.total)} combinações de campeão e rota (${percent}%)` : "";
+    const stage = [stages[progress?.stage] || "Atualizando em segundo plano…", count].filter(Boolean).join(" · ");
+    const message = error || (sending ? "Solicitando atualização…" :
+      paused ? ["Pausado durante partida real", count].filter(Boolean).join(" · ") :
+      updating ? stage : metaSyncResult(status, stamp)) || "Aguardando a primeira atualização.";
     if (statusLine.textContent !== message) statusLine.textContent = message;
-    statusLine.dataset.state = error ? "error" : status?.state || "waiting";
-    const due = metaSyncTime(status?.next_due_at);
-    next.hidden = !due || status?.state === "updating" || status?.paused_in_match;
-    next.textContent = next.hidden ? "" : `Próxima verificação em ${due}.`;
+    statusLine.dataset.state = error ? "error" : sending ? "updating" : status?.state || "waiting";
+    const due = metaSyncTime(updating ? progress?.retry_at : status?.next_due_at);
+    next.hidden = !due || paused || sending;
+    next.textContent = next.hidden ? "" : `${updating ? "Nova tentativa" : "Próxima verificação"} em ${due}.`;
   }
 
   async function refreshMetaSync(run = false) {
@@ -20994,7 +21043,7 @@
     const request = {controller, run};
     if (previous) previous.controller.abort();
     metaSyncRequest = request;
-    if (run) $("meta-sync-run").disabled = true;
+    if (run) renderMetaSync(metaSyncStatus);
     let error = "";
     try {
       const action = run ? {method: "POST", body: {}} : {};
@@ -21008,7 +21057,7 @@
         renderMetaSync(metaSyncStatus, error);
         metaSyncTimer = setTimeout(() => {
           if (currentView === "settings" && !$("settings-panel-system").hidden && !document.hidden) refreshMetaSync();
-        }, 3000);
+        }, metaSyncStatus?.state === "updating" ? 1500 : 3000);
       }
     }
   }
@@ -21075,7 +21124,8 @@
       ["#tab-own-purchase", "Guia de compras", "Veja a próxima compra da build ativa e os componentes que cabem no seu ouro atual."]
     ],
     builds: [
-      [".preparation-gallery, #preparation-gallery-toggle", "Galeria de campeões", "Pesquise por nome ou filtre por rota e favoritos. Selecione um retrato para abrir a ficha."],
+      [".preparation-gallery, .preparation-gallery-actions", "Galeria de campeões", "Pesquise por nome ou filtre por rota e favoritos. Selecione um retrato para abrir a ficha."],
+      ["#preparation-follow-client", "Seguir LoL", preparationFollowHelp],
       ["#preparation-toolbar-fields", "Modo e função", "Escolha Summoner’s Rift ou ARAM e a rota da consulta. Use Seguir LoL para acompanhar seu pick na seleção."],
       [".d085-card-hero", "Ficha do campeão", "Confira habilidades, ordem de evolução e estatísticas pessoais disponíveis. No ARAM, veja tier, ajustes e cartinhas recomendadas."],
       [".d085-build-choices", "Variantes da build", "Alterne entre Principal, Estratégia 2, Contextual 3 e as opções Off-Meta disponíveis na ficha."],
@@ -21135,6 +21185,8 @@
     ...welcomeTourSteps.slice(1)
   ];
   const inspectionHelpDetails = [
+    ['[data-app-update-action="check"]', "Verificar atualizações", "Consulta no GitHub se há uma versão mais recente do SOMON e mostra o resultado nesta tela."],
+    ["#meta-sync-run", "Atualizar meta agora", "Solicita a atualização da tier list, builds e runas do Rift. Acompanhe o progresso neste card."],
     [".somon-score-number, .somon-score-badges, .match-card-placement", "SOMON Score", somonScoreHelp],
     [".somon-radar", "Coach de Evolução", somonRadarHelp],
     [".home-stat-card:has(#home-win-ring), .home-stat-card:has(.dv-kpi-win)", "Taxa de vitória", "Divide as vitórias pelas partidas com resultado no recorte escolhido."],
@@ -21381,8 +21433,9 @@
   }
 
   function cleanHelpText(value, limit = 240) {
-    const text = String(value ?? "").replace(/\s+/g," ").trim();
-    if (!/[\p{L}\p{N}]/u.test(text)) return "";
+    if (typeof value !== "string" && typeof value !== "number") return "";
+    const text = String(value).replace(/\s+/g," ").trim();
+    if (/^(?:false|true)$/i.test(text) || !/[\p{L}\p{N}]/u.test(text)) return "";
     return text.length <= limit ? text : text.slice(0,limit-1).trimEnd() + "…";
   }
 
@@ -21644,7 +21697,7 @@
     $("app-update-banner").hidden = !version || appUpdateDismissed === version ||
       !(update.update_available || downloading || ready);
     setText("app-update-banner-title", version ? `Nova versão do SOMON disponível (v${version})` : "");
-    setText("app-update-current", `v${update.current_version || state?.app?.version || "1.5.0"}`);
+    setText("app-update-current", `v${update.current_version || state?.app?.version || "1.5.1"}`);
     $("app-update-last-check").hidden = !Number.isFinite(checked);
     if (Number.isFinite(checked)) setText("app-update-last-check", `Última checagem em ${appUpdateDate.format(checked)}`);
 
@@ -22883,6 +22936,6 @@
   }
   initializeWelcome();
   setLoadingSkeleton($("tab-loading"), true, 2);
-  if (!token) { dashboardAccountState = "error"; renderHomeDashboard(); showConnectionError("Abra o Setup Coach pelo atalho do aplicativo ou por ABRIR_APP.bat. A conexão é preparada automaticamente."); }
+  if (!token) { dashboardAccountState = "error"; renderHomeDashboard(); showConnectionError("Abra o SOMON pelo atalho ou pelo ABRIR_APP.bat para restabelecer a conexão local."); }
   else { document.body.classList.add("welcome-checking"); loadRiotConnection(); loadNativeRiotIdentity(); pollState(); initializePatchStatus(); refreshAppUpdate(); }
 })();

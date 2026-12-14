@@ -2,6 +2,22 @@
 
 As mudanças do Setup Coach Local são registradas aqui. Notas, colocações e recomendações locais não são avaliações oficiais da Riot.
 
+## [1.5.1] — 2026-12-14
+
+Janela que lembra posição e monitor, runas de ARAM corrigidas, barra de progresso na atualização de meta e polimento geral baseado em testes reais.
+
+### Novidades
+
+- Persistência da janela desktop: o SOMON agora lembra sua última posição, tamanho, monitor (inclusive secundário) e estado maximizado ao reabrir, voltando automaticamente para o monitor principal se a tela secundária for desconectada.
+- Barra de progresso real na Atualização Automática de Meta (Configurações → Desempenho e Sistema), exibindo etapa, contagem por campeão/rota e resumo claro do que foi atualizado ou mantido do cache.
+
+### Melhorias e Correções
+
+- Runas do ARAM Normal corrigidas na ficha do campeão (exibindo as duas árvores, ícones e fragmentos corretamente).
+- Prévia no monitor do Overlay agora respeita exatamente a posição arrastada dos Avisos do Coach no Estúdio, mesmo antes de salvar.
+- Links de fonte no ARAM (arammayhem.com e ggez.gg) agora abrem corretamente no navegador padrão.
+- Polimento de interface: tooltip do Dashboard sempre acima dos botões, Modo Inspeção sem texto "false" e com descrição clara em Seguir LoL, remoção do botão redundante Atualizar lista, alinhamento de Trocar campeão e Voltar à ficha no mesmo ponto, Árvore de receita sem repetir o item final, respiro visual sob a Topbar/banner de patch e atualização da mensagem de reconexão para SOMON.
+
 ## [1.5.0] — 2026-12-13
 
 Central de Evolução, Raio-X da Partida em página inteira, Tags de Invocador, Mapa de Bolhas interativo e Overlay com modo TAB.
