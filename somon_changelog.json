@@ -130,14 +130,45 @@
   ],
   "roadmap": [
     {
-      "title": "Próximos Passos",
-      "status": "Planejado",
+      "title": "Ciclo v1.6.0",
+      "status": "Em desenvolvimento",
       "items": [
+        {
+          "title": "Suporte à fila Ranqueada V5",
+          "area": "Filas & Histórico",
+          "description": "Reconhecimento da nova fila Ranqueada V5 com aba dedicada V5 no Dashboard, Histórico, Perfil do Invocador e Central de Evolução."
+        },
+        {
+          "title": "Temas & Personalização Visual",
+          "area": "Interface",
+          "description": "Novos temas opcionais nas Configurações (como OLED Preto Puro, Vazio, Dourado Challenger e Esmeralda), mantendo o Setup Pro como padrão."
+        },
+        {
+          "title": "Notas Pessoais por Matchup",
+          "area": "Draft & Campeões",
+          "description": "Anote lembretes contra campeões específicos na ficha ou no Raio-X da Partida e veja suas notas em destaque automaticamente no Draft Inteligente."
+        },
+        {
+          "title": "Tier List Pessoal & Meus Counters",
+          "area": "Análise Pessoal",
+          "description": "Ranking S/A/B/C da sua própria pool de campeões e painel de Meus Counters Pessoais mostrando contra quem você mais ganha e mais perde."
+        },
+        {
+          "title": "Comparador de Invocadores (Você vs Amigo)",
+          "area": "Perfis",
+          "description": "Compare dois perfis lado a lado com Radar de 8 Pilares sobreposto, SOMON Score médio, Winrate, Tags de Invocador e campeões mais jogados."
+        },
         {
           "title": "IA Local Embutida no SOMON",
           "area": "Coach & IA",
-          "description": "Ative uma IA leve em PT-BR direto nas Configurações (sem precisar instalar apps externos) para análises de partidas, dicas vivas na Central de Evolução e sugestões de builds situacionais."
-        },
+          "description": "Ative uma IA leve em PT-BR direto nas Configurações (sem precisar instalar apps externos) para análises pós-partida, dicas vivas na Central de Evolução e sugestões de builds situacionais."
+        }
+      ]
+    },
+    {
+      "title": "Próximo Ciclo · v2.0.0",
+      "status": "Planejado",
+      "items": [
         {
           "title": "SOMON TFT · v2.0.0",
           "area": "Novo Modo",
