@@ -1,0 +1,44 @@
+{
+  "schema": 1,
+  "revision": 2,
+  "updated_at": "2026-12-16T17:57:48+00:00",
+  "patch": "16.24.1",
+  "files": {
+    "meta/rules.json": {
+      "sha256": "343bbe93d1f8f6aef41626ae69d1bba55663194a7f5be22b4f005fbcd0698fc4",
+      "size": 4356
+    },
+    "champions/top.json": {
+      "sha256": "5ed03081652dafe17187823243249bec265e1fac8722c5f46781a5121c8f7ddf",
+      "size": 42611
+    },
+    "champions/jungle.json": {
+      "sha256": "4d607c9d4a74fbcbac2eb3042989527e2a4af7ce4daa141fbafd539d189a0433",
+      "size": 40617
+    },
+    "champions/mid.json": {
+      "sha256": "1f0d41766f26b927342e401a5793be466335adfa338b79e6492a73fb47b34b97",
+      "size": 33664
+    },
+    "champions/adc.json": {
+      "sha256": "0ac42e47401daed2091e4259114ad6a8c6820de9a995e3d095dc52e561a3755e",
+      "size": 25639
+    },
+    "champions/support.json": {
+      "sha256": "b5a1f6e5b2e8d77634ba79c92a3cbadbefe64d3115aeb7f1b2ec3a98007a5057",
+      "size": 34455
+    },
+    "items/items.json": {
+      "sha256": "e81debf8986fad4551fc1658289231eb0e00d187d7e6b8805c1905298361e51f",
+      "size": 140871
+    },
+    "runes/runes.json": {
+      "sha256": "696726a5b9ab71b4994412fd6541aeaaa011d0d8ebe6368e42420f466f085c9a",
+      "size": 20447
+    },
+    "README.md": {
+      "sha256": "429b8ad62a35e34441a6cd59c909f8a1cd4b3a0f7f0cd6775b37e4c2159907af",
+      "size": 2639
+    }
+  }
+}

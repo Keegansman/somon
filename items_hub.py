@@ -28,6 +28,7 @@ STAT_NAMES = {
     'velocidade de movimento': 'move_speed', 'roubo de vida': 'lifesteal',
     'letalidade': 'lethality', 'cura e resistencia do escudo': 'heal_shield',
     'penetracao de armadura': 'armor_pen', 'penetracao magica': 'magic_pen',
+    'tenacidade': 'tenacity', 'vampirismo': 'omnivamp', 'vampirismo universal': 'omnivamp',
 }
 BASIC_REFERENCES = {
     'ad': 1036, 'ap': 1052, 'health': 1028, 'armor': 1029, 'mr': 1033, 'mana': 1027,

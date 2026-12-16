@@ -1,0 +1,1249 @@
+[
+  {
+    "id": 32,
+    "name": "Amumu",
+    "roles": [
+      "jungle",
+      "support"
+    ],
+    "aliases": [],
+    "damage_type": "ap",
+    "damage_note": "Dano mágico contínuo do W por % de Vida e área do E/R amplificado por Dano Verdadeiro da passiva.",
+    "playstyle": "Corpo a corpo. Tanque iniciador com dois ganchos no Q e atordoamento em área na R.",
+    "power_windows": {
+      "early": "Frágil em invasões 1v1 antes do nível 4–6; dependente de acertar o Q nos ganks.",
+      "mid": "Pico alto no nível 6 com Égide/Liandry iniciando lutas em objetivos com Q-R.",
+      "late": "R continua decidindo lutas 5v5 agrupadas, porém é vulnerável se errar os dois Qs."
+    },
+    "threats": [
+      "cc",
+      "tank"
+    ],
+    "counter_tags": [
+      "anti_tank",
+      "mr",
+      "spell_shield",
+      "tenacity"
+    ],
+    "avoid_tags": [
+      "anti_crit",
+      "armor"
+    ],
+    "how_to_beat": "Invada cedo na selva, fique atrás de tropas contra Q e não lute agrupado quando ele tiver Flash+R."
+  },
+  {
+    "id": 200,
+    "name": "Bel'Veth",
+    "roles": [
+      "jungle"
+    ],
+    "aliases": [
+      "Belveth"
+    ],
+    "damage_type": "ad",
+    "damage_note": "DPS físico altíssimo de ataques escalados pela passiva, Q, E e Dano Verdadeiro da R.",
+    "playstyle": "Corpo a corpo. Escaramuçadora de bola de neve que invoca Rêmoras após pegar Arauto/Barão.",
+    "power_windows": {
+      "early": "Forte invasora nível 2–3 com 4 direções do Q e redução de dano do E.",
+      "mid": "Domina o mapa ao fechar Mata-Cráquens/Rei Destruído e conquistar forma verdadeira nos Vastilarvas/Arauto.",
+      "late": "Escala velocidade de ataque infinita, mas explode rápido se for travada por CC após gastar o E."
+    },
+    "threats": [
+      "cc",
+      "dps",
+      "healing",
+      "mobility"
+    ],
+    "counter_tags": [
+      "armor",
+      "grievous",
+      "tenacity"
+    ],
+    "avoid_tags": [
+      "mr"
+    ],
+    "how_to_beat": "Negue corais de Arauto/Barão, guarde CC para interromper o E defensivo e evite lutas 1v1 sem frente."
+  },
+  {
+    "id": 233,
+    "name": "Briar",
+    "roles": [
+      "jungle",
+      "top"
+    ],
+    "aliases": [],
+    "damage_type": "ad",
+    "damage_note": "Dano físico contínuo de sangramento passivo, mordida W2 e impacto global da R.",
+    "playstyle": "Corpo a corpo. Lutadora frenética sem regeneração base que cura muito ao morder no W2 e E.",
+    "power_windows": {
+      "early": "Forte escaramuça nível 3–4, mas previsível na corrida em linha reta durante o W.",
+      "mid": "Pico grande com Céu Dividido/Cutelo/Dança da Morte caçando alvos isolados com a R.",
+      "late": "Muito vulnerável a armadura, corta-cura e CC duro que trava ela durante o frenesi do W."
+    },
+    "threats": [
+      "cc",
+      "dps",
+      "healing",
+      "mobility"
+    ],
+    "counter_tags": [
+      "armor",
+      "grievous",
+      "tenacity"
+    ],
+    "avoid_tags": [
+      "mr"
+    ],
+    "how_to_beat": "Desvie da R global, compre corta-cura cedo e use CC/invisibilidade para quebrar o foco do W."
+  },
+  {
+    "id": 31,
+    "name": "Cho'Gath",
+    "roles": [
+      "jungle",
+      "top",
+      "mid"
+    ],
+    "aliases": [
+      "Chogath"
+    ],
+    "damage_type": "ap",
+    "damage_note": "Dano mágico alto em Q, silêncio W e espinhos E (% Vida), além de execução de Dano Verdadeiro na R.",
+    "playstyle": "Corpo a corpo. Tanque/mago colossal que cresce em Vida com Banquete e garante objetivos com R.",
+    "power_windows": {
+      "early": "Sustenta bem na passiva, mas é lento e sofre se errar o Q contra mobilidade.",
+      "mid": "Muito forte disputando Dragões e Barões por superar o Golpear com o dano verdadeiro da R.",
+      "late": "Pilha gigantesca de Vida máxima e silêncio em área; exige dano por % de Vida para derrubar."
+    },
+    "threats": [
+      "burst",
+      "cc",
+      "tank"
+    ],
+    "counter_tags": [
+      "anti_tank",
+      "mr",
+      "tenacity"
+    ],
+    "avoid_tags": [
+      "anti_crit",
+      "armor"
+    ],
+    "how_to_beat": "Desvie do círculo do Q no chão, não deixe ele encostar com Flash-R em carregadores e faça % de Vida."
+  },
+  {
+    "id": 60,
+    "name": "Elise",
+    "roles": [
+      "jungle",
+      "support"
+    ],
+    "aliases": [],
+    "damage_type": "ap",
+    "damage_note": "Burst mágico em combo humano (E-Q-W) seguido de execução de mordida Q em Aranha.",
+    "playstyle": "À distância. Caçadora de ritmo acelerado que domina mergulhos sob torre com Rapel (E).",
+    "power_windows": {
+      "early": "Pressão máxima níveis 3–6 em ganks e dives de torre resetando o aggro com E.",
+      "mid": "Forte com Chama Sombria/Lich caçando alvos no escuro antes de lutas 5v5.",
+      "late": "Cai bastante em lutas 5v5 frontais quando alvos têm RM e proteção em volta do casulo E."
+    },
+    "threats": [
+      "burst",
+      "cc",
+      "mobility"
+    ],
+    "counter_tags": [
+      "mr",
+      "spell_shield",
+      "stasis",
+      "tenacity"
+    ],
+    "avoid_tags": [
+      "anti_crit",
+      "armor"
+    ],
+    "how_to_beat": "Fique atrás de tropas ou aranhas contra o casulo E e puna assim que ela cair do Rapel."
+  },
+  {
+    "id": 28,
+    "name": "Evelynn",
+    "roles": [
+      "jungle"
+    ],
+    "aliases": [],
+    "damage_type": "ap",
+    "damage_note": "Burst mágico explosivo no charme W (com redução de RM), chicote E (% Vida) e execução R.",
+    "playstyle": "Corpo a corpo. Assassina com camuflagem permanente após nível 6 que pune falta de Sentinelas de Controle.",
+    "power_windows": {
+      "early": "Fraca até o nível 6 sem camuflagem; vulnerável a invasões no primeiro clear.",
+      "mid": "Terror do mapa após nível 6 + Lich/Chama/Rabadon forçando abates em rotações descuidadas.",
+      "late": "Continua derretendo até tanques graças ao charme W + Cajado do Vazio, mas cai se revelada antes."
+    },
+    "threats": [
+      "burst",
+      "cc",
+      "stealth"
+    ],
+    "counter_tags": [
+      "mr",
+      "spell_shield",
+      "stasis"
+    ],
+    "avoid_tags": [
+      "anti_crit",
+      "armor"
+    ],
+    "how_to_beat": "Invada antes do nível 6, coloque Sentinelas de Controle nos flancos e respeite a seta da marca W."
+  },
+  {
+    "id": 9,
+    "name": "Fiddlesticks",
+    "roles": [
+      "jungle",
+      "support"
+    ],
+    "aliases": [
+      "fiddle"
+    ],
+    "damage_type": "ap",
+    "damage_note": "Dano mágico devastador em área da Tempestade de Corvos (R) com Medo da passiva e dreno W.",
+    "playstyle": "À distância. Mago emboscador que vence lutas inteiras saltando de áreas sem visão.",
+    "power_windows": {
+      "early": "Razoável no farm da selva, mas frágil contra invasões que cancelam o dreno W.",
+      "mid": "Pico letal no nível 6 com Malevolência/Zhonya em lutas de Dragão por trás de paredes.",
+      "late": "R continua ganhando lutas instantaneamente se o inimigo não controlar visão de flancos."
+    },
+    "threats": [
+      "burst",
+      "cc",
+      "healing"
+    ],
+    "counter_tags": [
+      "grievous",
+      "mr",
+      "stasis",
+      "tenacity"
+    ],
+    "avoid_tags": [
+      "anti_crit",
+      "armor"
+    ],
+    "how_to_beat": "Mantenha sentinelas atrás de paredes de objetivos e guarde CC para cancelar R ou W."
+  },
+  {
+    "id": 104,
+    "name": "Graves",
+    "roles": [
+      "jungle"
+    ],
+    "aliases": [],
+    "damage_type": "ad",
+    "damage_note": "Burst e DPS físico pesado nos cartuchos de escopeta, críticos, Q e explosão da R.",
+    "playstyle": "À distância. Caçador de ritmo e invasão que empilha Armadura passiva no E durante trocas.",
+    "power_windows": {
+      "early": "Muito forte em invasões e escaramuças 2v2 desde nível 3 mantendo cargas de Bravura E.",
+      "mid": "Pico alto com Youmuu/Coletora/Lorde Dominik explodindo alvos frágeis em 2 tiros.",
+      "late": "Escala crítico pesado, mas sofre contra dano mágico e alcance maior (Armadura do E não protege AP)."
+    },
+    "threats": [
+      "burst",
+      "crit",
+      "dps"
+    ],
+    "counter_tags": [
+      "anti_crit",
+      "armor"
+    ],
+    "avoid_tags": [
+      "mr"
+    ],
+    "how_to_beat": "Use tropas/aliados para bloquear os tiros da escopeta, não lute em paredes contra o Q e abuse de dano AP."
+  },
+  {
+    "id": 120,
+    "name": "Hecarim",
+    "roles": [
+      "jungle"
+    ],
+    "aliases": [],
+    "damage_type": "ad",
+    "damage_note": "Dano físico contínuo de Q acumulado (com AD da velocidade), W e atropelamento E+R.",
+    "playstyle": "Corpo a corpo. Lutador/assassino de velocidade altíssima que corta o mapa e inicia com medo da R.",
+    "power_windows": {
+      "early": "Clear rápido; busca abates com Fantasma desde os níveis 3–4 e nível 6.",
+      "mid": "Pico avassalador com Shojin/Eclipse/Cutelo quando na frente, limpando lutas no rio.",
+      "late": "Perde fôlego se o inimigo tiver lentidão pesada, corta-cura e proteção contra a entrada da R."
+    },
+    "threats": [
+      "cc",
+      "dps",
+      "healing",
+      "mobility"
+    ],
+    "counter_tags": [
+      "armor",
+      "grievous",
+      "tenacity"
+    ],
+    "avoid_tags": [
+      "mr"
+    ],
+    "how_to_beat": "Negue abates cedo, use lentidão (Rylai/Randuin) para cortar o AD passivo dele e compre corta-cura."
+  },
+  {
+    "id": 427,
+    "name": "Ivern",
+    "roles": [
+      "jungle"
+    ],
+    "aliases": [],
+    "damage_type": "ap",
+    "damage_note": "Dano mágico contínuo dos ataques da Margarida (R), escudo explosivo E e arbustos W.",
+    "playstyle": "À distância. Encantador da selva que protege carregadores com escudos grossos e controla objetivos com Margarida.",
+    "power_windows": {
+      "early": "Clear único por passiva; vulnerável a roubo de campos se sem prioridade das rotas.",
+      "mid": "Pico forte ao fechar Pedra Lunar/Redenção + nível 6–11 mantendo carregadores imortais.",
+      "late": "Excelente utilidade e peel contínuo em 5v5, mas depende totalmente de aliados vivos com dano."
+    },
+    "threats": [
+      "cc",
+      "shield"
+    ],
+    "counter_tags": [
+      "anti_shield",
+      "mr"
+    ],
+    "avoid_tags": [
+      "anti_crit",
+      "armor"
+    ],
+    "how_to_beat": "Aplique Golpear ou foco rápido para derrubar a Margarida e use Presa da Serpente contra os escudos constantes."
+  },
+  {
+    "id": 59,
+    "name": "Jarvan IV",
+    "roles": [
+      "jungle",
+      "top"
+    ],
+    "aliases": [
+      "j4",
+      "JarvanIV"
+    ],
+    "damage_type": "ad",
+    "damage_note": "Burst físico no combo E-Q, passiva percentual e impacto da arena Cataclisma (R).",
+    "playstyle": "Corpo a corpo. Iniciador clássico de pressão early que prende carregadores sem avanço na R.",
+    "power_windows": {
+      "early": "Ganks fortíssimos desde o nível 2–3 com E-Q e controle de ritmo no rio.",
+      "mid": "Muito perigoso em 1–2 itens (Eclipse/Céu Dividido/Cutelo) forçando Flashes com a R.",
+      "late": "Passa a atuar como iniciador de equipe e tanque secundário; cai se o alvo sair da arena R."
+    },
+    "threats": [
+      "burst",
+      "cc",
+      "mobility",
+      "shield"
+    ],
+    "counter_tags": [
+      "armor",
+      "tenacity"
+    ],
+    "avoid_tags": [
+      "mr"
+    ],
+    "how_to_beat": "Desvie lateralmente da bandeira E-Q e guarde avanço ou Flash apenas para sair de dentro da R."
+  },
+  {
+    "id": 30,
+    "name": "Karthus",
+    "roles": [
+      "jungle",
+      "adc",
+      "mid"
+    ],
+    "aliases": [],
+    "damage_type": "ap",
+    "damage_note": "Dano mágico contínuo em área do Q/E e burst global garantido da R mesmo após morrer.",
+    "playstyle": "À distância. Hiperescala de selva com clear velocíssimo que impacta todas as rotas pela R.",
+    "power_windows": {
+      "early": "Clear rapidíssimo, porém extremamente vulnerável a invasões 1v1 no primeiro giro da selva.",
+      "mid": "Chama Sombria + Malignidade/Rabadon fazem R arrancar metade da vida de alvos sem RM.",
+      "late": "Dano em área e ultimate global absurdos em 4+ itens; morre no meio da luta para garantir E+R."
+    },
+    "threats": [
+      "burst",
+      "dps"
+    ],
+    "counter_tags": [
+      "mr",
+      "spell_shield",
+      "stasis"
+    ],
+    "avoid_tags": [
+      "anti_crit",
+      "armor"
+    ],
+    "how_to_beat": "Invada na selva nível 2–3, use Zhonya/Banshee na canalização da R e não lute em cima do cadáver."
+  },
+  {
+    "id": 141,
+    "name": "Kayn",
+    "roles": [
+      "jungle"
+    ],
+    "aliases": [],
+    "damage_type": "ad",
+    "damage_note": "Dano físico explosivo como Assassino das Sombras ou físico sustentado por % Vida como Darkin (Rhaast).",
+    "playstyle": "Corpo a corpo. Atravessa paredes com E para flanquear e se adapta entre assassino ou lutador de cura.",
+    "power_windows": {
+      "early": "Fraco antes de pegar transformação; busca ganks rápidos apenas para coletar orbes.",
+      "mid": "Pico imediato ao transformar: Azul explode frágeis pelas paredes; Rhaast drena equipes melees.",
+      "late": "Azul cai contra armadura/estase agrupadas; Rhaast sustenta muito se faltar corta-cura."
+    },
+    "threats": [
+      "burst",
+      "healing",
+      "mobility"
+    ],
+    "counter_tags": [
+      "armor",
+      "grievous",
+      "stasis"
+    ],
+    "avoid_tags": [
+      "mr"
+    ],
+    "how_to_beat": "Invada antes da transformação; contra Rhaast faça corta-cura cedo e contra Azul proteja flancos de parede."
+  },
+  {
+    "id": 121,
+    "name": "Kha'Zix",
+    "roles": [
+      "jungle"
+    ],
+    "aliases": [
+      "Khazix"
+    ],
+    "damage_type": "ad",
+    "damage_note": "Burst físico extremo no Q em alvos Isolados, salto E e invisibilidade repetida da R.",
+    "playstyle": "Corpo a corpo. Assassino oportunista que deleta alvos separados do time e reseta o salto.",
+    "power_windows": {
+      "early": "Muito perigoso no rio 1v1 com passiva de Isolamento já no nível 3–4.",
+      "mid": "Pico letal em Youmuu/Oportunidade/Profana + nível 6–11 caçando rotações sem cobertura.",
+      "late": "Perde muito impacto contra times que lutam colados negando o bônus de Isolamento."
+    },
+    "threats": [
+      "burst",
+      "mobility",
+      "stealth"
+    ],
+    "counter_tags": [
+      "armor",
+      "stasis"
+    ],
+    "avoid_tags": [
+      "mr"
+    ],
+    "how_to_beat": "Fique próximo de aliados ou tropas para cancelar o Isolamento do Q e use Lente/Sentinelas na invisibilidade R."
+  },
+  {
+    "id": 203,
+    "name": "Kindred",
+    "roles": [
+      "jungle"
+    ],
+    "aliases": [],
+    "damage_type": "ad",
+    "damage_note": "DPS físico contínuo e crítico escalado com Marcas, % de Vida no E e alcance ampliado.",
+    "playstyle": "À distância. Atiradora da selva de mobilidade alta que nega execuções dentro do círculo da R.",
+    "power_windows": {
+      "early": "Muito agressiva nível 2–4 invadindo para disputar a primeira Marca no Aronguejo.",
+      "mid": "Cresce forte ao atingir 4 Marcas (+75 alcance) e fechar Mata-Cráquens/Trindade/Coletora.",
+      "late": "Altíssimo alcance e crítico com 7+ Marcas, embora frágil se empurrada para fora da R."
+    },
+    "threats": [
+      "crit",
+      "dps",
+      "mobility"
+    ],
+    "counter_tags": [
+      "anti_crit",
+      "armor"
+    ],
+    "avoid_tags": [
+      "mr"
+    ],
+    "how_to_beat": "Negue Marcas no mapa com apoio das rotas e guarde deslocamentos (Lee Sin, Alistar, Gragas) para tirá-la da R."
+  },
+  {
+    "id": 64,
+    "name": "Lee Sin",
+    "roles": [
+      "jungle"
+    ],
+    "aliases": [
+      "LeeSin"
+    ],
+    "damage_type": "ad",
+    "damage_note": "Burst físico no combo Q-R-Q, E e ataques rápidos da passiva.",
+    "playstyle": "Corpo a corpo. Lutador acrobático de early game que chuta carregadores para o time (Insec).",
+    "power_windows": {
+      "early": "Um dos caçadores mais fortes níveis 3–6 em invasões e escaramuças no rio.",
+      "mid": "Pico ótimo com Eclipse/Céu Dividido/Cutelo criando picks com R+Flash.",
+      "late": "Cai em dano puro contra tanques no late game, passando a depender de kicks defensivos ou Insec."
+    },
+    "threats": [
+      "burst",
+      "cc",
+      "mobility",
+      "shield"
+    ],
+    "counter_tags": [
+      "armor",
+      "tenacity"
+    ],
+    "avoid_tags": [
+      "mr"
+    ],
+    "how_to_beat": "Fique atrás de tropas contra o Q1, respeite o ângulo de chute R+Flash e não estenda lutas nível 3."
+  },
+  {
+    "id": 876,
+    "name": "Lillia",
+    "roles": [
+      "jungle",
+      "top"
+    ],
+    "aliases": [],
+    "damage_type": "ap",
+    "damage_note": "Dano mágico contínuo por % de Vida na passiva, centro verdadeiro do Q e sono em área da R.",
+    "playstyle": "Corpo a corpo. Escaramuçadora veloz de caitamento que entra e sai com cargas do Q e inicia com R.",
+    "power_windows": {
+      "early": "Clear rápido, porém frágil se invadida antes de fechar bota e primeiro item de Vida.",
+      "mid": "Dispara em Liandry + Criafendas/Zhonya mantendo velocidade absurda e R em 3+ alvos.",
+      "late": "Excelente contra linhas de frente pesadas por dano percentual e sono em área; cai se travada por CC."
+    },
+    "threats": [
+      "cc",
+      "dps",
+      "healing",
+      "mobility"
+    ],
+    "counter_tags": [
+      "anti_tank",
+      "grievous",
+      "mr",
+      "spell_shield",
+      "tenacity"
+    ],
+    "avoid_tags": [
+      "anti_crit",
+      "armor"
+    ],
+    "how_to_beat": "Use CC de alvo único (Vi, Lissandra, Nautilus) para parar a corrida dela e evite a ponta do Q."
+  },
+  {
+    "id": 11,
+    "name": "Master Yi",
+    "roles": [
+      "jungle"
+    ],
+    "aliases": [
+      "yi",
+      "MasterYi"
+    ],
+    "damage_type": "ad",
+    "damage_note": "DPS físico altíssimo de ataques duplos e Dano Verdadeiro ao contato do E com resets da R.",
+    "playstyle": "Corpo a corpo. Hipercarregador de ataque básico imune a lentidão na R e inalvejável no Q.",
+    "power_windows": {
+      "early": "Fraco em ganks sem CC; vulnerável se perder o ritmo antes de fechar Rei Destruído/Guinsoo.",
+      "mid": "Cresce muito em 2 itens (Rei + Guinsoo/Kraken) limpando lutas onde faltam atordoamentos.",
+      "late": "Destrói equipes inteiras em segundos se conseguir reset, mas explode diante de CC duro + Estase."
+    },
+    "threats": [
+      "dps",
+      "mobility"
+    ],
+    "counter_tags": [
+      "armor",
+      "stasis",
+      "tenacity"
+    ],
+    "avoid_tags": [
+      "mr"
+    ],
+    "how_to_beat": "Guarde o CC para depois do Ataque Alpha (Q) — nunca antes — e use Zhonya/Anjo Guardião para quebrar o reset da R."
+  },
+  {
+    "id": 950,
+    "name": "Naafiri",
+    "roles": [
+      "jungle",
+      "mid"
+    ],
+    "aliases": [],
+    "damage_type": "ad",
+    "damage_note": "Burst físico duplo das adagas Q, mordida da matilha e avanço direcionado da R.",
+    "playstyle": "Corpo a corpo. Assassina de matilha que fica inalvejável no W e persegue alvos frágeis com R.",
+    "power_windows": {
+      "early": "Razoável na rota/selva; ganha pressão forte ao completar nível 6 com R de longo alcance.",
+      "mid": "Pico letal em 1–2 itens (Profana/Eclipse/Serylda) isolando carregadores com a matilha.",
+      "late": "Limpe a matilha em área para reduzir o dano dela e trave-a quando sair do avanço da R."
+    },
+    "threats": [
+      "burst",
+      "mobility"
+    ],
+    "counter_tags": [
+      "armor",
+      "stasis"
+    ],
+    "avoid_tags": [
+      "mr"
+    ],
+    "how_to_beat": "Limpe os cães em área, responda logo após a inalvejabilidade do W acabar e bloqueie o trajeto da R."
+  },
+  {
+    "id": 76,
+    "name": "Nidalee",
+    "roles": [
+      "jungle"
+    ],
+    "aliases": [],
+    "damage_type": "ap",
+    "damage_note": "Burst mágico na lança Q longa seguida de salto e mordida executória em forma de Puma.",
+    "playstyle": "À distância. Caçadora agressiva de invasão e ritmo que controla o mapa com armadilhas e curas.",
+    "power_windows": {
+      "early": "Pressão sufocante níveis 2–6 invadindo a selva inimiga e punindo clears lentos.",
+      "mid": "Pico ótimo com Lich/Chama Sombria controlando visão e dando poke de lanças antes de objetivos.",
+      "late": "Cai bastante em 5v5 frontal por falta de CC e fragilidade se errar lanças."
+    },
+    "threats": [
+      "burst",
+      "healing",
+      "mobility",
+      "poke"
+    ],
+    "counter_tags": [
+      "mr",
+      "stasis"
+    ],
+    "avoid_tags": [
+      "anti_crit",
+      "armor"
+    ],
+    "how_to_beat": "Mantenha tropas ou tanques na frente das lanças Q, proteja sua selva nível 2 e force lutas 5v5 agrupadas."
+  },
+  {
+    "id": 56,
+    "name": "Nocturne",
+    "roles": [
+      "jungle",
+      "top"
+    ],
+    "aliases": [],
+    "damage_type": "ad",
+    "damage_note": "Dano físico contínuo de ataques acelerados pelo rastro Q e passiva, com bloqueio de feitiço no W.",
+    "playstyle": "Corpo a corpo. Assassino/lutador global que apaga a visão do mapa com Paranoia (R) e aplica Medo no E.",
+    "power_windows": {
+      "early": "Forte 1v1 nível 3–4 se bloquear habilidade-chave no W; ganks crescem muito no nível 6.",
+      "mid": "Pico altíssimo em Hexoplaca + Quebrapassos/Eclipse punindo qualquer jogador avançado sozinho.",
+      "late": "Ainda força paranoia nas lutas, mas cai se o alvo usar Estase/Flash para quebrar o fio do E."
+    },
+    "threats": [
+      "burst",
+      "cc",
+      "dps",
+      "mobility"
+    ],
+    "counter_tags": [
+      "armor",
+      "spell_shield",
+      "stasis",
+      "tenacity"
+    ],
+    "avoid_tags": [
+      "mr"
+    ],
+    "how_to_beat": "Estoure o escudo W com uma habilidade descartável antes do CC e ande agrupado após o nível 6."
+  },
+  {
+    "id": 20,
+    "name": "Nunu e Willump",
+    "roles": [
+      "jungle"
+    ],
+    "aliases": [
+      "nunu",
+      "Nunu"
+    ],
+    "damage_type": "ap",
+    "damage_note": "Dano mágico da bola W e explosão em área da R, mais Dano Verdadeiro alto do Q em monstros.",
+    "playstyle": "Corpo a corpo. Tanque de ganks incessantes com Bola de Neve e controle duplo de objetivos (Q+Golpear).",
+    "power_windows": {
+      "early": "Ganks constantes desde o nível 2–3 e controle absoluto de Dragões com Q+Golpear.",
+      "mid": "Forte em escaramuças segurando frente com cura do Q e zona da R em corredores.",
+      "late": "Perde ameaça de dano solo; depende de parar carregadores ou cancelar canalizações inimigas."
+    },
+    "threats": [
+      "cc",
+      "healing",
+      "mobility",
+      "tank"
+    ],
+    "counter_tags": [
+      "anti_tank",
+      "grievous",
+      "mr",
+      "tenacity"
+    ],
+    "avoid_tags": [
+      "anti_crit",
+      "armor"
+    ],
+    "how_to_beat": "Coloque sentinelas fundas nas entradas das rotas contra o W e guarde qualquer CC para cancelar a R."
+  },
+  {
+    "id": 246,
+    "name": "Qiyana",
+    "roles": [
+      "jungle",
+      "mid"
+    ],
+    "aliases": [],
+    "damage_type": "ad",
+    "damage_note": "Burst físico rápido de elementos Q-W-Q e explosão em parede da R.",
+    "playstyle": "Corpo a corpo. Assassina técnica de invisibilidade no elemento Arbusto e atordoamento em área na R.",
+    "power_windows": {
+      "early": "Vulnerável níveis 1–2; ganha enorme potencial de abate a partir do nível 3 e 6.",
+      "mid": "Pico letal em Youmuu/Profana/Serylda decidindo lutas no rio e Dragão com R nas paredes.",
+      "late": "Ainda vira lutas no poço do Barão pela R, mas cai em terreno aberto contra armadura e estase."
+    },
+    "threats": [
+      "burst",
+      "cc",
+      "mobility",
+      "stealth"
+    ],
+    "counter_tags": [
+      "armor",
+      "stasis",
+      "tenacity"
+    ],
+    "avoid_tags": [
+      "mr"
+    ],
+    "how_to_beat": "Evite lutar encostado em paredes ou rio contra a R e use Lente quando ela pegar o elemento Arbusto."
+  },
+  {
+    "id": 33,
+    "name": "Rammus",
+    "roles": [
+      "jungle"
+    ],
+    "aliases": [],
+    "damage_type": "ap",
+    "damage_note": "Dano mágico refletido pelo W e Armadura de Espinhos ao ser atacado, além de Q e R.",
+    "playstyle": "Corpo a corpo. Tanque anti-AD extremo que corre em alta velocidade no Q e provoca carregadores no E.",
+    "power_windows": {
+      "early": "Vulnerável a invasões de magos/lutadores AP antes de fechar Bami/Armadura de Espinhos.",
+      "mid": "Pico brutal contra composições pesadas em AD e ataques básicos após fechar Espinhos.",
+      "late": "Inicia bem com R e anula atiradores sem Tenacidade/QSS, porém derrete rápido contra dano AP."
+    },
+    "threats": [
+      "cc",
+      "mobility",
+      "tank"
+    ],
+    "counter_tags": [
+      "anti_tank",
+      "mr",
+      "tenacity"
+    ],
+    "avoid_tags": [
+      "anti_crit",
+      "armor"
+    ],
+    "how_to_beat": "Nunca bata nele com o W ativo se for campeão de AS; interrompa a bola Q e responda com dano mágico."
+  },
+  {
+    "id": 421,
+    "name": "Rek'Sai",
+    "roles": [
+      "jungle"
+    ],
+    "aliases": [
+      "RekSai"
+    ],
+    "damage_type": "ad",
+    "damage_note": "Dano físico explosivo no combo W-Q-E com mordida verdadeira em Fúria cheia e execução R.",
+    "playstyle": "Corpo a corpo. Caçadora de ritmo early que detecta passos pelo radar subterrâneo e usa túneis.",
+    "power_windows": {
+      "early": "Muito forte níveis 3–6 em ganks por túneis incomuns ignorando sentinelas normais.",
+      "mid": "Pico ótimo em 1–2 itens (Titanic/Céu Dividido/Cutelo) forçando picks com W+Flash.",
+      "late": "Cai em dano no late game e vira iniciadora secundária com W e absorção de dano."
+    },
+    "threats": [
+      "burst",
+      "cc",
+      "healing",
+      "mobility"
+    ],
+    "counter_tags": [
+      "armor",
+      "tenacity"
+    ],
+    "avoid_tags": [
+      "mr"
+    ],
+    "how_to_beat": "Ande com cautela sob o radar de tremor, evite isolar-se e destrua os túneis dela sempre que possível."
+  },
+  {
+    "id": 107,
+    "name": "Rengar",
+    "roles": [
+      "jungle",
+      "top"
+    ],
+    "aliases": [],
+    "damage_type": "ad",
+    "damage_note": "Burst físico instantâneo no salto da R com Q duplo e acertos críticos de letalidade.",
+    "playstyle": "Corpo a corpo. Assassino emboscador de arbustos com camuflagem na R e limpeza de CC no W fortalecido.",
+    "power_windows": {
+      "early": "Muito perigoso em escaramuças perto de arbustos no rio com saltos repetidos.",
+      "mid": "Pico extremo em Profana/Oportunidade/Lorde Dominik deletando carregadores em 0.5s.",
+      "late": "Perde impacto em lutas 5v5 agrupadas longe de arbustos quando alvos têm Zhonya, Anjo ou Randuin."
+    },
+    "threats": [
+      "burst",
+      "crit",
+      "mobility",
+      "stealth"
+    ],
+    "counter_tags": [
+      "anti_crit",
+      "armor",
+      "stasis"
+    ],
+    "avoid_tags": [
+      "mr"
+    ],
+    "how_to_beat": "Afaste-se de arbustos, agrupe ao ouvir a R, faça Zhonya/Randuin/Tabi e puna após gastar o W."
+  },
+  {
+    "id": 113,
+    "name": "Sejuani",
+    "roles": [
+      "jungle",
+      "top"
+    ],
+    "aliases": [],
+    "damage_type": "ap",
+    "damage_note": "Dano mágico por % de Vida ao quebrar Gelo da passiva e combo Q-W-E-R (W causa dano físico menor).",
+    "playstyle": "Corpo a corpo. Tanque de alto controle com escudo passivo de armadura/RM e iniciação longa na R.",
+    "power_windows": {
+      "early": "Forte ganks de nível 3 com aliados corpo a corpo para estacar o E instantaneamente.",
+      "mid": "Muito consistente com Armadura de Warmog/Coração/Égide iniciando lutas de objetivo na R.",
+      "late": "Excelente linha de frente e peel com R de longa distância; sofre contra dano percentual contínuo."
+    },
+    "threats": [
+      "cc",
+      "tank"
+    ],
+    "counter_tags": [
+      "anti_tank",
+      "mr",
+      "spell_shield",
+      "tenacity"
+    ],
+    "avoid_tags": [
+      "anti_crit",
+      "armor"
+    ],
+    "how_to_beat": "Quebre a armadura passiva com um poke leve antes de engajar e mantenha distância para não congelar aliado no R."
+  },
+  {
+    "id": 35,
+    "name": "Shaco",
+    "roles": [
+      "jungle",
+      "support"
+    ],
+    "aliases": [],
+    "damage_type": "mixed",
+    "damage_note": "Burst físico crítico pelas costas (AD) ou dano mágico em área das caixas W e clone R (AP).",
+    "playstyle": "Corpo a corpo. Emboscador caótico com invisibilidade + teleporte no Q e armadilhas de medo no W.",
+    "power_windows": {
+      "early": "Altíssima pressão níveis 2–4 invadindo ou gankando com Q+Incendiar.",
+      "mid": "AD explode frágeis no flanco com Voltaica/Coletora; AP controla objetivos com caixas.",
+      "late": "AD cai diante de visão, agrupamento e armadura; AP depende de inimigos avançarem nas caixas."
+    },
+    "threats": [
+      "burst",
+      "cc",
+      "crit",
+      "stealth"
+    ],
+    "counter_tags": [
+      "anti_crit",
+      "armor",
+      "mr"
+    ],
+    "avoid_tags": [],
+    "how_to_beat": "Proteja seu primeiro campo contra invasão nível 1, ative Lente antes de entrar em objetivos e não foque o clone."
+  },
+  {
+    "id": 102,
+    "name": "Shyvana",
+    "roles": [
+      "jungle",
+      "top"
+    ],
+    "aliases": [],
+    "damage_type": "mixed",
+    "damage_note": "Dano misto de ataques/cone Q (e mordida verdadeira em Dragão) com % de Vida mágico ao contato, W e E.",
+    "playstyle": "Corpo a corpo. Lutadora híbrida (VGU) que acumula Armadura/RM na Escamadura e aterroriza em forma de Dragão.",
+    "power_windows": {
+      "early": "Foca clear rápido para acumular Escamadura; mais fraca sem a Fúria carregada para a R.",
+      "mid": "Pico gigantesco com Aurora e Crepúsculo/Liandry/Shojin transformada em Dragão com cura no W.",
+      "late": "Muito resistente pela Escamadura acumulada e ameaçadora em área, mas cai sem forma de Dragão."
+    },
+    "threats": [
+      "dps",
+      "healing",
+      "shield",
+      "tank"
+    ],
+    "counter_tags": [
+      "anti_tank",
+      "armor",
+      "grievous",
+      "mr"
+    ],
+    "avoid_tags": [],
+    "how_to_beat": "Force lutas logo após a forma de Dragão acabar, evite a linha de fogo do E e não tome a 3ª mordida verdadeira do Q."
+  },
+  {
+    "id": 72,
+    "name": "Skarner",
+    "roles": [
+      "jungle",
+      "top"
+    ],
+    "aliases": [],
+    "damage_type": "mixed",
+    "damage_note": "Dano físico das pedras Q e investida E através de paredes, somado a dano mágico no W e R.",
+    "playstyle": "Corpo a corpo. Vanguardista/colosso que atravessa terreno no E e arrasta até 3 alvos na R.",
+    "power_windows": {
+      "early": "Ganks criativos atravessando paredes de rotas laterais desde o nível 3–4.",
+      "mid": "Muito forte em objetivos com Coração de Aço/Manopla/Égide prendendo carregadores na R.",
+      "late": "Grande tanque de linha de frente; lembre que Supressão da R não é reduzida por Tenacidade."
+    },
+    "threats": [
+      "cc",
+      "shield",
+      "tank"
+    ],
+    "counter_tags": [
+      "anti_tank",
+      "armor",
+      "mr",
+      "spell_shield",
+      "tenacity"
+    ],
+    "avoid_tags": [],
+    "how_to_beat": "Coloque sentinelas atrás das paredes para ver o E e use Cimitarra Mercurial (não Tenacidade) contra a R."
+  },
+  {
+    "id": 163,
+    "name": "Taliyah",
+    "roles": [
+      "jungle",
+      "mid"
+    ],
+    "aliases": [],
+    "damage_type": "ap",
+    "damage_note": "Dano mágico sustentado das rajadas Q e explosão de combo W-E em alvos com avanço.",
+    "playstyle": "À distância. Maga de ritmo rápido que pune avanços com pedras do E e corta o mapa com a R.",
+    "power_windows": {
+      "early": "Clear veloz e ótimos ganks nível 3–5 se acertar o arremesso W sobre as pedras E.",
+      "mid": "Domina rotações nível 6+ com Tocha/Seraph/Rabadon fechando saídas com o Muro da Tecelã.",
+      "late": "Excelente controle de área contra composições de mergulho; frágil se pega por flanco."
+    },
+    "threats": [
+      "burst",
+      "cc",
+      "dps",
+      "mobility"
+    ],
+    "counter_tags": [
+      "mr",
+      "spell_shield",
+      "tenacity"
+    ],
+    "avoid_tags": [
+      "anti_crit",
+      "armor"
+    ],
+    "how_to_beat": "Não use avanços sobre o campo de pedras E e desvie lateralmente do arremesso W."
+  },
+  {
+    "id": 91,
+    "name": "Talon",
+    "roles": [
+      "jungle",
+      "mid"
+    ],
+    "aliases": [],
+    "damage_type": "ad",
+    "damage_note": "Burst físico imediato no W-Q-R ativando o sangramento pesado da passiva.",
+    "playstyle": "Corpo a corpo. Assassino de altíssima mobilidade sobre paredes para invadir selva e flanquear.",
+    "power_windows": {
+      "early": "Pressão muito alta em invasões e ganks nível 3–6 pulando paredes sem aviso.",
+      "mid": "Pico letal em Youmuu/Profana/Axioma deletando carregadores e saindo invisível pela R.",
+      "late": "Perde impacto em lutas frontais 5v5 contra armadura, estase e suporte protetor."
+    },
+    "threats": [
+      "burst",
+      "mobility",
+      "stealth"
+    ],
+    "counter_tags": [
+      "armor",
+      "stasis"
+    ],
+    "avoid_tags": [
+      "mr"
+    ],
+    "how_to_beat": "Evite tomar as duas voltas do W (para não ativar a passiva), avise paredes puladas e use Estase na R."
+  },
+  {
+    "id": 77,
+    "name": "Udyr",
+    "roles": [
+      "jungle",
+      "top"
+    ],
+    "aliases": [],
+    "damage_type": "mixed",
+    "damage_note": "Dano mágico contínuo na postura Fênix (R) ou burst físico pesado na postura Garra Selvagem (Q).",
+    "playstyle": "Corpo a corpo. Lutador/tanque versátil que alterna posturas e fica imune a CC na passiva despertada.",
+    "power_windows": {
+      "early": "Clear saudável e duelos fortes nível 3–4 usando postura despertada com Golpear.",
+      "mid": "Tanque R (Liandry + Desespero/Força da Natureza) controla lutas; Q (letalidade/trindade) explode alvos.",
+      "late": "Forte linha de frente correndo pelo mapa, mas é caitável após gastar o E despertado."
+    },
+    "threats": [
+      "cc",
+      "dps",
+      "healing",
+      "shield",
+      "tank"
+    ],
+    "counter_tags": [
+      "anti_tank",
+      "armor",
+      "grievous",
+      "mr",
+      "tenacity"
+    ],
+    "avoid_tags": [],
+    "how_to_beat": "Não duele isolado contra postura Q despertada e use lentidão/kiting quando ele gastar o E imune a CC."
+  },
+  {
+    "id": 254,
+    "name": "Vi",
+    "roles": [
+      "jungle"
+    ],
+    "aliases": [],
+    "damage_type": "ad",
+    "damage_note": "Burst e DPS físico no Q, ataques W com redução de armadura e impacto garantido da R.",
+    "playstyle": "Corpo a corpo. Lutadora iniciadora que trava um único alvo prioritário com R imparável.",
+    "power_windows": {
+      "early": "Ganks confiáveis a partir do nível 3 e principalmente nível 6 garantindo alvo para o time.",
+      "mid": "Muito forte em 1–2 itens (Céu Dividido/Cutelo/Sterak) quebrando armadura no W e mergulhando.",
+      "late": "Excelente captura pontual com Q+R, mas fica exposta no meio do time inimigo se entrar sozinha."
+    },
+    "threats": [
+      "burst",
+      "cc",
+      "mobility",
+      "shield"
+    ],
+    "counter_tags": [
+      "armor",
+      "stasis",
+      "tenacity"
+    ],
+    "avoid_tags": [
+      "mr"
+    ],
+    "how_to_beat": "Use Zhonya/Estase no instante da animação da R para negar o dano e o seguimento do time dela."
+  },
+  {
+    "id": 234,
+    "name": "Viego",
+    "roles": [
+      "jungle"
+    ],
+    "aliases": [],
+    "damage_type": "ad",
+    "damage_note": "Dano físico contínuo ao contato pela Vida atual (Q) com crítico e execução em área da R.",
+    "playstyle": "Corpo a corpo. Escaramuçador oportunista que possui almas inimigas abatidas para resetar R.",
+    "power_windows": {
+      "early": "Duelos fortes nível 3–6 em escaramuças no rio usando camuflagem da Névoa E.",
+      "mid": "Pico alto em 1–2 itens (Kraken/Trindade/Céu Dividido) virando lutas após a primeira posse.",
+      "late": "Perigoso enquanto conseguir o primeiro abate de reset; cai rápido se focado antes de possuir alguém."
+    },
+    "threats": [
+      "burst",
+      "dps",
+      "healing",
+      "stealth"
+    ],
+    "counter_tags": [
+      "armor",
+      "grievous",
+      "stasis"
+    ],
+    "avoid_tags": [
+      "mr"
+    ],
+    "how_to_beat": "Não entregue o primeiro abate frágil da luta, desvie do W carregado e respeite a Névoa E nas paredes."
+  },
+  {
+    "id": 19,
+    "name": "Warwick",
+    "roles": [
+      "jungle",
+      "top"
+    ],
+    "aliases": [
+      "ww"
+    ],
+    "damage_type": "mixed",
+    "damage_note": "Dano físico de ataques somado a dano mágico da passiva, mordida Q (% Vida) e Supressão da R.",
+    "playstyle": "Corpo a corpo. Caçador de drenagem extrema abaixo de 50% de Vida que caça alvos feridos pelo rastro.",
+    "power_windows": {
+      "early": "Imbatível em quase todo 1v1 e 2v2 níveis 2–5 graças à cura triplicada com pouca Vida.",
+      "mid": "Forte com Hidra Titânica/Rei Destruído/Dança da Morte mergulhando com redução de dano no E.",
+      "late": "Perde impacto em 5v5 contra corta-cura, peel e QSS/Cimitarra para quebrar a R."
+    },
+    "threats": [
+      "cc",
+      "dps",
+      "healing"
+    ],
+    "counter_tags": [
+      "armor",
+      "grievous",
+      "mr",
+      "tenacity"
+    ],
+    "avoid_tags": [],
+    "how_to_beat": "Compre corta-cura cedo, interrompa a R com CC de aliado ou Cimitarra Mercurial (Tenacidade não limpa Supressão)."
+  },
+  {
+    "id": 62,
+    "name": "Wukong",
+    "roles": [
+      "jungle",
+      "top"
+    ],
+    "aliases": [
+      "wukong",
+      "MonkeyKing"
+    ],
+    "damage_type": "ad",
+    "damage_note": "Dano físico contínuo de Q (com redução de armadura), ataques E e dupla rotação da R.",
+    "playstyle": "Corpo a corpo. Lutador enganador que acumula Armadura passiva e inicia lutas com clone W + R dupla.",
+    "power_windows": {
+      "early": "Forte em trocas contra AD graças à Armadura passiva e ao alcance do Q.",
+      "mid": "Pico altíssimo com Trindade + Céu Dividido/Cutelo virando lutas de Dragão com dois R em área.",
+      "late": "Bom iniciador secundário com R+W, mas vulnerável a dano mágico alto que ignora sua passiva."
+    },
+    "threats": [
+      "cc",
+      "dps",
+      "mobility",
+      "stealth"
+    ],
+    "counter_tags": [
+      "armor",
+      "tenacity"
+    ],
+    "avoid_tags": [
+      "mr"
+    ],
+    "how_to_beat": "Não gaste ultimates importantes no clone W parado e explore dano mágico contra ele."
+  },
+  {
+    "id": 5,
+    "name": "Xin Zhao",
+    "roles": [
+      "jungle",
+      "top"
+    ],
+    "aliases": [
+      "XinZhao"
+    ],
+    "damage_type": "ad",
+    "damage_note": "Dano físico explosivo e contínuo nos 3 golpes do Q, estocada W e avanço E.",
+    "playstyle": "Corpo a corpo. Caçador duelista de early game que isola dano à distância fora do círculo da R.",
+    "power_windows": {
+      "early": "Dominante níveis 2–6 para invadir, disputar Aronguejo e forçar abates cedo.",
+      "mid": "Pico forte com Céu Dividido/Eclipse + Cutelo/Dança da Morte mergulhando na linha de frente.",
+      "late": "Fica dependente da R de 4s para sobreviver ao entrar; cai rápido após o círculo acabar."
+    },
+    "threats": [
+      "cc",
+      "dps",
+      "healing",
+      "mobility"
+    ],
+    "counter_tags": [
+      "armor",
+      "grievous"
+    ],
+    "avoid_tags": [
+      "mr"
+    ],
+    "how_to_beat": "Entre dentro do círculo da R se for atirador/mago para causar dano ou recue até os 4s acabarem."
+  },
+  {
+    "id": 154,
+    "name": "Zac",
+    "roles": [
+      "jungle",
+      "top",
+      "support"
+    ],
+    "aliases": [],
+    "damage_type": "ap",
+    "damage_note": "Dano mágico por % de Vida na matéria instável W, estilingue E e quicadas da R.",
+    "playstyle": "Corpo a corpo. Tanque iniciador de longo alcance que pula fora da visão e revive nas gosmas passivas.",
+    "power_windows": {
+      "early": "Ganks fracos até nível 4; passa a pular paredes distantes com E evoluído a partir do nível 5–7.",
+      "mid": "Forte com Égide/Resplendor + Semblante/Armadura de Espinhos iniciando do escuro e drenando gosmas.",
+      "late": "Altíssima disrupção em 5v5, porém punível por corta-cura, dano verdadeiro e interrupção do E no ar."
+    },
+    "threats": [
+      "cc",
+      "healing",
+      "mobility",
+      "tank"
+    ],
+    "counter_tags": [
+      "anti_tank",
+      "grievous",
+      "mr",
+      "tenacity"
+    ],
+    "avoid_tags": [
+      "anti_crit",
+      "armor"
+    ],
+    "how_to_beat": "Coloque sentinelas fundas contra o E, pise nas gosmas dele, use corta-cura e interrompa o salto E no voo."
+  }
+]

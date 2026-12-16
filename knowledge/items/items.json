@@ -1,0 +1,3273 @@
+[
+  {
+    "id": 1001,
+    "name": "Botas",
+    "role_tags": [
+      "utility"
+    ],
+    "summary": "Movimento +25; base obrigatória de mobilidade para desviar de skillshots e acompanhar rotações.",
+    "buy_when": "Compre cedo para desviar de habilidades na rota e chegar antes a lutas no rio.",
+    "avoid_when": "Não adie após fechar o primeiro componente caro contra rotas de poke ou gank constante."
+  },
+  {
+    "id": 2065,
+    "name": "Hino Bélico de Shurelya",
+    "role_tags": [
+      "utility"
+    ],
+    "summary": "AP 50, Aceleração 15 e Movimento 4%; ativo concede +30% de Velocidade de Movimento aos aliados próximos por 4s.",
+    "buy_when": "Compre para acelerar iniciações do time, reposicionar carregadores ou fugir de flancos.",
+    "avoid_when": "Evite se sua equipe precisar de proteção direta com escudo/cura em vez de velocidade."
+  },
+  {
+    "id": 2501,
+    "name": "Armadura Sangrenta do Suserano",
+    "role_tags": [
+      "hybrid_defense"
+    ],
+    "summary": "AD 40 e Vida 550; converte 2.5% da Vida adicional em AD e ganha até +10% de AD conforme a Vida perdida.",
+    "buy_when": "Forte em colossos e lutadores que acumulam muita Vida e crescem no meio da luta.",
+    "avoid_when": "Evite sem outros itens de Vida máxima ou contra dano percentual que derreta sua barra rápido."
+  },
+  {
+    "id": 2502,
+    "name": "Desespero Eterno",
+    "role_tags": [
+      "armor"
+    ],
+    "summary": "Vida 400, Armadura 50 e Aceleração 15; pulsa dano mágico a cada 4s em combate e cura 250% do dano causado.",
+    "buy_when": "Excelente em tanques de linha de frente contra times pesados em AD para sustentar lutas longas.",
+    "avoid_when": "Evite contra dano mágico exclusivo ou times de poke à distância que não deixam você ficar perto."
+  },
+  {
+    "id": 2503,
+    "name": "Tocha de Chamas Negras",
+    "role_tags": [
+      "dps"
+    ],
+    "summary": "AP 80 e Aceleração 20; aplica queimadura mágica de 3s em habilidades e aumenta seu AP por alvo queimando.",
+    "buy_when": "Ótimo em magos de dano contínuo e controle de área para acelerar limpeza de selva/onda e queimar em grupo.",
+    "avoid_when": "Evite em assassinos de combo único que precisam de explosão instantânea em vez de dano ao longo do tempo."
+  },
+  {
+    "id": 2504,
+    "name": "Rookern Lamúrico",
+    "role_tags": [
+      "mr"
+    ],
+    "summary": "Vida 400 e RM 80; fora de dano mágico por 15s gera um Escudo Mágico grande escalado com Vida.",
+    "buy_when": "Melhor item de RM pura contra poke mágico constante e combos de magos de artilharia.",
+    "avoid_when": "Evite quando a ameaça relevante da composição inimiga for física."
+  },
+  {
+    "id": 2510,
+    "name": "Aurora e Crepúsculo",
+    "role_tags": [
+      "dps",
+      "hybrid_defense"
+    ],
+    "summary": "Vida 300, AP 60, Aceleração 20 e AS 20%; Lâmina Arcana causa dano mágico extra, cura e duplica ao contato.",
+    "buy_when": "Feito para lutadores AP de ataque básico que alternam feitiços e golpes rápidos em duelos longos.",
+    "avoid_when": "Evite em magos de distância que não entram no alcance de ataque básico após usar habilidades."
+  },
+  {
+    "id": 2512,
+    "name": "Dardos de Caça-Demônios",
+    "role_tags": [
+      "burst",
+      "dps"
+    ],
+    "summary": "Velocidade de Ataque 45%, Crítico 25%, Movimento 4% e +30 Aceleração da Ultimate; turbina os 3 ataques pós-ult.",
+    "buy_when": "Use em atiradores dependentes da ultimate para derreter alvos logo após iniciar com o R.",
+    "avoid_when": "Evite em campeões de poke puro que quase não dão sequência com ataques básicos pós-ultimate."
+  },
+  {
+    "id": 2517,
+    "name": "Fome Eterna",
+    "role_tags": [
+      "dps",
+      "hybrid_defense",
+      "tenacity"
+    ],
+    "summary": "AD 65, Vampirismo Universal 5% e Tenacidade 20%; gera Aceleração pelo AD adicional e aumenta cura após eliminações.",
+    "buy_when": "Escolha de sustentação e tenacidade para lutadores AD que trocam no meio de vários inimigos com CC.",
+    "avoid_when": "Evite se o time inimigo já estiver com corta-cura alto e burst que não deixa você resetar."
+  },
+  {
+    "id": 2520,
+    "name": "Quebra-Bastião",
+    "role_tags": [
+      "burst",
+      "utility"
+    ],
+    "summary": "AD 55, Letalidade 18 e Aceleração 15; habilidades causam dano verdadeiro extra e abates liberam sabotagem em torres e épicos.",
+    "buy_when": "Compre em assassinos AD para converter eliminações em pressão rápida de torres e monstros épicos.",
+    "avoid_when": "Evite se o time inimigo tiver muita armadura e impedir você de alcançar alvos prioritários."
+  },
+  {
+    "id": 2522,
+    "name": "Concretizador",
+    "role_tags": [
+      "burst",
+      "dps"
+    ],
+    "summary": "AP 90 e Aceleração 10; ativo dobra o custo de mana por 8s para ampliar dano, cura/escudo e acelerar recargas.",
+    "buy_when": "Brilha em magos que empilham muito Mana para transformar reserva cheia em janela de dano massivo.",
+    "avoid_when": "Evite sem item de Mana ou em campeões que secam rápido demais com o custo dobrado."
+  },
+  {
+    "id": 2523,
+    "name": "Hexótica C44",
+    "role_tags": [
+      "dps"
+    ],
+    "summary": "AD 55 e Crítico 25%; amplia até 10% o dano por distância e concede alcance extra após abates.",
+    "buy_when": "Excelente em atiradores de longo alcance que mantêm distância segura e buscam reset de alcance.",
+    "avoid_when": "Evite em campeões de curto alcance ou duelos colados onde o bônus de distância não ativa."
+  },
+  {
+    "id": 2524,
+    "name": "Bandocanos",
+    "role_tags": [
+      "armor",
+      "mr",
+      "utility"
+    ],
+    "summary": "Vida 200, Aceleração 15, Armadura 20 e RM 20; lentidão ou imobilização dão Movimento e aura de AS aos aliados.",
+    "buy_when": "Ótimo custo-benefício em suportes tanques com CC acompanhando atiradores de velocidade de ataque.",
+    "avoid_when": "Evite em encantadores frágeis sem CC confiável ou quando seu time não depende de ataques."
+  },
+  {
+    "id": 2525,
+    "name": "Couraça Protoplasmática",
+    "role_tags": [
+      "tenacity"
+    ],
+    "summary": "Vida 600 e Aceleração 20; Salva-Vidas abaixo de 30% de Vida dá Vida máxima temporária, cura, tamanho e tenacidade.",
+    "buy_when": "Forte em tanques e colossos de muita Vida para sobreviver ao foco pesado e sair de CCs em lutas.",
+    "avoid_when": "Evite junto com Sterak/Malmortius (Salva-Vidas) ou contra dano percentual sem armadura/RM."
+  },
+  {
+    "id": 2526,
+    "name": "Tiara Sussurrante",
+    "role_tags": [
+      "utility"
+    ],
+    "summary": "Vida 200 e Cura/Escudo 8%; acumula Mana em habilidades para evoluir para Diadema de Canções com cura contínua.",
+    "buy_when": "Forte em suportes encantadores que castam com frequência e escalam cura/escudo com Mana máximo.",
+    "avoid_when": "Evite em suportes de burst ou em jogos curtos antes de completar a transformação de Mana."
+  },
+  {
+    "id": 3003,
+    "name": "Cajado do Arcanjo",
+    "role_tags": [
+      "dps",
+      "hybrid_defense"
+    ],
+    "summary": "AP 70 e Aceleração 25; converte Mana em AP e evolui para Abraço de Seraph com escudo Salva-Vidas.",
+    "buy_when": "Escolha segura para magos dependentes de mana que também precisam de escudo para segurar assassinos.",
+    "avoid_when": "Evite se você não precisa de tanto mana e um item de burst ou anti-tanque der pico mais cedo."
+  },
+  {
+    "id": 3004,
+    "name": "Manamune",
+    "role_tags": [
+      "burst",
+      "dps"
+    ],
+    "summary": "AD 35, Aceleração 15 e acúmulo de Mana que evolui para Muramana, adicionando dano físico em ataques e habilidades.",
+    "buy_when": "Ideal para campeões AD de poke ou combo contínuo que precisam de mana e pico forte no mid game.",
+    "avoid_when": "Evite se precisar de impacto imediato antes de completar as cargas de Lágrima da Deusa."
+  },
+  {
+    "id": 3006,
+    "name": "Grevas do Berserker",
+    "role_tags": [
+      "dps"
+    ],
+    "summary": "Velocidade de Ataque 30% e Movimento 45; bota ofensiva para atiradores e duelistas de ataque básico.",
+    "buy_when": "Use quando seu DPS depende de ataques básicos contínuos e você pode caitar sem defesa extra.",
+    "avoid_when": "Evite contra times com burst físico pesado ou controle de grupo que exija Tabi ou Mercúrio."
+  },
+  {
+    "id": 3008,
+    "name": "Grevas Vorazes",
+    "role_tags": [
+      "dps",
+      "hybrid_defense"
+    ],
+    "summary": "Movimento 45 e Vampirismo Universal 4%, acumulando até +6% em abates; bota de sustentação para combate contínuo.",
+    "buy_when": "Boa evolução quando precisa de roubo de vida contínuo para duelos e lutas longas.",
+    "avoid_when": "Evite se sua equipe perdeu os Feitos de Força ou se o burst inimigo impedir você de bater."
+  },
+  {
+    "id": 3009,
+    "name": "Botas da Rapidez",
+    "role_tags": [
+      "utility"
+    ],
+    "summary": "Movimento 55 e redução de 25% na eficácia de lentidões; ideal para caitar e rotacionar rápido.",
+    "buy_when": "Priorize contra composições cheias de lentidão ou quando roaming e spacing definem a partida.",
+    "avoid_when": "Evite se o perigo real vier de dano de ataque básico ou atordoamentos que pedem Aço ou Mercúrio."
+  },
+  {
+    "id": 3020,
+    "name": "Sapatos do Feiticeiro",
+    "role_tags": [
+      "burst"
+    ],
+    "summary": "Penetração Mágica fixa 12 e Movimento 45; maximiza dano mágico contra alvos com pouca RM.",
+    "buy_when": "Compre em magos e assassinos AP para punir alvos frágeis que não compraram RM.",
+    "avoid_when": "Evite se precisar de sobrevivência urgente ou se todos os alvos já estiverem empilhando RM."
+  },
+  {
+    "id": 3026,
+    "name": "Anjo Guardião",
+    "role_tags": [
+      "armor",
+      "hybrid_defense",
+      "stasis"
+    ],
+    "summary": "AD 55 e Armadura 45; ao sofrer dano letal entra em estase por 4s e revive com 50% da Vida base.",
+    "buy_when": "Use no late game contra ameaça física para segurar o foco e dar tempo do seu time reagir.",
+    "avoid_when": "Evite comprar cedo demais sem dano fechado ou quando seu time não consegue proteger seu renascimento."
+  },
+  {
+    "id": 3031,
+    "name": "Gume do Infinito",
+    "role_tags": [
+      "dps"
+    ],
+    "summary": "AD 75 e Crítico 25% com multiplicador elevado de dano crítico; peça central de escala para atiradores.",
+    "buy_when": "Compre como núcleo de crítico quando já tiver chance de crítico para multiplicar o DPS.",
+    "avoid_when": "Evite como primeiro item sem velocidade de ataque ou quando precisar de penetração imediata."
+  },
+  {
+    "id": 3032,
+    "name": "Flechatroz de Yun Tal",
+    "role_tags": [
+      "dps"
+    ],
+    "summary": "AD 50, Velocidade de Ataque 45% e acúmulo permanente até 25% de Crítico ao atacar, com surto de AS em campeões.",
+    "buy_when": "Ótimo primeiro item para atiradores de crítico que trocam com frequência na rota.",
+    "avoid_when": "Evite em lutas tardias se precisar de status imediatos e não houver tempo de estacar crítico."
+  },
+  {
+    "id": 3033,
+    "name": "Lembrete Mortal",
+    "role_tags": [
+      "anti_tank",
+      "dps",
+      "grievous"
+    ],
+    "summary": "AD 35, Penetração de Armadura 30% e Crítico 25%; aplica 40% de Feridas Dolorosas por 3s ao causar dano físico.",
+    "buy_when": "Escolha obrigatória de crítico contra tanques e curas pesadas em uma única vaga.",
+    "avoid_when": "Evite se o time inimigo tiver pouca cura e você puder extrair mais dano com Lorde Dominik."
+  },
+  {
+    "id": 3036,
+    "name": "Lembranças do Lorde Dominik",
+    "role_tags": [
+      "anti_tank",
+      "dps"
+    ],
+    "summary": "AD 35, Penetração de Armadura 35% e Crítico 25%; causa até 15% de dano bônus contra inimigos com mais Vida.",
+    "buy_when": "Priorize a partir do 3º ou 4º item quando tanques e bruisers de armadura/vida travam suas lutas.",
+    "avoid_when": "Evite contra times sem cura pesada apenas se precisar de corta-cura; nesse caso prefira Lembrete Mortal."
+  },
+  {
+    "id": 3039,
+    "name": "Acerto de Contas de Atma",
+    "role_tags": [
+      "dps",
+      "hybrid_defense"
+    ],
+    "summary": "Vida 700, Crítico 20% e Aceleração 10; concede até +30% de Crítico escalando com sua Vida adicional.",
+    "buy_when": "Funciona em lutadores com base alta de Vida que convertem resistência em ataques críticos pesados.",
+    "avoid_when": "Evite em builds frágeis sem Vida adicional ou sem sinergia real com acerto crítico."
+  },
+  {
+    "id": 3041,
+    "name": "Ladrão de Almas de Mejai",
+    "role_tags": [
+      "burst"
+    ],
+    "summary": "AP 20 e Vida 100; acumula até 25 cargas de Glória em abates/assistências dando até +125 AP e +10% Movimento.",
+    "buy_when": "Compre quando estiver muito à frente com Lacre Negro cheio e boa proteção para não morrer.",
+    "avoid_when": "Evite se você morre com frequência ou enfrenta mergulho inevitável que zera seus acúmulos."
+  },
+  {
+    "id": 3046,
+    "name": "Dançarina Fantasma",
+    "role_tags": [
+      "dps"
+    ],
+    "summary": "Velocidade de Ataque 65%, Crítico 25%, Movimento 10% e efeito Fantasma para caitar sem travar em tropas.",
+    "buy_when": "Compre quando precisar de muita velocidade de ataque e mobilidade para caitar sem colisão.",
+    "avoid_when": "Evite se precisar de AD bruto ou defesa embutida antes de fechar seu núcleo de dano."
+  },
+  {
+    "id": 3047,
+    "name": "Botas Galvanizadas de Aço",
+    "role_tags": [
+      "armor"
+    ],
+    "summary": "Armadura 25, Movimento 45 e redução de 10% do dano de ataques básicos inimigos.",
+    "buy_when": "Essencial contra duelistas, atiradores e composições com forte dano físico em ataques.",
+    "avoid_when": "Evite contra composições de dano mágico puro ou quando o CC pesado exigir Mercúrio."
+  },
+  {
+    "id": 3050,
+    "name": "Convergência de Zeke",
+    "role_tags": [
+      "armor",
+      "mr",
+      "utility"
+    ],
+    "summary": "Vida 300, Armadura 25, RM 25 e Aceleração 10; conjurar ultimate cria tempestade de dano e lentidão de 30%.",
+    "buy_when": "Excelente em suportes tanques que mergulham com a ultimate e precisam de resistências baratas.",
+    "avoid_when": "Evite em campeões à distância que não ficam colados nos alvos ao usar a ultimate."
+  },
+  {
+    "id": 3053,
+    "name": "Sinal de Sterak",
+    "role_tags": [
+      "hybrid_defense",
+      "tenacity"
+    ],
+    "summary": "Vida 400 e Tenacidade 20%; adiciona AD base e ativa escudo decadente Salva-Vidas abaixo de 30% de Vida.",
+    "buy_when": "Ótima compra para linha de frente AD segurar foco de burst e reduzir controles reduzíveis por tenacidade.",
+    "avoid_when": "Evite se já possuir Malmortius ou Arco-escudo, pois os efeitos Salva-Vidas não acumulam."
+  },
+  {
+    "id": 3065,
+    "name": "Semblante Espiritual",
+    "role_tags": [
+      "mr"
+    ],
+    "summary": "Vida 400, RM 50 e Aceleração 10; amplia todas as curas e escudos recebidos em 25%.",
+    "buy_when": "Priorize contra dano mágico quando seu campeão tem autocura forte ou encantador no time.",
+    "avoid_when": "Evite contra composições puramente físicas, onde Armadura gera muito mais defesa efetiva."
+  },
+  {
+    "id": 3068,
+    "name": "Égide de Fogo Solar",
+    "role_tags": [
+      "armor"
+    ],
+    "summary": "Vida 350, Armadura 50 e Aceleração 10; Imolar causa dano mágico contínuo por segundo ao redor.",
+    "buy_when": "Use em tanques corpo a corpo para limpar ondas e selva rápido enquanto segura dano físico.",
+    "avoid_when": "Evite contra rotas ou times totalmente AP; nesse cenário Resplendor Vazio cumpre melhor o papel."
+  },
+  {
+    "id": 3071,
+    "name": "Cutelo Negro",
+    "role_tags": [
+      "anti_tank",
+      "hybrid_defense"
+    ],
+    "summary": "AD 45, Vida 400 e Aceleração 20; dano físico fragmenta até 30% da Armadura do alvo e dá Movimento.",
+    "buy_when": "Essencial em lutadores AD contra tanques e para amplificar o dano físico de toda a sua equipe.",
+    "avoid_when": "Evite quando seu kit aplica poucos golpes físicos ou contra times sem armadura relevante."
+  },
+  {
+    "id": 3072,
+    "name": "Sedenta por Sangue",
+    "role_tags": [
+      "dps",
+      "hybrid_defense"
+    ],
+    "summary": "AD 80 e Roubo de Vida 15%; converte cura excedente de ataques em um escudo protetor.",
+    "buy_when": "Compre para sustentar contra poke, espinhos e trocas longas mantendo AD alto sem depender de crítico.",
+    "avoid_when": "Evite cedo se ainda faltar penetração de armadura contra uma linha de frente pesada."
+  },
+  {
+    "id": 3073,
+    "name": "Hexoplaca Experimental",
+    "role_tags": [
+      "dps",
+      "hybrid_defense"
+    ],
+    "summary": "AD 40, Velocidade de Ataque 20%, Vida 450 e +30 Aceleração da Ultimate; libera velocidade ao conjurar o R.",
+    "buy_when": "Excelente em lutadores que dependem da ultimate para iniciar e perseguir em lutas contínuas.",
+    "avoid_when": "Evite se sua ultimate não abre janela de ataques básicos ou se faltar armadura/RM urgentes."
+  },
+  {
+    "id": 3074,
+    "name": "Hidra Raivosa",
+    "role_tags": [
+      "dps",
+      "hybrid_defense"
+    ],
+    "summary": "AD 65, Aceleração 15 e Roubo de Vida 12%; dano em área nos ataques e ativa Crescente Raivosa com cura.",
+    "buy_when": "Priorize em duelistas de split push para puxar rotas rápido e recuperar vida nas trocas.",
+    "avoid_when": "Evite se o burst inimigo explodir você antes de encaixar ataques e ativa em onda ou campeões."
+  },
+  {
+    "id": 3075,
+    "name": "Armadura de Espinhos",
+    "role_tags": [
+      "armor",
+      "grievous"
+    ],
+    "summary": "Vida 150 e Armadura 75; devolve dano mágico e aplica 40% de Feridas Dolorosas apenas ao receber ataques básicos.",
+    "buy_when": "Compre contra atiradores e duelistas de ataque básico com cura alta e forte dano físico.",
+    "avoid_when": "Evite se a cura inimiga vier de magos ou habilidades que não atacam você com ataque básico."
+  },
+  {
+    "id": 3078,
+    "name": "Força da Trindade",
+    "role_tags": [
+      "dps",
+      "hybrid_defense"
+    ],
+    "summary": "AD 36, AS 30%, Vida 333 e Aceleração 15; Lâmina Arcana dá dano físico bônus ao contato e Movimento por ataque.",
+    "buy_when": "Núcleo forte para lutadores que alternam habilidades curtas e ataques contra torres e campeões.",
+    "avoid_when": "Evite em campeões sem rotação frequente de habilidades ou que precisam de dano percentual contra tanques."
+  },
+  {
+    "id": 3083,
+    "name": "Armadura de Warmog",
+    "role_tags": [],
+    "summary": "Vida 1000; com 2000 de Vida adicional e 8s fora de combate regenera Vida rapidamente em área neutra.",
+    "buy_when": "Útil para tanques de engage e suportes resetarem a Vida contra poke pesado entre cercos.",
+    "avoid_when": "Evite sem atingir o requisito de Vida adicional ou contra times focados em all-in contínuo."
+  },
+  {
+    "id": 3084,
+    "name": "Coração de Aço",
+    "role_tags": [],
+    "summary": "Vida 900; carrega ataque próximo a campeões para causar dano físico bônus e ganhar Vida máxima permanente.",
+    "buy_when": "Compre cedo em tanques corpo a corpo quando o jogo permite trocas prolongadas no corpo a corpo.",
+    "avoid_when": "Evite contra times com muito kiting à distância ou dano percentual em % de Vida máxima."
+  },
+  {
+    "id": 3085,
+    "name": "Furacão de Runaan",
+    "role_tags": [
+      "dps"
+    ],
+    "summary": "Velocidade de Ataque 40%, Crítico 25% e Movimento 5%; dispara projéteis em até 2 alvos extras aplicando ao contato.",
+    "buy_when": "Brilha em atiradores de efeito ao contato ou kit em área contra composições que lutam agrupadas.",
+    "avoid_when": "Evite para foco de alvo único em escaramuças ou em campeões corpo a corpo."
+  },
+  {
+    "id": 3087,
+    "name": "Faca de Statikk",
+    "role_tags": [
+      "dps"
+    ],
+    "summary": "AD 45, AP 45, Velocidade de Ataque 30% e Movimento 4%; dispara cadeia de relâmpagos para limpar ondas e cutucar.",
+    "buy_when": "Use quando precisar de pressão de rota rápida e ritmo barato no início do jogo.",
+    "avoid_when": "Evite no late game se o espaço no inventário exigir mais crítico ou penetração contra tanques."
+  },
+  {
+    "id": 3089,
+    "name": "Capuz da Morte de Rabadon",
+    "role_tags": [
+      "burst",
+      "dps"
+    ],
+    "summary": "AP 130; aumenta todo o seu Poder de Habilidade total em 30%, multiplicando dano e escalonamentos.",
+    "buy_when": "Peça obrigatória do 3º ou 4º item para maximizar burst e escalonamento de magos e assassinos AP.",
+    "avoid_when": "Evite como 1º ou 2º item antes de ter AP base, mana ou penetração contra alvos com RM."
+  },
+  {
+    "id": 3091,
+    "name": "Limite da Razão",
+    "role_tags": [
+      "dps",
+      "hybrid_defense",
+      "mr",
+      "tenacity"
+    ],
+    "summary": "Velocidade de Ataque 50%, RM 45 e Tenacidade 20%; adiciona dano mágico ao contato nos ataques.",
+    "buy_when": "Compra de alto valor em campeões de AS contra times com muito dano mágico e controle reduzível.",
+    "avoid_when": "Evite contra times puramente físicos, onde a RM e a falta de AD/crítico custam caro."
+  },
+  {
+    "id": 3094,
+    "name": "Canhão Fumegante",
+    "role_tags": [
+      "dps",
+      "utility"
+    ],
+    "summary": "Velocidade de Ataque 35%, Crítico 25% e Movimento 4%; carrega ataque energizado com +35% de alcance.",
+    "buy_when": "Ideal para aplicar poke seguro, checar área e punir alvos frágeis fora do alcance de resposta.",
+    "avoid_when": "Evite quando precisar derreter tanques de frente, pois entrega menos DPS contínuo que outros itens de AS."
+  },
+  {
+    "id": 3095,
+    "name": "Chuva de Canivete",
+    "role_tags": [
+      "burst",
+      "dps"
+    ],
+    "summary": "AD 50, Velocidade de Ataque 25% e Crítico 25%; ataque energizado causa dano mágico bônus e +45% de Movimento por 1.5s.",
+    "buy_when": "Use em atiradores de troca curta que aproveitam explosão no primeiro golpe e recuo rápido.",
+    "avoid_when": "Evite contra linhas de frente pesadas que exigem dano sustentado ou penetração percentual."
+  },
+  {
+    "id": 3100,
+    "name": "Perdição de Lich",
+    "role_tags": [
+      "burst"
+    ],
+    "summary": "AP 100, Movimento 6% e Aceleração 10; Lâmina Arcana adiciona dano mágico forte ao ataque pós-habilidade.",
+    "buy_when": "Excelente em assassinos AP e magos que encaixam ataques básicos dentro do combo e derrubam torres.",
+    "avoid_when": "Evite em magos de artilharia que ficam longe demais para aplicar ataques básicos."
+  },
+  {
+    "id": 3102,
+    "name": "Véu da Banshee",
+    "role_tags": [
+      "hybrid_defense",
+      "mr",
+      "spell_shield"
+    ],
+    "summary": "AP 105 e RM 40; concede Escudo de Feitiço que bloqueia a próxima habilidade inimiga.",
+    "buy_when": "Compre contra ameaça mágica e quando bloquear uma habilidade chave de iniciação salva sua vida.",
+    "avoid_when": "Evite contra times sem dano mágico relevante ou com poke constante que remove o escudo fácil."
+  },
+  {
+    "id": 3107,
+    "name": "Redenção",
+    "role_tags": [
+      "utility"
+    ],
+    "summary": "AP 30, Aceleração 15 e Cura/Escudo 10%; ativo em área cura aliados e causa 10% da Vida em dano verdadeiro após 2.5s.",
+    "buy_when": "Compra universal de suporte para virar lutas agrupadas em objetivos e salvar múltiplos aliados.",
+    "avoid_when": "Evite se as lutas acabarem em explosão instantânea antes dos 2.5s do feixe cair."
+  },
+  {
+    "id": 3109,
+    "name": "Juramento do Cavaleiro",
+    "role_tags": [
+      "armor",
+      "utility"
+    ],
+    "summary": "Vida 200, Armadura 40 e Aceleração 10; redireciona 14% do dano do aliado Digno para você e cura com o dano dele.",
+    "buy_when": "Indispensável para proteger seu carregador principal contra assassinos e dano físico constante.",
+    "avoid_when": "Evite se o seu carregador não estiver causando dano ou se a ameaça principal for mágica pura."
+  },
+  {
+    "id": 3110,
+    "name": "Coração Congelado",
+    "role_tags": [
+      "armor",
+      "utility"
+    ],
+    "summary": "Armadura 75 e Aceleração 20; aura reduz em 20% a Velocidade de Ataque dos inimigos próximos.",
+    "buy_when": "Resposta direta contra múltiplos carregadores de velocidade de ataque e times pesados em AD.",
+    "avoid_when": "Evite contra dano mágico exclusivo ou se precisar de Vida alta contra dano verdadeiro."
+  },
+  {
+    "id": 3111,
+    "name": "Passos de Mercúrio",
+    "role_tags": [
+      "mr",
+      "tenacity"
+    ],
+    "summary": "RM 20, Movimento 45 e Tenacidade 30%; reduz duração de atordoamentos, enraizamentos e silêncios.",
+    "buy_when": "Compre contra alto dano mágico combinado com CC longo reduzível por tenacidade.",
+    "avoid_when": "Evite se os CCs inimigos forem arremessos ao ar ou supressões, ou contra time todo AD."
+  },
+  {
+    "id": 3115,
+    "name": "Dente de Na'Shor",
+    "role_tags": [
+      "dps"
+    ],
+    "summary": "AP 80, Velocidade de Ataque 50% e Aceleração 15; ataques básicos causam dano mágico escalado com AP.",
+    "buy_when": "Núcleo obrigatório de carregadores e lutadores AP que batem continuamente com ataques básicos.",
+    "avoid_when": "Evite em magos tradicionais que só dependem de rotação de habilidades."
+  },
+  {
+    "id": 3116,
+    "name": "Cetro de Cristal de Rylai",
+    "role_tags": [
+      "hybrid_defense",
+      "utility"
+    ],
+    "summary": "AP 65 e Vida 400; todas as habilidades de dano aplicam 30% de lentidão por 1s nos inimigos.",
+    "buy_when": "Forte em magos de dano contínuo para travar avanços inimigos, caitar colossos e segurar área.",
+    "avoid_when": "Evite em campeões cujo kit já traz bastante controle ou que precisam de burst puro."
+  },
+  {
+    "id": 3118,
+    "name": "Malevolência",
+    "role_tags": [
+      "burst",
+      "utility"
+    ],
+    "summary": "AP 90, Aceleração 15 e +20 Aceleração da Ultimate; acertar o R cria zona que queima e reduz RM.",
+    "buy_when": "Ideal para magos e assassinos AP cuja ultimate define a luta em área ou tem recarga alta.",
+    "avoid_when": "Evite se sua ultimate não causa dano direto nem inicia janelas de combate."
+  },
+  {
+    "id": 3119,
+    "name": "Aproximação Invernal",
+    "role_tags": [],
+    "summary": "Vida 550 e Aceleração 15; converte Mana em Vida e evolui para Fimbulwinter gerando escudo ao imobilizar.",
+    "buy_when": "Forte em tanques dependentes de mana que aplicam lentidão ou imobilização com frequência.",
+    "avoid_when": "Evite em campeões sem mana ou sem tempo de carregar a Lágrima da Deusa."
+  },
+  {
+    "id": 3124,
+    "name": "Lâmina da Fúria de Guinsoo",
+    "role_tags": [
+      "dps"
+    ],
+    "summary": "AD 30, AP 30 e Velocidade de Ataque 25%; acumula AS e aplica efeitos ao contato duas vezes a cada terceiro ataque.",
+    "buy_when": "Núcleo obrigatório de campeões on-hit que escalam com múltiplos efeitos por ataque.",
+    "avoid_when": "Evite em builds de crítico tradicional ou habilidades, onde a passiva ao contato não agrega."
+  },
+  {
+    "id": 3135,
+    "name": "Cajado do Vazio",
+    "role_tags": [
+      "anti_tank",
+      "burst"
+    ],
+    "summary": "AP 95 e Penetração Mágica 40%; atravessa pilhas altas de Resistência Mágica inimiga.",
+    "buy_when": "Priorize quando dois ou mais inimigos compraram RM pesada e reduzem seu dano mágico.",
+    "avoid_when": "Evite se ninguém no time adversário montou RM; penetração plana ou mais AP rendem mais."
+  },
+  {
+    "id": 3137,
+    "name": "Criptoflora",
+    "role_tags": [
+      "anti_tank",
+      "utility"
+    ],
+    "summary": "AP 75, Penetração Mágica 30% e Aceleração 20; gera onda de cura em área quando um alvo marcado morre.",
+    "buy_when": "Ótima alternativa ao Cajado do Vazio quando você precisa de 20 de Aceleração e cura em equipe.",
+    "avoid_when": "Evite se o seu único objetivo for dano máximo de explosão contra tanques de RM altíssima."
+  },
+  {
+    "id": 3139,
+    "name": "Cimitarra Mercurial",
+    "role_tags": [
+      "dps",
+      "hybrid_defense",
+      "mr",
+      "tenacity"
+    ],
+    "summary": "AD 50, RM 35 e Roubo de Vida 10%; ativo Mercúrio limpa CCs (exceto arremessos) e dá Velocidade de Movimento.",
+    "buy_when": "Indispensável para carregadores AD quando supressão ou CC chave garante sua morte instantânea.",
+    "avoid_when": "Evite contra times sem CC determinante para purificar ou sem ameaça mágica relevante."
+  },
+  {
+    "id": 3142,
+    "name": "Lâmina Fantasma de Youmuu",
+    "role_tags": [
+      "burst",
+      "utility"
+    ],
+    "summary": "AD 55, Letalidade 18 e Movimento 4%; dá velocidade fora de combate e ativo de corrida com efeito Fantasma.",
+    "buy_when": "Excelente primeiro item de assassino para acelerar roaming, flancos e entrada em alvos sem escape.",
+    "avoid_when": "Evite em trocas frontais prolongadas onde falta vida, escudo ou penetração percentual."
+  },
+  {
+    "id": 3143,
+    "name": "Presságio de Randuin",
+    "role_tags": [
+      "anti_crit",
+      "armor",
+      "utility"
+    ],
+    "summary": "Vida 350 e Armadura 75; reduz em 30% o dano de Acertos Críticos e ativa lentidão de 70% em área.",
+    "buy_when": "Indispensável contra dois ou mais críticos no time inimigo para anular o dano de ataques críticos.",
+    "avoid_when": "Evite contra composições puramente AP ou sem fontes relevantes de acerto crítico."
+  },
+  {
+    "id": 3146,
+    "name": "Pistola Laminar Hextec",
+    "role_tags": [
+      "burst",
+      "hybrid_defense",
+      "utility"
+    ],
+    "summary": "AP 80, AD 40 e Vampirismo Universal 10%; ativo Disparo Elétrico causa dano mágico e lentidão de 25%.",
+    "buy_when": "Escolha de campeões híbridos AP/AD para sustentar nas trocas e garantir lentidão no alvo.",
+    "avoid_when": "Evite se o seu campeão não aproveita o AD do item ou não tem espaço para burst de alvo único."
+  },
+  {
+    "id": 3152,
+    "name": "Explocinturão Hextec",
+    "role_tags": [
+      "burst",
+      "hybrid_defense",
+      "utility"
+    ],
+    "summary": "AP 60, Vida 350 e Aceleração 10; ativo avança em linha reta disparando projéteis mágicos.",
+    "buy_when": "Use em iniciadores e assassinos AP corpo a corpo que precisam de avanço extra para fechar distância.",
+    "avoid_when": "Evite em magos de longo alcance que não querem avançar para perto da linha de frente."
+  },
+  {
+    "id": 3153,
+    "name": "Espada do Rei Destruído",
+    "role_tags": [
+      "anti_tank",
+      "dps",
+      "utility"
+    ],
+    "summary": "AD 40, AS 25% e Roubo de Vida 10%; causa % da Vida atual ao contato e aplica lentidão de 30% após 3 ataques.",
+    "buy_when": "Excelente primeiro ou segundo item contra campeões de muita Vida e lutadores que duelam longo.",
+    "avoid_when": "Evite contra composições só de alvos frágeis se sua build escala muito melhor com crítico direto."
+  },
+  {
+    "id": 3156,
+    "name": "Mandíbula de Malmortius",
+    "role_tags": [
+      "hybrid_defense",
+      "mr"
+    ],
+    "summary": "AD 60, Aceleração 15 e RM 40; Salva-Vidas cria escudo mágico abaixo de 30% de Vida e dá Vampirismo Universal.",
+    "buy_when": "Resposta direta para campeões AD sobreviverem a combos mágicos pesados sem abrir mão de dano.",
+    "avoid_when": "Evite contra times só de dano físico ou se já usar Sterak/Arco-escudo (Salva-Vidas únicos)."
+  },
+  {
+    "id": 3157,
+    "name": "Ampulheta de Zhonya",
+    "role_tags": [
+      "armor",
+      "hybrid_defense",
+      "stasis"
+    ],
+    "summary": "AP 105 e Armadura 50; ativo Estase deixa você invulnerável e inalvejável por 2.5s.",
+    "buy_when": "Compra defensiva decisiva para magos contra burst físico, resets de assassinos e ultimates previsíveis.",
+    "avoid_when": "Evite comprar cedo se o time inimigo tiver pouco dano físico e nenhum mergulho perigoso."
+  },
+  {
+    "id": 3158,
+    "name": "Botas Ionianas da Lucidez",
+    "role_tags": [
+      "utility"
+    ],
+    "summary": "Aceleração de Habilidade 10, Movimento 45 e Aceleração de Feitiços de Invocador 10.",
+    "buy_when": "Escolha em suportes, magos de utilidade e lutadores que dependem de Flash e rotações curtas.",
+    "avoid_when": "Evite quando precisar de resistência direta na rota ou penetração mágica para explodir alvos."
+  },
+  {
+    "id": 3161,
+    "name": "Lança de Shojin",
+    "role_tags": [
+      "dps",
+      "hybrid_defense"
+    ],
+    "summary": "AD 45, Vida 450 e Aceleração 25 para habilidades básicas; habilidades aumentam até 12% o dano de feitiços e passiva.",
+    "buy_when": "Muito forte em lutadores baseados em habilidades contínuas que ganham lutas prolongadas.",
+    "avoid_when": "Evite em campeões focados só em ataque básico ou assassinos de combo único sem sustento."
+  },
+  {
+    "id": 3165,
+    "name": "Morellonomicon",
+    "role_tags": [
+      "grievous",
+      "hybrid_defense"
+    ],
+    "summary": "AP 75, Vida 350 e Aceleração 15; dano mágico aplica 40% de Feridas Dolorosas por 3s em campeões.",
+    "buy_when": "Use em magos de área ou poke contínuo quando a cura inimiga estiver sustentando lutas.",
+    "avoid_when": "Evite fechar completo cedo; segure o Orbe do Oblívio se precisar de Rabadon ou Cajado do Vazio antes."
+  },
+  {
+    "id": 3168,
+    "name": "Caminho Imortal",
+    "role_tags": [
+      "dps",
+      "hybrid_defense"
+    ],
+    "summary": "Movimento 45 e Vampirismo Universal acumulável até 10%, com +4% de dano acima de 50% de Vida e bônus defensivo abaixo.",
+    "buy_when": "Evolução forte para carregadores e duelistas que trocam no limite da vida em lutas longas.",
+    "avoid_when": "Evite se o time inimigo tiver corta-cura forte e explosão instantânea que anula a sustentação."
+  },
+  {
+    "id": 3170,
+    "name": "Marcha Célere",
+    "role_tags": [
+      "utility"
+    ],
+    "summary": "Movimento 65, resistência de 25% a lentidões e conversão de 5% da Velocidade de Movimento em Força Adaptativa.",
+    "buy_when": "Excelente evolução para campeões de roaming, engage ou kiting que escalam com velocidade.",
+    "avoid_when": "Evite se a bota defensiva for indispensável para sobreviver ao foco inimigo."
+  },
+  {
+    "id": 3171,
+    "name": "Lucidez Escarlate",
+    "role_tags": [
+      "utility"
+    ],
+    "summary": "Aceleração 20, Movimento 45, Aceleração de Feitiços 20 e bônus de Velocidade de Movimento ao usar habilidades.",
+    "buy_when": "Ótima evolução para encantadores e conjuradores que precisam de Flash rápido e mobilidade contínua.",
+    "avoid_when": "Evite se precisar de penetração ou resistência direta para não cair no início da luta."
+  },
+  {
+    "id": 3173,
+    "name": "Esmagadores Acorrentados",
+    "role_tags": [
+      "mr",
+      "tenacity"
+    ],
+    "summary": "RM 25, Movimento 45, Tenacidade 30% e escudo mágico periódico após sofrer dano mágico de campeões.",
+    "buy_when": "Evolução ideal contra composições com muito AP e controles que exigem sobreviver ao primeiro combo.",
+    "avoid_when": "Evite contra ameaças puramente físicas, onde o escudo mágico e a RM ficam ociosos."
+  },
+  {
+    "id": 3174,
+    "name": "Mobilização Blindada",
+    "role_tags": [
+      "armor"
+    ],
+    "summary": "Armadura 35, Movimento 45, -10% de dano de ataques e escudo físico após sofrer dano físico de campeões.",
+    "buy_when": "Evolução decisiva contra times pesados em AD e ataques básicos para segurar a linha de frente.",
+    "avoid_when": "Evite se a ameaça principal da partida vier de magos ou dano verdadeiro."
+  },
+  {
+    "id": 3175,
+    "name": "Sapatos Enfeitiçados",
+    "role_tags": [
+      "anti_tank",
+      "burst"
+    ],
+    "summary": "Penetração Mágica percentual 8% e Movimento 45; escala dano mágico contra alvos que já montaram RM.",
+    "buy_when": "Evolução eficiente quando seu dano AP precisa atravessar lutadores e tanques com RM.",
+    "avoid_when": "Evite se o time inimigo não tiver resistência mágica e você precisar de mais defesa."
+  },
+  {
+    "id": 3179,
+    "name": "Glaive Sombria",
+    "role_tags": [
+      "burst",
+      "utility"
+    ],
+    "summary": "AD 60, Letalidade 18 e Aceleração 15; Blecaute detecta e limpa sentinelas e o ataque oculto causa dano verdadeiro.",
+    "buy_when": "Priorize em suportes e caçadores de letalidade para dominar visão e emboscar rotações.",
+    "avoid_when": "Evite em lutas diretas 5v5 sem jogo de visão ou contra linhas de frente pesadas."
+  },
+  {
+    "id": 3181,
+    "name": "Quebracascos",
+    "role_tags": [
+      "hybrid_defense",
+      "utility"
+    ],
+    "summary": "AD 40, Vida 500 e Movimento 4%; fortalece o 5º ataque contra campeões e torres e buffa tropas de cerco.",
+    "buy_when": "Compre para pressionar rotas laterais e derrubar torres rápido com duelistas de pressão dividida.",
+    "avoid_when": "Evite se o jogo exigir lutas 5v5 constantes por objetivos sem espaço para split push."
+  },
+  {
+    "id": 3190,
+    "name": "Medalhão dos Solari de Ferro",
+    "role_tags": [
+      "armor",
+      "mr",
+      "utility"
+    ],
+    "summary": "Vida 200, Armadura 30, RM 30 e Aceleração 10; ativo concede escudo em área de 290-360 para aliados próximos.",
+    "buy_when": "Essencial contra composições de burst e dano em área na ultimate para segurar toda a equipe viva.",
+    "avoid_when": "Evite se você precisa de dano próprio ou se sua função exigir apenas peel individual."
+  },
+  {
+    "id": 3222,
+    "name": "Bênção de Mikael",
+    "role_tags": [
+      "tenacity",
+      "utility"
+    ],
+    "summary": "Vida 250, Cura/Escudo 12% e Aceleração 15; ativo limpa CCs de um aliado (exceto arremesso/supressão) e o cura.",
+    "buy_when": "Decisivo quando um único controle inimigo captura seu carregador e decide as lutas.",
+    "avoid_when": "Evite contra times sem CCs purificáveis (apenas arremessos ao ar ou supressões)."
+  },
+  {
+    "id": 3302,
+    "name": "Terminus",
+    "role_tags": [
+      "anti_tank",
+      "armor",
+      "dps",
+      "hybrid_defense",
+      "mr"
+    ],
+    "summary": "AD 30 e AS 35% com dano mágico ao contato; alterna Luz (Armadura/RM) e Sombra (Penetração de Armadura e Mágica).",
+    "buy_when": "Forte em builds on-hit contra tanques quando precisa de penetração dupla e resistências no meio da luta.",
+    "avoid_when": "Evite se já tiver Lorde Dominik ou Lembrete Mortal (são excludentes) ou em lutas muito curtas."
+  },
+  {
+    "id": 3430,
+    "name": "Ritual da Ruína",
+    "role_tags": [
+      "burst",
+      "dps",
+      "utility"
+    ],
+    "summary": "AP 50, Aceleração 15 e Crítico 25%; feitiços ganham chance de acerto crítico e curam com o dano causado.",
+    "buy_when": "Para magos e campeões híbridos que combinam aceleração com escalonamento de crítico em habilidades.",
+    "avoid_when": "Evite em builds padrão de mago sem sinergia ou quando itens tradicionais de AP entregam mais retorno."
+  },
+  {
+    "id": 3504,
+    "name": "Turíbulo Ardente",
+    "role_tags": [
+      "utility"
+    ],
+    "summary": "AP 45, Cura/Escudo 10% e Movimento 4%; curar ou escudar dá +25% AS e +20 de dano mágico ao contato.",
+    "buy_when": "Priorize quando seu atirador e mais um aliado dependem fortemente de velocidade de ataque.",
+    "avoid_when": "Evite se sua equipe jogar com magos e assassinos que quase não dão ataques básicos."
+  },
+  {
+    "id": 3508,
+    "name": "Colhedor de Essência",
+    "role_tags": [
+      "burst",
+      "dps"
+    ],
+    "summary": "AD 50, Aceleração 20 e Crítico 25%; Lâmina Arcana fortalece o ataque pós-habilidade e restaura Mana ao contato.",
+    "buy_when": "Perfeito para atiradores conjuradores que alternam habilidades e ataques e gastam muito mana.",
+    "avoid_when": "Evite em campeões que quase não usam habilidades entre ataques ou não escalam com crítico."
+  },
+  {
+    "id": 3742,
+    "name": "Couraça do Defunto",
+    "role_tags": [
+      "armor",
+      "utility"
+    ],
+    "summary": "Vida 350, Armadura 55 e Movimento 4%; acumula velocidade ao andar e descarrega dano físico extra no ataque.",
+    "buy_when": "Ótimo em tanques e colossos para acelerar rotações no mapa e iniciar alcance corpo a corpo.",
+    "avoid_when": "Evite contra times de dano mágico puro ou se precisar de anti-crítico/corta-cura específico."
+  },
+  {
+    "id": 3748,
+    "name": "Hidra Titânica",
+    "role_tags": [
+      "hybrid_defense"
+    ],
+    "summary": "AD 40 e Vida 600; ataque em cone atrás do alvo e reset de ataque com dano escalado pela Vida.",
+    "buy_when": "Ideal para colossos e tanques pesados transformarem Vida alta em limpeza de onda e reset de burst.",
+    "avoid_when": "Evite em builds com pouca Vida adicional ou quando precisar de mobilidade e resistência pura."
+  },
+  {
+    "id": 3814,
+    "name": "Limiar da Noite",
+    "role_tags": [
+      "burst",
+      "hybrid_defense",
+      "spell_shield"
+    ],
+    "summary": "AD 50, Letalidade 15 e Vida 250; concede Escudo de Feitiço que bloqueia a primeira habilidade inimiga.",
+    "buy_when": "Vale quando uma única habilidade de CC ou desarme do inimigo define se você entra e sai vivo.",
+    "avoid_when": "Evite contra composições com poke fácil de longa distância que estoura o escudo antes da luta."
+  },
+  {
+    "id": 4004,
+    "name": "Alfanje Espectral",
+    "role_tags": [
+      "burst",
+      "utility"
+    ],
+    "summary": "AD 50, Letalidade 15 e Movimento 4%; ativo Âncora Espiritual marca sua posição e permite retornar após 4s ou ao reconjurar.",
+    "buy_when": "Use em assassinos de entrada profunda que precisam de saída garantida após explodir um alvo.",
+    "avoid_when": "Evite se precisar de mais penetração ou vida para sobreviver antes mesmo de concluir o combo."
+  },
+  {
+    "id": 4005,
+    "name": "Mandato Imperial",
+    "role_tags": [
+      "utility"
+    ],
+    "summary": "AP 60, Aceleração 15 e +20 Aceleração em imobilizações; deixa o alvo imobilizado 7% vulnerável por 5s.",
+    "buy_when": "Compre em suportes de poke e controle para amplificar o foco imediato do time em alvos marcados.",
+    "avoid_when": "Evite em campeões sem imobilizações frequentes ou sem aliados acompanhando o foco."
+  },
+  {
+    "id": 4010,
+    "name": "Maldição Sanguessuga",
+    "role_tags": [
+      "anti_tank",
+      "hybrid_defense"
+    ],
+    "summary": "AP 60, Vida 350 e Aceleração 15; dano mágico de habilidades reduz a RM do alvo em até 30% para todo o time.",
+    "buy_when": "Excelente em lutadores AP e magos de dano contínuo ao lado de outros aliados mágicos.",
+    "avoid_when": "Evite se você for o único AP de burst instantâneo sem tempo para acumular as reduções de RM."
+  },
+  {
+    "id": 4011,
+    "name": "Espada da Alvorada Florescente",
+    "role_tags": [
+      "dps",
+      "utility"
+    ],
+    "summary": "AP 45, Vida 200, Cura/Escudo 12% e Aceleração 15; aumenta sua AS e cura aliados próximos ao atacar.",
+    "buy_when": "Ótimo em suportes de ataque seguro (como Senna/Milio/Sona) que batem com constância nas lutas.",
+    "avoid_when": "Evite em encantadores que precisam ficar fora do alcance de ataque básico para não morrer."
+  },
+  {
+    "id": 4015,
+    "name": "Perplexidade",
+    "role_tags": [
+      "anti_tank",
+      "burst"
+    ],
+    "summary": "AP 60, Movimento 5%, Penetração de Armadura 22% e Mágica 30%; causa até +15% de dano em alvos com mais Vida.",
+    "buy_when": "Útil para campeões híbridos de dano misto derrubarem tanques com muita Vida, Armadura e RM.",
+    "avoid_when": "Evite em campeões puramente AD ou AP que desperdiçam metade das penetrações."
+  },
+  {
+    "id": 4016,
+    "name": "Promessa Silenciosa",
+    "role_tags": [
+      "utility"
+    ],
+    "summary": "AP 50, Cura/Escudo 15% e Aceleração 25; compartilha 10% da sua Aceleração com o aliado Prometido e recebe 10% do AP dele.",
+    "buy_when": "Forte em encantadores ligados a um carregador AP forte que aproveita Aceleração extra.",
+    "avoid_when": "Evite se seu principal carregador for físico sem AP para aproveitar a troca de atributos."
+  },
+  {
+    "id": 4017,
+    "name": "Machadinha Infernal",
+    "role_tags": [
+      "anti_tank",
+      "burst"
+    ],
+    "summary": "AD 40 e Letalidade 12; a próxima habilidade queima alvos com base na diferença de Vida máxima entre você e o alvo.",
+    "buy_when": "Opção situacional de letalidade quando o time inimigo acumula muita Vida máxima.",
+    "avoid_when": "Evite contra times de baixa Vida ou quando penetração percentual direta entrega mais retorno."
+  },
+  {
+    "id": 4401,
+    "name": "Força da Natureza",
+    "role_tags": [
+      "mr"
+    ],
+    "summary": "Vida 400, RM 55 e Movimento 4%; após sofrer dano mágico 8 vezes ganha +70 RM e +6% Movimento.",
+    "buy_when": "Melhor defesa contra dano mágico contínuo de magos de dano por segundo e lutas prolongadas.",
+    "avoid_when": "Evite contra dano físico puro ou combos instantâneos curtos onde Rookern protege melhor."
+  },
+  {
+    "id": 4628,
+    "name": "Foco do Horizonte",
+    "role_tags": [
+      "burst",
+      "utility"
+    ],
+    "summary": "AP 75 e Aceleração 25; dano de habilidade a 600+ de alcance revela o alvo e inimigos próximos por 6s.",
+    "buy_when": "Forte em magos de artilharia e poke que precisam de Aceleração alta e visão de alvos escondidos.",
+    "avoid_when": "Evite em campeões de curto alcance que não disparam habilidades acima de 600 unidades."
+  },
+  {
+    "id": 4629,
+    "name": "Ímpeto Cósmico",
+    "role_tags": [
+      "dps",
+      "hybrid_defense",
+      "utility"
+    ],
+    "summary": "AP 70, Vida 350, Aceleração 25 e Movimento 4%; dano mágico concede Velocidade de Movimento por 4s.",
+    "buy_when": "Ótimo para magos de batalha que dependem de mobilidade contínua e recargas baixas para caitar.",
+    "avoid_when": "Evite em campeões de burst único que precisam de penetração ou dano explosivo imediato."
+  },
+  {
+    "id": 4633,
+    "name": "Criafendas",
+    "role_tags": [
+      "dps",
+      "hybrid_defense"
+    ],
+    "summary": "AP 70, Vida 350 e Aceleração 15; aumenta o dano até 8% em combate e concede Vampirismo Universal.",
+    "buy_when": "Ideal para lutadores AP e magos de batalha em lutas longas contra múltiplas linhas de frente.",
+    "avoid_when": "Evite em assassinos ou magos de poke que não ficam 4+ segundos em combate contínuo."
+  },
+  {
+    "id": 4645,
+    "name": "Chama Sombria",
+    "role_tags": [
+      "burst"
+    ],
+    "summary": "AP 110 e Penetração Mágica fixa 15; dano mágico e verdadeiro acertam crítico (+20%) abaixo de 40% de Vida.",
+    "buy_when": "Excelente segundo item de magos e assassinos AP para executar alvos frágeis na janela de burst.",
+    "avoid_when": "Evite antes de penetração percentual se os alvos prioritários já tiverem muita RM."
+  },
+  {
+    "id": 4646,
+    "name": "Ápice da Tempestade",
+    "role_tags": [
+      "burst"
+    ],
+    "summary": "AP 90, Penetração Mágica 15 e Movimento 6%; causar 25% da Vida em 2.5s detona dano elétrico após 2s.",
+    "buy_when": "Escolha agressiva para assassinos AP acelerarem execução em alvos frágeis sem resistência.",
+    "avoid_when": "Evite contra tanques ou curas/escudos altos que absorvem a detonação do Dilúvio."
+  },
+  {
+    "id": 6333,
+    "name": "Dança da Morte",
+    "role_tags": [
+      "armor",
+      "hybrid_defense"
+    ],
+    "summary": "AD 60, Armadura 50 e Aceleração 15; atrasa parte do dano físico/mágico sofrido em 3s e purifica com cura ao abater.",
+    "buy_when": "Forte contra burst e dano físico em lutadores que conseguem eliminar alvos para limpar o sangramento.",
+    "avoid_when": "Evite se não houver dano físico relevante ou se a ameaça for dano mágico puro contínuo sem reset."
+  },
+  {
+    "id": 6609,
+    "name": "Serrespada Quimiopunk",
+    "role_tags": [
+      "grievous",
+      "hybrid_defense"
+    ],
+    "summary": "AD 45, Vida 450 e Aceleração 15; dano físico aplica 40% de Feridas Dolorosas por 3s em campeões.",
+    "buy_when": "Compre em lutadores quando precisar cortar cura pesada em área sem abrir mão de Vida e Aceleração.",
+    "avoid_when": "Evite fechar completo cedo se a cura inimiga for baixa ou se o time já cobrir Feridas Dolorosas."
+  },
+  {
+    "id": 6610,
+    "name": "Céu Dividido",
+    "role_tags": [
+      "burst",
+      "hybrid_defense"
+    ],
+    "summary": "AD 40, Vida 400 e Aceleração 10; primeiro ataque em cada campeão garante Acerto Crítico e restaura Vida.",
+    "buy_when": "Excelente em escaramuças e lutas caóticas para trocar de alvo garantindo crítica e cura imediata.",
+    "avoid_when": "Evite contra campeões que mantêm você longe do alcance corpo a corpo sem deixar encostar."
+  },
+  {
+    "id": 6616,
+    "name": "Cajado Aquafluxo",
+    "role_tags": [
+      "utility"
+    ],
+    "summary": "AP 35, Cura/Escudo 10% e Aceleração 10; curar ou escudar concede +40 AP e +15 Aceleração por 6s.",
+    "buy_when": "Compre quando o seu time tem carregadores AP ou campeões dependentes de recarga curta.",
+    "avoid_when": "Evite se o seu foco de proteção for um atirador puro de ataque básico sem escala de AP."
+  },
+  {
+    "id": 6617,
+    "name": "Regenerador de Pedra Lunar",
+    "role_tags": [
+      "utility"
+    ],
+    "summary": "AP 25, Vida 200 e Aceleração 20; propaga 30% da cura ou 35% do escudo para outro aliado próximo.",
+    "buy_when": "Melhor multiplicador de sustentação para encantadores em lutas prolongadas 5v5.",
+    "avoid_when": "Evite se as lutas forem rápidas demais com foco em assassinato instantâneo de um alvo."
+  },
+  {
+    "id": 6620,
+    "name": "Ecos de Helia",
+    "role_tags": [
+      "utility"
+    ],
+    "summary": "AP 35, Vida 200 e Aceleração 20; acumula 30% do dano causado em Cargas de Alma e consome ao curar/escudar.",
+    "buy_when": "Excelente em suportes agressivos que trocam dano cedo e convertem agressão em cura constante.",
+    "avoid_when": "Evite em rotas passivas onde você não consegue causar dano em campeões com segurança."
+  },
+  {
+    "id": 6621,
+    "name": "Auronúcleo",
+    "role_tags": [
+      "utility"
+    ],
+    "summary": "AP 45 e Cura/Escudo 16%; converte cada 100% de Regeneração de Mana base em +2% Cura/Escudo e +15 AP.",
+    "buy_when": "Forte 3º ou 4º item de encantadores após acumular regeneração de mana para escalar curas.",
+    "avoid_when": "Evite como primeiro item sem itens de regeneração de mana para alimentar a passiva."
+  },
+  {
+    "id": 6631,
+    "name": "Quebrapassos",
+    "role_tags": [
+      "dps",
+      "hybrid_defense",
+      "utility"
+    ],
+    "summary": "AD 40, AS 25% e Vida 450; ativa onda de choque que causa 35% de lentidão e acelera seu movimento.",
+    "buy_when": "Essencial para colossos e lutadores sem alcance alcançarem e grudarem em carregadores móveis.",
+    "avoid_when": "Evite se o inimigo vier para cima de você e uma Hidra Raivosa ou Titânica der mais valor."
+  },
+  {
+    "id": 6653,
+    "name": "Tormento de Liandry",
+    "role_tags": [
+      "anti_tank",
+      "dps",
+      "hybrid_defense"
+    ],
+    "summary": "AP 60 e Vida 300; habilidades queimam 2% da Vida máxima por segundo durante 3s e aumentam seu dano em combate.",
+    "buy_when": "Obrigatório em magos de dano contínuo e lutadores AP contra tanques e composições com muita Vida.",
+    "avoid_when": "Evite em assassinos de explosão curta contra cinco campeões frágeis sem barra de Vida alta."
+  },
+  {
+    "id": 6655,
+    "name": "Eco de Luden",
+    "role_tags": [
+      "burst"
+    ],
+    "summary": "AP 100 e Aceleração 10; habilidades disparam 6 Ecos que concentram burst no alvo ou limpam ondas.",
+    "buy_when": "Primeiro item clássico de magos de burst e poke para empurrar rota e punir alvos isolados.",
+    "avoid_when": "Evite contra times muito resistentes, onde Tocha ou Liandry rendem bem mais dano."
+  },
+  {
+    "id": 6657,
+    "name": "Bastão das Eras",
+    "role_tags": [
+      "hybrid_defense"
+    ],
+    "summary": "AP 45 e Vida 350; cresce por 10 minutos ganhando Vida, Mana, AP e +1 nível, além de curar ao gastar mana.",
+    "buy_when": "Bom primeiro item de escala e sobrevivência para magos que precisam segurar rotas difíceis.",
+    "avoid_when": "Evite em partidas aceleradas onde você precisa de pico de Aceleração e dano imediato."
+  },
+  {
+    "id": 6662,
+    "name": "Manopla dos Glacinatas",
+    "role_tags": [
+      "armor",
+      "utility"
+    ],
+    "summary": "Vida 300, Armadura 50 e Aceleração 20; Lâmina Arcana cria zona congelada de lentidão após habilidade.",
+    "buy_when": "Use em tanques e lutadores contra ameaça física quando precisar prender alvos móveis corpo a corpo.",
+    "avoid_when": "Evite contra times de dano mágico exclusivo ou sem interação frequente de ataque básico."
+  },
+  {
+    "id": 6664,
+    "name": "Resplendor Vazio",
+    "role_tags": [
+      "mr"
+    ],
+    "summary": "Vida 400, RM 40 e Aceleração 10; Imolar queima inimigos próximos e explode ondas ao abater unidades.",
+    "buy_when": "Excelente em tanques para limpar ondas rápido enquanto segura dano mágico na rota ou selva.",
+    "avoid_when": "Evite contra times puramente físicos; prefira Égide de Fogo Solar para armadura."
+  },
+  {
+    "id": 6665,
+    "name": "Jak'Sho, o Inconstante",
+    "role_tags": [
+      "armor",
+      "mr"
+    ],
+    "summary": "Vida 350, Armadura 45 e RM 45; após 5s em combate aumenta Armadura e RM adicionais em 30%.",
+    "buy_when": "Fechamento ideal de tanque do 3º item em diante contra composições de dano misto em lutas longas.",
+    "avoid_when": "Evite como 1º item sem outras fontes de Armadura/RM adicionais para escalar a passiva."
+  },
+  {
+    "id": 6672,
+    "name": "Mata-Cráquens",
+    "role_tags": [
+      "dps"
+    ],
+    "summary": "AD 45, Velocidade de Ataque 40% e Movimento 4%; a cada 3º ataque causa dano físico extra pela Vida perdida.",
+    "buy_when": "Bom primeiro item de ritmo para campeões de AS que pressionam cedo e finalizam alvos em sequência.",
+    "avoid_when": "Evite tarde na partida contra muita armadura sem acompanhar com penetração percentual."
+  },
+  {
+    "id": 6673,
+    "name": "Arco-escudo Imortal",
+    "role_tags": [
+      "dps",
+      "hybrid_defense"
+    ],
+    "summary": "AD 55 e Crítico 25%; Salva-Vidas ativa escudo defensivo por 3s quando sua Vida cai abaixo de 30%.",
+    "buy_when": "Compre como peça defensiva de crítico contra assassinos e mergulho de burst inevitável.",
+    "avoid_when": "Evite junto com Sterak ou Malmortius (Salva-Vidas únicos) ou se a luta for só poke à distância."
+  },
+  {
+    "id": 6675,
+    "name": "Adaga Oscilante Navori",
+    "role_tags": [
+      "dps"
+    ],
+    "summary": "Velocidade de Ataque 40%, Crítico 25% e Movimento 4%; ataques reduzem em 15% a recarga restante das habilidades básicas.",
+    "buy_when": "Essencial para carregadores que dependem de reset rápido de mobilidade ou habilidades entre ataques.",
+    "avoid_when": "Evite em campeões que não atacam em alta cadência para girar as recargas."
+  },
+  {
+    "id": 6676,
+    "name": "A Coletora",
+    "role_tags": [
+      "burst",
+      "dps"
+    ],
+    "summary": "AD 50, Letalidade 10 e Crítico 25%; executa campeões abaixo de 5% de Vida e gera +25 de ouro por abate.",
+    "buy_when": "Boa escolha de bola de neve em atiradores e assassinos híbridos contra times frágeis sem armadura.",
+    "avoid_when": "Evite contra composições com dois ou mais tanques de armadura alta; a letalidade perde valor rápido."
+  },
+  {
+    "id": 6692,
+    "name": "Eclipse",
+    "role_tags": [
+      "burst",
+      "hybrid_defense"
+    ],
+    "summary": "AD 60 e Aceleração 15; acertar 2 golpes ou habilidades em 2s gera escudo protetor e dano físico percentual.",
+    "buy_when": "Forte em lutadores e assassinos que entram e saem de trocas curtas na rota e escaramuças.",
+    "avoid_when": "Evite se precisar de armadura/RM reais contra burst pesado ou se seu campeão não ativa com 2 toques."
+  },
+  {
+    "id": 6694,
+    "name": "Rancor de Serylda",
+    "role_tags": [
+      "anti_tank",
+      "utility"
+    ],
+    "summary": "AD 45, Penetração de Armadura 35% e Aceleração 15; habilidades causam 30% de lentidão abaixo de 50% de Vida.",
+    "buy_when": "Peça principal de penetração para assassinos e casters AD quebrarem armadura e perseguirem alvos.",
+    "avoid_when": "Evite comprar cedo contra alvos sem armadura quando itens de letalidade plana dão mais burst."
+  },
+  {
+    "id": 6695,
+    "name": "Presa da Serpente",
+    "role_tags": [
+      "anti_shield",
+      "burst"
+    ],
+    "summary": "AD 55 e Letalidade 15; reduz escudos existentes e novos aplicados em campeões inimigos atingidos.",
+    "buy_when": "Essencial quando encantadores ou campeões de escudo grosso impedem você de finalizar alvos.",
+    "avoid_when": "Evite se o time adversário quase não tiver escudos relevantes no kit ou nos itens."
+  },
+  {
+    "id": 6696,
+    "name": "Arco do Axioma",
+    "role_tags": [
+      "burst"
+    ],
+    "summary": "AD 55, Letalidade 18 e Aceleração 20; eliminações devolvem parte do Tempo de Recarga total da sua ultimate.",
+    "buy_when": "Use em assassinos que dependem da ultimate para cada abate ou luta em sequência.",
+    "avoid_when": "Evite se a recarga da sua ultimate já for curta ou se faltar sobrevivência para completar o primeiro abate."
+  },
+  {
+    "id": 6697,
+    "name": "Húbris",
+    "role_tags": [
+      "burst"
+    ],
+    "summary": "AD 55, Letalidade 18 e Aceleração 10; abates recentes concedem Dano de Ataque acumulável temporário por 90s.",
+    "buy_when": "Item de bola de neve para assassinos na frente acelerarem abates e pressão antes do late game.",
+    "avoid_when": "Evite se estiver atrás no jogo e não conseguir garantir participação em eliminações."
+  },
+  {
+    "id": 6698,
+    "name": "Hidra Profana",
+    "role_tags": [
+      "burst"
+    ],
+    "summary": "AD 55, Letalidade 18 e Aceleração 10; Fenda em área e ativa Fenda Herege ampliam o burst corpo a corpo e limpeza de onda.",
+    "buy_when": "Ótimo para assassinos e lutadores de letalidade acelerarem limpeza de rota e explosão no combo.",
+    "avoid_when": "Evite em campeões à distância ou quando precisar de escudo de feitiço e penetração antes."
+  },
+  {
+    "id": 6699,
+    "name": "Cicloespada Voltaica",
+    "role_tags": [
+      "burst"
+    ],
+    "summary": "AD 55, Letalidade 10 e Aceleração 10; cargas de Energizado aceleram com avanços e aplicam dano e lentidão no golpe.",
+    "buy_when": "Excelente em assassinos com múltiplos avanços para garantir lentidão e dano extra na abertura.",
+    "avoid_when": "Evite em campeões imóveis que carregam o efeito devagar ou precisam penetrar muita armadura."
+  },
+  {
+    "id": 8010,
+    "name": "Maldição Sanguinária",
+    "role_tags": [
+      "anti_tank",
+      "hybrid_defense"
+    ],
+    "summary": "AP 65, Vida 400 e Aceleração 15; habilidades mágicas reduzem a RM dos campeões atingidos em até 30%.",
+    "buy_when": "Forte em lutadores AP e magos de combate próximo para derreter tanques e ajudar aliados AP.",
+    "avoid_when": "Evite se você não aplica dano mágico repetido para acumular a redução de RM."
+  },
+  {
+    "id": 8020,
+    "name": "Máscara Abissal",
+    "role_tags": [
+      "mr",
+      "utility"
+    ],
+    "summary": "Vida 350, RM 45 e Aceleração 15; aura faz inimigos próximos sofrerem 12% a mais de Dano Mágico.",
+    "buy_when": "Forte em tanques e suportes de engage quando sua equipe tem dois ou mais causadores de dano AP.",
+    "avoid_when": "Evite contra time todo físico ou se sua equipe quase não causar dano mágico."
+  },
+  {
+    "id": 123430,
+    "name": "Ritual da Ruína",
+    "role_tags": [
+      "burst",
+      "dps",
+      "utility"
+    ],
+    "summary": "AP 50, Aceleração 15 e Crítico 25%; feitiços ganham chance de acerto crítico e curam com o dano causado.",
+    "buy_when": "Para magos e campeões híbridos que combinam aceleração com escalonamento de crítico em habilidades.",
+    "avoid_when": "Evite em builds padrão de mago sem sinergia ou quando itens tradicionais de AP entregam mais retorno."
+  },
+  {
+    "id": 124011,
+    "name": "Espada da Alvorada Florescente",
+    "role_tags": [
+      "dps",
+      "utility"
+    ],
+    "summary": "AP 45, Vida 200, Cura/Escudo 12% e Aceleração 15; aumenta sua AS e cura aliados próximos ao atacar.",
+    "buy_when": "Ótimo em suportes de ataque seguro (como Senna/Milio/Sona) que batem com constância nas lutas.",
+    "avoid_when": "Evite em encantadores que precisam ficar fora do alcance de ataque básico para não morrer."
+  },
+  {
+    "id": 126697,
+    "name": "Húbris",
+    "role_tags": [
+      "burst"
+    ],
+    "summary": "AD 55, Letalidade 18 e Aceleração 10; abates recentes concedem Dano de Ataque acumulável temporário por 90s.",
+    "buy_when": "Item de bola de neve para assassinos na frente acelerarem abates e pressão antes do late game.",
+    "avoid_when": "Evite se estiver atrás no jogo e não conseguir garantir participação em eliminações."
+  },
+  {
+    "id": 220001,
+    "name": "Item Lendário de Lutador",
+    "role_tags": [],
+    "summary": "Consumível de Arena: oferece seleção aleatória de itens Lendários de Lutador com desconto de bigorna.",
+    "buy_when": "Compre na Arena quando quiser fechar um item de lutador mais barato ou buscar opção de duelo.",
+    "avoid_when": "Evite se precisar exatamente de um item situacional específico como corta-cura ou anti-escudo."
+  },
+  {
+    "id": 220002,
+    "name": "Item Lendário de Atirador",
+    "role_tags": [],
+    "summary": "Consumível de Arena: oferece seleção aleatória de itens Lendários de Atirador com desconto de bigorna.",
+    "buy_when": "Compre na Arena para fechar peças de crítico ou ao contato pagando menos ouro.",
+    "avoid_when": "Evite quando precisar de um único item exato para furar armadura ou purificar CC."
+  },
+  {
+    "id": 220003,
+    "name": "Item Lendário de Assassino",
+    "role_tags": [],
+    "summary": "Consumível de Arena: oferece seleção aleatória de itens Lendários de Assassino com desconto de bigorna.",
+    "buy_when": "Use na Arena quando múltiplas opções de letalidade servirem contra duplas frágeis.",
+    "avoid_when": "Evite se depender exclusivamente de Presa da Serpente ou Rancor de Serylda naquela rodada."
+  },
+  {
+    "id": 220004,
+    "name": "Item Lendário de Mago",
+    "role_tags": [],
+    "summary": "Consumível de Arena: oferece seleção aleatória de itens Lendários de Mago com desconto de bigorna.",
+    "buy_when": "Compre na Arena para acelerar AP quando várias opções de dano ou vida encaixam na build.",
+    "avoid_when": "Evite se precisar obrigatoriamente de Zhonya, corta-cura ou Cajado do Vazio na rodada."
+  },
+  {
+    "id": 220005,
+    "name": "Item Lendário de Tanque",
+    "role_tags": [],
+    "summary": "Consumível de Arena: oferece seleção aleatória de itens Lendários de Tanque com desconto de bigorna.",
+    "buy_when": "Use na Arena quando sua dupla precisar apenas de massa defensiva geral mais barata.",
+    "avoid_when": "Evite se a rodada exigir resposta exata como Randuin contra crítico ou Espinhos contra cura."
+  },
+  {
+    "id": 220006,
+    "name": "Item Lendário de Suporte",
+    "role_tags": [],
+    "summary": "Consumível de Arena: oferece seleção aleatória de itens Lendários de Suporte com desconto de bigorna.",
+    "buy_when": "Compre na Arena para fechar utilidade de encantador ou tanque suporte com economia.",
+    "avoid_when": "Evite se precisar exatamente de Bênção de Mikael ou Medalhão dos Solari naquela luta."
+  },
+  {
+    "id": 222065,
+    "name": "Hino Bélico de Shurelya",
+    "role_tags": [
+      "utility"
+    ],
+    "summary": "AP 50, Aceleração 15 e Movimento 4%; ativo concede +30% de Velocidade de Movimento aos aliados próximos por 4s.",
+    "buy_when": "Compre para acelerar iniciações do time, reposicionar carregadores ou fugir de flancos.",
+    "avoid_when": "Evite se sua equipe precisar de proteção direta com escudo/cura em vez de velocidade."
+  },
+  {
+    "id": 222502,
+    "name": "Desespero Eterno",
+    "role_tags": [
+      "armor"
+    ],
+    "summary": "Vida 400, Armadura 50 e Aceleração 15; pulsa dano mágico a cada 4s em combate e cura 250% do dano causado.",
+    "buy_when": "Excelente em tanques de linha de frente contra times pesados em AD para sustentar lutas longas.",
+    "avoid_when": "Evite contra dano mágico exclusivo ou times de poke à distância que não deixam você ficar perto."
+  },
+  {
+    "id": 222503,
+    "name": "Tocha de Chamas Negras",
+    "role_tags": [
+      "dps"
+    ],
+    "summary": "AP 80 e Aceleração 20; aplica queimadura mágica de 3s em habilidades e aumenta seu AP por alvo queimando.",
+    "buy_when": "Ótimo em magos de dano contínuo e controle de área para acelerar limpeza de selva/onda e queimar em grupo.",
+    "avoid_when": "Evite em assassinos de combo único que precisam de explosão instantânea em vez de dano ao longo do tempo."
+  },
+  {
+    "id": 222504,
+    "name": "Rookern Lamúrico",
+    "role_tags": [
+      "mr"
+    ],
+    "summary": "Vida 400 e RM 80; fora de dano mágico por 15s gera um Escudo Mágico grande escalado com Vida.",
+    "buy_when": "Melhor item de RM pura contra poke mágico constante e combos de magos de artilharia.",
+    "avoid_when": "Evite quando a ameaça relevante da composição inimiga for física."
+  },
+  {
+    "id": 222510,
+    "name": "Aurora e Crepúsculo",
+    "role_tags": [
+      "dps",
+      "hybrid_defense"
+    ],
+    "summary": "Vida 300, AP 60, Aceleração 20 e AS 20%; Lâmina Arcana causa dano mágico extra, cura e duplica ao contato.",
+    "buy_when": "Feito para lutadores AP de ataque básico que alternam feitiços e golpes rápidos em duelos longos.",
+    "avoid_when": "Evite em magos de distância que não entram no alcance de ataque básico após usar habilidades."
+  },
+  {
+    "id": 222512,
+    "name": "Dardos de Caça-Demônios",
+    "role_tags": [
+      "burst",
+      "dps"
+    ],
+    "summary": "Velocidade de Ataque 45%, Crítico 25%, Movimento 4% e +30 Aceleração da Ultimate; turbina os 3 ataques pós-ult.",
+    "buy_when": "Use em atiradores dependentes da ultimate para derreter alvos logo após iniciar com o R.",
+    "avoid_when": "Evite em campeões de poke puro que quase não dão sequência com ataques básicos pós-ultimate."
+  },
+  {
+    "id": 222517,
+    "name": "Fome Eterna",
+    "role_tags": [
+      "dps",
+      "hybrid_defense",
+      "tenacity"
+    ],
+    "summary": "AD 65, Vampirismo Universal 5% e Tenacidade 20%; gera Aceleração pelo AD adicional e aumenta cura após eliminações.",
+    "buy_when": "Escolha de sustentação e tenacidade para lutadores AD que trocam no meio de vários inimigos com CC.",
+    "avoid_when": "Evite se o time inimigo já estiver com corta-cura alto e burst que não deixa você resetar."
+  },
+  {
+    "id": 222522,
+    "name": "Concretizador",
+    "role_tags": [
+      "burst",
+      "dps"
+    ],
+    "summary": "AP 90 e Aceleração 10; ativo dobra o custo de mana por 8s para ampliar dano, cura/escudo e acelerar recargas.",
+    "buy_when": "Brilha em magos que empilham muito Mana para transformar reserva cheia em janela de dano massivo.",
+    "avoid_when": "Evite sem item de Mana ou em campeões que secam rápido demais com o custo dobrado."
+  },
+  {
+    "id": 222523,
+    "name": "Hexótica C44",
+    "role_tags": [
+      "dps"
+    ],
+    "summary": "AD 55 e Crítico 25%; amplia até 10% o dano por distância e concede alcance extra após abates.",
+    "buy_when": "Excelente em atiradores de longo alcance que mantêm distância segura e buscam reset de alcance.",
+    "avoid_when": "Evite em campeões de curto alcance ou duelos colados onde o bônus de distância não ativa."
+  },
+  {
+    "id": 222524,
+    "name": "Bandocanos",
+    "role_tags": [
+      "armor",
+      "mr",
+      "utility"
+    ],
+    "summary": "Vida 200, Aceleração 15, Armadura 20 e RM 20; lentidão ou imobilização dão Movimento e aura de AS aos aliados.",
+    "buy_when": "Ótimo custo-benefício em suportes tanques com CC acompanhando atiradores de velocidade de ataque.",
+    "avoid_when": "Evite em encantadores frágeis sem CC confiável ou quando seu time não depende de ataques."
+  },
+  {
+    "id": 222525,
+    "name": "Couraça Protoplasmática",
+    "role_tags": [
+      "tenacity"
+    ],
+    "summary": "Vida 600 e Aceleração 20; Salva-Vidas abaixo de 30% de Vida dá Vida máxima temporária, cura, tamanho e tenacidade.",
+    "buy_when": "Forte em tanques e colossos de muita Vida para sobreviver ao foco pesado e sair de CCs em lutas.",
+    "avoid_when": "Evite junto com Sterak/Malmortius (Salva-Vidas) ou contra dano percentual sem armadura/RM."
+  },
+  {
+    "id": 222526,
+    "name": "Tiara Sussurrante",
+    "role_tags": [
+      "utility"
+    ],
+    "summary": "Vida 200 e Cura/Escudo 8%; transforma-se em Diadema de Canções após 2 rodadas de combate na Arena.",
+    "buy_when": "Forte em encantadores na Arena para escalar cura contínua logo após as 2 primeiras rodadas.",
+    "avoid_when": "Evite tarde demais se a partida estiver na última rodada antes da transformação."
+  },
+  {
+    "id": 223003,
+    "name": "Cajado do Arcanjo",
+    "role_tags": [
+      "dps",
+      "hybrid_defense"
+    ],
+    "summary": "AP 55 e Aceleração 25; converte Mana em AP e evolui para Abraço de Seraph após 2 rodadas na Arena.",
+    "buy_when": "Seguro para magos de mana na Arena ganharem escudo Salva-Vidas rápido em 2 rodadas.",
+    "avoid_when": "Evite na rodada final eliminatória quando não há tempo de transformar o item."
+  },
+  {
+    "id": 223004,
+    "name": "Manamune",
+    "role_tags": [
+      "burst",
+      "dps"
+    ],
+    "summary": "AD 40 e Aceleração 15; converte Mana em AD e transforma-se em Muramana após 2 rodadas na Arena.",
+    "buy_when": "Forte em lançadores AD na Arena com tempo de 2 rodadas para ativar o dano da Muramana.",
+    "avoid_when": "Evite em rodadas decisivas finais se precisar de pico imediato sem espera."
+  },
+  {
+    "id": 223005,
+    "name": "Ghostcrawlers",
+    "role_tags": [
+      "utility"
+    ],
+    "summary": "Movimento 70; ativo permite atravessar paredes por 6s ganhando +300 de Velocidade de Movimento até atacar ou conjurar.",
+    "buy_when": "Excelente na Arena para flanquear, fugir do anel de fogo ou reposicionar por terreno.",
+    "avoid_when": "Evite se o dano direto da dupla inimiga exigir Tabi ou Passos de Mercúrio."
+  },
+  {
+    "id": 223006,
+    "name": "Grevas do Berserker",
+    "role_tags": [
+      "dps"
+    ],
+    "summary": "Velocidade de Ataque 30% e Movimento 45; bota ofensiva para atiradores e duelistas de ataque básico.",
+    "buy_when": "Use quando seu DPS depende de ataques básicos contínuos e você pode caitar sem defesa extra.",
+    "avoid_when": "Evite contra times com burst físico pesado ou controle de grupo que exija Tabi ou Mercúrio."
+  },
+  {
+    "id": 223008,
+    "name": "Grevas Vorazes",
+    "role_tags": [
+      "dps",
+      "hybrid_defense"
+    ],
+    "summary": "Movimento 45 e Vampirismo Universal 4%, acumulando até +6% em abates; bota de sustentação para combate contínuo.",
+    "buy_when": "Boa evolução quando precisa de roubo de vida contínuo para duelos e lutas longas.",
+    "avoid_when": "Evite se sua equipe perdeu os Feitos de Força ou se o burst inimigo impedir você de bater."
+  },
+  {
+    "id": 223009,
+    "name": "Botas da Rapidez",
+    "role_tags": [
+      "utility"
+    ],
+    "summary": "Movimento 55 e redução de 25% na eficácia de lentidões; ideal para caitar e rotacionar rápido.",
+    "buy_when": "Priorize contra composições cheias de lentidão ou quando roaming e spacing definem a partida.",
+    "avoid_when": "Evite se o perigo real vier de dano de ataque básico ou atordoamentos que pedem Aço ou Mercúrio."
+  },
+  {
+    "id": 223020,
+    "name": "Sapatos do Feiticeiro",
+    "role_tags": [
+      "burst"
+    ],
+    "summary": "Penetração Mágica fixa 12 e Movimento 45; maximiza dano mágico contra alvos com pouca RM.",
+    "buy_when": "Compre em magos e assassinos AP para punir alvos frágeis que não compraram RM.",
+    "avoid_when": "Evite se precisar de sobrevivência urgente ou se todos os alvos já estiverem empilhando RM."
+  },
+  {
+    "id": 223026,
+    "name": "Anjo Guardião",
+    "role_tags": [
+      "armor",
+      "hybrid_defense",
+      "stasis"
+    ],
+    "summary": "AD 55 e Armadura 45; entra em estase por 4s ao sofrer dano letal e revive (recarga de 1 rodada na Arena).",
+    "buy_when": "Excelente na Arena para forçar 2v2 favorável com renascimento garantido uma vez por rodada.",
+    "avoid_when": "Evite se sua dupla não tiver dano suficiente para segurar os 4s da sua estase."
+  },
+  {
+    "id": 223031,
+    "name": "Gume do Infinito",
+    "role_tags": [
+      "dps"
+    ],
+    "summary": "AD 75 e Crítico 25% com multiplicador elevado de dano crítico; peça central de escala para atiradores.",
+    "buy_when": "Compre como núcleo de crítico quando já tiver chance de crítico para multiplicar o DPS.",
+    "avoid_when": "Evite como primeiro item sem velocidade de ataque ou quando precisar de penetração imediata."
+  },
+  {
+    "id": 223032,
+    "name": "Flechatroz de Yun Tal",
+    "role_tags": [
+      "dps"
+    ],
+    "summary": "AD 50, Velocidade de Ataque 45% e acúmulo permanente até 25% de Crítico ao atacar, com surto de AS em campeões.",
+    "buy_when": "Ótimo primeiro item para atiradores de crítico que trocam com frequência na rota.",
+    "avoid_when": "Evite em lutas tardias se precisar de status imediatos e não houver tempo de estacar crítico."
+  },
+  {
+    "id": 223033,
+    "name": "Lembrete Mortal",
+    "role_tags": [
+      "anti_tank",
+      "dps",
+      "grievous"
+    ],
+    "summary": "AD 40, Penetração de Armadura 30% e Crítico 25%; aplica 40% de Feridas Dolorosas (escala na Arena contra cura >60%).",
+    "buy_when": "Essencial na Arena contra duplas de cura pesada e armadura alta em lutas curtas.",
+    "avoid_when": "Evite se a dupla adversária não tiver cura relevante e a penetração pura resolver."
+  },
+  {
+    "id": 223036,
+    "name": "Lembranças do Lorde Dominik",
+    "role_tags": [
+      "anti_tank",
+      "dps"
+    ],
+    "summary": "AD 45, Penetração de Armadura 40% e Crítico 25%; penetração percentual pesada para quebrar tanques na Arena.",
+    "buy_when": "Priorize na Arena contra tanques de muita armadura quando não precisar de corta-cura.",
+    "avoid_when": "Evite contra duplas frágeis sem armadura ou quando curas pesadas pedem Lembrete Mortal."
+  },
+  {
+    "id": 223039,
+    "name": "Acerto de Contas de Atma",
+    "role_tags": [
+      "dps",
+      "hybrid_defense"
+    ],
+    "summary": "Vida 700, Crítico 20% e Aceleração 10; concede até +30% de Crítico escalando com sua Vida adicional.",
+    "buy_when": "Funciona em lutadores com base alta de Vida que convertem resistência em ataques críticos pesados.",
+    "avoid_when": "Evite em builds frágeis sem Vida adicional ou sem sinergia real com acerto crítico."
+  },
+  {
+    "id": 223046,
+    "name": "Dançarina Fantasma",
+    "role_tags": [
+      "dps"
+    ],
+    "summary": "Velocidade de Ataque 65%, Crítico 25%, Movimento 10% e efeito Fantasma para caitar sem travar em tropas.",
+    "buy_when": "Compre quando precisar de muita velocidade de ataque e mobilidade para caitar sem colisão.",
+    "avoid_when": "Evite se precisar de AD bruto ou defesa embutida antes de fechar seu núcleo de dano."
+  },
+  {
+    "id": 223047,
+    "name": "Botas Galvanizadas de Aço",
+    "role_tags": [
+      "armor"
+    ],
+    "summary": "Armadura 25, Movimento 45 e redução de 10% do dano de ataques básicos inimigos.",
+    "buy_when": "Essencial contra duelistas, atiradores e composições com forte dano físico em ataques.",
+    "avoid_when": "Evite contra composições de dano mágico puro ou quando o CC pesado exigir Mercúrio."
+  },
+  {
+    "id": 223050,
+    "name": "Convergência de Zeke",
+    "role_tags": [
+      "armor",
+      "mr",
+      "utility"
+    ],
+    "summary": "Vida 300, Armadura 25, RM 25 e Aceleração 10; conjurar ultimate cria tempestade de dano e lentidão de 30%.",
+    "buy_when": "Excelente em suportes tanques que mergulham com a ultimate e precisam de resistências baratas.",
+    "avoid_when": "Evite em campeões à distância que não ficam colados nos alvos ao usar a ultimate."
+  },
+  {
+    "id": 223053,
+    "name": "Sinal de Sterak",
+    "role_tags": [
+      "hybrid_defense",
+      "tenacity"
+    ],
+    "summary": "Vida 400 e Tenacidade 20%; adiciona AD base e ativa escudo decadente Salva-Vidas abaixo de 30% de Vida.",
+    "buy_when": "Ótima compra para linha de frente AD segurar foco de burst e reduzir controles reduzíveis por tenacidade.",
+    "avoid_when": "Evite se já possuir Malmortius ou Arco-escudo, pois os efeitos Salva-Vidas não acumulam."
+  },
+  {
+    "id": 223065,
+    "name": "Semblante Espiritual",
+    "role_tags": [
+      "mr"
+    ],
+    "summary": "Vida 400, RM 50 e Aceleração 10; amplia todas as curas e escudos recebidos em 25%.",
+    "buy_when": "Priorize contra dano mágico quando seu campeão tem autocura forte ou encantador no time.",
+    "avoid_when": "Evite contra composições puramente físicas, onde Armadura gera muito mais defesa efetiva."
+  },
+  {
+    "id": 223068,
+    "name": "Égide de Fogo Solar",
+    "role_tags": [
+      "armor"
+    ],
+    "summary": "Vida 350, Armadura 50 e Aceleração 10; Imolar causa dano mágico contínuo por segundo ao redor.",
+    "buy_when": "Use em tanques corpo a corpo para limpar ondas e selva rápido enquanto segura dano físico.",
+    "avoid_when": "Evite contra rotas ou times totalmente AP; nesse cenário Resplendor Vazio cumpre melhor o papel."
+  },
+  {
+    "id": 223069,
+    "name": "Imolação do Vazio",
+    "role_tags": [
+      "armor",
+      "mr"
+    ],
+    "summary": "Vida 1000, Armadura 100, RM 80 e Aceleração 25; queima inimigos próximos e explode ao abater.",
+    "buy_when": "Escolha absoluta de tanque na Arena contra dano misto para dominar combates corpo a corpo.",
+    "avoid_when": "Evite apenas em carregadores frágeis que não atuam dentro do alcance da aura."
+  },
+  {
+    "id": 223071,
+    "name": "Cutelo Negro",
+    "role_tags": [
+      "anti_tank",
+      "hybrid_defense"
+    ],
+    "summary": "AD 45, Vida 400 e Aceleração 20; dano físico fragmenta até 30% da Armadura do alvo e dá Movimento.",
+    "buy_when": "Essencial em lutadores AD contra tanques e para amplificar o dano físico de toda a sua equipe.",
+    "avoid_when": "Evite quando seu kit aplica poucos golpes físicos ou contra times sem armadura relevante."
+  },
+  {
+    "id": 223072,
+    "name": "Sedenta por Sangue",
+    "role_tags": [
+      "dps",
+      "hybrid_defense"
+    ],
+    "summary": "AD 80 e Roubo de Vida 15%; converte cura excedente de ataques em um escudo protetor.",
+    "buy_when": "Compre para sustentar contra poke, espinhos e trocas longas mantendo AD alto sem depender de crítico.",
+    "avoid_when": "Evite cedo se ainda faltar penetração de armadura contra uma linha de frente pesada."
+  },
+  {
+    "id": 223073,
+    "name": "Hexoplaca Experimental",
+    "role_tags": [
+      "dps",
+      "hybrid_defense"
+    ],
+    "summary": "AD 40, Velocidade de Ataque 20%, Vida 450 e +30 Aceleração da Ultimate; libera velocidade ao conjurar o R.",
+    "buy_when": "Excelente em lutadores que dependem da ultimate para iniciar e perseguir em lutas contínuas.",
+    "avoid_when": "Evite se sua ultimate não abre janela de ataques básicos ou se faltar armadura/RM urgentes."
+  },
+  {
+    "id": 223074,
+    "name": "Hidra Raivosa",
+    "role_tags": [
+      "dps",
+      "hybrid_defense"
+    ],
+    "summary": "AD 65, Aceleração 15 e Roubo de Vida 12%; dano em área nos ataques e ativa Crescente Raivosa com cura.",
+    "buy_when": "Priorize em duelistas de split push para puxar rotas rápido e recuperar vida nas trocas.",
+    "avoid_when": "Evite se o burst inimigo explodir você antes de encaixar ataques e ativa em onda ou campeões."
+  },
+  {
+    "id": 223075,
+    "name": "Armadura de Espinhos",
+    "role_tags": [
+      "armor",
+      "grievous"
+    ],
+    "summary": "Vida 150 e Armadura 75; devolve dano mágico e aplica 40% de Feridas Dolorosas apenas ao receber ataques básicos.",
+    "buy_when": "Compre contra atiradores e duelistas de ataque básico com cura alta e forte dano físico.",
+    "avoid_when": "Evite se a cura inimiga vier de magos ou habilidades que não atacam você com ataque básico."
+  },
+  {
+    "id": 223078,
+    "name": "Força da Trindade",
+    "role_tags": [
+      "dps",
+      "hybrid_defense"
+    ],
+    "summary": "AD 36, AS 30%, Vida 333 e Aceleração 15; Lâmina Arcana dá dano físico bônus ao contato e Movimento por ataque.",
+    "buy_when": "Núcleo forte para lutadores que alternam habilidades curtas e ataques contra torres e campeões.",
+    "avoid_when": "Evite em campeões sem rotação frequente de habilidades ou que precisam de dano percentual contra tanques."
+  },
+  {
+    "id": 223084,
+    "name": "Coração de Aço",
+    "role_tags": [],
+    "summary": "Vida 900; carrega ataque próximo a campeões para causar dano físico bônus e ganhar Vida máxima permanente.",
+    "buy_when": "Compre cedo em tanques corpo a corpo quando o jogo permite trocas prolongadas no corpo a corpo.",
+    "avoid_when": "Evite contra times com muito kiting à distância ou dano percentual em % de Vida máxima."
+  },
+  {
+    "id": 223085,
+    "name": "Furacão de Runaan",
+    "role_tags": [
+      "dps"
+    ],
+    "summary": "Velocidade de Ataque 40%, Crítico 25% e Movimento 5%; dispara projéteis em até 2 alvos extras aplicando ao contato.",
+    "buy_when": "Brilha em atiradores de efeito ao contato ou kit em área contra composições que lutam agrupadas.",
+    "avoid_when": "Evite para foco de alvo único em escaramuças ou em campeões corpo a corpo."
+  },
+  {
+    "id": 223087,
+    "name": "Faca de Statikk",
+    "role_tags": [
+      "dps"
+    ],
+    "summary": "AD 45, AP 45, Velocidade de Ataque 30% e Movimento 4%; dispara cadeia de relâmpagos para limpar ondas e cutucar.",
+    "buy_when": "Use quando precisar de pressão de rota rápida e ritmo barato no início do jogo.",
+    "avoid_when": "Evite no late game se o espaço no inventário exigir mais crítico ou penetração contra tanques."
+  },
+  {
+    "id": 223089,
+    "name": "Capuz da Morte de Rabadon",
+    "role_tags": [
+      "burst",
+      "dps"
+    ],
+    "summary": "AP 130; aumenta todo o seu Poder de Habilidade total em 30%, multiplicando dano e escalonamentos.",
+    "buy_when": "Peça obrigatória do 3º ou 4º item para maximizar burst e escalonamento de magos e assassinos AP.",
+    "avoid_when": "Evite como 1º ou 2º item antes de ter AP base, mana ou penetração contra alvos com RM."
+  },
+  {
+    "id": 223091,
+    "name": "Limite da Razão",
+    "role_tags": [
+      "dps",
+      "hybrid_defense",
+      "mr",
+      "tenacity"
+    ],
+    "summary": "Velocidade de Ataque 50%, RM 45 e Tenacidade 20%; adiciona dano mágico ao contato nos ataques.",
+    "buy_when": "Compra de alto valor em campeões de AS contra times com muito dano mágico e controle reduzível.",
+    "avoid_when": "Evite contra times puramente físicos, onde a RM e a falta de AD/crítico custam caro."
+  },
+  {
+    "id": 223094,
+    "name": "Canhão Fumegante",
+    "role_tags": [
+      "dps",
+      "utility"
+    ],
+    "summary": "Velocidade de Ataque 35%, Crítico 25% e Movimento 4%; carrega ataque energizado com +35% de alcance.",
+    "buy_when": "Ideal para aplicar poke seguro, checar área e punir alvos frágeis fora do alcance de resposta.",
+    "avoid_when": "Evite quando precisar derreter tanques de frente, pois entrega menos DPS contínuo que outros itens de AS."
+  },
+  {
+    "id": 223095,
+    "name": "Chuva de Canivete",
+    "role_tags": [
+      "burst",
+      "dps"
+    ],
+    "summary": "AD 50, Velocidade de Ataque 25% e Crítico 25%; ataque energizado causa dano mágico bônus e +45% de Movimento por 1.5s.",
+    "buy_when": "Use em atiradores de troca curta que aproveitam explosão no primeiro golpe e recuo rápido.",
+    "avoid_when": "Evite contra linhas de frente pesadas que exigem dano sustentado ou penetração percentual."
+  },
+  {
+    "id": 223100,
+    "name": "Perdição de Lich",
+    "role_tags": [
+      "burst"
+    ],
+    "summary": "AP 100, Movimento 6% e Aceleração 10; Lâmina Arcana adiciona dano mágico forte ao ataque pós-habilidade.",
+    "buy_when": "Excelente em assassinos AP e magos que encaixam ataques básicos dentro do combo e derrubam torres.",
+    "avoid_when": "Evite em magos de artilharia que ficam longe demais para aplicar ataques básicos."
+  },
+  {
+    "id": 223102,
+    "name": "Véu da Banshee",
+    "role_tags": [
+      "hybrid_defense",
+      "mr",
+      "spell_shield"
+    ],
+    "summary": "AP 80 e RM 40; bloqueia a primeira habilidade inimiga e tem recarga reiniciada se sofrer dano antes.",
+    "buy_when": "Forte na Arena contra combos mágicos e iniciações telegrafadas de um golpe.",
+    "avoid_when": "Evite contra duplas AD puras ou habilidades contínuas que quebram o escudo fácil."
+  },
+  {
+    "id": 223107,
+    "name": "Redenção",
+    "role_tags": [
+      "utility"
+    ],
+    "summary": "AP 30, Aceleração 15 e Cura/Escudo 10%; ativo em área cura aliados e causa 10% da Vida em dano verdadeiro após 2.5s.",
+    "buy_when": "Compra universal de suporte para virar lutas agrupadas em objetivos e salvar múltiplos aliados.",
+    "avoid_when": "Evite se as lutas acabarem em explosão instantânea antes dos 2.5s do feixe cair."
+  },
+  {
+    "id": 223109,
+    "name": "Juramento do Cavaleiro",
+    "role_tags": [
+      "armor",
+      "utility"
+    ],
+    "summary": "Vida 200, Armadura 40 e Aceleração 10; redireciona 14% do dano do aliado Digno para você e cura com o dano dele.",
+    "buy_when": "Indispensável para proteger seu carregador principal contra assassinos e dano físico constante.",
+    "avoid_when": "Evite se o seu carregador não estiver causando dano ou se a ameaça principal for mágica pura."
+  },
+  {
+    "id": 223110,
+    "name": "Coração Congelado",
+    "role_tags": [
+      "armor",
+      "utility"
+    ],
+    "summary": "Armadura 75 e Aceleração 20; aura reduz em 20% a Velocidade de Ataque dos inimigos próximos.",
+    "buy_when": "Resposta direta contra múltiplos carregadores de velocidade de ataque e times pesados em AD.",
+    "avoid_when": "Evite contra dano mágico exclusivo ou se precisar de Vida alta contra dano verdadeiro."
+  },
+  {
+    "id": 223111,
+    "name": "Passos de Mercúrio",
+    "role_tags": [
+      "mr",
+      "tenacity"
+    ],
+    "summary": "RM 20, Movimento 45 e Tenacidade 30%; reduz duração de atordoamentos, enraizamentos e silêncios.",
+    "buy_when": "Compre contra alto dano mágico combinado com CC longo reduzível por tenacidade.",
+    "avoid_when": "Evite se os CCs inimigos forem arremessos ao ar ou supressões, ou contra time todo AD."
+  },
+  {
+    "id": 223115,
+    "name": "Dente de Na'Shor",
+    "role_tags": [
+      "dps"
+    ],
+    "summary": "AP 80, Velocidade de Ataque 50% e Aceleração 15; ataques básicos causam dano mágico escalado com AP.",
+    "buy_when": "Núcleo obrigatório de carregadores e lutadores AP que batem continuamente com ataques básicos.",
+    "avoid_when": "Evite em magos tradicionais que só dependem de rotação de habilidades."
+  },
+  {
+    "id": 223116,
+    "name": "Cetro de Cristal de Rylai",
+    "role_tags": [
+      "hybrid_defense",
+      "utility"
+    ],
+    "summary": "AP 65 e Vida 400; todas as habilidades de dano aplicam 30% de lentidão por 1s nos inimigos.",
+    "buy_when": "Forte em magos de dano contínuo para travar avanços inimigos, caitar colossos e segurar área.",
+    "avoid_when": "Evite em campeões cujo kit já traz bastante controle ou que precisam de burst puro."
+  },
+  {
+    "id": 223118,
+    "name": "Malevolência",
+    "role_tags": [
+      "burst",
+      "utility"
+    ],
+    "summary": "AP 90, Aceleração 15 e +20 Aceleração da Ultimate; acertar o R cria zona que queima e reduz RM.",
+    "buy_when": "Ideal para magos e assassinos AP cuja ultimate define a luta em área ou tem recarga alta.",
+    "avoid_when": "Evite se sua ultimate não causa dano direto nem inicia janelas de combate."
+  },
+  {
+    "id": 223119,
+    "name": "Aproximação Invernal",
+    "role_tags": [],
+    "summary": "Vida 400 e Aceleração 15; converte Mana em Vida e transforma-se em Fimbulwinter após 2 rodadas na Arena.",
+    "buy_when": "Forte em tanques de CC na Arena para ganhar escudos recorrentes depois de 2 rodadas.",
+    "avoid_when": "Evite sem mana ou em rodada eliminatória imediata sem tempo de evolução."
+  },
+  {
+    "id": 223124,
+    "name": "Lâmina da Fúria de Guinsoo",
+    "role_tags": [
+      "dps"
+    ],
+    "summary": "AD 30, AP 30 e Velocidade de Ataque 25%; acumula AS e aplica efeitos ao contato duas vezes a cada terceiro ataque.",
+    "buy_when": "Núcleo obrigatório de campeões on-hit que escalam com múltiplos efeitos por ataque.",
+    "avoid_when": "Evite em builds de crítico tradicional ou habilidades, onde a passiva ao contato não agrega."
+  },
+  {
+    "id": 223135,
+    "name": "Cajado do Vazio",
+    "role_tags": [
+      "anti_tank",
+      "burst"
+    ],
+    "summary": "AP 95 e Penetração Mágica 40%; atravessa pilhas altas de Resistência Mágica inimiga.",
+    "buy_when": "Priorize quando dois ou mais inimigos compraram RM pesada e reduzem seu dano mágico.",
+    "avoid_when": "Evite se ninguém no time adversário montou RM; penetração plana ou mais AP rendem mais."
+  },
+  {
+    "id": 223137,
+    "name": "Criptoflora",
+    "role_tags": [
+      "anti_tank",
+      "utility"
+    ],
+    "summary": "AP 75, Penetração Mágica 30% e Aceleração 20; gera onda de cura em área quando um alvo marcado morre.",
+    "buy_when": "Ótima alternativa ao Cajado do Vazio quando você precisa de 20 de Aceleração e cura em equipe.",
+    "avoid_when": "Evite se o seu único objetivo for dano máximo de explosão contra tanques de RM altíssima."
+  },
+  {
+    "id": 223139,
+    "name": "Cimitarra Mercurial",
+    "role_tags": [
+      "dps",
+      "hybrid_defense",
+      "mr",
+      "tenacity"
+    ],
+    "summary": "AD 45, RM 40 e Roubo de Vida 10%; ativo Mercúrio limpa todos os CCs e dá Velocidade de Movimento.",
+    "buy_when": "Essencial na Arena contra duplas de correntes de CC e dano mágico que prendem seu campeão.",
+    "avoid_when": "Evite contra duplas sem CC determinante ou sem ameaça mágica."
+  },
+  {
+    "id": 223142,
+    "name": "Lâmina Fantasma de Youmuu",
+    "role_tags": [
+      "burst",
+      "utility"
+    ],
+    "summary": "AD 55, Letalidade 18 e Movimento 4%; dá velocidade fora de combate e ativo de corrida com efeito Fantasma.",
+    "buy_when": "Excelente primeiro item de assassino para acelerar roaming, flancos e entrada em alvos sem escape.",
+    "avoid_when": "Evite em trocas frontais prolongadas onde falta vida, escudo ou penetração percentual."
+  },
+  {
+    "id": 223143,
+    "name": "Presságio de Randuin",
+    "role_tags": [
+      "anti_crit",
+      "armor",
+      "utility"
+    ],
+    "summary": "Vida 350 e Armadura 75; reduz em 30% o dano de Acertos Críticos e ativa lentidão de 70% em área.",
+    "buy_when": "Indispensável contra dois ou mais críticos no time inimigo para anular o dano de ataques críticos.",
+    "avoid_when": "Evite contra composições puramente AP ou sem fontes relevantes de acerto crítico."
+  },
+  {
+    "id": 223146,
+    "name": "Pistola Laminar Hextec",
+    "role_tags": [
+      "burst",
+      "hybrid_defense",
+      "utility"
+    ],
+    "summary": "AP 80, AD 40 e Vampirismo Universal 10%; ativo Disparo Elétrico causa dano mágico e lentidão de 25%.",
+    "buy_when": "Escolha de campeões híbridos AP/AD para sustentar nas trocas e garantir lentidão no alvo.",
+    "avoid_when": "Evite se o seu campeão não aproveita o AD do item ou não tem espaço para burst de alvo único."
+  },
+  {
+    "id": 223152,
+    "name": "Explocinturão Hextec",
+    "role_tags": [
+      "burst",
+      "hybrid_defense",
+      "utility"
+    ],
+    "summary": "AP 60, Vida 350 e Aceleração 10; ativo avança em linha reta disparando projéteis mágicos.",
+    "buy_when": "Use em iniciadores e assassinos AP corpo a corpo que precisam de avanço extra para fechar distância.",
+    "avoid_when": "Evite em magos de longo alcance que não querem avançar para perto da linha de frente."
+  },
+  {
+    "id": 223153,
+    "name": "Espada do Rei Destruído",
+    "role_tags": [
+      "anti_tank",
+      "dps",
+      "utility"
+    ],
+    "summary": "AD 40, AS 25% e Roubo de Vida 10%; causa % da Vida atual ao contato e aplica lentidão de 30% após 3 ataques.",
+    "buy_when": "Excelente primeiro ou segundo item contra campeões de muita Vida e lutadores que duelam longo.",
+    "avoid_when": "Evite contra composições só de alvos frágeis se sua build escala muito melhor com crítico direto."
+  },
+  {
+    "id": 223156,
+    "name": "Mandíbula de Malmortius",
+    "role_tags": [
+      "hybrid_defense",
+      "mr"
+    ],
+    "summary": "AD 60, Aceleração 15 e RM 40; Salva-Vidas cria escudo mágico abaixo de 30% de Vida e dá Vampirismo Universal.",
+    "buy_when": "Resposta direta para campeões AD sobreviverem a combos mágicos pesados sem abrir mão de dano.",
+    "avoid_when": "Evite contra times só de dano físico ou se já usar Sterak/Arco-escudo (Salva-Vidas únicos)."
+  },
+  {
+    "id": 223157,
+    "name": "Ampulheta de Zhonya",
+    "role_tags": [
+      "armor",
+      "hybrid_defense",
+      "stasis"
+    ],
+    "summary": "AP 105 e Armadura 50; ativo Estase deixa você invulnerável e inalvejável por 2.5s.",
+    "buy_when": "Compra defensiva decisiva para magos contra burst físico, resets de assassinos e ultimates previsíveis.",
+    "avoid_when": "Evite comprar cedo se o time inimigo tiver pouco dano físico e nenhum mergulho perigoso."
+  },
+  {
+    "id": 223158,
+    "name": "Botas Ionianas da Lucidez",
+    "role_tags": [
+      "utility"
+    ],
+    "summary": "Aceleração de Habilidade 10, Movimento 45 e Aceleração de Feitiços de Invocador 10.",
+    "buy_when": "Escolha em suportes, magos de utilidade e lutadores que dependem de Flash e rotações curtas.",
+    "avoid_when": "Evite quando precisar de resistência direta na rota ou penetração mágica para explodir alvos."
+  },
+  {
+    "id": 223161,
+    "name": "Lança de Shojin",
+    "role_tags": [
+      "dps",
+      "hybrid_defense"
+    ],
+    "summary": "AD 45, Vida 450 e Aceleração 25 para habilidades básicas; habilidades aumentam até 12% o dano de feitiços e passiva.",
+    "buy_when": "Muito forte em lutadores baseados em habilidades contínuas que ganham lutas prolongadas.",
+    "avoid_when": "Evite em campeões focados só em ataque básico ou assassinos de combo único sem sustento."
+  },
+  {
+    "id": 223165,
+    "name": "Morellonomicon",
+    "role_tags": [
+      "grievous",
+      "hybrid_defense"
+    ],
+    "summary": "AP 90, Vida 250 e Aceleração 15; aplica 40% de Feridas Dolorosas (amplia contra cura >60% na Arena).",
+    "buy_when": "Obrigatório na Arena em campeões AP contra duplas com encantadores ou cura extrema.",
+    "avoid_when": "Evite contra duplas sem sustentação relevante, onde mais burst ou penetração vencem a rodada."
+  },
+  {
+    "id": 223172,
+    "name": "Zéfiro",
+    "role_tags": [
+      "dps",
+      "tenacity"
+    ],
+    "summary": "Velocidade de Ataque 50%, Movimento 10%, Aceleração 30 e Tenacidade 20%; acumula até +25% de Movimento ao contato.",
+    "buy_when": "Ótimo na Arena para campeões de ataque básico caitarem e reduzirem CCs sem perder DPS.",
+    "avoid_when": "Evite se precisar de chance de crítico ou defesa física contra assassinos."
+  },
+  {
+    "id": 223181,
+    "name": "Quebracascos",
+    "role_tags": [
+      "hybrid_defense",
+      "utility"
+    ],
+    "summary": "AD 40, Vida 500 e Movimento 4%; fortalece o 5º ataque contra campeões e torres e buffa tropas de cerco.",
+    "buy_when": "Compre para pressionar rotas laterais e derrubar torres rápido com duelistas de pressão dividida.",
+    "avoid_when": "Evite se o jogo exigir lutas 5v5 constantes por objetivos sem espaço para split push."
+  },
+  {
+    "id": 223190,
+    "name": "Medalhão dos Solari de Ferro",
+    "role_tags": [
+      "armor",
+      "mr",
+      "utility"
+    ],
+    "summary": "Vida 200, Armadura 30, RM 30 e Aceleração 10; ativo concede escudo em área de 290-360 para aliados próximos.",
+    "buy_when": "Essencial contra composições de burst e dano em área na ultimate para segurar toda a equipe viva.",
+    "avoid_when": "Evite se você precisa de dano próprio ou se sua função exigir apenas peel individual."
+  },
+  {
+    "id": 223222,
+    "name": "Bênção de Mikael",
+    "role_tags": [
+      "tenacity",
+      "utility"
+    ],
+    "summary": "Vida 250, Cura/Escudo 12% e Aceleração 15; ativo limpa CCs de um aliado (exceto arremesso/supressão) e o cura.",
+    "buy_when": "Decisivo quando um único controle inimigo captura seu carregador e decide as lutas.",
+    "avoid_when": "Evite contra times sem CCs purificáveis (apenas arremessos ao ar ou supressões)."
+  },
+  {
+    "id": 223302,
+    "name": "Terminus",
+    "role_tags": [
+      "anti_tank",
+      "armor",
+      "dps",
+      "hybrid_defense",
+      "mr"
+    ],
+    "summary": "AD 30 e AS 35% com dano mágico ao contato; alterna Luz (Armadura/RM) e Sombra (Penetração de Armadura e Mágica).",
+    "buy_when": "Forte em builds on-hit contra tanques quando precisa de penetração dupla e resistências no meio da luta.",
+    "avoid_when": "Evite se já tiver Lorde Dominik ou Lembrete Mortal (são excludentes) ou em lutas muito curtas."
+  },
+  {
+    "id": 223504,
+    "name": "Turíbulo Ardente",
+    "role_tags": [
+      "utility"
+    ],
+    "summary": "AP 45, Cura/Escudo 10% e Movimento 4%; curar ou escudar dá +25% AS e +20 de dano mágico ao contato.",
+    "buy_when": "Priorize quando seu atirador e mais um aliado dependem fortemente de velocidade de ataque.",
+    "avoid_when": "Evite se sua equipe jogar com magos e assassinos que quase não dão ataques básicos."
+  },
+  {
+    "id": 223508,
+    "name": "Colhedor de Essência",
+    "role_tags": [
+      "burst",
+      "dps"
+    ],
+    "summary": "AD 50, Aceleração 20 e Crítico 25%; Lâmina Arcana fortalece o ataque pós-habilidade e restaura Mana ao contato.",
+    "buy_when": "Perfeito para atiradores conjuradores que alternam habilidades e ataques e gastam muito mana.",
+    "avoid_when": "Evite em campeões que quase não usam habilidades entre ataques ou não escalam com crítico."
+  },
+  {
+    "id": 223742,
+    "name": "Couraça do Defunto",
+    "role_tags": [
+      "armor",
+      "utility"
+    ],
+    "summary": "Vida 350, Armadura 55 e Movimento 4%; acumula velocidade ao andar e descarrega dano físico extra no ataque.",
+    "buy_when": "Ótimo em tanques e colossos para acelerar rotações no mapa e iniciar alcance corpo a corpo.",
+    "avoid_when": "Evite contra times de dano mágico puro ou se precisar de anti-crítico/corta-cura específico."
+  },
+  {
+    "id": 223748,
+    "name": "Hidra Titânica",
+    "role_tags": [
+      "hybrid_defense"
+    ],
+    "summary": "AD 40 e Vida 600; ataque em cone atrás do alvo e reset de ataque com dano escalado pela Vida.",
+    "buy_when": "Ideal para colossos e tanques pesados transformarem Vida alta em limpeza de onda e reset de burst.",
+    "avoid_when": "Evite em builds com pouca Vida adicional ou quando precisar de mobilidade e resistência pura."
+  },
+  {
+    "id": 223814,
+    "name": "Limiar da Noite",
+    "role_tags": [
+      "burst",
+      "hybrid_defense",
+      "spell_shield"
+    ],
+    "summary": "AD 45, Letalidade 14 e Vida 375; bloqueia a próxima habilidade inimiga (recarga reinicia ao sofrer dano).",
+    "buy_when": "Útil na Arena para garantir a entrada de assassinos contra habilidades de autodefesa inimigas.",
+    "avoid_when": "Evite contra poke constante ou duplas de dano sustentado sem CC chave."
+  },
+  {
+    "id": 224004,
+    "name": "Alfanje Espectral",
+    "role_tags": [
+      "burst",
+      "utility"
+    ],
+    "summary": "AD 50, Letalidade 15 e Movimento 4%; ativo Âncora Espiritual marca sua posição e permite retornar após 4s ou ao reconjurar.",
+    "buy_when": "Use em assassinos de entrada profunda que precisam de saída garantida após explodir um alvo.",
+    "avoid_when": "Evite se precisar de mais penetração ou vida para sobreviver antes mesmo de concluir o combo."
+  },
+  {
+    "id": 224005,
+    "name": "Mandato Imperial",
+    "role_tags": [
+      "utility"
+    ],
+    "summary": "AP 60, Aceleração 15 e +20 Aceleração em imobilizações; deixa o alvo imobilizado 7% vulnerável por 5s.",
+    "buy_when": "Compre em suportes de poke e controle para amplificar o foco imediato do time em alvos marcados.",
+    "avoid_when": "Evite em campeões sem imobilizações frequentes ou sem aliados acompanhando o foco."
+  },
+  {
+    "id": 224401,
+    "name": "Força da Natureza",
+    "role_tags": [
+      "mr"
+    ],
+    "summary": "Vida 400, RM 55 e Movimento 4%; após sofrer dano mágico 8 vezes ganha +70 RM e +6% Movimento.",
+    "buy_when": "Melhor defesa contra dano mágico contínuo de magos de dano por segundo e lutas prolongadas.",
+    "avoid_when": "Evite contra dano físico puro ou combos instantâneos curtos onde Rookern protege melhor."
+  },
+  {
+    "id": 224403,
+    "name": "Espátula Dourada",
+    "role_tags": [
+      "armor",
+      "dps",
+      "hybrid_defense",
+      "mr"
+    ],
+    "summary": "Atributos híbridos completos (AD, AP, AS, Crítico, Vida, Armadura, RM, Aceleração, Movimento e Vampirismo) Em Chamas.",
+    "buy_when": "Compre na Arena quando completar a missão da Espátula para multiplicar todos os atributos.",
+    "avoid_when": "Evite tentar completar a missão se sua dupla estiver perdendo rodadas iniciais sem força."
+  },
+  {
+    "id": 224628,
+    "name": "Foco do Horizonte",
+    "role_tags": [
+      "burst",
+      "utility"
+    ],
+    "summary": "AP 75 e Aceleração 25; dano de habilidade a 600+ de alcance revela o alvo e inimigos próximos por 6s.",
+    "buy_when": "Forte em magos de artilharia e poke que precisam de Aceleração alta e visão de alvos escondidos.",
+    "avoid_when": "Evite em campeões de curto alcance que não disparam habilidades acima de 600 unidades."
+  },
+  {
+    "id": 224629,
+    "name": "Ímpeto Cósmico",
+    "role_tags": [
+      "dps",
+      "hybrid_defense",
+      "utility"
+    ],
+    "summary": "AP 70, Vida 350, Aceleração 25 e Movimento 4%; dano mágico concede Velocidade de Movimento por 4s.",
+    "buy_when": "Ótimo para magos de batalha que dependem de mobilidade contínua e recargas baixas para caitar.",
+    "avoid_when": "Evite em campeões de burst único que precisam de penetração ou dano explosivo imediato."
+  },
+  {
+    "id": 224633,
+    "name": "Criafendas",
+    "role_tags": [
+      "dps",
+      "hybrid_defense"
+    ],
+    "summary": "AP 70, Vida 350 e Aceleração 15; aumenta o dano até 8% em combate e concede Vampirismo Universal.",
+    "buy_when": "Ideal para lutadores AP e magos de batalha em lutas longas contra múltiplas linhas de frente.",
+    "avoid_when": "Evite em assassinos ou magos de poke que não ficam 4+ segundos em combate contínuo."
+  },
+  {
+    "id": 224645,
+    "name": "Chama Sombria",
+    "role_tags": [
+      "burst"
+    ],
+    "summary": "AP 110 e Penetração Mágica fixa 15; dano mágico e verdadeiro acertam crítico (+20%) abaixo de 40% de Vida.",
+    "buy_when": "Excelente segundo item de magos e assassinos AP para executar alvos frágeis na janela de burst.",
+    "avoid_when": "Evite antes de penetração percentual se os alvos prioritários já tiverem muita RM."
+  },
+  {
+    "id": 224646,
+    "name": "Ápice da Tempestade",
+    "role_tags": [
+      "burst"
+    ],
+    "summary": "AP 90, Penetração Mágica 15 e Movimento 6%; causar 25% da Vida em 2.5s detona dano elétrico após 2s.",
+    "buy_when": "Escolha agressiva para assassinos AP acelerarem execução em alvos frágeis sem resistência.",
+    "avoid_when": "Evite contra tanques ou curas/escudos altos que absorvem a detonação do Dilúvio."
+  },
+  {
+    "id": 226333,
+    "name": "Dança da Morte",
+    "role_tags": [
+      "armor",
+      "hybrid_defense"
+    ],
+    "summary": "AD 60, Armadura 50 e Aceleração 15; atrasa parte do dano físico/mágico sofrido em 3s e purifica com cura ao abater.",
+    "buy_when": "Forte contra burst e dano físico em lutadores que conseguem eliminar alvos para limpar o sangramento.",
+    "avoid_when": "Evite se não houver dano físico relevante ou se a ameaça for dano mágico puro contínuo sem reset."
+  },
+  {
+    "id": 226609,
+    "name": "Serrespada Quimiopunk",
+    "role_tags": [
+      "grievous",
+      "hybrid_defense"
+    ],
+    "summary": "AD 45, Vida 450 e Aceleração 15; aplica 40% de Feridas Dolorosas no dano físico (amplia contra cura >60% na Arena).",
+    "buy_when": "Priorize em lutadores AD na Arena contra duplas baseadas em roubo de vida e cura.",
+    "avoid_when": "Evite se os oponentes não dependerem de cura para vencer as trocas."
+  },
+  {
+    "id": 226610,
+    "name": "Céu Dividido",
+    "role_tags": [
+      "burst",
+      "hybrid_defense"
+    ],
+    "summary": "AD 40, Vida 400 e Aceleração 10; primeiro ataque em cada campeão garante Acerto Crítico e restaura Vida.",
+    "buy_when": "Excelente em escaramuças e lutas caóticas para trocar de alvo garantindo crítica e cura imediata.",
+    "avoid_when": "Evite contra campeões que mantêm você longe do alcance corpo a corpo sem deixar encostar."
+  },
+  {
+    "id": 226616,
+    "name": "Cajado Aquafluxo",
+    "role_tags": [
+      "utility"
+    ],
+    "summary": "AP 35, Cura/Escudo 10% e Aceleração 10; curar ou escudar concede +40 AP e +15 Aceleração por 6s.",
+    "buy_when": "Compre quando o seu time tem carregadores AP ou campeões dependentes de recarga curta.",
+    "avoid_when": "Evite se o seu foco de proteção for um atirador puro de ataque básico sem escala de AP."
+  },
+  {
+    "id": 226617,
+    "name": "Regenerador de Pedra Lunar",
+    "role_tags": [
+      "utility"
+    ],
+    "summary": "AP 25, Vida 200 e Aceleração 20; propaga 30% da cura ou 35% do escudo para outro aliado próximo.",
+    "buy_when": "Melhor multiplicador de sustentação para encantadores em lutas prolongadas 5v5.",
+    "avoid_when": "Evite se as lutas forem rápidas demais com foco em assassinato instantâneo de um alvo."
+  },
+  {
+    "id": 226620,
+    "name": "Ecos de Helia",
+    "role_tags": [
+      "utility"
+    ],
+    "summary": "AP 35, Vida 200 e Aceleração 20; acumula 30% do dano causado em Cargas de Alma e consome ao curar/escudar.",
+    "buy_when": "Excelente em suportes agressivos que trocam dano cedo e convertem agressão em cura constante.",
+    "avoid_when": "Evite em rotas passivas onde você não consegue causar dano em campeões com segurança."
+  },
+  {
+    "id": 226621,
+    "name": "Auronúcleo",
+    "role_tags": [
+      "utility"
+    ],
+    "summary": "AP 45 e Cura/Escudo 16%; converte cada 100% de Regeneração de Mana base em +2% Cura/Escudo e +15 AP.",
+    "buy_when": "Forte 3º ou 4º item de encantadores após acumular regeneração de mana para escalar curas.",
+    "avoid_when": "Evite como primeiro item sem itens de regeneração de mana para alimentar a passiva."
+  },
+  {
+    "id": 226630,
+    "name": "Hemodrenário",
+    "role_tags": [
+      "hybrid_defense"
+    ],
+    "summary": "AD 55, Vida 400, Aceleração 20 e Vampirismo Universal 10%; ativo Corte Sedento gira causando dano e curando por alvo.",
+    "buy_when": "Forte em lutadores corpo a corpo na Arena para virar trocas coladas com cura em área.",
+    "avoid_when": "Evite se os oponentes tiverem corta-cura pesado ou mantiverem distância constante."
+  },
+  {
+    "id": 226631,
+    "name": "Quebrapassos",
+    "role_tags": [
+      "dps",
+      "hybrid_defense",
+      "utility"
+    ],
+    "summary": "AD 40, AS 25% e Vida 450; ativa onda de choque que causa 35% de lentidão e acelera seu movimento.",
+    "buy_when": "Essencial para colossos e lutadores sem alcance alcançarem e grudarem em carregadores móveis.",
+    "avoid_when": "Evite se o inimigo vier para cima de você e uma Hidra Raivosa ou Titânica der mais valor."
+  },
+  {
+    "id": 226653,
+    "name": "Angústia de Liandry",
+    "role_tags": [
+      "anti_tank",
+      "dps",
+      "hybrid_defense"
+    ],
+    "summary": "AP 60 e Vida 300; habilidades queimam 2% da Vida máxima por segundo durante 3s e aumentam seu dano em combate.",
+    "buy_when": "Obrigatório em magos de dano contínuo e lutadores AP contra tanques e composições com muita Vida.",
+    "avoid_when": "Evite em assassinos de explosão curta contra cinco campeões frágeis sem barra de Vida alta."
+  },
+  {
+    "id": 226655,
+    "name": "Eco de Luden",
+    "role_tags": [
+      "burst"
+    ],
+    "summary": "AP 100 e Aceleração 10; habilidades disparam 6 Ecos que concentram burst no alvo ou limpam ondas.",
+    "buy_when": "Primeiro item clássico de magos de burst e poke para empurrar rota e punir alvos isolados.",
+    "avoid_when": "Evite contra times muito resistentes, onde Tocha ou Liandry rendem bem mais dano."
+  },
+  {
+    "id": 226657,
+    "name": "Bastão das Eras",
+    "role_tags": [
+      "hybrid_defense"
+    ],
+    "summary": "AP 60 e Vida 350; após 2 rodadas na Arena ganha +50 AP, +300 Vida, +400 Mana e +1 nível.",
+    "buy_when": "Muito eficiente na Arena por completar sua evolução plena em apenas 2 rodadas.",
+    "avoid_when": "Evite se estiver na última vida da Arena sem tempo para esperar as 2 rodadas."
+  },
+  {
+    "id": 226662,
+    "name": "Manopla dos Glacinatas",
+    "role_tags": [
+      "armor",
+      "utility"
+    ],
+    "summary": "Vida 300, Armadura 50 e Aceleração 20; Lâmina Arcana cria zona congelada de lentidão após habilidade.",
+    "buy_when": "Use em tanques e lutadores contra ameaça física quando precisar prender alvos móveis corpo a corpo.",
+    "avoid_when": "Evite contra times de dano mágico exclusivo ou sem interação frequente de ataque básico."
+  },
+  {
+    "id": 226664,
+    "name": "Resplendor Vazio",
+    "role_tags": [
+      "mr"
+    ],
+    "summary": "Vida 400, RM 40 e Aceleração 10; Imolar queima inimigos próximos e explode ondas ao abater unidades.",
+    "buy_when": "Excelente em tanques para limpar ondas rápido enquanto segura dano mágico na rota ou selva.",
+    "avoid_when": "Evite contra times puramente físicos; prefira Égide de Fogo Solar para armadura."
+  },
+  {
+    "id": 226665,
+    "name": "Jak'Sho, o Inconstante",
+    "role_tags": [
+      "armor",
+      "mr"
+    ],
+    "summary": "Vida 350, Armadura 45 e RM 45; após 5s em combate aumenta Armadura e RM adicionais em 30%.",
+    "buy_when": "Fechamento ideal de tanque do 3º item em diante contra composições de dano misto em lutas longas.",
+    "avoid_when": "Evite como 1º item sem outras fontes de Armadura/RM adicionais para escalar a passiva."
+  },
+  {
+    "id": 226668,
+    "name": "Ultra-Hidra",
+    "role_tags": [
+      "burst",
+      "hybrid_defense"
+    ],
+    "summary": "AD 200, Aceleração 25, Letalidade 25, Vida 1000 e Vampirismo 15%; ativa golpe massivo em área.",
+    "buy_when": "Item prismático/especial extremo de Arena para lutadores e assassinos AD destruírem no corpo a corpo.",
+    "avoid_when": "Evite apenas se seu campeão depender exclusivamente de dano mágico sem escalar com AD."
+  },
+  {
+    "id": 226672,
+    "name": "Mata-Cráquens",
+    "role_tags": [
+      "dps"
+    ],
+    "summary": "AD 45, Velocidade de Ataque 40% e Movimento 4%; a cada 3º ataque causa dano físico extra pela Vida perdida.",
+    "buy_when": "Bom primeiro item de ritmo para campeões de AS que pressionam cedo e finalizam alvos em sequência.",
+    "avoid_when": "Evite tarde na partida contra muita armadura sem acompanhar com penetração percentual."
+  },
+  {
+    "id": 226673,
+    "name": "Arco-escudo Imortal",
+    "role_tags": [
+      "dps",
+      "hybrid_defense"
+    ],
+    "summary": "AD 55 e Crítico 25%; Salva-Vidas ativa escudo defensivo por 3s quando sua Vida cai abaixo de 30%.",
+    "buy_when": "Compre como peça defensiva de crítico contra assassinos e mergulho de burst inevitável.",
+    "avoid_when": "Evite junto com Sterak ou Malmortius (Salva-Vidas únicos) ou se a luta for só poke à distância."
+  },
+  {
+    "id": 226675,
+    "name": "Adagas Oscilantes Navori",
+    "role_tags": [
+      "dps"
+    ],
+    "summary": "Velocidade de Ataque 40%, Crítico 25% e Movimento 4%; ataques reduzem em 15% a recarga restante das habilidades básicas.",
+    "buy_when": "Essencial para carregadores que dependem de reset rápido de mobilidade ou habilidades entre ataques.",
+    "avoid_when": "Evite em campeões que não atacam em alta cadência para girar as recargas."
+  },
+  {
+    "id": 226676,
+    "name": "A Coletora",
+    "role_tags": [
+      "burst",
+      "dps"
+    ],
+    "summary": "AD 50, Letalidade 10 e Crítico 25%; executa campeões abaixo de 5% de Vida e gera +25 de ouro por abate.",
+    "buy_when": "Boa escolha de bola de neve em atiradores e assassinos híbridos contra times frágeis sem armadura.",
+    "avoid_when": "Evite contra composições com dois ou mais tanques de armadura alta; a letalidade perde valor rápido."
+  },
+  {
+    "id": 226692,
+    "name": "Eclipse",
+    "role_tags": [
+      "burst",
+      "hybrid_defense"
+    ],
+    "summary": "AD 60 e Aceleração 15; acertar 2 golpes ou habilidades em 2s gera escudo protetor e dano físico percentual.",
+    "buy_when": "Forte em lutadores e assassinos que entram e saem de trocas curtas na rota e escaramuças.",
+    "avoid_when": "Evite se precisar de armadura/RM reais contra burst pesado ou se seu campeão não ativa com 2 toques."
+  },
+  {
+    "id": 226693,
+    "name": "Garra do Espreitador",
+    "role_tags": [
+      "burst"
+    ],
+    "summary": "AD 55, Letalidade 22 e Aceleração 15; ativo avança através do alvo causando dano percentual e amplificando seu dano por 3s.",
+    "buy_when": "Use em assassinos AD na Arena para colar em alvos móveis e maximizar a janela de burst.",
+    "avoid_when": "Evite em campeões à distância ou quando precisar de sobrevivência em vez de avanço suicida."
+  },
+  {
+    "id": 226694,
+    "name": "Rancor de Serylda",
+    "role_tags": [
+      "anti_tank",
+      "utility"
+    ],
+    "summary": "AD 45, Penetração de Armadura 35% e Aceleração 15; habilidades causam 30% de lentidão abaixo de 50% de Vida.",
+    "buy_when": "Peça principal de penetração para assassinos e casters AD quebrarem armadura e perseguirem alvos.",
+    "avoid_when": "Evite comprar cedo contra alvos sem armadura quando itens de letalidade plana dão mais burst."
+  },
+  {
+    "id": 226695,
+    "name": "Presa da Serpente",
+    "role_tags": [
+      "anti_shield",
+      "burst"
+    ],
+    "summary": "AD 55 e Letalidade 15; reduz escudos existentes e novos aplicados em campeões inimigos atingidos.",
+    "buy_when": "Essencial quando encantadores ou campeões de escudo grosso impedem você de finalizar alvos.",
+    "avoid_when": "Evite se o time adversário quase não tiver escudos relevantes no kit ou nos itens."
+  },
+  {
+    "id": 226696,
+    "name": "Arco do Axioma",
+    "role_tags": [
+      "burst"
+    ],
+    "summary": "AD 55, Letalidade 18 e Aceleração 20; eliminações devolvem parte do Tempo de Recarga total da sua ultimate.",
+    "buy_when": "Use em assassinos que dependem da ultimate para cada abate ou luta em sequência.",
+    "avoid_when": "Evite se a recarga da sua ultimate já for curta ou se faltar sobrevivência para completar o primeiro abate."
+  },
+  {
+    "id": 226697,
+    "name": "Húbris",
+    "role_tags": [
+      "burst"
+    ],
+    "summary": "AD 55, Letalidade 18 e Aceleração 10; abates recentes concedem Dano de Ataque acumulável temporário por 90s.",
+    "buy_when": "Item de bola de neve para assassinos na frente acelerarem abates e pressão antes do late game.",
+    "avoid_when": "Evite se estiver atrás no jogo e não conseguir garantir participação em eliminações."
+  },
+  {
+    "id": 226698,
+    "name": "Hidra Profana",
+    "role_tags": [
+      "burst"
+    ],
+    "summary": "AD 55, Letalidade 18 e Aceleração 10; Fenda em área e ativa Fenda Herege ampliam o burst corpo a corpo e limpeza de onda.",
+    "buy_when": "Ótimo para assassinos e lutadores de letalidade acelerarem limpeza de rota e explosão no combo.",
+    "avoid_when": "Evite em campeões à distância ou quando precisar de escudo de feitiço e penetração antes."
+  },
+  {
+    "id": 226699,
+    "name": "Cicloespada Voltaica",
+    "role_tags": [
+      "burst"
+    ],
+    "summary": "AD 55, Letalidade 10 e Aceleração 10; cargas de Energizado aceleram com avanços e aplicam dano e lentidão no golpe.",
+    "buy_when": "Excelente em assassinos com múltiplos avanços para garantir lentidão e dano extra na abertura.",
+    "avoid_when": "Evite em campeões imóveis que carregam o efeito devagar ou precisam penetrar muita armadura."
+  },
+  {
+    "id": 226701,
+    "name": "Oportunidade",
+    "role_tags": [
+      "burst"
+    ],
+    "summary": "AD 50 e Letalidade 15; ganha Letalidade extra após 8s fora de combate e Velocidade de Movimento ao abater.",
+    "buy_when": "Forte na abertura da rodada na Arena para explodir o primeiro alvo rapidamente.",
+    "avoid_when": "Evite contra duplas de dois tanques pesados com muita Armadura."
+  },
+  {
+    "id": 228001,
+    "name": "Correntes de Anathema",
+    "role_tags": [
+      "utility"
+    ],
+    "summary": "Vida 650 e Aceleração 20; marca o Nêmesis para reduzir o dano sofrido dele e diminuir a Tenacidade dele perto de você.",
+    "buy_when": "Excelente na Arena contra um único hipercarregador inimigo (AD ou AP) que carrega a dupla.",
+    "avoid_when": "Evite contra duplas com dano muito dividido onde anular só um alvo não basta."
+  },
+  {
+    "id": 228002,
+    "name": "Chapéu Mágico de Wooglet",
+    "role_tags": [
+      "armor",
+      "burst",
+      "hybrid_defense",
+      "stasis"
+    ],
+    "summary": "AP 300, Armadura 50 e Aceleração 20; aumenta o AP total em 50% e concede ativo Estase de 2.5s.",
+    "buy_when": "Pico máximo de mago na Arena unindo multiplicador de Rabadon e sobrevivência de Zhonya.",
+    "avoid_when": "Evite apenas em campeões sem escala de AP."
+  },
+  {
+    "id": 228020,
+    "name": "Máscara Abissal",
+    "role_tags": [
+      "mr",
+      "utility"
+    ],
+    "summary": "Vida 350, RM 45 e Aceleração 15; aura faz inimigos próximos sofrerem 12% a mais de Dano Mágico.",
+    "buy_when": "Forte em tanques e suportes de engage quando sua equipe tem dois ou mais causadores de dano AP.",
+    "avoid_when": "Evite contra time todo físico ou se sua equipe quase não causar dano mágico."
+  },
+  {
+    "id": 443054,
+    "name": "Garras de Aço Sombrio",
+    "role_tags": [
+      "anti_tank",
+      "armor",
+      "dps",
+      "hybrid_defense"
+    ],
+    "summary": "AS 50%, Armadura 55 e Movimento 5%; ataques aplicam Dano Verdadeiro adicional ao contato.",
+    "buy_when": "Prismático excelente na Arena para duelistas e atiradores on-hit derreterem tanques e segurarem AD.",
+    "avoid_when": "Evite em magos ou campeões que não usam ataques básicos com alta cadência."
+  },
+  {
+    "id": 443055,
+    "name": "Fulminação",
+    "role_tags": [
+      "dps"
+    ],
+    "summary": "AD 55, Velocidade de Ataque 45% e Movimento 15%; alternar alvos prepara Ataques Energizados com dano mágico.",
+    "buy_when": "Ótimo em atiradores na Arena que trocam foco entre os dois oponentes enquanto caitam rápido.",
+    "avoid_when": "Evite em campeões de alvo único preso ou sem velocidade de ataque."
+  },
+  {
+    "id": 443056,
+    "name": "Coroa do Rei Demoníaco",
+    "role_tags": [
+      "hybrid_defense"
+    ],
+    "summary": "Aumenta Vida, Armadura, RM, AD, AP, AS e Aceleração progressivamente a cada rodada vencida.",
+    "buy_when": "Prismático versátil de Arena para composições fortes cedo manterem bola de neve constante.",
+    "avoid_when": "Evite se sua dupla for fraca no começo e correr risco de perder várias rodadas seguidas."
+  },
+  {
+    "id": 443058,
+    "name": "Escudo de Rocha Fundida",
+    "role_tags": [
+      "armor"
+    ],
+    "summary": "Vida 300 e Armadura 100; aumenta Armadura em 20% e concede chance de bloquear dano escalando com Armadura.",
+    "buy_when": "Melhor prismático defensivo contra duplas de dano físico pesado e ataques rápidos.",
+    "avoid_when": "Evite contra duplas puramente mágicas ou de dano verdadeiro alto."
+  },
+  {
+    "id": 443059,
+    "name": "Manto da Noite Estrelada",
+    "role_tags": [
+      "mr"
+    ],
+    "summary": "Vida 300 e RM 100; aumenta RM em 20% e reduz dano de todas as habilidades conforme sua Resistência Mágica.",
+    "buy_when": "Resposta definitiva na Arena contra magos de alto dano e duplas duplamente AP.",
+    "avoid_when": "Evite contra duplas focadas em dano físico e ataques básicos."
+  },
+  {
+    "id": 443060,
+    "name": "Espada do Divino",
+    "role_tags": [
+      "burst",
+      "dps"
+    ],
+    "summary": "Chance de Crítico 50%; cada Acerto Crítico causa Dano Crítico bônus aleatório escalando com sua chance.",
+    "buy_when": "Prismático explosivo para carregadores de crítico ou habilidades que podem critar na Arena.",
+    "avoid_when": "Evite em campeões sem crítico nem sinergia com ataques críticos."
+  },
+  {
+    "id": 443061,
+    "name": "Força da Entropia",
+    "role_tags": [
+      "dps",
+      "hybrid_defense",
+      "utility"
+    ],
+    "summary": "Vida 900, Aceleração 30 e Crítico 25%; imobilizar renova chance de crítico e amplia duração.",
+    "buy_when": "Forte em tanques e lutadores com bastante CC para transformar controle e Vida em dano crítico.",
+    "avoid_when": "Evite em campeões sem imobilizações ou sem ataques básicos frequentes."
+  },
+  {
+    "id": 443062,
+    "name": "Presente Sanguinário",
+    "role_tags": [
+      "utility"
+    ],
+    "summary": "AP 80, Aceleração 20 e Cura/Escudo 15%; armazena 15% do dano causado e cura você e seu aliado ao estourar.",
+    "buy_when": "Ótimo em suportes e magos de dano na Arena para converter agressividade em cura dupla.",
+    "avoid_when": "Evite se seu campeão causa pouco dano e não preenche os 333 de carga rapidamente."
+  },
+  {
+    "id": 443063,
+    "name": "Milagre de Eleisa",
+    "role_tags": [
+      "armor",
+      "mr",
+      "utility"
+    ],
+    "summary": "Armadura 50, RM 50 e Aceleração 25; ganha até +60% de poder de Cura/Escudo conforme a Vida perdida.",
+    "buy_when": "Forte em tanques e lutadores com autocura pesada que sobrevivem no limite da Vida.",
+    "avoid_when": "Evite em campeões sem curas nem escudos no kit."
+  },
+  {
+    "id": 443064,
+    "name": "Talismã da Ascensão",
+    "role_tags": [],
+    "summary": "Concede combinação aleatória re-rolável de atributos ofensivos e defensivos após rodadas.",
+    "buy_when": "Aposta de Arena para buscar atributos extremos quando nenhuma outra opção prismática encaixa bem.",
+    "avoid_when": "Evite se você precisa de uma passiva garantida confiável para vencer a rodada."
+  },
+  {
+    "id": 443069,
+    "name": "Debilitador",
+    "role_tags": [
+      "dps"
+    ],
+    "summary": "AD 45, Velocidade de Ataque 40% e Crítico 25%; acertos críticos aplicam sangramento físico acumulável.",
+    "buy_when": "Excelente em atiradores e duelistas de crítico alto para derreter tanques na Arena.",
+    "avoid_when": "Evite sem chance de crítico alta para empilhar o sangramento rápido."
+  },
+  {
+    "id": 443079,
+    "name": "Quimiotanque Turbo",
+    "role_tags": [
+      "tenacity"
+    ],
+    "summary": "Vida 600; ignora a próxima imobilização deixando recipiente químico que cura 16% da Vida ao ser pego.",
+    "buy_when": "Forte contra duplas de CC forte em tanques e colossos que não podem ficar parados.",
+    "avoid_when": "Evite contra duplas sem imobilizações pesadas onde Armadura/RM puras protegem mais."
+  },
+  {
+    "id": 443081,
+    "name": "Companheiro Hexraio",
+    "role_tags": [
+      "dps"
+    ],
+    "summary": "AD 70, AS 50% e Movimento 6%; dispara projétil automático a cada 10s aplicando ao contato e efeitos Energizados.",
+    "buy_when": "Muito forte em atiradores móveis e builds on-hit na Arena para manter pressão constante.",
+    "avoid_when": "Evite em magos ou conjuradores sem ataque básico relevante."
+  },
+  {
+    "id": 443083,
+    "name": "Armadura de Warmog",
+    "role_tags": [],
+    "summary": "Vida 1100 e Movimento 4%; exige 1350 de Vida adicional e regenera Vida por segundo, acelerando fora de dano por 4s.",
+    "buy_when": "Útil na Arena em lutas demoradas de kiting para recuperar Vida entre trocas curtas.",
+    "avoid_when": "Evite se não atingir 1350 de Vida adicional ou contra duplas de dano percentual all-in."
+  },
+  {
+    "id": 443090,
+    "name": "Colheita do Ceifador",
+    "role_tags": [
+      "anti_tank",
+      "dps"
+    ],
+    "summary": "Velocidade de Ataque 50% e Movimento 5%; amplia AS total em 15% e causa Dano Verdadeiro reduzindo Vida máxima.",
+    "buy_when": "Destruidor absoluto de tanques e colossos na Arena para carregadores de ataque básico.",
+    "avoid_when": "Evite em campeões lentos de habilidade que não aproveitam Velocidade de Ataque."
+  },
+  {
+    "id": 443193,
+    "name": "Placa Gargolítica",
+    "role_tags": [
+      "armor",
+      "mr"
+    ],
+    "summary": "Armadura 65, RM 65, Aceleração 15 e Movimento 10%; ativo gera escudo gigante decadente.",
+    "buy_when": "Melhor proteção geral da Arena contra dano misto e explosão no centro do combate.",
+    "avoid_when": "Evite em carregadores frágeis com pouca Vida base para escalar o escudo."
+  },
+  {
+    "id": 444636,
+    "name": "Colhedor Noturno",
+    "role_tags": [
+      "burst",
+      "hybrid_defense"
+    ],
+    "summary": "AP 90, Vida 300 e Aceleração 25; causa dano mágico extra por campeão e +60% Movimento por 1s.",
+    "buy_when": "Excelente em magos e assassinos AP para explodir um alvo e reposicionar rápido na Arena.",
+    "avoid_when": "Evite em lutas longas contra tanques onde Liandry ou Criafendas entregam mais DPS."
+  },
+  {
+    "id": 444637,
+    "name": "Abraço Demoníaco",
+    "role_tags": [
+      "dps",
+      "hybrid_defense"
+    ],
+    "summary": "AP 80 e Vida 700; ganha até +45% de AP e Movimento conforme a Vida perdida.",
+    "buy_when": "Brilha em lutadores AP e tanques de muita Vida que entram no meio da luta e escalam com dano sofrido.",
+    "avoid_when": "Evite em campeões de pouca Vida que caem antes de aproveitar a Vida perdida."
+  },
+  {
+    "id": 444644,
+    "name": "Coroa da Rainha Despedaçada",
+    "role_tags": [
+      "hybrid_defense"
+    ],
+    "summary": "AP 85, Vida 350 e Aceleração 25; Proteção reduz em 90% o dano de campeões no início e dura 1.25s pós-hit.",
+    "buy_when": "Defesa prismática ideal para magos contra duplas de assassinos de burst instantâneo na Arena.",
+    "avoid_when": "Evite contra poke fácil à distância que quebra a Proteção antes do engajamento real."
+  },
+  {
+    "id": 446632,
+    "name": "Ruptor Divino",
+    "role_tags": [
+      "anti_tank",
+      "hybrid_defense"
+    ],
+    "summary": "AD 55, Vida 350 e Aceleração 20; Lâmina Arcana causa dano percentual e cura ao atingir campeões.",
+    "buy_when": "Rei da Arena em lutadores de feitiço curto contra tanques de muita Vida.",
+    "avoid_when": "Evite em campeões sem uso frequente de habilidades entre ataques básicos."
+  },
+  {
+    "id": 446656,
+    "name": "Glacieterno",
+    "role_tags": [
+      "hybrid_defense",
+      "utility"
+    ],
+    "summary": "AP 100, Vida 250 e Aceleração 25; ativo lança cone que causa lentidão e enraíza no centro.",
+    "buy_when": "Ótimo para magos garantirem acerto de combo, peel contra avanços ou cadeia de CC na dupla.",
+    "avoid_when": "Evite se você nunca entra no alcance do cone para ativar o enraizamento."
+  },
+  {
+    "id": 446667,
+    "name": "Virtude Radiante",
+    "role_tags": [
+      "armor",
+      "mr",
+      "utility"
+    ],
+    "summary": "Vida 400, Armadura 35, RM 35, Cura/Escudo 12% e +30 Aceleração do R; transcender ao ultar aumenta Vida e cura aliados.",
+    "buy_when": "Excelente em suportes tanques e iniciadores na Arena para sustentar você e seu parceiro.",
+    "avoid_when": "Evite se sua ultimate não for usada cedo nas rodadas de luta."
+  },
+  {
+    "id": 446671,
+    "name": "Força do Vendaval",
+    "role_tags": [
+      "burst",
+      "dps"
+    ],
+    "summary": "AD 65, AS 30%, Crítico 25% e Movimento 6%; ativo avança sobre terreno disparando projéteis executores.",
+    "buy_when": "Decisivo na Arena para atiradores desviarem de ultimates, pularem paredes ou finalizarem alvos.",
+    "avoid_when": "Evite se você já tiver mobilidade de sobra e precisar mais de anti-tanque puro."
+  },
+  {
+    "id": 446691,
+    "name": "Crepúsculo de Draktharr",
+    "role_tags": [
+      "burst"
+    ],
+    "summary": "AD 50, Letalidade 20 e Aceleração 20; habilidades causam dano extra pela Vida perdida e abates dão invisibilidade.",
+    "buy_when": "Forte em assassinos AD na Arena para executar o primeiro alvo e sumir para resetar.",
+    "avoid_when": "Evite contra duplas de tanques pesados onde falta penetração percentual."
+  },
+  {
+    "id": 447100,
+    "name": "Espada da Miragem",
+    "role_tags": [
+      "dps",
+      "utility"
+    ],
+    "summary": "Velocidade de Ataque 60% e Movimento 6%; ataques reduzem recarga de avanços e teleportes em 15% (5% para ultimates).",
+    "buy_when": "Excelente em duelistas e atiradores móveis com avanços curtos para caitar sem parar.",
+    "avoid_when": "Evite em campeões sem habilidades de avanço ou teleporte no kit."
+  },
+  {
+    "id": 447101,
+    "name": "Lâmina do Apostador",
+    "role_tags": [
+      "dps"
+    ],
+    "summary": "AS 70%, Aceleração 40 e Movimento 8%; ataques e habilidades têm chance de gerar ouro acumulado ao vencer a rodada.",
+    "buy_when": "Prismático de aceleração econômica na Arena para campeões de alta cadência de golpes.",
+    "avoid_when": "Evite se precisar de atributo defensivo imediato para sobreviver à rodada atual."
+  },
+  {
+    "id": 447102,
+    "name": "Fenda Dimensional",
+    "role_tags": [
+      "dps",
+      "hybrid_defense"
+    ],
+    "summary": "AP 80, AS 40% e Vida 300; ataques e habilidades invocam Vastilarvas que atacam o alvo causando dano mágico.",
+    "buy_when": "Ótimo em lutadores AP, invocadores e campeões de ataque contínuo para pressionar espaço.",
+    "avoid_when": "Evite em assassinos de combo rápido que não sustentam pressão contínua."
+  },
+  {
+    "id": 447103,
+    "name": "Elmo do Hemomante",
+    "role_tags": [
+      "hybrid_defense"
+    ],
+    "summary": "AD 70, Aceleração 30 e Vampirismo 15%; com 30% de cura drena dano próximo e ganha +500 Vida máxima.",
+    "buy_when": "Muito forte em lutadores de drenagem na Arena que já fecham Roubo de Vida/Vampirismo alto.",
+    "avoid_when": "Evite sem outros itens ou aprimoramentos de cura para atingir o limiar de 30%."
+  },
+  {
+    "id": 447104,
+    "name": "Medalhão Enervante",
+    "role_tags": [
+      "burst",
+      "hybrid_defense"
+    ],
+    "summary": "AP 70, Aceleração 20 e Vida 200; habilidades próximas carregam até 30 acúmulos dando escudo, AP e Movimento.",
+    "buy_when": "Brilha em lutas frenéticas de magos spamando feitiços perto de inimigos na Arena.",
+    "avoid_when": "Evite em campeões de recargas muito longas que demoram demais para completar 30 cargas."
+  },
+  {
+    "id": 447105,
+    "name": "Promessa Empírea",
+    "role_tags": [
+      "utility"
+    ],
+    "summary": "AP 70, Cura/Escudo 18% e Aceleração 30; ativo teleporta até seu aliado (mesmo caído) concedendo escudo por 5s.",
+    "buy_when": "Excelente em encantadores e suportes na Arena para salvar ou ressuscitar o parceiro com escudo.",
+    "avoid_when": "Evite se o seu campeão precisa de dano próprio para carregar a rodada."
+  },
+  {
+    "id": 447106,
+    "name": "Coração Dracônico",
+    "role_tags": [],
+    "summary": "Aumenta todos os atributos em 4% por Alma de Dragão obtida, ganhando nova Alma a cada 2 rodadas.",
+    "buy_when": "Escolha de escala tardia na Arena para composições fortes que sobrevivem várias rodadas.",
+    "avoid_when": "Evite quando estiver com pouca vida de equipe e precisar de poder imediato."
+  },
+  {
+    "id": 447107,
+    "name": "Decapitador",
+    "role_tags": [
+      "burst",
+      "dps"
+    ],
+    "summary": "AS 50% e Movimento 8%; ataques e habilidades acumulam dano e Aceleração para sua ultimate.",
+    "buy_when": "Forte em campeões de ataque rápido cuja ultimate decide o 2v2.",
+    "avoid_when": "Evite em campeões que não dependem de dano da ultimate nem atacam rápido."
+  },
+  {
+    "id": 447108,
+    "name": "Criarrunas",
+    "role_tags": [
+      "burst",
+      "dps"
+    ],
+    "summary": "AP 80, Aceleração 20 e Movimento 4%; carregar Energizado e detonar concede bônus adaptativo de combate.",
+    "buy_when": "Versátil na Arena para campeões híbridos ou móveis que combinam habilidades e ataques.",
+    "avoid_when": "Evite se seu campeão fica imóvel conjurando à distância sem girar cargas de Energizado."
+  },
+  {
+    "id": 447109,
+    "name": "Crueldade",
+    "role_tags": [
+      "armor",
+      "burst",
+      "hybrid_defense",
+      "mr"
+    ],
+    "summary": "AP 80, Armadura 30 e RM 30; imobilizar ou prender ao chão invoca cometa mágico em área após 1s.",
+    "buy_when": "Devastador na Arena em magos e tanques AP com múltiplos controles de grupo fáceis.",
+    "avoid_when": "Evite em campeões sem imobilização ou prisão ao chão no kit."
+  },
+  {
+    "id": 447110,
+    "name": "Lâmina Enfeitiçada Moonflair",
+    "role_tags": [
+      "dps",
+      "hybrid_defense",
+      "tenacity"
+    ],
+    "summary": "AP 85, Vida 400 e Tenacidade 30%; usar habilidade reseta ataque com +90% AS e ataques reduzem recargas.",
+    "buy_when": "Prismático de elite para lutadores AP híbridos (Jax, Diana, Sylas, Gwen) na Arena.",
+    "avoid_when": "Evite em magos puros que não encaixam os 3 ataques rápidos após cada feitiço."
+  },
+  {
+    "id": 447111,
+    "name": "Armadura Sangrenta do Suserano",
+    "role_tags": [
+      "hybrid_defense"
+    ],
+    "summary": "AD 40 e Vida 400; converte 3% da Vida adicional em AD e aumenta até +17.5% de AD com Vida perdida.",
+    "buy_when": "Forte na Arena para colossos e tanques AD que acumulam muita Vida máxima.",
+    "avoid_when": "Evite sem outros itens ou aprimoramentos de Vida para escalar a passiva."
+  },
+  {
+    "id": 447112,
+    "name": "Comecarne",
+    "role_tags": [
+      "anti_tank",
+      "utility"
+    ],
+    "summary": "Vida 500 e Aceleração 20; causar dano fragmenta até 30 de Armadura e RM por 5s e cura ao abater.",
+    "buy_when": "Excelente em tanques e lutadores na Arena para derreter defesas mistas para toda a dupla.",
+    "avoid_when": "Evite em carregadores frágeis à distância que precisam de dano direto."
+  },
+  {
+    "id": 447113,
+    "name": "Orbe de Detonação",
+    "role_tags": [
+      "burst"
+    ],
+    "summary": "AP 90, Penetração Mágica 12 e Aceleração 20; habilidades armazenam até 25% do dano e detonam após 3s.",
+    "buy_when": "Ótimo em magos de burst e controle na Arena para garantir explosão pós-combo.",
+    "avoid_when": "Evite se os inimigos tiverem estase ou escudos fáceis que anulam a detonação de 3s."
+  },
+  {
+    "id": 447114,
+    "name": "Reverberação",
+    "role_tags": [
+      "armor",
+      "dps",
+      "hybrid_defense",
+      "mr"
+    ],
+    "summary": "Armadura 35, RM 35 e AS 40%; transforma AS em Vida máxima, aplica dano mágico ao contato e estoura ao imobilizar.",
+    "buy_when": "Sinergia absurda para tanques e lutadores com CC e Velocidade de Ataque na Arena.",
+    "avoid_when": "Evite em campeões sem imobilização ou velocidade de ataque para ativar as três passivas."
+  },
+  {
+    "id": 447115,
+    "name": "Regicídio",
+    "role_tags": [
+      "burst"
+    ],
+    "summary": "AD 60, Letalidade 15 e Movimento 8%; marca o alvo mais frágil como Regente dando +15 AD permanente e reset.",
+    "buy_when": "Forte em assassinos AD na Arena para punir duplas com um carregador frágil e escalar AD.",
+    "avoid_when": "Evite contra duplas de dois tanques difíceis de explodir rapidamente."
+  },
+  {
+    "id": 447116,
+    "name": "Jitte Kinkou",
+    "role_tags": [
+      "anti_tank"
+    ],
+    "summary": "Vida 400 e Aceleração 30; revela pontos fracos nos inimigos para causar Dano Verdadeiro percentual ao acertar.",
+    "buy_when": "Forte na Arena contra tanques pesados em lutas móveis onde você alcança os lados do alvo.",
+    "avoid_when": "Evite se você não consegue girar ao redor do alvo para acertar os pontos fracos."
+  },
+  {
+    "id": 447118,
+    "name": "Capa do Piromante",
+    "role_tags": [
+      "dps"
+    ],
+    "summary": "Vida 400 e Aceleração 15; ataques e habilidades queimam inimigos por 3s (escala com itens de queimadura).",
+    "buy_when": "Excelente em magos e lutadores de dano contínuo combinando com Liandry ou Égide.",
+    "avoid_when": "Evite em builds de explosão instantânea de um golpe sem troca prolongada."
+  },
+  {
+    "id": 447119,
+    "name": "Bastão Eletrizante",
+    "role_tags": [
+      "armor",
+      "mr",
+      "utility"
+    ],
+    "summary": "Vida 500, Armadura 30, RM 30 e Aceleração 20; conjura nuvem tempestuosa a cada 16s causando dano por Vida máxima.",
+    "buy_when": "Boa peça de linha de frente na Arena para punir duplas corpo a corpo com dano mágico em área.",
+    "avoid_when": "Evite contra duplas de longo alcance que fogem da nuvem antes do raio cair."
+  },
+  {
+    "id": 447120,
+    "name": "Lança de Diamante",
+    "role_tags": [
+      "dps"
+    ],
+    "summary": "Velocidade de Ataque 40% e +75 de Alcance de Ataque; amplia dano de ataques e habilidades conforme a distância.",
+    "buy_when": "Prismático perfeito para atiradores e magos de longo alcance que dominam o spacing na Arena.",
+    "avoid_when": "Evite em campeões corpo a corpo ou lutas coladas onde o bônus de distância zera."
+  },
+  {
+    "id": 447121,
+    "name": "Limite do Crepúsculo",
+    "role_tags": [
+      "dps"
+    ],
+    "summary": "AD 70 e AP 100; com 100 AD adicional e 140 AP invoca Chakram orbital de dano contínuo constante.",
+    "buy_when": "Para builds híbridas na Arena capazes de atingir os limiares de AD e AP juntos.",
+    "avoid_when": "Evite se sua build focar apenas em AD ou apenas em AP sem ativar o Chakram."
+  },
+  {
+    "id": 447122,
+    "name": "Manopla do Buraco Negro",
+    "role_tags": [
+      "utility"
+    ],
+    "summary": "Vida 900 e Aceleração 25; acúmulos ao contato e ao imobilizar aumentam seu tamanho e criam puxão gravitacional.",
+    "buy_when": "Forte em tanques colossais na Arena para controlar espaço, crescer e prender inimigos no centro.",
+    "avoid_when": "Evite em campeões frágeis que não querem ficar colados puxando inimigos para si."
+  },
+  {
+    "id": 447123,
+    "name": "Titereiro",
+    "role_tags": [
+      "dps",
+      "utility"
+    ],
+    "summary": "Velocidade de Ataque 30%, Cura/Escudo 15% e Aceleração 40; 4 ataques aplicam Berserk no inimigo e dão AS.",
+    "buy_when": "Item caótico de suporte/híbrido na Arena para desorganizar carregadores ou lutadores atacando rápido.",
+    "avoid_when": "Evite em campeões de alcance curto que morrem tentando dar 4 ataques seguidos."
+  },
+  {
+    "id": 994403,
+    "name": "Espátula Dourada",
+    "role_tags": [
+      "armor",
+      "dps",
+      "hybrid_defense",
+      "mr"
+    ],
+    "summary": "Atributos híbridos extremos (AD, AP, AS, Crítico, Vida, Armadura, RM, Aceleração, Movimento e Roubo de Vida) Em Chamas.",
+    "buy_when": "Item definitivo para dominar qualquer modo com atributos mistos gigantescos.",
+    "avoid_when": "Evite apenas se o modo restringir o acesso ou se sua build exigir penetração percentual imediata."
+  }
+]

@@ -1,0 +1,1053 @@
+[
+  {
+    "id": 12,
+    "name": "Alistar",
+    "roles": [
+      "support",
+      "top"
+    ],
+    "aliases": [],
+    "damage_type": "ap",
+    "damage_note": "Todo o dano das habilidades (W, Q, E e pisoteio) é mágico, embora atue como tanque de iniciação.",
+    "playstyle": "Corpo a corpo. Suporte tanque de engage e peel que ignora dano com 55–75% de redução na R.",
+    "power_windows": {
+      "early": "Fraco nível 1; libera pressão forte de combo W-Q e Hexflash a partir do nível 2–3.",
+      "mid": "Pico absurdo no nível 6–11 mergulhando torres e iniciando lutas com Vontade Indestrutível (R).",
+      "late": "Excelente linha de frente e proteção com W+Q, porém muito punível quando R está em recarga."
+    },
+    "threats": [
+      "cc",
+      "tank"
+    ],
+    "counter_tags": [
+      "anti_tank",
+      "mr",
+      "tenacity"
+    ],
+    "avoid_tags": [
+      "anti_crit",
+      "armor"
+    ],
+    "how_to_beat": "Puna o nível 1 antes do W+Q, mantenha distância da parede contra o E e troque após a R acabar."
+  },
+  {
+    "id": 432,
+    "name": "Bardo",
+    "roles": [
+      "support"
+    ],
+    "aliases": [
+      "Bard"
+    ],
+    "damage_type": "ap",
+    "damage_note": "Dano mágico concentrado nos Mipes da passiva e no atordoamento Q.",
+    "playstyle": "À distância. Suporte de roaming incessante que cria emboscadas com portais E e paralisa alvos na R.",
+    "power_windows": {
+      "early": "Forte nível 1 com Mipe+Q e alta pressão de roaming no meio e selva após coletar sinos.",
+      "mid": "Decide picks em objetivos com R de longo alcance e portais E por trás das paredes.",
+      "late": "Dano surpreendente de Mipes com muitos sinos e ótimo controle de ritmo na R."
+    },
+    "threats": [
+      "cc",
+      "mobility"
+    ],
+    "counter_tags": [
+      "mr",
+      "spell_shield",
+      "tenacity"
+    ],
+    "avoid_tags": [
+      "anti_crit",
+      "armor"
+    ],
+    "how_to_beat": "Não se alinhe atrás de tropas ou paredes contra o Q e force lutas no 2v1 quando ele sair para pegar sinos."
+  },
+  {
+    "id": 53,
+    "name": "Blitzcrank",
+    "roles": [
+      "support"
+    ],
+    "aliases": [
+      "blitz"
+    ],
+    "damage_type": "ap",
+    "damage_note": "Dano mágico explosivo no Puxão Biônico (Q) e na área com quebra-escudo da R.",
+    "playstyle": "Corpo a corpo. Suporte de pick-off que pune erros de posicionamento com puxão e silêncio em área.",
+    "power_windows": {
+      "early": "Ameaça letal desde o nível 1–2 em invasões e arbustos da rota inferior.",
+      "mid": "Forte controlando visão e caçando alvos sem proteção em objetivos antes de lutas 5v5.",
+      "late": "Um único Q no carregador ainda ganha o jogo; fora isso, é pouco útil se errar o puxão."
+    },
+    "threats": [
+      "burst",
+      "cc"
+    ],
+    "counter_tags": [
+      "mr",
+      "spell_shield",
+      "tenacity"
+    ],
+    "avoid_tags": [
+      "anti_crit",
+      "armor"
+    ],
+    "how_to_beat": "Mantenha tropas na frente do Q e force troca pesada nos 16+ segundos após ele errar o puxão."
+  },
+  {
+    "id": 63,
+    "name": "Brand",
+    "roles": [
+      "support",
+      "mid",
+      "jungle"
+    ],
+    "aliases": [],
+    "damage_type": "ap",
+    "damage_note": "Dano mágico em área com queimadura por % da Vida máxima na passiva e explosão em cadeia da R.",
+    "playstyle": "À distância. Mago suporte sem escape que pune composições agrupadas e tanques com muito dano.",
+    "power_windows": {
+      "early": "Alto poke na rota nível 2–5, mas extremamente frágil contra engage direto.",
+      "mid": "Pico massivo já em Liandry + Rylai derretendo lutas fechadas em Dragão/Barão com E-R.",
+      "late": "Causa dano altíssimo mesmo de suporte, porém explode no primeiro foco por não ter mobilidade."
+    },
+    "threats": [
+      "burst",
+      "dps",
+      "poke"
+    ],
+    "counter_tags": [
+      "anti_tank",
+      "mr"
+    ],
+    "avoid_tags": [
+      "anti_crit",
+      "armor"
+    ],
+    "how_to_beat": "Não se agrupe durante a R nem perto de alvos com 3 cargas; force engajamento nele antes da luta."
+  },
+  {
+    "id": 201,
+    "name": "Braum",
+    "roles": [
+      "support"
+    ],
+    "aliases": [],
+    "damage_type": "ap",
+    "damage_note": "Dano mágico nas mordidas de inverno Q, R e estouro da passiva, focado 100% em proteção.",
+    "playstyle": "Corpo a corpo. Guardião anti-engajamento que intercepta projéteis e ultimates com o escudo E.",
+    "power_windows": {
+      "early": "Muito forte nível 1 em invasões pela passiva; na rota prefere defender contra engages.",
+      "mid": "Excelente com Medalhão/Juramento/Bandocanos anulando projéteis decisivos com o E.",
+      "late": "Ótimo peel de linha de frente contra campeões que avançam no time, mas sofre contra poke mágico."
+    },
+    "threats": [
+      "cc",
+      "shield",
+      "tank"
+    ],
+    "counter_tags": [
+      "anti_tank",
+      "mr",
+      "tenacity"
+    ],
+    "avoid_tags": [
+      "anti_crit",
+      "armor"
+    ],
+    "how_to_beat": "Use suportes de poke à distância contra ele na rota e guarde projéteis fortes após gastar o escudo E."
+  },
+  {
+    "id": 40,
+    "name": "Janna",
+    "roles": [
+      "support"
+    ],
+    "aliases": [],
+    "damage_type": "ap",
+    "damage_note": "Dano mágico leve de poke no W e furacão Q; sua função central é escudo, cura e desengate.",
+    "playstyle": "À distância. Encantadora suprema de anti-engage que interrompe saltos com Q e afasta com R.",
+    "power_windows": {
+      "early": "Pressão de velocidade e W na rota, protegendo o atirador de trocas ruins.",
+      "mid": "Anula composições de mergulho com Redenção/Pedra Lunar e interrupções precisas de Q+R.",
+      "late": "Escudos enormes no E (+AD bônus) e peel constante mantendo hipercarregadores intocáveis."
+    },
+    "threats": [
+      "cc",
+      "healing",
+      "mobility",
+      "shield"
+    ],
+    "counter_tags": [
+      "anti_shield",
+      "mr"
+    ],
+    "avoid_tags": [
+      "anti_crit",
+      "armor"
+    ],
+    "how_to_beat": "Force o furacão Q e a R antes do mergulho principal; Presa da Serpente corta o escudo grosso do E."
+  },
+  {
+    "id": 43,
+    "name": "Karma",
+    "roles": [
+      "support",
+      "mid",
+      "top"
+    ],
+    "aliases": [],
+    "damage_type": "ap",
+    "damage_note": "Poke mágico forte no R+Q inicial e escudo em área no R+E para acelerar toda a equipe.",
+    "playstyle": "À distância. Suporte/maga de pressão early que empurra ondas e rota com escudos coletivos.",
+    "power_windows": {
+      "early": "Uma das pressões mais fortes nível 1–5 com R+Q garantindo prioridade absoluta na rota.",
+      "mid": "Transiciona para escudos gigantes em área (R+E + Pedra Lunar/Shurelya) nas lutas 5v5.",
+      "late": "O dano do Q cai contra tanques, passando a focar 100% na proteção e velocidade do time."
+    },
+    "threats": [
+      "cc",
+      "poke",
+      "shield"
+    ],
+    "counter_tags": [
+      "anti_shield",
+      "mr"
+    ],
+    "avoid_tags": [
+      "anti_crit",
+      "armor"
+    ],
+    "how_to_beat": "Fique fora da explosão em área das tropas no R+Q e use anti-escudo contra o R+E em equipe."
+  },
+  {
+    "id": 89,
+    "name": "Leona",
+    "roles": [
+      "support"
+    ],
+    "aliases": [],
+    "damage_type": "ap",
+    "damage_note": "Dano mágico nas habilidades Q-W-E-R somado à marca passiva detonada pelos aliados.",
+    "playstyle": "Corpo a corpo. Suporte tanque de cadeia longa de CC que trava um alvo por vários segundos.",
+    "power_windows": {
+      "early": "Muito letal desde o nível 2–3 e nível 6 forçando all-in direto através das tropas com E.",
+      "mid": "Excelente com Medalhão/Zeke/Bandocanos travando carregadores sem Purificar.",
+      "late": "Fica super resistente durante o W, mas depende de o time seguir o engage ou sofre se errar E/R."
+    },
+    "threats": [
+      "cc",
+      "tank"
+    ],
+    "counter_tags": [
+      "anti_tank",
+      "mr",
+      "spell_shield",
+      "tenacity"
+    ],
+    "avoid_tags": [
+      "anti_crit",
+      "armor"
+    ],
+    "how_to_beat": "Abuse do nível 1 antes do E+Q, leve Purificar/Tenacidade e avance quando o W defensivo dela acabar."
+  },
+  {
+    "id": 117,
+    "name": "Lulu",
+    "roles": [
+      "support"
+    ],
+    "aliases": [],
+    "damage_type": "ap",
+    "damage_note": "Dano mágico de poke no Q e Pix; foco principal é polimorfia W, escudo E e Vida extra da R.",
+    "playstyle": "À distância. Encantadora de peel puro que multiplica hipercarregadores e neutraliza assassinos com W.",
+    "power_windows": {
+      "early": "Boas trocas nível 1–3 com escudo E + ataque com Pix, porém frágil se pega por ganks.",
+      "mid": "Dispara ao lado de hipercarregadores com Turíbulo/Pedra Lunar e polimorfia W instantânea.",
+      "late": "Garante que o atirador sobreviva ao mergulho com R (+Vida e arremesso) + W + escudo."
+    },
+    "threats": [
+      "cc",
+      "shield"
+    ],
+    "counter_tags": [
+      "anti_shield",
+      "mr",
+      "tenacity"
+    ],
+    "avoid_tags": [
+      "anti_crit",
+      "armor"
+    ],
+    "how_to_beat": "Foque-a primeiro quando entrar, leve Tenacidade contra a polimorfia W e use anti-escudo para romper o E."
+  },
+  {
+    "id": 99,
+    "name": "Lux",
+    "roles": [
+      "support",
+      "mid"
+    ],
+    "aliases": [],
+    "damage_type": "ap",
+    "damage_note": "Burst mágico de longo alcance no combo Q-E-R detonando a marca da passiva.",
+    "playstyle": "À distância. Maga de pick-off e poke que domina a rota com E largo e explode alvos presos no Q.",
+    "power_windows": {
+      "early": "Pressão muito forte de poke e controle de onda na rota com E + passiva.",
+      "mid": "Pico letal em Eco/Malignidade/Horizonte deletando alvos frágeis de fora da visão.",
+      "late": "Ótima recarga baixa da R para limpar ondas ou dar picks, mas muito frágil se flanqueada."
+    },
+    "threats": [
+      "burst",
+      "cc",
+      "poke",
+      "shield"
+    ],
+    "counter_tags": [
+      "mr",
+      "spell_shield",
+      "tenacity"
+    ],
+    "avoid_tags": [
+      "anti_crit",
+      "armor"
+    ],
+    "how_to_beat": "Desvie do Q estreito antes de avançar e use Escudo de Feitiço/Tenacidade para negar o combo da R."
+  },
+  {
+    "id": 57,
+    "name": "Maokai",
+    "roles": [
+      "support",
+      "jungle",
+      "top"
+    ],
+    "aliases": [],
+    "damage_type": "ap",
+    "damage_note": "Dano mágico contínuo das mudas E nos arbustos, Q em área e raiz da R.",
+    "playstyle": "Corpo a corpo. Tanque de controle de visão e zona que trava objetivos com gavinhas da R.",
+    "power_windows": {
+      "early": "Bom controle de arbustos com E e ganks confiáveis com avanço inalvejável do W.",
+      "mid": "Forte com Desbravador/Bandocanos/Medalhão garantindo prioridade de visão nos objetivos com a R.",
+      "late": "Sustenta muito pela passiva curativa e trava corredores inteiros, embora o W seja curto."
+    },
+    "threats": [
+      "cc",
+      "healing",
+      "tank"
+    ],
+    "counter_tags": [
+      "anti_tank",
+      "grievous",
+      "mr",
+      "tenacity"
+    ],
+    "avoid_tags": [
+      "anti_crit",
+      "armor"
+    ],
+    "how_to_beat": "Evite arbustos com mudas E, use corta-cura nas lutas longas contra a passiva e desvie das gavinhas da R."
+  },
+  {
+    "id": 902,
+    "name": "Milio",
+    "roles": [
+      "support"
+    ],
+    "aliases": [],
+    "damage_type": "ap",
+    "damage_note": "Dano mágico leve na passiva de fogo e Q; foco absoluto em alcance bônus (W), cura e purificação em área (R).",
+    "playstyle": "À distância. Encantador protetor que estende o alcance dos carregadores e limpa CCs na R.",
+    "power_windows": {
+      "early": "Seguro na rota empurrando ameaças com a bola Q e curando trocas com W.",
+      "mid": "Brilha ao lado de atiradores de crítico dando +alcance no W e cancelando engages com a R.",
+      "late": "Forte sustentação em área com Pedra Lunar/Turíbulo e limpeza decisiva de controles na R."
+    },
+    "threats": [
+      "healing",
+      "shield"
+    ],
+    "counter_tags": [
+      "anti_shield",
+      "grievous",
+      "mr"
+    ],
+    "avoid_tags": [
+      "anti_crit",
+      "armor"
+    ],
+    "how_to_beat": "Force engajamento logo após ele gastar o Q de afastamento e combine corta-cura com anti-escudo."
+  },
+  {
+    "id": 25,
+    "name": "Morgana",
+    "roles": [
+      "support",
+      "mid",
+      "jungle"
+    ],
+    "aliases": [
+      "morg"
+    ],
+    "damage_type": "ap",
+    "damage_note": "Dano mágico contínuo da poça W, enraizamento longo Q e grilhões da R.",
+    "playstyle": "À distância. Suporte anti-engage que anula qualquer CC mágico com o Escudo Negro (E).",
+    "power_windows": {
+      "early": "Neutraliza suportes de gancho/CC com o Escudo Negro E e pune avanços com Q de 2–3s.",
+      "mid": "Forte com Zhonya + R em área para segurar mergulhos contra seu carregador.",
+      "late": "O Escudo Negro segue decisivo, mas ela cai rápido se quebrar o escudo com dano AP antes do CC."
+    },
+    "threats": [
+      "cc",
+      "shield"
+    ],
+    "counter_tags": [
+      "anti_shield",
+      "mr",
+      "spell_shield",
+      "tenacity"
+    ],
+    "avoid_tags": [
+      "anti_crit",
+      "armor"
+    ],
+    "how_to_beat": "Fique atrás das tropas contra o Q, quebre o Escudo Negro E com dano mágico antes do CC e pressione nos 20s sem E."
+  },
+  {
+    "id": 267,
+    "name": "Nami",
+    "roles": [
+      "support"
+    ],
+    "aliases": [],
+    "damage_type": "ap",
+    "damage_note": "Dano mágico em trocas curtas de W, fortalecimento de ataques E e onda da R.",
+    "playstyle": "À distância. Encantadora agressiva de rota que cura, acelera aliados e inicia/desengaja na R.",
+    "power_windows": {
+      "early": "Muito forte níveis 1–5 trocando com W (dano + cura) e potenciando o parceiro com E.",
+      "mid": "Forte em escaramuças com Mandato Imperial/Aquafluxo controlando corredores na R.",
+      "late": "Boa utilidade geral de peel e velocidade, porém frágil se pega fora de posição."
+    },
+    "threats": [
+      "cc",
+      "healing",
+      "poke"
+    ],
+    "counter_tags": [
+      "grievous",
+      "mr",
+      "tenacity"
+    ],
+    "avoid_tags": [
+      "anti_crit",
+      "armor"
+    ],
+    "how_to_beat": "Desvie da bolha lenta Q, compre corta-cura se o time tiver mais curas e puna após gastar W e Q."
+  },
+  {
+    "id": 111,
+    "name": "Nautilus",
+    "roles": [
+      "support"
+    ],
+    "aliases": [
+      "naut"
+    ],
+    "damage_type": "ap",
+    "damage_note": "Dano mágico nas habilidades Q, escudo W, E e impacto da R (passiva adiciona dano físico menor).",
+    "playstyle": "Corpo a corpo. Suporte vanguardista com 4 fontes de CC (incluindo R ponto-e-clique imparável).",
+    "power_windows": {
+      "early": "Pressão sufocante níveis 1–6 com hitbox larga da âncora Q e enraizamento no primeiro ataque.",
+      "mid": "Muito forte garantindo picks com Medalhão/Zeke/Bandocanos travando alvos móveis na R.",
+      "late": "Excelente iniciação e peel em carregadores, embora morra rápido se entrar sem R ou sem time."
+    },
+    "threats": [
+      "cc",
+      "shield",
+      "tank"
+    ],
+    "counter_tags": [
+      "anti_tank",
+      "mr",
+      "spell_shield",
+      "tenacity"
+    ],
+    "avoid_tags": [
+      "anti_crit",
+      "armor"
+    ],
+    "how_to_beat": "Fique atrás das tropas contra o Q e use Escudo de Feitiço ou distância quando ele ultar."
+  },
+  {
+    "id": 518,
+    "name": "Neeko",
+    "roles": [
+      "support",
+      "mid"
+    ],
+    "aliases": [],
+    "damage_type": "ap",
+    "damage_note": "Burst mágico em área no enraizamento E, Q múltiplo e explosão da R.",
+    "playstyle": "À distância. Maga enganadora que se disfarça de tropa/aliado pela passiva para acertar R surpresa.",
+    "power_windows": {
+      "early": "Pressão muito alta na rota atravessando ondas com E para enraizar por mais tempo.",
+      "mid": "Pico perigoso com Explocinturão/Zhonya escondendo a animação da R disfarçada.",
+      "late": "Continua forte para virar lutas agrupadas de objetivo com Flash+R, mas é frágil sem Zhonya."
+    },
+    "threats": [
+      "burst",
+      "cc",
+      "poke"
+    ],
+    "counter_tags": [
+      "mr",
+      "stasis",
+      "tenacity"
+    ],
+    "avoid_tags": [
+      "anti_crit",
+      "armor"
+    ],
+    "how_to_beat": "Conte sempre as tropas da onda (tropa extra é a Neeko) e não fique agrupado atrás de ondas contra o E."
+  },
+  {
+    "id": 78,
+    "name": "Poppy",
+    "roles": [
+      "support",
+      "jungle",
+      "top"
+    ],
+    "aliases": [],
+    "damage_type": "ad",
+    "damage_note": "Dano físico alto no martelo Q (% Vida), impacto na parede E e escudo passivo.",
+    "playstyle": "Corpo a corpo. Tanque anti-mobilidade que bloqueia todos os avanços dentro da área do W.",
+    "power_windows": {
+      "early": "All-in fortíssimo perto de paredes nível 2–3 e anula suportes/adcs de avanço com o W.",
+      "mid": "Excelente em lutas de objetivos separando o caçador inimigo com a R carregada.",
+      "late": "Ótimo peel anti-dash com W+E e resistência alta, mas depende de paredes e ângulo da R."
+    },
+    "threats": [
+      "cc",
+      "shield",
+      "tank"
+    ],
+    "counter_tags": [
+      "anti_tank",
+      "armor",
+      "tenacity"
+    ],
+    "avoid_tags": [
+      "mr"
+    ],
+    "how_to_beat": "Não encoste em paredes contra o E e force seus avanços apenas nos 18+ segundos após o W acabar."
+  },
+  {
+    "id": 555,
+    "name": "Pyke",
+    "roles": [
+      "support"
+    ],
+    "aliases": [],
+    "damage_type": "ad",
+    "damage_note": "Dano físico explosivo de letalidade no gancho Q, E e execução verdadeira (que gera ouro) da R.",
+    "playstyle": "Corpo a corpo. Assassino de visão e roaming que regenera dano fora de vista com o W.",
+    "power_windows": {
+      "early": "Letal nível 1–6 em rota e roaming; pune qualquer erro de posição antes da primeira bota.",
+      "mid": "Pico alto com Glaive Sombria/Youmuu limpando sentinelas e dobrando ouro com execuções da R.",
+      "late": "Não ganha Vida máxima bônus; explode instantaneamente em 5v5 se errar o E ou se usarem Estase na R."
+    },
+    "threats": [
+      "burst",
+      "cc",
+      "mobility",
+      "stealth"
+    ],
+    "counter_tags": [
+      "armor",
+      "stasis"
+    ],
+    "avoid_tags": [
+      "mr"
+    ],
+    "how_to_beat": "Desvie do Q atrás de tropas, guarde Flash/cura/Zhonya para negar o X da R e puna o E agressivo."
+  },
+  {
+    "id": 497,
+    "name": "Rakan",
+    "roles": [
+      "support"
+    ],
+    "aliases": [],
+    "damage_type": "ap",
+    "damage_note": "Dano mágico leve no combo W-R e Q; função central é iniciação rapidíssima e peel ágil.",
+    "playstyle": "Corpo a corpo. Iniciador de altíssima mobilidade com charme em área da R e saída rápida no E.",
+    "power_windows": {
+      "early": "Engates fortes a partir do nível 2–3 e ótimo roam com Xayah ou caçador.",
+      "mid": "Pico perigosíssimo com Shurelya/Medalhão iniciando de muito longe com R+Flash+W.",
+      "late": "Excelente iniciação secundária e peel, porém muito frágil se for enraizado antes de voltar no E."
+    },
+    "threats": [
+      "cc",
+      "mobility",
+      "shield"
+    ],
+    "counter_tags": [
+      "mr",
+      "spell_shield",
+      "tenacity"
+    ],
+    "avoid_tags": [
+      "anti_crit",
+      "armor"
+    ],
+    "how_to_beat": "Guarde CC instantâneo (como Morgana Q, Thresh E ou Lux Q) para interromper o salto W no ar."
+  },
+  {
+    "id": 526,
+    "name": "Rell",
+    "roles": [
+      "support",
+      "jungle"
+    ],
+    "aliases": [],
+    "damage_type": "ap",
+    "damage_note": "Todo o dano das habilidades (Q, W, E e puxão R) é mágico, com roubo passivo de Armadura e RM.",
+    "playstyle": "Corpo a corpo. Vanguardista de engage em área que quebra escudos no Q e agrupa times com W+R.",
+    "power_windows": {
+      "early": "All-in fortíssimo nível 2–3 com queda do W e quebra de escudos instantânea no Q.",
+      "mid": "Decide lutas de objetivos com Bandocanos/Medalhão/Zeke prendendo vários inimigos no W+R.",
+      "late": "Grande tanque iniciadora em 5v5, mas fica super lenta e punível se errar a queda do W."
+    },
+    "threats": [
+      "cc",
+      "tank"
+    ],
+    "counter_tags": [
+      "anti_tank",
+      "mr",
+      "tenacity"
+    ],
+    "avoid_tags": [
+      "anti_crit",
+      "armor"
+    ],
+    "how_to_beat": "Interrompa a queda do W no ar (Thresh E, Janna Q, Alistar Q) para deixá-la presa e lenta."
+  },
+  {
+    "id": 888,
+    "name": "Renata Glasc",
+    "roles": [
+      "support"
+    ],
+    "aliases": [],
+    "damage_type": "ap",
+    "damage_note": "Dano mágico contínuo na passiva, Q/E e confusão da R que faz inimigos atacarem aliados.",
+    "playstyle": "À distância. Encantadora controladora que revive aliados com Empréstimo (W) e pune times de ataque rápido.",
+    "power_windows": {
+      "early": "Forte contra-engage nível 2–5 puxando avanços com Q e protegendo trocas no W.",
+      "mid": "Vira lutas de objetivo com Shurelya/Medalhão/Redenção salvando o carregador no W.",
+      "late": "Sua R destrói composições de hipercarregadores AD agrupados fazendo-os se matar."
+    },
+    "threats": [
+      "cc",
+      "shield"
+    ],
+    "counter_tags": [
+      "mr",
+      "spell_shield",
+      "tenacity"
+    ],
+    "avoid_tags": [
+      "anti_crit",
+      "armor"
+    ],
+    "how_to_beat": "Não finalize um alvo sem matar quem recebeu W depois, e saia lateralmente da onda lenta da R."
+  },
+  {
+    "id": 235,
+    "name": "Senna",
+    "roles": [
+      "support",
+      "adc"
+    ],
+    "aliases": [],
+    "damage_type": "ad",
+    "damage_note": "Dano físico contínuo de longo alcance escalado por Névoa (AD, alcance e crítico) com cura no Q e escudo R.",
+    "playstyle": "À distância. Atiradora suporte de poke e sustentação que cresce em alcance infinito ao longo do jogo.",
+    "power_windows": {
+      "early": "Pressão forte de alcance e poke com Q+ataque, porém muito frágil contra engates diretos.",
+      "mid": "Forte com Glaive/Cutelo/Cura (Auronúcleo) controlando visão e dando dano seguro fora da tela.",
+      "late": "Alcance gigante de 700+ unidades punindo alvos sem gap close, mas morre fácil se pega."
+    },
+    "threats": [
+      "crit",
+      "dps",
+      "healing",
+      "poke",
+      "shield"
+    ],
+    "counter_tags": [
+      "anti_crit",
+      "armor",
+      "grievous"
+    ],
+    "avoid_tags": [
+      "mr"
+    ],
+    "how_to_beat": "Force engajamento direto nela na rota (pouca Vida base) e puna quando gastar o enraizamento W."
+  },
+  {
+    "id": 147,
+    "name": "Seraphine",
+    "roles": [
+      "support",
+      "adc",
+      "mid"
+    ],
+    "aliases": [],
+    "damage_type": "ap",
+    "damage_note": "Dano mágico em área no Q duplo, E e Bis (R) prolongado através de aliados e inimigos.",
+    "playstyle": "À distância. Maga/encantadora de equipe que multiplica escudos e curas no W duplo e inicia na R.",
+    "power_windows": {
+      "early": "Limpeza segura e bom poke com passiva de notas musicais; vulnerável se sem W em ganks.",
+      "mid": "Brilha em lutas agrupadas 5v5 com Pedra Lunar/Aquafluxo/Redenção e R estendida em 3+ alvos.",
+      "late": "Curas, escudos e controle em área gigantescos em cercos e disputas de Dragão."
+    },
+    "threats": [
+      "cc",
+      "healing",
+      "poke",
+      "shield"
+    ],
+    "counter_tags": [
+      "anti_shield",
+      "grievous",
+      "mr",
+      "tenacity"
+    ],
+    "avoid_tags": [
+      "anti_crit",
+      "armor"
+    ],
+    "how_to_beat": "Não lute em corredor atrás de aliados para não estender a R e combine corta-cura + anti-escudo."
+  },
+  {
+    "id": 37,
+    "name": "Sona",
+    "roles": [
+      "support"
+    ],
+    "aliases": [],
+    "damage_type": "ap",
+    "damage_note": "Dano mágico leve no Q e Acorde de Poder; foco total em auras contínuas de cura, escudo e aceleração.",
+    "playstyle": "À distância. Encantadora de escala que gira auras em todo o time e aplica Exaustão embutida no W.",
+    "power_windows": {
+      "early": "Extremamente frágil níveis 1–5 com Vida base baixíssima; vulnerável a qualquer hook/all-in.",
+      "mid": "Cresce forte ao fechar Ecos de Helia/Pedra Lunar/Cajado Aquafluxo em lutas agrupadas.",
+      "late": "Uma das melhores suportes de equipe no late game com auras sem pausa e Aceleração alta."
+    },
+    "threats": [
+      "cc",
+      "healing",
+      "shield"
+    ],
+    "counter_tags": [
+      "anti_shield",
+      "grievous",
+      "mr"
+    ],
+    "avoid_tags": [
+      "anti_crit",
+      "armor"
+    ],
+    "how_to_beat": "Amasse ela na rota antes do nível 6 com engage duro e compre corta-cura + anti-escudo para 5v5."
+  },
+  {
+    "id": 16,
+    "name": "Soraka",
+    "roles": [
+      "support"
+    ],
+    "aliases": [],
+    "damage_type": "ap",
+    "damage_note": "Dano mágico leve de Q e silêncio E; ameaça central é cura massiva contínua no W e global na R.",
+    "playstyle": "À distância. Curandeira pura que transforma lutas longas em impossíveis de matar se não for focada.",
+    "power_windows": {
+      "early": "Trocas fortes nível 1–3 acertando Q para curar barato no W e negar abates globais após o 6.",
+      "mid": "Pico alto com Pedra Lunar/Redenção/Auronúcleo mantendo toda a linha de frente cheia de Vida.",
+      "late": "Cura massiva em equipe com R global e W contínuo; exige corta-cura ativo e foco direto nela."
+    },
+    "threats": [
+      "cc",
+      "healing"
+    ],
+    "counter_tags": [
+      "grievous",
+      "mr"
+    ],
+    "avoid_tags": [
+      "anti_crit",
+      "armor"
+    ],
+    "how_to_beat": "Compre corta-cura obrigatório, desvie do Q (para ela gastar própria vida no W) e foque-a antes dos carregadores."
+  },
+  {
+    "id": 50,
+    "name": "Swain",
+    "roles": [
+      "support",
+      "mid",
+      "adc",
+      "top"
+    ],
+    "aliases": [],
+    "damage_type": "ap",
+    "damage_note": "Dano mágico contínuo em área da Ascensão Demoníaca (R) somado ao puxão E e Q próximo.",
+    "playstyle": "À distância. Mago de batalha que ganha Vida máxima nos fragmentos da passiva e drena equipes na R.",
+    "power_windows": {
+      "early": "Forte nível 2–6 punindo erros de posicionamento com puxão E e Q de curto alcance.",
+      "mid": "Pico enorme com Rylai + Liandry/Zhonya sustentando no meio de vários inimigos com a R.",
+      "late": "Depende de permanecer dentro da R; cai rápido se o time sair do círculo até a R acabar."
+    },
+    "threats": [
+      "cc",
+      "dps",
+      "healing",
+      "tank"
+    ],
+    "counter_tags": [
+      "anti_tank",
+      "grievous",
+      "mr"
+    ],
+    "avoid_tags": [
+      "anti_crit",
+      "armor"
+    ],
+    "how_to_beat": "Desvie lateralmente da volta do E, compre corta-cura e recue por 5s caso ele ative R sem prender você."
+  },
+  {
+    "id": 223,
+    "name": "Tahm Kench",
+    "roles": [
+      "support",
+      "top"
+    ],
+    "aliases": [
+      "TahmKench",
+      "tk"
+    ],
+    "damage_type": "ap",
+    "damage_note": "Dano mágico por % de Vida na passiva, chicote Q e Devorar (R), escalado com Vida máxima.",
+    "playstyle": "Corpo a corpo. Tanque protetor que engole o aliado para salvar de qualquer foco ou abocanha inimigos.",
+    "power_windows": {
+      "early": "Muito resistente na rota com Pele Grossa (E) e forte pressão em duelos com 3 cargas.",
+      "mid": "Salva o carregador principal de assassinatos e cria picks de longe com mergulho do W.",
+      "late": "Linha de frente quase imortal com Coração de Aço/Desespero/Solari, mas caitável se errar W."
+    },
+    "threats": [
+      "cc",
+      "healing",
+      "shield",
+      "tank"
+    ],
+    "counter_tags": [
+      "anti_shield",
+      "anti_tank",
+      "mr",
+      "tenacity"
+    ],
+    "avoid_tags": [
+      "anti_crit",
+      "armor"
+    ],
+    "how_to_beat": "Fique atrás de tropas contra o Q para não empilhar 3 marcas, interrompa o mergulho W e use Presa da Serpente."
+  },
+  {
+    "id": 44,
+    "name": "Taric",
+    "roles": [
+      "support",
+      "top"
+    ],
+    "aliases": [],
+    "damage_type": "mixed",
+    "damage_note": "Dano físico contínuo de ataques dobrados da passiva somado a dano mágico bônus escalado com Armadura.",
+    "playstyle": "Corpo a corpo. Guardião anti-AD que cura em área ao bater e dá invulnerabilidade de 2.5s na R.",
+    "power_windows": {
+      "early": "Limitado por mana e alcance curto contra poke duplo; forte contra suportes melees.",
+      "mid": "Define lutas de Dragão e mergulhos com Juramento/Solari/Inverno e Resplendor Cósmico (R).",
+      "late": "Invulnerabilidade em área da R vence lutas 5v5 se cronometrada; sofre contra poke à distância."
+    },
+    "threats": [
+      "cc",
+      "healing",
+      "shield",
+      "tank"
+    ],
+    "counter_tags": [
+      "anti_tank",
+      "armor",
+      "grievous",
+      "mr",
+      "tenacity"
+    ],
+    "avoid_tags": [],
+    "how_to_beat": "Desvie do atordoamento E antes dele conectar com aliado e desengaje durante os 2.5s de carregamento/R."
+  },
+  {
+    "id": 412,
+    "name": "Thresh",
+    "roles": [
+      "support"
+    ],
+    "aliases": [],
+    "damage_type": "ap",
+    "damage_note": "Dano mágico predominante na Sentença Q, Esfolar E (passiva mágica nos ataques) e A Caixa (R).",
+    "playstyle": "À distância. Playmaker completo que inicia com Q, interrompe saltos com E e salva aliados na lanterna W.",
+    "power_windows": {
+      "early": "Altíssima pressão níveis 2–6 com Esfolar E garantindo o gancho Q e ganks seguros via lanterna W.",
+      "mid": "Controla ritmo do mapa com Medalhão/Juramento/Bandocanos criando picks e salvamentos.",
+      "late": "Utilidade eterna pela lanterna W e interrupção de E, porém mais frágil que tanques puros contra AP."
+    },
+    "threats": [
+      "cc",
+      "shield"
+    ],
+    "counter_tags": [
+      "mr",
+      "spell_shield",
+      "tenacity"
+    ],
+    "avoid_tags": [
+      "anti_crit",
+      "armor"
+    ],
+    "how_to_beat": "Fique atrás de tropas contra o Q, jogue uma sentinela em cima da lanterna W e puna após gastar o E."
+  },
+  {
+    "id": 161,
+    "name": "Vel'Koz",
+    "roles": [
+      "support",
+      "mid"
+    ],
+    "aliases": [
+      "Velkoz"
+    ],
+    "damage_type": "ap",
+    "damage_note": "Poke mágico de geometria no Q/W/E que converte em Dano Verdadeiro na passiva e na R em alvos analisados.",
+    "playstyle": "À distância. Mago de artilharia que derrete inclusive tanques via Dano Verdadeiro se completar 3 cargas.",
+    "power_windows": {
+      "early": "Desgaste constante na rota dividindo o Q ao redor das tropas.",
+      "mid": "Forte com Tocha/Liandry/Horizonte explodindo alvos lentos presos no combo E-W-R.",
+      "late": "Alto dano verdadeiro em corredores, mas explode instantaneamente se um assassino chegar nele."
+    },
+    "threats": [
+      "burst",
+      "poke"
+    ],
+    "counter_tags": [
+      "mr",
+      "tenacity"
+    ],
+    "avoid_tags": [
+      "anti_crit",
+      "armor"
+    ],
+    "how_to_beat": "Ande para frente na diagonal para evitar o Q dividido em 90° e guarde CC para cancelar a canalização da R."
+  },
+  {
+    "id": 350,
+    "name": "Yuumi",
+    "roles": [
+      "support"
+    ],
+    "aliases": [],
+    "damage_type": "ap",
+    "damage_note": "Dano mágico leve no Q teleguiado; foco total em cura ao contato, escudo E e lentidão/cura na R no Melhor Amigo.",
+    "playstyle": "À distância. Encantadora inalvejável que se prende ao carregador principal para torná-lo imortal.",
+    "power_windows": {
+      "early": "Rota passiva onde o atirador fica mais vulnerável 1v2 em trocas diretas.",
+      "mid": "Escala forte com Pedra Lunar/Turíbulo/Auronúcleo quando acoplada a um carregador na frente.",
+      "late": "Multiplica absurdamente carregadores móveis, mas se o hospedeiro cair ela morre junto sem saída."
+    },
+    "threats": [
+      "healing",
+      "poke",
+      "shield"
+    ],
+    "counter_tags": [
+      "anti_shield",
+      "grievous",
+      "mr"
+    ],
+    "avoid_tags": [
+      "anti_crit",
+      "armor"
+    ],
+    "how_to_beat": "Puna o atirador dela nos níveis 1–5 e compre corta-cura + anti-escudo para focar o hospedeiro dela."
+  },
+  {
+    "id": 26,
+    "name": "Zilean",
+    "roles": [
+      "support",
+      "mid"
+    ],
+    "aliases": [],
+    "damage_type": "ap",
+    "damage_note": "Burst e controle mágico nas bombas duplas Q-W-Q, com lentidão extrema de 99% no E e reviver na R.",
+    "playstyle": "À distância. Suporte controlador que acelera colossos aliados e anula assassinatos com Alteração Temporal (R).",
+    "power_windows": {
+      "early": "Fraco níveis 1–3 até liberar W e pontos no E; vulnerável se errar a bomba Q.",
+      "mid": "Altíssimo valor nível 6+ com Shurelya/Aceleração protegendo hipercarregadores com R a cada 40–50s.",
+      "late": "Lentidão de 99% anula campeões imóveis e a R força o inimigo a matar seu carregador duas vezes."
+    },
+    "threats": [
+      "cc",
+      "mobility"
+    ],
+    "counter_tags": [
+      "mr",
+      "tenacity"
+    ],
+    "avoid_tags": [
+      "anti_crit",
+      "armor"
+    ],
+    "how_to_beat": "Force a R em um alvo errado ou pare de bater por 5s durante a marca R para não reviver com Vida."
+  },
+  {
+    "id": 143,
+    "name": "Zyra",
+    "roles": [
+      "support",
+      "jungle"
+    ],
+    "aliases": [],
+    "damage_type": "ap",
+    "damage_note": "Dano mágico contínuo de plantas Q/E e explosão em área de Espinhos Sufocantes (R).",
+    "playstyle": "À distância. Maga de controle de zona que domina arbustos, objetivos e contra-engajamento com plantas.",
+    "power_windows": {
+      "early": "Pressão opressiva na rota níveis 2–5 punindo cada passo com plantas e enraizamento E.",
+      "mid": "Pico alto já com Liandry + Rylai aplicando queimadura e lentidão em todo o time em objetivos.",
+      "late": "Excelente contra times que avançam de frente na R, porém extremamente frágil se pega fora."
+    },
+    "threats": [
+      "cc",
+      "dps",
+      "poke"
+    ],
+    "counter_tags": [
+      "mr",
+      "tenacity"
+    ],
+    "avoid_tags": [
+      "anti_crit",
+      "armor"
+    ],
+    "how_to_beat": "Pise nas sementes passivas fora da troca, desvie do E estreito e mate ela primeiro por ser muito frágil."
+  }
+]

@@ -11,6 +11,8 @@ from urllib.error import HTTPError, URLError
 from urllib.parse import quote, unquote
 from urllib.request import Request, urlopen
 
+from local_history import RANKED_QUEUE_TYPES
+
 PLATFORM_ROUTE = {
     'BR1': 'americas', 'NA1': 'americas', 'LA1': 'americas', 'LA2': 'americas',
     'EUW1': 'europe', 'EUN1': 'europe', 'TR1': 'europe', 'RU': 'europe',
@@ -149,6 +151,7 @@ class RiotAPI:
     @staticmethod
     def _method(path):
         if '/match/v5/matches/by-puuid/' in path: return 'match-ids'
+        if '/match/v5/matches/' in path and path.endswith('/timeline'): return 'match-timeline'
         if '/match/v5/matches/' in path: return 'match-details'
         return path.split('?', 1)[0].split('/by-', 1)[0]
 
@@ -202,16 +205,17 @@ class RiotAPI:
             raise RiotAPIError('rate_limit', 'Pausa local para respeitar o limite da Riot API.', int(remaining + .999), url=url)
         if has_key:
             target_url = 'https://' + route + '.api.riotgames.com' + path
-            headers = {'X-Riot-Token': api_key, 'Accept': 'application/json', 'User-Agent': 'SetupCoach/1.5.1'}
+            headers = {'X-Riot-Token': api_key, 'Accept': 'application/json', 'User-Agent': 'SetupCoach/1.6.0'}
         else:
             target_url = proxy_url + '/' + route + path
-            headers = {'Accept': 'application/json', 'User-Agent': 'SetupCoach/1.5.1'}
+            headers = {'Accept': 'application/json', 'User-Agent': 'SetupCoach/1.6.0'}
         request = Request(target_url, headers=headers)
         try:
             with self._opener(request, timeout=self._timeout) as response:
                 self._observe_rates(route, path, getattr(response, 'headers', {}))
-                raw = response.read(2_000_001)
-                if len(raw) > 2_000_000: raise RiotAPIError('invalid_response', 'Resposta da Riot API acima do limite local.', http_status=200, url=url)
+                limit = 8_000_000 if self._method(path) == 'match-timeline' else 2_000_000
+                raw = response.read(limit + 1)
+                if len(raw) > limit: raise RiotAPIError('invalid_response', 'Resposta da Riot API acima do limite local.', http_status=200, url=url)
         except HTTPError as exc:
             code = exc.code
             try: body = exc.read(8192) or b''
@@ -276,7 +280,7 @@ class RiotAPI:
         data = self._get(platform.lower(), '/lol/league/v4/entries/by-puuid/' + quote(puuid, safe=''), cancel)
         if not isinstance(data, list) or len(data) > 100:
             raise RiotAPIError('invalid_response', 'Classificação inválida da Riot API.')
-        allowed = {'RANKED_SOLO_5x5', 'RANKED_FLEX_SR'}
+        allowed = RANKED_QUEUE_TYPES.values()
         tiers = {'IRON','BRONZE','SILVER','GOLD','PLATINUM','EMERALD','DIAMOND','MASTER','GRANDMASTER','CHALLENGER'}
         entries = {}
         for row in data:
@@ -358,3 +362,19 @@ class RiotAPI:
         if not isinstance(data, dict) or data.get('metadata', {}).get('matchId') != match_id or not isinstance(data.get('info'), dict):
             raise RiotAPIError('invalid_response', 'Detalhes de partida inválidos da Riot API.')
         return data
+
+    def match_timeline(self, region, match_id, cancel=None):
+        if region not in PLATFORM_ROUTE or not isinstance(match_id, str) or not _MATCH_ID.fullmatch(match_id):
+            return None
+        route = PLATFORM_ROUTE.get(match_id.split('_', 1)[0])
+        if route is None:
+            return None
+        try:
+            data = self._get(route, '/lol/match/v5/matches/' + quote(match_id, safe='') + '/timeline', cancel)
+        except RiotAPIError:
+            return None
+        metadata = data.get('metadata') if isinstance(data, dict) else None
+        info = data.get('info') if isinstance(data, dict) else None
+        if isinstance(metadata, dict) and metadata.get('matchId') == match_id and isinstance(info, dict):
+            return data if isinstance(info.get('frames'), list) and info['frames'] else None
+        return None

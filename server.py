@@ -55,11 +55,12 @@ from overlay_layouts import (DEFAULT_OVERLAY_LAYOUTS, PANEL_DIMENSIONS, PANEL_SC
 import ollama_client
 from preparation import Preparation, PreparationError, PREVIEW_SECONDS
 from purchase_guide import PurchaseGuide, PurchaseGuideError, purchase_mode
-from player_profiles import FLEX, QUEUE, PlayerProfiles, _identity, own_display_identity
+from player_profiles import QUEUE, PlayerProfiles, _identity, own_display_identity
 from profile_icons import ProfileIconCache
 from match_details import MatchDetails, identity_key, DetailsExtractionError, has_scoreboard
 from history_backfill import HistoryBackfill
-from dashboard_history import DashboardHistory
+from dashboard_history import DASHBOARD_ANALYSIS_QUEUES, DashboardHistory, PERSONAL_INSIGHT_QUEUES
+from somon_score import radar_and_goals, rank_order_key, score_match
 from ranked_cache import RankedCache
 from mastery_cache import MasteryCache
 from ranked_emblems import RankedEmblems, EmblemError
@@ -78,6 +79,7 @@ from queue_status import QueueStatus
 from friend_highlights import FriendHighlights
 from patch_catalog import PatchCatalog
 from champion_assets import ChampionAssets, ChampionAssetsError
+from matchup_notes import MatchupNotes
 from matchups import Matchups
 from matchup_stats import CONTEXT as MATCHUP_STATS_CONTEXT, demo_stats, demo_card_stats, champion_card_stats, load_stats
 from draft_plans import load_draft_plan_catalog
@@ -88,12 +90,13 @@ from situational_guidance import (
     load_champion_cards, load_flexible_builds, load_guidance, load_purchase_comparisons,
 )
 from lcu_history_sync import LcuHistorySync
-from local_history import season_for, canonical_game_mode
+from local_history import (RANKED_QUEUE_CATEGORIES, RANKED_QUEUE_TYPES, RIFT_QUEUE_CATEGORIES,
+                           RIFT_QUEUE_IDS, V5_QUEUE_ID, canonical_game_mode, season_for)
 from local_scoreboard import lcu_game_details
-from riot_api import RiotAPI, RiotAPIError, load_saved_key, save_key
+from riot_api import PLATFORM_ROUTE, RiotAPI, RiotAPIError, load_saved_key, save_key
 from legacy_import import LegacyImport
 
-VERSION = '1.5.1'
+VERSION = '1.6.0'
 OVERLAY_MODULE_FLAGS = {
     'alerts': 'overlay_enabled', 'next_purchase': 'purchase_overlay_enabled',
     'farm': 'farm_overlay_enabled', 'objectives': 'objective_overlay_enabled',
@@ -107,7 +110,9 @@ OVERLAY_SETTINGS_LAYOUTS = {
            for panel, box in layout.items()}
     for mode, layout in DEFAULT_OVERLAY_LAYOUTS.items()
 }
-DEFAULT_SETTINGS = {**COACH_DEFAULT_SETTINGS, 'overlay_master_enabled': True, 'overlay_preset': 'complete',
+UI_THEMES = frozenset({'setup-pro', 'oled', 'void', 'challenger', 'emerald', 'elo'})
+DEFAULT_SETTINGS = {**COACH_DEFAULT_SETTINGS, 'ui_theme': 'setup-pro',
+                    'overlay_master_enabled': True, 'overlay_preset': 'complete',
                     'overlay_layouts': OVERLAY_SETTINGS_LAYOUTS, 'overlay_custom_layouts': OVERLAY_SETTINGS_LAYOUTS}
 SOMON_CHANGELOG_URL = 'https://raw.githubusercontent.com/Keegansman/somon/main/somon_changelog.json'
 SOMON_CHANGELOG_TTL = 3 * 3600
@@ -281,6 +286,8 @@ def validate_settings(previous, patch, *, load_overlay_preferences=False):
         raise ValueError('As configurações precisam ser um objeto JSON.')
     result = copy.deepcopy(previous)
     for key, value in patch.items():
+        if load_overlay_preferences and key in ('ai_provider', 'ai_profile'):
+            continue
         if key not in DEFAULT_SETTINGS:
             raise ValueError('Configuração desconhecida: ' + str(key)[:40])
         if key in {'paused', 'voice_enabled', 'notification_enabled', 'overlay_master_enabled',
@@ -301,6 +308,9 @@ def validate_settings(previous, patch, *, load_overlay_preferences=False):
             raise ValueError('Modo inválido.')
         elif key == 'performance_mode' and value not in {'complete', 'normal', 'game'}:
             raise ValueError('Modo de desempenho inválido.')
+        elif key == 'ui_theme':
+            if not isinstance(value, str) or value not in UI_THEMES:
+                value = DEFAULT_SETTINGS['ui_theme']
         elif key == 'meta_auto_sync' and value not in ('24h', '48h', 'manual'):
             raise ValueError('Escolha uma frequência válida para a atualização de meta.')
         elif key == 'meta_sync_favorites':
@@ -550,6 +560,7 @@ class CoachApp:
         self.stop_event = threading.Event()
         self.analysis_lock = threading.Lock()
         self.store = LocalStore(directory or data_directory())
+        self.matchup_notes = MatchupNotes(self.store)
         self.performance_metrics = ProcessMetrics()
         self.riot_api = RiotAPI()
         if not self.riot_api.has_local_key():
@@ -654,7 +665,9 @@ class CoachApp:
         self.match_details = MatchDetails(self.history_store, self.riot_api, self._details_current, self._details_commit, self.stop_event, local_details=self._details_local)
         self.history_backfill = HistoryBackfill(self.history_store, self.riot_api, self._details_current, self._official_summary,
                                                 lambda: self._official_sync['running'], self.stop_event, commit=self._backfill_commit)
-        self.dashboard_history = DashboardHistory(self.history_store)
+        self.dashboard_history = DashboardHistory(self.history_store,
+            (self.offline_builds or {}).get('champions') or
+            [{'id': identifier, 'name': name} for identifier, name in ARAM_CHAMPIONS.items()])
         self.legacy_import = LegacyImport(self.store.directory, self.history_store)
         self.history = self.history_store.load()
         if self.history_store.warning:
@@ -699,7 +712,6 @@ class CoachApp:
         self.app_updater = AppUpdater(VERSION, self.store.directory, in_match=self._meta_in_real_match,
                                       stop_event=self.stop_event)
         self.somon_changelog = SomonChangelog(self.store.directory, self._meta_in_real_match)
-
     def _merge_duplicate_profile_history(self, aliases):
         """Idempotently expose duplicate histories under the surviving account; retain originals."""
         batches = [(old, target, self.history_store.official_matches(old, strict=True, all_rows=True))
@@ -849,7 +861,7 @@ class CoachApp:
                 continue
             champion, role = match.get('champion_id'), match.get('role')
             if (match.get('completed') is not True or match.get('completeness') == 'partial'
-                    or match.get('queue_id') not in (400, 420, 430, 440, 490)
+                    or match.get('queue_id') not in RIFT_QUEUE_IDS
                     or type(champion) is not int):
                 continue
             if isinstance(role, str):
@@ -1719,7 +1731,8 @@ class CoachApp:
                         'Partida conectada. Os avisos continuam com o painel minimizado.')
         if mode == 'live' and not self.settings['paused'] and not result.get('ended') and not self.current_complete:
             queue = self.queue_status.status()
-            preferred = FLEX if queue.get('fresh') and queue.get('queue_id') == 440 else QUEUE
+            category = RANKED_QUEUE_CATEGORIES.get(queue.get('queue_id')) if queue.get('fresh') else None
+            preferred = RANKED_QUEUE_TYPES.get(category, QUEUE)
             self.player_profiles.observe(raw, current, self.engine.session_id, preferred_queue=preferred)
             self.friend_highlights.observe(raw, current, self.engine.session_id)
         else:
@@ -1925,6 +1938,11 @@ class CoachApp:
     def configure(self, patch):
         with self.lock:
             next_settings = validate_settings(self.settings, patch)
+            if patch and patch.keys() <= {'ui_theme'}:
+                if not self.store.write('settings.json', next_settings):
+                    raise OSError('Não foi possível salvar a preferência no computador.')
+                self.settings = next_settings
+                return copy.deepcopy(self.settings)
             master_disabled = self.settings['overlay_master_enabled'] and not next_settings['overlay_master_enabled']
             if any(next_settings[key] != self.settings[key] for key in
                    ('lane_deficit_enabled', 'lane_cs_threshold', 'lane_level_threshold', 'lane_alert_cooldown', 'role')):
@@ -2415,6 +2433,36 @@ class CoachApp:
             if self._official_sync['running']: return {'ok':True,'profile_id':profile['id'],'state':'busy'}
             return {'ok':True,'profile_id':profile['id'], **self.match_details.start(profile,data.get('match_ids'),data.get('full',False))}
 
+    def match_timeline_status(self, query):
+        required, subject = {'match_id', 'region'}, {'team', 'champion_id'}
+        if (query.keys() not in (required, required | subject)
+                or any(len(values) != 1 for values in query.values())):
+            raise ValueError('Informe a partida e a região da linha do tempo.')
+        match_id, region = (query[field][0] for field in ('match_id', 'region'))
+        if (region not in PLATFORM_ROUTE or not re.fullmatch(r'[A-Z0-9]+_[0-9]{1,20}', match_id)
+                or match_id.split('_', 1)[0] != region):
+            raise ValueError('Partida ou região inválida.')
+        perspective, puuid = None, None
+        if subject <= query.keys():
+            team, champion = query['team'][0], query['champion_id'][0]
+            if team not in ('100', '200') or not re.fullmatch(r'[1-9][0-9]{0,6}', champion):
+                raise ValueError('Jogador inválido para esta partida.')
+            perspective = (int(team), int(champion))
+        else:
+            with self.lock:
+                profile = self._details_profile()
+            puuid = (profile or {}).get('puuid')
+
+        rules = self._build_rules()
+        public = self.patch_catalog.catalog().get('items', {})
+        names = {**{str(identifier): name for identifier, name in ARAM_ITEM_NAMES.items()},
+                 **(self.complete_builds or {}).get('item_names', {}),
+                 **{identifier: item['name'] for identifier, item in rules['items'].items()},
+                 **{str(identifier): name for identifier, name in public.get('names', {}).items()}}
+        timeline = self.match_details.timeline(match_id, region, names,
+                                               perspective=perspective, puuid=puuid)
+        return {'ok': True, 'match_id': match_id, 'timeline': timeline}
+
     def draft_advisor_status(self, lane):
         """Somente leitura local. Recomendações não passam pelo canal de escrita LCU."""
         with self.lock:
@@ -2423,7 +2471,7 @@ class CoachApp:
             profile = next((p for p in accounts['profiles'] if p['id']==accounts['selected_id']),None)
             if (self.settings['mode']!='live' or self.settings['paused'] or self.stop_event.is_set()
                     or not queue.get('fresh') or queue.get('phase')!='ChampSelect'
-                    or queue.get('queue_id') not in (400,420,430,440,490)
+                    or queue.get('queue_id') not in RIFT_QUEUE_IDS
                     or not isinstance(queue.get('draft'),dict) or queue['draft'].get('mode')=='ARAM'):
                 return {'ok':True,'available':False,'message':'Aguardando seleção do Summoner’s Rift.'}
             draft = queue['draft']
@@ -2604,7 +2652,10 @@ class CoachApp:
                 matches = self.history_store.official_matches(identifier, strict=True, all_rows=True)
                 profile = next((p for p in accounts['profiles'] if p['id'] == identifier), None)
                 region = profile.get('region') if profile else None
-                for row in matches: row['season'] = season_for(row.get('created_at'), region)
+                for row in matches:
+                    row['season'] = season_for(row.get('created_at'), region)
+                    if row.get('queue_id') == V5_QUEUE_ID:
+                        row['game_mode'] = 'RIFT'
                 history_available = True
             except (sqlite3.Error, OSError, ValueError, TypeError):
                 matches, history_available = [], False
@@ -2644,22 +2695,41 @@ class CoachApp:
         if not self._details_current(profile):return {'ok':True,'profile_id':None}
         return {'ok':True,'profile_id':profile['id'],**result}
 
+    def personal_insights_status(self, queue='ranked', champion_id=None):
+        if queue not in PERSONAL_INSIGHT_QUEUES:
+            raise ValueError('Filtro inválido.')
+        with self.lock:
+            profile = self._details_profile()
+        if not profile:
+            return {'ok': True, 'profile_id': None}
+        result = self.dashboard_history.personal_insights(profile['id'], queue, champion_id, identity_key=identity_key(profile) or '')
+        if not self._details_current(profile):
+            return {'ok': True, 'profile_id': None}
+        return {'ok': True, 'profile_id': profile['id'], **result}
+
     def dashboard_performance_status(self, queue, year):
-        if queue not in ('all', 'solo', 'flex', 'normal', 'aram', 'other') or not re.fullmatch(r'all|[0-9]{4}', year):
+        if queue not in DASHBOARD_ANALYSIS_QUEUES or not re.fullmatch(r'all|[0-9]{4}', year):
             raise ValueError('Filtro inválido.')
         with self.lock:
             profile = self._details_profile()
         if not profile:
             return {'ok': True, 'profile_id': None}
         key = identity_key(profile)
-        cached = self.ranked_cache.read(key) if queue in ('all', 'solo', 'flex') else None
+        cached = self.ranked_cache.read(key) if queue in ('all', 'ranked') or queue in RANKED_QUEUE_TYPES else None
         entries = cached.get('entries', {}) if cached else {}
-        rank = entries.get('RANKED_FLEX_SR' if queue == 'flex' else 'RANKED_SOLO_5x5')
-        if queue == 'all' and not rank:
-            rank = entries.get('RANKED_FLEX_SR')
+        rank_queue = None
+        if queue == 'ranked':
+            ranks = ((category, entries[rank_type]) for category, rank_type in RANKED_QUEUE_TYPES.items() if rank_type in entries)
+            rank_queue, rank = max(ranks, key=lambda entry: rank_order_key(entry[1]), default=(None, None))
+        elif queue == 'all':
+            rank = next((entries[value] for value in RANKED_QUEUE_TYPES.values() if value in entries), None)
+        else:
+            rank = entries.get(RANKED_QUEUE_TYPES.get(queue))
         summary = self.dashboard_history.performance(profile['id'], key, queue, year, rank)
         if not self._details_current(profile):
             return {'ok': True, 'profile_id': None}
+        if queue == 'ranked':
+            summary['rank_reference'] = {'queue': rank_queue, **{field: rank[field] for field in ('tier', 'division', 'lp')}} if rank else None
         return {'ok': True, 'profile_id': profile['id'], **summary}
 
     def dashboard_explorer_status(self,queue,sample,start,end):
@@ -3047,11 +3117,11 @@ class CoachApp:
                 if match_context is None:
                     candidates = self.history + ([self.demo_summary] if self.demo_summary else [])
                     summary = next((copy.deepcopy(x) for x in candidates if x['id'] == summary_id), None)
+            if self._meta_in_real_match():
+                raise ValueError('A análise por IA fica disponível depois da partida real.')
             if match_context is not None:
                 if summary_id is not None:
                     raise ValueError('Escolha um resumo salvo ou forneça um placar completo.')
-                if self._meta_in_real_match():
-                    raise ValueError('A análise por IA fica disponível depois da partida real.')
                 return ollama_client.analyze(None, model, match_context=match_context)
             if summary is None:
                 raise ValueError('Escolha um resumo disponível no histórico.')
@@ -3442,12 +3512,15 @@ class Handler(BaseHTTPRequestHandler):
             try:
                 required = {'riot_id', 'region'}
                 if (not required <= query.keys() or
-                        query.keys() - (required | {'refresh', 'count', 'after_count', 'request_id'}) or
+                        query.keys() - (required | {'refresh', 'count', 'after_count', 'request_id', 'radar'}) or
                         any(len(values) != 1 for values in query.values()) or query.get('refresh', ['1']) != ['1']):
                     raise ValueError('Informe o Riot ID e a região da consulta.')
                 size = query.get('count', ['20'])[0]
                 if size not in ('20', '40', '60', 'all'):
                     raise ValueError('Escolha uma amostra de 20, 40, 60 ou todas as partidas.')
+                radar_queue = query.get('radar', [None])[0]
+                if radar_queue is not None and (radar_queue not in ('all', *RIFT_QUEUE_CATEGORIES, 'aram') or size == 'all'):
+                    raise ValueError('Escolha uma fila e uma amostra de 20, 40 ou 60 partidas para comparar.')
                 after = query.get('after_count', [None])[0]
                 if after is not None and (size != 'all' or not re.fullmatch(r'[0-9]{1,9}', after)):
                     raise ValueError('Contagem de progresso inválida.')
@@ -3458,6 +3531,11 @@ class Handler(BaseHTTPRequestHandler):
                                                               refresh='refresh' in query,
                                                               count='all' if size == 'all' else int(size),
                                                               **progress)
+                if radar_queue is not None and result['state'] == 'ready':
+                    # Profile matches are finalized and already screened by the in-memory lookup.
+                    matches = ({**row, 'completed': True} for row in result['profile']['matches'])
+                    radar = radar_and_goals(matches, radar_queue, limit=int(size))
+                    result = {**result, 'radar': {key: radar[key] for key in ('pillars', 'sample_size')}}
                 self._write(200, {'ok': True, **result})
             except ValueError as exc:
                 self._write(400, {'ok': False, 'error': str(exc)})
@@ -3570,6 +3648,19 @@ class Handler(BaseHTTPRequestHandler):
                 self._write(200,self.server.app.dashboard_evolution_status(query['queue'][0],int(query['period'][0])))
             except (ValueError,TypeError):self._write(400,{'ok':False,'error':'Filtro inválido.'})
             except (sqlite3.Error,OSError):self._write(503,{'ok':False,'error':'Histórico local indisponível.'})
+        elif path == '/api/riot/personal-insights':
+            query = parse_qs(target.query, keep_blank_values=True)
+            try:
+                if set(query) - {'queue', 'champion_id'} or any(len(values) != 1 for values in query.values()):
+                    raise ValueError('Filtro inválido.')
+                champion = query.get('champion_id', [None])[0]
+                if champion is not None and not re.fullmatch(r'[1-9][0-9]{0,6}', champion):
+                    raise ValueError('Campeão inválido.')
+                self._write(200, self.server.app.personal_insights_status(query.get('queue', ['ranked'])[0], int(champion) if champion else None))
+            except ValueError:
+                self._write(400, {'ok': False, 'error': 'Filtro inválido.'})
+            except (sqlite3.Error, OSError):
+                self._write(503, {'ok': False, 'error': 'Histórico local indisponível.'})
         elif path == '/api/riot/evolution-explorer':
             query=parse_qs(urlsplit(self.path).query,keep_blank_values=True)
             try:
@@ -3590,6 +3681,12 @@ class Handler(BaseHTTPRequestHandler):
             else:
                 try:self._write(200,self.server.app.mastery_history(int(match[1]),personal=bool(match[2])))
                 except (sqlite3.Error,OSError,ValueError,TypeError):self._write(503,{'ok':False,'error':'Histórico indisponível.'})
+        elif path == '/api/riot/match-timeline':
+            try:
+                query = parse_qs(target.query, keep_blank_values=True, max_num_fields=4)
+                self._write(200, self.server.app.match_timeline_status(query))
+            except ValueError as exc:
+                self._write(400, {'ok': False, 'error': str(exc)})
         elif path == '/api/riot/match-details':
             query = parse_qs(urlsplit(self.path).query, keep_blank_values=True)
             try:
@@ -3605,6 +3702,11 @@ class Handler(BaseHTTPRequestHandler):
                 self._write(200,self.server.app.draft_advisor_status(query['role'][0]))
             except ValueError as exc:
                 self._write(400,{'ok':False,'error':str(exc)})
+        elif path == '/api/matchup-notes':
+            try:
+                self._write(200, {'ok': True, 'notes': self.server.app.matchup_notes.list()})
+            except OSError:
+                self._write(503, {'ok': False, 'error': 'Não foi possível carregar as notas de matchup locais.'})
         elif path == '/api/matchups/catalog':
             self._write(200, self.server.app.matchups.catalog())
         elif path == '/api/matchups':
@@ -3751,9 +3853,14 @@ class Handler(BaseHTTPRequestHandler):
             files = {'/': ('index.html', 'text/html; charset=utf-8'),
                      '/index.html': ('index.html', 'text/html; charset=utf-8'),
                      '/style.css': ('style.css', 'text/css; charset=utf-8'),
+                     '/theme-init.js': ('theme-init.js', 'text/javascript; charset=utf-8'),
                      '/app.js': ('app.js', 'text/javascript; charset=utf-8'),
                      '/champion-profiles.json': ('champion-profiles.json', 'application/json; charset=utf-8'),
                      '/assets/dashboard-sidebar.jpg': ('assets/dashboard-sidebar.jpg', 'image/jpeg'),
+                     '/assets/sidebar-oled.jpg': ('assets/sidebar-oled.jpg', 'image/jpeg'),
+                     '/assets/sidebar-void.jpg': ('assets/sidebar-void.jpg', 'image/jpeg'),
+                     '/assets/sidebar-challenger.jpg': ('assets/sidebar-challenger.jpg', 'image/jpeg'),
+                     '/assets/sidebar-emerald.jpg': ('assets/sidebar-emerald.jpg', 'image/jpeg'),
                      '/icon.svg': ('icon.svg', 'image/svg+xml'),
                      '/favicon.ico': ('icon.ico', 'image/x-icon')}
             if path not in files:
@@ -3825,6 +3932,11 @@ class Handler(BaseHTTPRequestHandler):
                 result = self.server.app.account_action(data)
             elif path == '/api/welcome/account':
                 result = self.server.app.welcome_account(data)
+            elif path == '/api/matchup-notes':
+                note, notes = self.server.app.matchup_notes.save(data)
+                result = {'ok': True, 'note': note, 'notes': notes}
+            elif path == '/api/matchup-notes/delete':
+                result = {'ok': True, 'notes': self.server.app.matchup_notes.delete(data.get('id'))}
             elif path == '/api/matchups/note':
                 result = self.server.app.matchups.change_note(data)
             elif path == '/api/riot-profiles/detect':
@@ -3867,7 +3979,7 @@ class Handler(BaseHTTPRequestHandler):
                 result = self.server.app.action(data.get('action'))
             elif path == '/api/overlay/preview':
                 result = self.server.app.preview_overlay(data)
-            elif path == '/api/analyze':
+            elif path in ('/api/analyze', '/api/analyze-summary'):
                 result = self.server.app.analyze(data.get('summary_id'), data.get('model'), data.get('consent'),
                                                  match_context=data.get('match_context'))
             elif path == '/api/history/compare':

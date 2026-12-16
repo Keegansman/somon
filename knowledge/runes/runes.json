@@ -1,0 +1,588 @@
+[
+  {
+    "id": 8473,
+    "name": "Osso Revestido",
+    "tree": "Determinação",
+    "use_when": "Contra combos curtos de all-in com várias instâncias de dano seguidas na rota.",
+    "avoid_when": "Evite contra poke fácil à distância que estoura a runa antes da troca real.",
+    "when_tags": [
+      "burst"
+    ]
+  },
+  {
+    "id": 8444,
+    "name": "Ventos Revigorantes",
+    "tree": "Determinação",
+    "use_when": "Contra poke constante e trocas repetidas; regenera Vida perdida por 10s após sofrer dano.",
+    "avoid_when": "Evite se a rota é decidida em um único combo letal onde Osso Revestido segura mais.",
+    "when_tags": [
+      "dps",
+      "poke"
+    ]
+  },
+  {
+    "id": 8429,
+    "name": "Condicionamento",
+    "tree": "Determinação",
+    "use_when": "Para escalar Armadura e RM fixas e percentuais após 12 minutos em rotas seguras.",
+    "avoid_when": "Evite em confrontos punitivos que exigem proteção imediata antes dos 12 minutos.",
+    "when_tags": [
+      "armor",
+      "mr",
+      "tank"
+    ]
+  },
+  {
+    "id": 8242,
+    "name": "Inabalável",
+    "tree": "Determinação",
+    "use_when": "Concede Armadura e RM extras enquanto você sofre lentidão ou imobilização (não dá Tenacidade).",
+    "avoid_when": "Evite se o time inimigo quase não tiver controle de grupo para ativar as resistências.",
+    "when_tags": [
+      "cc",
+      "tenacity"
+    ]
+  },
+  {
+    "id": 8017,
+    "name": "Dilacerar",
+    "tree": "Precisão",
+    "use_when": "Causa +8% de dano a campeões acima de 60% de Vida; ótimo para abrir lutas e quebrar tanques.",
+    "avoid_when": "Evite quando seu kit depende só de finalizar alvos já abaixo de 40% de Vida.",
+    "when_tags": [
+      "anti_tank",
+      "tank"
+    ]
+  },
+  {
+    "id": 8230,
+    "name": "Ímpeto do Incursor",
+    "tree": "Feitiçaria",
+    "use_when": "Três golpes dão Movimento e 75% de resistência a lentidão para escapar de ganks e colossos.",
+    "avoid_when": "Evite quando você precisa de dano direto da runa-chave para vencer duelos na rota.",
+    "when_tags": [
+      "cc",
+      "mobility"
+    ]
+  },
+  {
+    "id": 8465,
+    "name": "Guardião",
+    "tree": "Determinação",
+    "use_when": "Gera escudo automático para você e um aliado próximo contra burst de rota ou engage.",
+    "avoid_when": "Evite se você joga isolado na rota ou longe do aliado que precisa proteger.",
+    "when_tags": [
+      "burst",
+      "shield"
+    ]
+  },
+  {
+    "id": 8439,
+    "name": "Pós-choque",
+    "tree": "Determinação",
+    "use_when": "Imobilizar um inimigo concede pico alto de Armadura e RM por 2.5s ao iniciar lutas.",
+    "avoid_when": "Evite se seu kit não aplica imobilização confiável para ativar a defesa.",
+    "when_tags": [
+      "armor",
+      "burst",
+      "mr"
+    ]
+  },
+  {
+    "id": 8021,
+    "name": "Agilidade nos Pés",
+    "tree": "Precisão",
+    "use_when": "Cura e dá Velocidade de Movimento ao atacar para atravessar rotas pesadas de poke.",
+    "avoid_when": "Evite quando seu plano pede dano sustentado ou burst forte na runa-chave.",
+    "when_tags": [
+      "poke"
+    ]
+  },
+  {
+    "id": 8345,
+    "name": "Entrega de Biscoitos",
+    "tree": "Inspiração",
+    "use_when": "Fornece biscoitos que curam e aumentam Vida máxima permanente contra rotas punitivas.",
+    "avoid_when": "Evite em rotas livres onde outras runas de combate ou economia geram mais valor.",
+    "when_tags": [
+      "poke"
+    ]
+  },
+  {
+    "id": 9101,
+    "name": "Absorver Vida",
+    "tree": "Precisão",
+    "use_when": "Restaura Vida ao abater tropas e campeões para segurar rotas de desgaste contínuo.",
+    "avoid_when": "Evite se você precisa de Triunfo em escaramuças ou Presença de Espírito para mana.",
+    "when_tags": [
+      "poke"
+    ]
+  },
+  {
+    "id": 8139,
+    "name": "Gosto de Sangue",
+    "tree": "Dominação",
+    "use_when": "Recupera Vida em troca curta ao atingir um campeão inimigo na fase de rotas.",
+    "avoid_when": "Evite se você busca dano explosivo de Impacto Repentino ou Golpe Desleal.",
+    "when_tags": [
+      "poke"
+    ]
+  },
+  {
+    "id": 9103,
+    "name": "Lenda: Linhagem",
+    "tree": "Precisão",
+    "use_when": "Acumula Roubo de Vida e Vida máxima para sustentar ataques em lutas e contra poke.",
+    "avoid_when": "Evite se você quase não ataca ou precisa de Espontaneidade/Aceleração desde cedo.",
+    "when_tags": [
+      "dps",
+      "poke"
+    ]
+  },
+  {
+    "id": 8453,
+    "name": "Revitalizar",
+    "tree": "Determinação",
+    "use_when": "Amplia curas e escudos em 5% (e +10% abaixo de 40% de Vida) para encantadores e drenagem.",
+    "avoid_when": "Evite em campeões sem autocura, escudo próprio ou suporte curador ao lado.",
+    "when_tags": [
+      "healing",
+      "shield"
+    ]
+  },
+  {
+    "id": 8451,
+    "name": "Crescimento Excessivo",
+    "tree": "Determinação",
+    "use_when": "Acumula Vida máxima permanente perto de tropas abatidas para escalar resistência de tanque.",
+    "avoid_when": "Evite se você precisa de Inabalável contra CCs ou Revitalizar para curas e escudos.",
+    "when_tags": [
+      "tank"
+    ]
+  },
+  {
+    "id": 8351,
+    "name": "Aprimoramento Glacial",
+    "tree": "Inspiração",
+    "use_when": "Imobilizar cria zonas de lentidão e reduz em 15% o dano inimigo nos seus aliados.",
+    "avoid_when": "Evite se seu kit não tem imobilização confiável ou se você é o tanque principal (Pós-choque).",
+    "when_tags": [
+      "cc",
+      "mobility"
+    ]
+  },
+  {
+    "id": 8410,
+    "name": "Velocidade de Aproximação",
+    "tree": "Inspiração",
+    "use_when": "Ganha Movimento ao correr na direção de inimigos sob lentidão ou imobilização sua.",
+    "avoid_when": "Evite se seu campeão não aplica lentidão nem CC fácil para perseguir alvos.",
+    "when_tags": [
+      "cc",
+      "mobility"
+    ]
+  },
+  {
+    "id": 8234,
+    "name": "Celeridade",
+    "tree": "Feitiçaria",
+    "use_when": "Amplifica todos os bônus de Velocidade de Movimento em kits móveis ou com passivas de corrida.",
+    "avoid_when": "Evite se seu campeão não tem aumentos frequentes de Velocidade de Movimento.",
+    "when_tags": [
+      "mobility"
+    ]
+  },
+  {
+    "id": 8010,
+    "name": "Conquistador",
+    "tree": "Precisão",
+    "use_when": "Acumula AD ou AP e cura no máximo de cargas em lutas prolongadas contra lutadores e tanques.",
+    "avoid_when": "Evite se suas trocas são curtas demais para atingir todas as cargas.",
+    "when_tags": [
+      "dps",
+      "tank"
+    ]
+  },
+  {
+    "id": 8008,
+    "name": "Ritmo Fatal",
+    "tree": "Precisão",
+    "use_when": "Escala Velocidade de Ataque em até 6 acúmulos e aplica dano adaptativo extra em lutas longas.",
+    "avoid_when": "Evite em atiradores de rajada curta ou conjuradores que não atacam em sequência.",
+    "when_tags": [
+      "dps",
+      "tank"
+    ]
+  },
+  {
+    "id": 8005,
+    "name": "Pressione o Ataque",
+    "tree": "Precisão",
+    "use_when": "Três ataques ativam burst inicial e amplificam todo o seu dano em 8% até sair de combate.",
+    "avoid_when": "Evite se não consegue conectar três ataques rápidos no mesmo alvo.",
+    "when_tags": [
+      "dps",
+      "tank"
+    ]
+  },
+  {
+    "id": 8992,
+    "name": "Toque Ígneo",
+    "tree": "Feitiçaria",
+    "use_when": "Habilidades e mascotes aplicam queimadura contínua; ideal para dano ao longo do tempo e tanques.",
+    "avoid_when": "Evite em assassinos de explosão instantânea que preferem Eletrocutar ou Cometa.",
+    "when_tags": [
+      "dps",
+      "tank"
+    ]
+  },
+  {
+    "id": 8112,
+    "name": "Eletrocutar",
+    "tree": "Dominação",
+    "use_when": "Burst confiável ao conectar três ações separadas em trocas curtas e assassinatos.",
+    "avoid_when": "Evite contra tanques pesados ou em lutas longas onde Conquistador rende mais.",
+    "when_tags": [
+      "burst"
+    ]
+  },
+  {
+    "id": 8128,
+    "name": "Colheita Sombria",
+    "tree": "Dominação",
+    "use_when": "Escala dano de execução por alma coletada abaixo de 50% de Vida e reseta em eliminações.",
+    "avoid_when": "Evite em rotas difíceis que exigem pressão imediata antes de acumular almas.",
+    "when_tags": [
+      "burst"
+    ]
+  },
+  {
+    "id": 9923,
+    "name": "Chuva de Lâminas",
+    "tree": "Dominação",
+    "use_when": "Dispara os três primeiros ataques em altíssima velocidade para dominar trocas nível 1-3.",
+    "avoid_when": "Evite se sua condição de vitória depende de DPS contínuo em lutas longas.",
+    "when_tags": [
+      "burst"
+    ]
+  },
+  {
+    "id": 8214,
+    "name": "Invocar Aery",
+    "tree": "Feitiçaria",
+    "use_when": "Garante poke garantido na rota ou escudo extra recorrente ao proteger aliados.",
+    "avoid_when": "Evite em campeões de burst que quase não atacam nem aplicam escudos.",
+    "when_tags": [
+      "poke",
+      "shield"
+    ]
+  },
+  {
+    "id": 8229,
+    "name": "Cometa Arcano",
+    "tree": "Feitiçaria",
+    "use_when": "Amplia poke à distância em habilidades com lentidão ou controle que garantem o acerto.",
+    "avoid_when": "Evite contra inimigos com muita mobilidade que desviam fácil sem lentidão prévia.",
+    "when_tags": [
+      "poke"
+    ]
+  },
+  {
+    "id": 8369,
+    "name": "Primeiro Ataque",
+    "tree": "Inspiração",
+    "use_when": "Gera ouro e dano bônus ao iniciar a troca com alcance ou emboscada antes do inimigo.",
+    "avoid_when": "Evite contra poke mais longo ou queimadura que cancela a runa antes de você bater.",
+    "when_tags": [
+      "burst",
+      "poke"
+    ]
+  },
+  {
+    "id": 8437,
+    "name": "Aperto dos Mortos-Vivos",
+    "tree": "Determinação",
+    "use_when": "Gera trocas curtas recorrentes com dano mágico, cura e Vida máxima permanente na rota.",
+    "avoid_when": "Evite contra campeões de longo alcance que impedem você de encostar na onda.",
+    "when_tags": [
+      "dps"
+    ]
+  },
+  {
+    "id": 8014,
+    "name": "Golpe de Misericórdia",
+    "tree": "Precisão",
+    "use_when": "Aumenta dano em alvos abaixo de 40% de Vida para garantir execuções de burst e resets.",
+    "avoid_when": "Evite se a dificuldade da partida for quebrar frente cheia de Vida ou trocar no limite.",
+    "when_tags": [
+      "burst"
+    ]
+  },
+  {
+    "id": 8299,
+    "name": "Até a Morte",
+    "tree": "Precisão",
+    "use_when": "Amplia dano em até 11% com pouca Vida; forte em duelistas, colossos e lutas de limite.",
+    "avoid_when": "Evite em atiradores ou magos de longo alcance que morrem ao perder vida.",
+    "when_tags": [
+      "burst",
+      "dps"
+    ]
+  },
+  {
+    "id": 9104,
+    "name": "Lenda: Espontaneidade",
+    "tree": "Precisão",
+    "use_when": "Concede Velocidade de Ataque acumulável para carregadores e duelistas de ataque básico.",
+    "avoid_when": "Evite em conjuradores que dependem apenas de Aceleração de Habilidade.",
+    "when_tags": [
+      "dps"
+    ]
+  },
+  {
+    "id": 8236,
+    "name": "Tempestade Crescente",
+    "tree": "Feitiçaria",
+    "use_when": "Concede AD ou AP crescente a cada 10 minutos para dominar partidas demoradas.",
+    "avoid_when": "Evite quando precisa vencer escaramuças iniciais antes dos 10 minutos (prefira Chamuscar).",
+    "when_tags": [
+      "dps"
+    ]
+  },
+  {
+    "id": 8233,
+    "name": "Foco Absoluto",
+    "tree": "Feitiçaria",
+    "use_when": "Dá AD ou AP extra acima de 70% de Vida para controle de onda e poke seguro à distância.",
+    "avoid_when": "Evite em campeões corpo a corpo que entram apanhando abaixo de 70% de Vida.",
+    "when_tags": [
+      "poke"
+    ]
+  },
+  {
+    "id": 8226,
+    "name": "Faixa de Fluxo de Mana",
+    "tree": "Feitiçaria",
+    "use_when": "Aumenta Mana máximo e regeneração ao acertar campeões com habilidades na rota.",
+    "avoid_when": "Evite em campeões sem Mana ou quando sua ultimate pede Arcanista do Axioma.",
+    "when_tags": [
+      "poke"
+    ]
+  },
+  {
+    "id": 9105,
+    "name": "Lenda: Aceleração",
+    "tree": "Precisão",
+    "use_when": "Acumula Aceleração para habilidades básicas em lutadores e atiradores conjuradores.",
+    "avoid_when": "Evite se seus ataques básicos ou sustentação com Linhagem forem prioridade.",
+    "when_tags": []
+  },
+  {
+    "id": 9111,
+    "name": "Triunfo",
+    "tree": "Precisão",
+    "use_when": "Restaura Vida perdida e dá +20 ouro em abates para virar 2v2 e lutas em grupo.",
+    "avoid_when": "Evite se o seu campeão seca de Mana rápido e depende de Presença de Espírito.",
+    "when_tags": []
+  },
+  {
+    "id": 8009,
+    "name": "Presença de Espírito",
+    "tree": "Precisão",
+    "use_when": "Regenera Mana/Energia ao atingir campeões e restaura parte do máximo em eliminações.",
+    "avoid_when": "Evite em campeões sem recurso limitante na rota ou em lutas longas.",
+    "when_tags": []
+  },
+  {
+    "id": 8126,
+    "name": "Golpe Desleal",
+    "tree": "Dominação",
+    "use_when": "Adiciona Dano Verdadeiro bônus contra inimigos com movimento prejudicado ou imobilizados.",
+    "avoid_when": "Evite se seu kit não aplica lentidão nem CC fácil antes de completar o combo.",
+    "when_tags": []
+  },
+  {
+    "id": 8143,
+    "name": "Impacto Repentino",
+    "tree": "Dominação",
+    "use_when": "Causa Dano Verdadeiro extra após sair de furtividade ou usar avanço, salto ou teleporte.",
+    "avoid_when": "Evite em campeões imóveis sem avanço nem invisibilidade para ativar o efeito.",
+    "when_tags": []
+  },
+  {
+    "id": 8137,
+    "name": "Sexto Sentido",
+    "tree": "Dominação",
+    "use_when": "Detecta automaticamente sentinelas ocultas próximas para limpar visão ao rotacionar.",
+    "avoid_when": "Evite em modos sem sentinelas ou quando Lembranças Aterrorizantes acelera mais seu trinket.",
+    "when_tags": []
+  },
+  {
+    "id": 8140,
+    "name": "Lembranças Aterrorizantes",
+    "tree": "Dominação",
+    "use_when": "Acumula Aceleração de Amuleto em abates (ou Aceleração de Feitiços em ARAM) para controle de visão.",
+    "avoid_when": "Evite se sua equipe mal participa de eliminações no início ou precisa de Sentinela Profunda.",
+    "when_tags": []
+  },
+  {
+    "id": 8141,
+    "name": "Sentinela Profunda",
+    "tree": "Dominação",
+    "use_when": "Sentinelas na selva inimiga (e rio após nível 9) ganham mais Vida e duração estendida.",
+    "avoid_when": "Evite se você usa Lente do Oráculo cedo ou joga em mapas sem sentinelas.",
+    "when_tags": []
+  },
+  {
+    "id": 8135,
+    "name": "Caça ao Tesouro",
+    "tree": "Dominação",
+    "use_when": "Gera ouro extra na primeira participação sobre cada inimigo para acelerar o primeiro item.",
+    "avoid_when": "Evite se seu kit depende muito de Caça Suprema ou mobilidade fora de combate.",
+    "when_tags": []
+  },
+  {
+    "id": 8105,
+    "name": "Caça Incansável",
+    "tree": "Dominação",
+    "use_when": "Dá Velocidade de Movimento fora de combate para caçadores, suportes e mids de roaming.",
+    "avoid_when": "Evite se sua ultimate tem recarga longa e define cada luta (Caça Suprema).",
+    "when_tags": []
+  },
+  {
+    "id": 8106,
+    "name": "Caça Suprema",
+    "tree": "Dominação",
+    "use_when": "Reduz drasticamente a recarga da ultimate após abater diferentes campeões inimigos.",
+    "avoid_when": "Evite em campeões cuja ultimate já tem recarga curta ou pouco impacto decisivo.",
+    "when_tags": []
+  },
+  {
+    "id": 8224,
+    "name": "Arcanista do Axioma",
+    "tree": "Feitiçaria",
+    "use_when": "Amplia dano, cura e escudo da ultimate e devolve parte da recarga atual em eliminações.",
+    "avoid_when": "Evite se sua ultimate não causa dano/cura/escudo ou se falta Mana na rota.",
+    "when_tags": []
+  },
+  {
+    "id": 8275,
+    "name": "Manto de Nimbus",
+    "tree": "Feitiçaria",
+    "use_when": "Concede surto de Movimento e efeito Fantasma ao usar Feitiço de Invocador para perseguir ou fugir.",
+    "avoid_when": "Evite se você precisa de Faixa de Fluxo de Mana ou Arcanista do Axioma no mesmo espaço.",
+    "when_tags": []
+  },
+  {
+    "id": 8210,
+    "name": "Transcendência",
+    "tree": "Feitiçaria",
+    "use_when": "Dá até +10 Aceleração por nível e devolve 20% da recarga das básicas em eliminações no nível 11.",
+    "avoid_when": "Evite se o seu kit quase não depende de recargas para lutar.",
+    "when_tags": []
+  },
+  {
+    "id": 8237,
+    "name": "Chamuscar",
+    "tree": "Feitiçaria",
+    "use_when": "Adiciona dano mágico extra imediato a cada 10s para dominar trocas e pressão nos níveis iniciais.",
+    "avoid_when": "Evite em partidas lentas de escala pura onde Tempestade Crescente entrega muito mais.",
+    "when_tags": []
+  },
+  {
+    "id": 8232,
+    "name": "Caminhar Sobre as Águas",
+    "tree": "Feitiçaria",
+    "use_when": "Concede Movimento e AD/AP adaptativo no rio para disputar Aronguejo, Dragão e rotações.",
+    "avoid_when": "Evite se você fica preso na rota lateral sem participar de lutas no rio.",
+    "when_tags": []
+  },
+  {
+    "id": 8360,
+    "name": "Livro de Feitiços Deslacrado",
+    "tree": "Inspiração",
+    "use_when": "Permite trocar feitiços temporariamente para objetivos, Teleporte tático ou Exaustão decisiva.",
+    "avoid_when": "Evite se precisa de pressão direta de combate em toda troca na rota.",
+    "when_tags": []
+  },
+  {
+    "id": 8306,
+    "name": "Flashtração Hextec",
+    "tree": "Inspiração",
+    "use_when": "Permite atravessar paredes e surpreender de arbustos enquanto Flash estiver em recarga.",
+    "avoid_when": "Evite em campeões sem iniciação surpresa que não usam arbustos ou flancos.",
+    "when_tags": []
+  },
+  {
+    "id": 8304,
+    "name": "Calçados Mágicos",
+    "tree": "Inspiração",
+    "use_when": "Economiza 300 de ouro e dá +10 Movimento quando a rota não exige bota nos primeiros minutos.",
+    "avoid_when": "Evite contra skillshots pesados ou ganks onde você precisa comprar bota cedo.",
+    "when_tags": []
+  },
+  {
+    "id": 8321,
+    "name": "Reembolso",
+    "tree": "Inspiração",
+    "use_when": "Devolve porcentagem do ouro gasto ao fechar itens Lendários para acelerar o 2º e 3º picos.",
+    "avoid_when": "Evite se você precisa da bota grátis antecipada ou Flashtração na mesma linha.",
+    "when_tags": []
+  },
+  {
+    "id": 8313,
+    "name": "Tônico Triplo",
+    "tree": "Inspiração",
+    "use_when": "Entrega elixires nos níveis 3, 6 e 9 (+ouro, +força adaptativa e +1 ponto de habilidade).",
+    "avoid_when": "Evite em rotas de desgaste extremo onde Entrega de Biscoitos garante sobrevivência.",
+    "when_tags": []
+  },
+  {
+    "id": 8352,
+    "name": "Tônico de Distorção no Tempo",
+    "tree": "Inspiração",
+    "use_when": "Concede cura instantânea inicial nas poções para salvar lutas apertadas nos primeiros níveis.",
+    "avoid_when": "Evite se você não abre com Poção/Refil nem força trocas all-in cedo.",
+    "when_tags": []
+  },
+  {
+    "id": 8347,
+    "name": "Perspicácia Cósmica",
+    "tree": "Inspiração",
+    "use_when": "Dá +18 Aceleração de Feitiços de Invocador e +10 Aceleração de Itens para Flash, Golpear e ativos.",
+    "avoid_when": "Evite se Velocidade de Aproximação for vital para colar em alvos lentos.",
+    "when_tags": []
+  },
+  {
+    "id": 8316,
+    "name": "Quebra-galho",
+    "tree": "Inspiração",
+    "use_when": "Concede Aceleração e Força Adaptativa por cada atributo distinto comprado em builds híbridas.",
+    "avoid_when": "Evite se sua build repete poucos atributos e não alcança 5 ou 10 acúmulos.",
+    "when_tags": []
+  },
+  {
+    "id": 8446,
+    "name": "Demolir",
+    "tree": "Determinação",
+    "use_when": "Carrega golpe massivo em torres após empurrar ondas para arrancar barricadas e levar rotas.",
+    "avoid_when": "Evite se você raramente encosta em torres ou precisa de Golpe de Escudo/Fonte da Vida.",
+    "when_tags": []
+  },
+  {
+    "id": 8463,
+    "name": "Fonte da Vida",
+    "tree": "Determinação",
+    "use_when": "Aplicar lentidão ou imobilização cura você e o aliado próximo com menor Vida.",
+    "avoid_when": "Evite em campeões solitários sem CC frequente na fase de rotas.",
+    "when_tags": []
+  },
+  {
+    "id": 8401,
+    "name": "Golpe de Escudo",
+    "tree": "Determinação",
+    "use_when": "Converte escudos recebidos em dano extra no próximo ataque para vencer trocas curtas.",
+    "avoid_when": "Evite se seu kit não gera escudos consistentes durante a troca.",
+    "when_tags": []
+  }
+]

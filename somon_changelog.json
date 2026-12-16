@@ -1,6 +1,23 @@
 {
   "releases": [
     {
+      "version": "1.6.0",
+      "date": "2026-12-16",
+      "highlight": "Fila Ranqueada V5, seis temas visuais (com Elo da Temporada), Notas Pessoais por Matchup, Tier List & Counters Pessoais, Comparador Você vs Amigo e Timing & Compras no Raio-X.",
+      "added": [
+        "Suporte completo à fila Ranqueada V5 (queueId 710 e Elo RANKED_PREMADE_5x5) com filtro dedicado V5 no Dashboard, Histórico, Perfil do Invocador e Central de Evolução, além de entrada automática no Geral.",
+        "Nova aba Aparência nas Configurações com 6 temas visuais — Setup Pro, OLED Preto Puro, Vazio, Dourado Challenger, Esmeralda e Elo da Temporada (que adapta cores automaticamente ao seu maior elo ranqueado) — com artes exclusivas na sidebar, Portal SOMON e selo da versão dinâmicos.",
+        "Notas Pessoais por Matchup: anote lembretes específicos ou gerais contra qualquer campeão na Ficha (aba Confrontos) ou no Raio-X (Confronto Direto), com dificuldade opcional e destaque automático no Draft Inteligente e Durante a Partida.",
+        "Tier List Pessoal (S / A / B / C) e Meus Counters Pessoais na Central de Evolução, mostrando seu Ban Pessoal nº 1, sua Maior Freguesia, filtro pelo seu campeão, KDA/SOMON Score por confronto e atalho direto para suas notas.",
+        "Comparador de Invocadores (Você vs Amigo) acessível pelo Perfil, menu rápido de invocadores ou Busca Global, com Radar de 8 Pilares sobreposto, placar frente a frente de métricas, Tags de Invocador e Top 5 campeões.",
+        "Nova aba Timing & Compras no Raio-X da Partida (via timeline oficial da Riot) com curva de vantagem de ouro minuto a minuto, checkpoints (5m, 10m, 14m, 20m e 30m), linha do tempo real de compras com minutos e eventos-chave."
+      ],
+      "changed": [
+        "Central de Evolução agora é 100% focada em filas ranqueadas, com o novo filtro Geral R reunindo Solo/Duo, Flex e V5 (sem misturar Normal Game nem ARAM).",
+        "Polimento estrutural nos temas e na janela nativa do Windows: remoção do traço entre barra superior e sidebar e alinhamento horizontal estável ao alternar entre todos os temas."
+      ]
+    },
+    {
       "version": "1.5.1",
       "date": "2026-12-14",
       "highlight": "Janela que lembra posição e monitor, runas de ARAM corrigidas, barra de progresso na atualização de meta e polimento geral baseado em testes reais.",
@@ -130,38 +147,13 @@
   ],
   "roadmap": [
     {
-      "title": "Ciclo v1.6.0",
-      "status": "Em desenvolvimento",
+      "title": "Ciclo v1.7.0 — Coach IA na Nuvem",
+      "status": "Próximo passo",
       "items": [
         {
-          "title": "Suporte à fila Ranqueada V5",
-          "area": "Filas & Histórico",
-          "description": "Reconhecimento da nova fila Ranqueada V5 com aba dedicada V5 no Dashboard, Histórico, Perfil do Invocador e Central de Evolução."
-        },
-        {
-          "title": "Temas & Personalização Visual",
-          "area": "Interface",
-          "description": "Novos temas opcionais nas Configurações (como OLED Preto Puro, Vazio, Dourado Challenger e Esmeralda), mantendo o Setup Pro como padrão."
-        },
-        {
-          "title": "Notas Pessoais por Matchup",
-          "area": "Draft & Campeões",
-          "description": "Anote lembretes contra campeões específicos na ficha ou no Raio-X da Partida e veja suas notas em destaque automaticamente no Draft Inteligente."
-        },
-        {
-          "title": "Tier List Pessoal & Meus Counters",
-          "area": "Análise Pessoal",
-          "description": "Ranking S/A/B/C da sua própria pool de campeões e painel de Meus Counters Pessoais mostrando contra quem você mais ganha e mais perde."
-        },
-        {
-          "title": "Comparador de Invocadores (Você vs Amigo)",
-          "area": "Perfis",
-          "description": "Compare dois perfis lado a lado com Radar de 8 Pilares sobreposto, SOMON Score médio, Winrate, Tags de Invocador e campeões mais jogados."
-        },
-        {
-          "title": "IA Local Embutida no SOMON",
+          "title": "Coach IA do SOMON na Nuvem",
           "area": "Coach & IA",
-          "description": "Ative uma IA leve em PT-BR direto nas Configurações (sem precisar instalar apps externos) para análises pós-partida, dicas vivas na Central de Evolução e sugestões de builds situacionais."
+          "description": "IA tática dedicada em PT-BR rodando na nuvem — sem pesar na GPU, sem baixar gigabytes e sem configurar chaves — alimentada pelo Códice Tático do SOMON para análises de partidas, Central de Evolução, builds situacionais e dicas durante a partida."
         }
       ]
     },

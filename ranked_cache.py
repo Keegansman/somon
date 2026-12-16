@@ -9,11 +9,13 @@ import tempfile
 import threading
 import time
 from datetime import datetime, timezone
+from local_history import RANKED_QUEUE_TYPES
 from riot_api import PLATFORM_ROUTE, RiotAPIError
 from item_assets import _is_link
 
 VALID_PUUID = re.compile(r'[A-Za-z0-9_-]{20,128}\Z')
-QUEUES = {'RANKED_SOLO_5x5', 'RANKED_FLEX_SR'}
+QUEUES = frozenset(RANKED_QUEUE_TYPES.values())
+RANKED_CACHE_VERSION = 2
 TIERS = {'IRON','BRONZE','SILVER','GOLD','PLATINUM','EMERALD','DIAMOND','MASTER','GRANDMASTER','CHALLENGER'}
 
 def valid_entries(rows):
@@ -74,7 +76,8 @@ class RankedCache:
         with self.lock:
             now=self.clock()
             if (not self.closed and job and job not in self.running and now>=self.retry.get(job,0)
-                and self.api.status()['configured'] and (not cached or now-cached['updated']>=21600)):
+                and self.api.status()['configured'] and (not cached or cached.get('version') != RANKED_CACHE_VERSION
+                    or now-cached['updated']>=21600)):
                 self.running.add(job)
                 threading.Thread(target=self.worker,args=(dict(profile),self.generation),daemon=True,name='ranked-cache').start()
             running=job in self.running; error=self.errors.get(job,''); retry=max(0,int(self.retry.get(job,0)-now+.999))
@@ -95,7 +98,7 @@ class RankedCache:
             if not key: raise ValueError('Perfil inválido.')
             entries=self.api.league_entries(puuid,platform)
             if not valid_entries(entries): raise ValueError('Classificação inválida.')
-            if not self.closed:self.write(key,{'updated':self.clock(),'entries':entries})
+            if not self.closed:self.write(key,{'version':RANKED_CACHE_VERSION,'updated':self.clock(),'entries':entries})
             with self.lock:self.errors.pop(job,None);self.retry.pop(job,None)
         except Exception as error:
             category=error.category if isinstance(error,RiotAPIError) else 'unavailable'

@@ -25,22 +25,23 @@ aram_hub build_cache build_evidence build_packages build_sanitizer build_source 
 dashboard_history demo desktop_launcher draft_advisor draft_plans engine
 friend_highlights game_assets history_backfill history_store item_assets items_hub
 lcu_history_sync league_client legacy_import local_history local_scoreboard
-mastery_cache match_details matchup_stats matchups notifications observed_matches
+mastery_cache match_details matchup_notes matchup_stats matchups notifications observed_matches
 offline_builds offmeta_builds ollama_client opgg_build_parser otp_builds overlay overlay_layouts
 overlay_worker patch_catalog patch_notes personal_configurations player_profiles
 preparation profile_icons purchase_guide purchase_plans queue_status ranked_cache
 ranked_emblems riot_api rune_recommendations scouting server situational_guidance somon_score speech'''.split()
 WEB = ['app.js', 'champion-profiles.json', 'icon.ico', 'icon.svg', 'index.html',
-       'style.css', 'assets/dashboard-sidebar.jpg']
+       'style.css', 'theme-init.js', 'assets/dashboard-sidebar.jpg', 'assets/sidebar-oled.jpg',
+       'assets/sidebar-void.jpg', 'assets/sidebar-challenger.jpg', 'assets/sidebar-emerald.jpg']
 DESKTOP = ['SetupCoach.exe', 'Microsoft.Web.WebView2.Core.dll',
            'Microsoft.Web.WebView2.WinForms.dll', 'WebView2Loader.dll']
-REQUIRED = {'server.py', 'patch_catalog.py', 'lcu_history_sync.py', 'INICIAR.bat',
+REQUIRED = {'server.py', 'patch_catalog.py', 'lcu_history_sync.py', 'matchup_notes.py', 'INICIAR.bat',
             'NOTICE.txt', 'README.md', 'CHANGELOG.md', 'certs/riotgames.pem', 'runtime/python.exe', 'runtime/pythonw.exe',
             'runtime/python314._pth', 'runtime/python314.zip', 'runtime/LICENSE.txt',
             *('web/' + name for name in WEB), *('desktop/' + name for name in DESKTOP)}
-FORBIDDEN = {'.backups', '.dev-data', '.git', 'dist', 'tests', 'planejamento', '__pycache__',
+FORBIDDEN = {'.backups', '.dev-data', '.git', 'dist', 'tests', 'knowledge', 'planejamento', '__pycache__',
              'qa', 'window-profile', 'webview-profile', 'settings.json', 'history.json',
-             'history.sqlite3', 'active-session.json', 'riot-profiles.json', 'running.lock'}
+             'history.sqlite3', 'active-session.json', 'riot-profiles.json', 'running.lock', 'matchup_notes.json', 'ai_memory.json'}
 SECRET_PATTERNS = [re.compile(b'RGAPI-', re.I),
                    re.compile(rb'#token=[A-Za-z0-9_-]{20,}'),
                    re.compile(rb'["\']token["\']\s*:\s*["\'][A-Za-z0-9_-]{43}["\']')]
@@ -189,7 +190,7 @@ def build(root=ROOT):
     # No personal-channel marker: the portable launcher uses the normal first-access flow.
     expected = set(files) | {'desktop/SetupCoach.exe', 'PRIMEIRO_ACESSO.txt'}
     (destination / 'PRIMEIRO_ACESSO.txt').write_text(
-        'SOMON 1.5.1 - Windows 10/11 x64\n\n'
+        'SOMON 1.6.0 - Windows 10/11 x64\n\n'
         'Extraia todo o ZIP antes de abrir INICIAR.bat. Requer WebView2 Evergreen e .NET Framework 4.6.2+.\n'
         'Primeiro acesso: abra o LoL e faca login. A tela de boas-vindas detecta a conta pelo cliente.\n'
         'Tambem e possivel informar Riot ID manualmente ou explorar a Demonstracao.\n'

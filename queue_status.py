@@ -13,6 +13,7 @@ import threading
 import time
 
 from league_client import LeagueClient
+from local_history import RANKED_SESSION_QUEUES as _QUEUES
 from scouting import public_slot
 
 
@@ -23,8 +24,6 @@ _PHASES = {'None', 'Lobby', 'Matchmaking', 'ReadyCheck', 'ChampSelect', 'GameSta
            'TerminatedInError', 'CheckedIntoTournament'}
 _PARTY_PHASES = {'Lobby', 'Matchmaking', 'ReadyCheck', 'ChampSelect'}
 _SEARCH_STATES = {'searching', 'found', 'idle', 'canceled', 'error', 'unknown'}
-_QUEUES = {420: ('ranked_solo_duo', 'Ranqueada Solo/Duo'),
-           440: ('ranked_flex', 'Ranqueada Flex')}
 _PENDING = 'Aguardando leitura atual do cliente.'
 _DISABLED = 'Fila e grupo disponíveis somente no modo Jogo real.'
 _FAILURE = 'Não foi possível confirmar a fila no cliente agora.'

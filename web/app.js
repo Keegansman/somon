@@ -10,6 +10,15 @@
   const kindIcons = { health: "heart", gold: "gold", vision: "eye", objectives: "flag", milestones: "chart", matchup: "chart" };
   const alertKinds = [...moduleNames, "matchup"];
   const roleNames = { AUTO: "Posição automática", TOP: "Topo", JUNGLE: "Selva", MID: "Meio", MIDDLE: "Meio", ADC: "Atirador", BOTTOM: "Atirador", SUPPORT: "Suporte", UTILITY: "Suporte", ARAM: "ARAM · sem funções" };
+  const rankedQueues = {
+    solo: {id:420, key:"RANKED_SOLO_5x5", sessionType:"ranked_solo_duo", label:"Solo/Duo", fullLabel:"Ranqueada Solo/Duo"},
+    flex: {id:440, key:"RANKED_FLEX_SR", sessionType:"ranked_flex", label:"Flex", fullLabel:"Ranqueada Flex"},
+    v5: {id:710, key:"RANKED_PREMADE_5x5", sessionType:"ranked_v5", label:"V5", fullLabel:"Ranqueada V5"}
+  };
+  const rankedQueueById = new Map(Object.entries(rankedQueues).map(([category, row]) => [row.id, {...row, category}]));
+  const queueFilterLabels = {all:"Geral (Rift)", ranked:"Geral R", solo:"Solo/Duo", flex:"Flex", v5:"V5", normal:"Normal", aram:"ARAM", other:"Outros"};
+  const normalRiftQueueIds = [400,430,490];
+  const riftQueueIds = [...rankedQueueById.keys(), ...normalRiftQueueIds];
   const formatNumber = new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 0 });
   const formatDecimal = new Intl.NumberFormat("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
   let state = null;
@@ -25,6 +34,14 @@
   let pollTimer = null;
   let settingsDirty = false;
   let settingsSaving = false;
+  const uiThemeStorageKey = "somon_ui_theme";
+  const uiEloTierKey = "somon_ui_elo_tier";
+  const uiEloProfileKey = "somon_ui_elo_profile";
+  const uiThemeCards = new Map([...document.querySelectorAll("#theme-picker-grid [data-ui-theme]")]
+    .map(card => [card.dataset.uiTheme, card]));
+  let savedUiTheme = normalizeUiTheme(document.documentElement.dataset.theme);
+  let pendingUiTheme = null;
+  let savingUiTheme = false;
   let overlayMasterBusy = false;
   let overlayPreviewBusy = false;
   let overlayLayoutDraft = null;
@@ -312,8 +329,10 @@
     if (view !== "history" && typeof refreshOfficialHistoryCache === "function") refreshOfficialHistoryCache.cancel?.();
     if (view !== "home" && homeScoreboard) closeHomeScoreboard(false);
     if (!["home", "dashboard", "builds", "aram", "items", "patch-notes", "settings", "history", "evolution", "riot-profile", "app-updates"].includes(view)) return;
+    if (currentView === "evolution" && view !== "evolution") leavePersonalInsights();
+    if (view === "evolution" && currentView !== "evolution") setPersonalInsightQueue("ranked");
     if (matchXray) clearMatchXray();
-    if (currentView === "summoner-profile" || currentView === "match-xray") clearSummonerProfile();
+    if (["summoner-profile", "summoner-compare", "match-xray"].includes(currentView)) clearSummonerViews();
     if (currentView === "items" && view !== "items") closeItemsHubItem(false);
     if (currentView === "aram" && view !== "aram" && $("aram-champion-detail").open) $("aram-champion-detail").close();
     if (currentView === "matchups" && view !== "matchups") {
@@ -369,6 +388,7 @@
       loadHomePerformance();
       renderCoachEvolution();
       loadHomeMastery();
+      loadPersonalInsights();
     }
     syncPlayerProfiles();
     renderPlayers();
@@ -390,12 +410,54 @@
         button.tabIndex = active ? 0 : -1;
       }
       for (const panel of view.querySelectorAll("[data-settings-panel]")) panel.hidden = panel.dataset.settingsPanel !== key;
-      view.querySelector(".settings-savebar").hidden = key === "account" || key === "about";
+      view.querySelector(".settings-savebar").hidden = ["account", "appearance", "about"].includes(key);
     });
     if (focus) selected.focus({preventScroll:true});
     if(key==="overlay" && typeof renderOverlayStudio==="function")renderOverlayStudio();
     if(key==="system")refreshMetaSync();
     if(key==="about")refreshAppUpdate();
+  }
+
+  function normalizeUiTheme(theme) {
+    return uiThemeCards.has(theme) ? theme : "setup-pro";
+  }
+
+  function applyUiTheme(theme) {
+    document.documentElement.dataset.theme = theme;
+    try { localStorage.setItem(uiThemeStorageKey, theme); } catch {}
+    for (const [key, card] of uiThemeCards) card.setAttribute("aria-pressed", String(key === theme));
+    $("theme-reset").hidden = theme === "setup-pro";
+  }
+
+  async function selectUiTheme(theme) {
+    if (!uiThemeCards.has(theme) || theme === document.documentElement.dataset.theme) return;
+    pendingUiTheme = theme;
+    applyUiTheme(theme);
+    if (savingUiTheme) return;
+
+    savingUiTheme = true;
+    const status = $("theme-save-status");
+    status.dataset.state = "saving";
+    status.textContent = "Salvando tema…";
+    let failure;
+    while (pendingUiTheme !== null) {
+      const next = pendingUiTheme;
+      pendingUiTheme = null;
+      try {
+        const response = await api("/api/settings", {method:"POST", body:{ui_theme:next}});
+        if (!uiThemeCards.has(response.settings?.ui_theme)) throw new Error("O serviço local não confirmou a preferência.");
+        savedUiTheme = response.settings.ui_theme;
+        failure = null;
+      } catch (error) {
+        failure = error;
+      }
+      if (pendingUiTheme === null) await refreshState();
+    }
+    savingUiTheme = false;
+    if (state) state.settings.ui_theme = savedUiTheme;
+    applyUiTheme(savedUiTheme);
+    status.dataset.state = failure ? "error" : "saved";
+    status.textContent = failure ? `Não foi possível salvar o tema. ${failure.message}` : "Tema salvo.";
   }
 
   async function loadMatchupCatalog() {
@@ -533,6 +595,279 @@
       setText("matchup-note-status", response.note ? "Anotação salva neste PC." : "Anotação excluída deste confronto.");
       clearMatchupStatistics();
     } catch (error) { if (context === matchupCurrent) setText("matchup-note-status", error.message); }
+  }
+
+  const matchupDifficulties = {easy:"Tranquilo", even:"Equilibrado", hard:"Difícil", ban:"Banir"};
+  let matchupNotes = null, matchupNotesRequest = null, matchupNotesError = "", matchupNotesWriting = false;
+  let matchupNoteEditorSerial = 0;
+
+  function refreshMatchupNoteBlocks() {
+    for (const block of document.querySelectorAll(".matchup-notes")) block._refreshMatchupNotes?.();
+    refreshPersonalCounterNotes();
+  }
+
+  function loadMatchupNotes() {
+    if (matchupNotes || matchupNotesRequest) return;
+    matchupNotesError = "";
+    matchupNotesRequest = api("/api/matchup-notes").then(({notes}) => {
+      matchupNotes = new Map(notes.map(note => [note.id, note]));
+    }).catch(error => {
+      matchupNotesError = error.message;
+    }).finally(() => {
+      matchupNotesRequest = null;
+      refreshMatchupNoteBlocks();
+    });
+    refreshMatchupNoteBlocks();
+  }
+
+  function matchupNoteKey(own, opponent) {
+    return `${own ?? "any"}:${opponent}`;
+  }
+
+  function preferredMatchupNote(own, opponent) {
+    return matchupNotes?.get(matchupNoteKey(own, opponent)) ?? matchupNotes?.get(matchupNoteKey(null, opponent));
+  }
+
+  async function writeMatchupNote(body, remove = false) {
+    if (matchupNotesWriting) throw new Error("Aguarde a nota anterior terminar de salvar.");
+    matchupNotesWriting = true;
+    try {
+      const {notes} = await api(remove ? "/api/matchup-notes/delete" : "/api/matchup-notes", {method:"POST", body});
+      matchupNotes = new Map(notes.map(note => [note.id, note]));
+      refreshMatchupNoteBlocks();
+      toast(remove ? "Nota de matchup excluída." : "Nota de matchup salva neste PC.");
+    } finally {
+      matchupNotesWriting = false;
+    }
+  }
+
+  function matchupNoteChampion(id) {
+    const name = championCatalogEntry({champion_id:id})?.name ||
+      quickBuildChampions.find(row => row.id === id)?.name || `Campeão ${id}`;
+    return {champion_id:id, champion:name};
+  }
+
+  function matchupNoteIdentity(own, opponent, difficulty) {
+    const identity = element("div","matchup-note-identity");
+    const enemy = matchupNoteChampion(opponent);
+    const ally = own === null ? null : matchupNoteChampion(own);
+    if (ally) identity.append(championPortrait(ally));
+    identity.append(championPortrait(enemy),
+      element("strong","",`${ally?.champion || "Geral"} vs ${enemy.champion}`));
+    if (difficulty) {
+      const badge = element("span","matchup-note-difficulty",matchupDifficulties[difficulty]);
+      badge.dataset.difficulty = difficulty;
+      identity.append(badge);
+    }
+    return identity;
+  }
+
+  function matchupNoteEditor({own, opponent = null, note, cancel, saved}) {
+    const form = $("matchup-note-editor-template").content.firstElementChild.cloneNode(true);
+    const enemyInput = form.elements.opponent, general = form.elements.general, text = form.elements.note;
+    const cancelButton = form.querySelector("[data-cancel]");
+    const status = form.querySelector(".matchup-note-status");
+    const save = form.querySelector('[type="submit"]');
+    const pills = Array.from(form.querySelectorAll("[data-difficulty]"));
+    let difficulty = note?.difficulty || "";
+    text.value = note?.note || "";
+    cancelButton.hidden = !cancel;
+    if (cancel) cancelButton.addEventListener("click",cancel);
+    const byName = new Map();
+    enemyInput.parentElement.hidden = general.parentElement.hidden = opponent !== null;
+    enemyInput.required = opponent === null;
+    if (opponent === null) {
+      const catalog = quickBuildChampions.length ? quickBuildChampions : state?.champion_icons?.champions || [];
+      const datalist = element("datalist");
+      datalist.id = `matchup-note-champions-${++matchupNoteEditorSerial}`;
+      for (const {id,name} of [...catalog].sort((a,b) => a.name.localeCompare(b.name,"pt-BR"))) {
+        byName.set(championNameKey(name),id);
+        datalist.append(new Option(name,name));
+      }
+      enemyInput.setAttribute("list",datalist.id);
+      form.append(datalist);
+    }
+    const markDifficulty = () => {
+      for (const button of pills) button.setAttribute("aria-pressed",String(button.dataset.difficulty === difficulty));
+    };
+    markDifficulty();
+    for (const button of pills) button.addEventListener("click",() => {
+      difficulty = difficulty === button.dataset.difficulty ? "" : button.dataset.difficulty;
+      markDifficulty();
+    });
+    form.addEventListener("submit",async event => {
+      event.preventDefault();
+      if (save.disabled) return;
+      const opponentId = opponent ?? byName.get(championNameKey(enemyInput.value));
+      const ownId = general.checked ? null : own;
+      if (!opponentId || opponentId === ownId) {
+        status.textContent = opponentId ? "Escolha outro adversário ou marque a nota como geral." : "Escolha um campeão do catálogo.";
+        enemyInput.focus();
+        return;
+      }
+      if (!text.value.trim()) {
+        status.textContent = "Escreva uma nota antes de salvar.";
+        text.focus();
+        return;
+      }
+      if (!note && matchupNotes?.has(matchupNoteKey(ownId,opponentId))) {
+        status.textContent = "Já existe uma nota para este confronto. Use Editar na nota salva.";
+        return;
+      }
+      save.disabled = cancelButton.disabled = true;
+      status.textContent = "Salvando…";
+      try {
+        await writeMatchupNote({own_champion_id:ownId, opponent_champion_id:opponentId, difficulty, note:text.value});
+        saved?.();
+      } catch (error) {
+        status.textContent = error.message;
+      } finally {
+        save.disabled = cancelButton.disabled = false;
+      }
+    });
+    return form;
+  }
+
+  function matchupNoteCard(note, mode) {
+    const card = element("article","matchup-note");
+    card._matchupNote = note;
+    const identity = matchupNoteIdentity(note.own_champion_id,note.opponent_champion_id,note.difficulty);
+    const body = element("div","matchup-note-body");
+    const text = element("p","matchup-note-copy",note.note);
+    const actions = element("div","matchup-note-actions");
+    card.append(identity,body);
+    body.append(text,actions);
+    if (mode === "read") return card;
+    const restore = () => {
+      body.replaceChildren(text,actions);
+      edit.focus({preventScroll:true});
+    };
+    const edit = quickEquipmentButton("Editar",() => {
+      const list = card.parentElement;
+      const form = matchupNoteEditor({own:note.own_champion_id, opponent:note.opponent_champion_id, note, cancel:restore,
+        saved:() => Array.from(list.children).find(row => row._matchupNote.id === note.id)
+          ?.querySelector(".matchup-note-actions button")?.focus({preventScroll:true})});
+      body.replaceChildren(form);
+      form.elements.note.focus({preventScroll:true});
+    },false,"text-button");
+    actions.append(edit);
+    if (mode === "manage") {
+      const remove = quickEquipmentButton("Excluir",() => {
+        body.replaceChildren(text,confirmation);
+        confirm.focus({preventScroll:true});
+      },false,"text-button");
+      const confirmation = element("div","matchup-note-actions");
+      const confirm = quickEquipmentButton("Confirmar exclusão",async () => {
+        confirm.disabled = keep.disabled = true;
+        try { await writeMatchupNote({id:note.id},true); }
+        catch (error) { toast(error.message,true); }
+        finally { confirm.disabled = keep.disabled = false; }
+      },false,"button button-danger button-small");
+      const keep = quickEquipmentButton("Cancelar",restore,false,"text-button");
+      confirmation.append(confirm,keep);
+      actions.append(remove);
+    }
+    return card;
+  }
+
+  function renderMatchupNoteRows(list, notes, mode) {
+    const cards = new Map(Array.from(list.children,card => [card._matchupNote.id,card]));
+    let next = list.firstElementChild;
+    for (const note of notes) {
+      let card = cards.get(note.id);
+      if (card && card._matchupNote.updated_at !== note.updated_at) {
+        const updated = matchupNoteCard(note,mode);
+        if (next === card) next = updated;
+        card.replaceWith(updated);
+        card = updated;
+      }
+      if (!card) card = matchupNoteCard(note,mode);
+      if (card !== next) list.insertBefore(card,next);
+      next = card.nextElementSibling;
+      cards.delete(note.id);
+    }
+    for (const card of cards.values()) card.remove();
+  }
+
+  function matchupNotesLoading(status) {
+    status.replaceChildren();
+    status.hidden = Boolean(matchupNotes);
+    if (matchupNotes) return;
+    status.append(matchupNotesError || "Carregando notas pessoais…");
+    if (matchupNotesError) status.append(" ",quickEquipmentButton("Tentar novamente",loadMatchupNotes,false,"text-button"));
+  }
+
+  function createChampionMatchupNotes(own) {
+    const block = element("section","matchup-notes");
+    const heading = element("header","matchup-notes-heading");
+    const formSlot = element("div");
+    const status = element("p","matchup-note-status");
+    status.setAttribute("role","status");
+    const specific = element("div","matchup-note-list"), general = element("div","matchup-note-list");
+    const empty = element("p","matchup-note-status","Nenhuma nota específica para este campeão.");
+    const generalGroup = element("details","matchup-note-general-list");
+    const generalLabel = element("summary");
+    generalGroup.append(generalLabel,general);
+    const close = () => {
+      formSlot.replaceChildren();
+      add.hidden = false;
+      add.focus({preventScroll:true});
+    };
+    const add = quickEquipmentButton("+ Nova nota",() => {
+      const editor = matchupNoteEditor({own,cancel:close,saved:close});
+      formSlot.replaceChildren(editor);
+      add.hidden = true;
+      editor.elements.opponent.focus({preventScroll:true});
+    },true,"button button-outline button-small");
+    heading.append(element("h3","","Minhas Notas de Matchup"),add);
+    block.append(heading,formSlot,status,specific,empty,generalGroup);
+    block._refreshMatchupNotes = () => {
+      matchupNotesLoading(status);
+      add.disabled = !matchupNotes;
+      const all = [...(matchupNotes?.values() || [])];
+      const ownNotes = all.filter(note => note.own_champion_id === own);
+      const generalNotes = all.filter(note => note.own_champion_id === null);
+      renderMatchupNoteRows(specific,ownNotes,"manage");
+      renderMatchupNoteRows(general,generalNotes,"manage");
+      empty.hidden = !matchupNotes || Boolean(ownNotes.length);
+      generalGroup.hidden = !generalNotes.length;
+      generalLabel.textContent = `Notas gerais · ${generalNotes.length}`;
+    };
+    block._refreshMatchupNotes();
+    return block;
+  }
+
+  function createDuelMatchupNote(own, opponent) {
+    const block = element("section","matchup-notes");
+    const status = element("p","matchup-note-status");
+    status.setAttribute("role","status");
+    const list = element("div","matchup-note-list"), formSlot = element("div");
+    block.append(element("h4","","Sua nota pessoal deste confronto"),status,list,formSlot);
+    block._refreshMatchupNotes = () => {
+      matchupNotesLoading(status);
+      if (!matchupNotes) return;
+      const note = matchupNotes.get(matchupNoteKey(own,opponent));
+      renderMatchupNoteRows(list,note ? [note] : [],"edit");
+      if (note) formSlot.replaceChildren();
+      else if (!formSlot.firstChild) formSlot.append(matchupNoteIdentity(own,opponent),
+        matchupNoteEditor({own,opponent}));
+    };
+    block._refreshMatchupNotes();
+    return block;
+  }
+
+  function showMatchupNoteReminders(block, own, enemyIds, mode) {
+    if (!block._matchupNoteList) {
+      block._matchupNoteList = element("div","matchup-note-list");
+      block.append(element("h4","","Sua nota pessoal de matchup"),block._matchupNoteList);
+    }
+    block._refreshMatchupNotes = () => {
+      const notes = [...new Set(enemyIds.filter(Boolean))]
+        .map(opponent => preferredMatchupNote(own,opponent)).filter(Boolean);
+      renderMatchupNoteRows(block._matchupNoteList,notes,mode);
+      block.hidden = !notes.length;
+    };
+    block._refreshMatchupNotes();
   }
 
   function clearMatchupStatistics() {
@@ -843,7 +1178,7 @@
     });return candidates.length===1 ? candidates[0] : null;
   }
   function homeTrendModel({profileId,queue="all",year="all",period="season",card=false,rows=[],fallback=[]},now=Date.now()) {
-    const ranked=["solo","flex"].includes(queue),key=queue==="flex" ? "RANKED_FLEX_SR" : "RANKED_SOLO_5x5";
+    const key=rankedQueues[queue]?.key, ranked=Boolean(key);
     let matches=homeTrendRows(rows,profileId,queue,year,period,now);
     if(!ranked){
       if(card)matches=matches.slice(-20);
@@ -876,7 +1211,7 @@
     labels.forEach((label,i)=>{if(i)label.position=Math.max(label.position,labels[i-1].position+18);});
     for(let i=labels.length-1;i>=0;i--)labels[i].position=Math.min(labels[i].position,(i===labels.length-1 ? height-16 : labels[i+1].position-18));
     const guides=trendSvg("svg",{viewBox:`0 0 ${width} ${height}`,class:"trend-axis-guides","aria-hidden":"true"});axis.append(guides);
-    for(const item of labels){const label=element("span",item.value===model.reference ? "is-zero" : "",model.ranked ? ladderPointsLabel(item.value) : `${item.value}%`);label.style.top=`${item.position}px`;axis.append(label);if(Math.abs(item.position-item.y)>1)guides.append(trendSvg("path",{d:`M${width-12},${item.position} L${width-3},${item.y}`,fill:"none",stroke:"#49677b","stroke-width":1}));}
+    for(const item of labels){const label=element("span",item.value===model.reference ? "is-zero" : "",model.ranked ? ladderPointsLabel(item.value) : `${item.value}%`);label.style.top=`${item.position}px`;axis.append(label);if(Math.abs(item.position-item.y)>1)guides.append(trendSvg("path",{d:`M${width-12},${item.position} L${width-3},${item.y}`,fill:"none",stroke:"var(--theme-line, #49677b)","stroke-width":1}));}
   }
   function renderHomeTrendCard(trend) {
     const svg=$("home-current-trend"),axis=$("home-current-trend-scale");svg._trend=trend;
@@ -888,7 +1223,7 @@
     const w=Math.max(30,(svg.parentElement?.getBoundingClientRect?.().width ? svg.parentElement.getBoundingClientRect().width-(model.ranked ? 76 : 28) : svg.clientWidth || 240)),h=140,y=value=>116-(value-model.min)*104/(model.max-model.min || 1),reference=y(model.reference);
     svg.replaceChildren();axis.replaceChildren();svg.setAttribute("viewBox",`0 0 ${w} ${h}`);svg.removeAttribute("preserveAspectRatio");
     const defs=trendSvg("defs");svg.append(defs);
-    const colors=model.ranked ? [["rank","#29D3FF",0,h]] : [["positive","#53D9AC",0,reference],["negative","#FA8C96",reference,h-reference]];
+    const colors=model.ranked ? [["rank","var(--theme-cyan, #29D3FF)",0,h]] : [["positive","#53D9AC",0,reference],["negative","#FA8C96",reference,h-reference]];
     for(const [side,color,top,height] of colors){
       const gradient=trendSvg("linearGradient",{id:`trend-${side}-gradient`,x1:0,y1:0,x2:0,y2:1});gradient.append(trendSvg("stop",{offset:"0%","stop-color":color,"stop-opacity":.28}),trendSvg("stop",{offset:"100%","stop-color":color,"stop-opacity":0}));
       const clip=trendSvg("clipPath",{id:`trend-${side}-clip`});clip.append(trendSvg("rect",{x:0,y:top,width:w,height}));defs.append(gradient,clip);
@@ -900,13 +1235,13 @@
       const path=trendSmoothPath(points),bottom=model.ranked ? 116 : reference;
       if(points.length>1)for(const [side,color] of colors)svg.append(trendSvg("path",{d:`${path} L${w-6},${bottom} L6,${bottom} Z`,fill:`url(#trend-${side}-gradient)`,"clip-path":`url(#trend-${side}-clip)`}),trendSvg("path",{d:path,fill:"none",stroke:color,"stroke-width":2,"clip-path":`url(#trend-${side}-clip)`}));
       const last=points.at(-1);
-      if(points.length===1)svg.append(trendSvg("line",{x1:0,x2:w,y1:last.y,y2:last.y,stroke:"#29D3FF","stroke-dasharray":"3 4"}));
+      if(points.length===1)svg.append(trendSvg("line",{x1:0,x2:w,y1:last.y,y2:last.y,stroke:"var(--theme-cyan, #29D3FF)","stroke-dasharray":"3 4"}));
       const dot=trendSvg("circle",{cx:last.x,cy:last.y,r:4,fill:model.ranked ? "#F5B301" : last.value>=50 ? "#53D9AC" : "#FA8C96",class:"trend-last-dot"});dot.append(trendSvg("title",{},model.ranked ? `${trendRankName(last)} · ${last.lp} PDL` : `${last.value.toFixed(1)}% de vitórias`));svg.append(dot);
     }
     const badge=$("home-current-balance"),last=model.points.at(-1),delta=last && model.points.length>1 ? last.value-model.points[0].value : null;
     badge.textContent=ready ? model.ranked ? delta===null ? `${trendRankName(last)} · ${last.lp} PDL` : `${delta>0 ? "+" : ""}${delta} PDL` : `${last.value.toFixed(1).replace(".",",")}%` : "—";
     badge.setAttribute("data-state",!ready || model.ranked && !delta ? "neutral" : model.ranked ? delta>0 ? "win" : "loss" : last.value>=50 ? "win" : "loss");
-    setText("home-current-trend-heading",model.ranked ? `Escalada · ${queue==="flex" ? "Flex" : "Solo/Duo"}` : `Taxa de vitórias · Últimas ${model.points.length} partidas`);
+    setText("home-current-trend-heading",model.ranked ? `Escalada · ${queueFilterLabels[queue]}` : `Taxa de vitórias · Últimas ${model.points.length} partidas`);
     setText("home-current-trend-label",model.ranked ? !ready ? "Sem snapshots de elo neste recorte" : model.points.length===1 ? "Novos pontos de PDL são gravados automaticamente conforme você joga." : "Elo/PDL observados localmente · sem PDL retroativo" : ready ? "Taxa acumulada nas partidas datadas" : "Aguardando ao menos 2 partidas datadas para a tendência");$("home-current-trend-footer").hidden=!ready;
     if($("home-trend-more"))$("home-trend-more").disabled=!profileId;
   }
@@ -922,19 +1257,68 @@
   function readHomeRankSnapshots(profileId,queue) {
     try {const rows=JSON.parse(window.localStorage.getItem(homeRankSnapshotKey(profileId,queue)) || "[]");return Array.isArray(rows) ? rows.filter(row=>Number.isFinite(row.time) && Number.isFinite(row.sourceTime) && Number.isSafeInteger(row.lp) && row.lp>=0 && ["IRON","BRONZE","SILVER","GOLD","PLATINUM","EMERALD","DIAMOND","MASTER","GRANDMASTER","CHALLENGER"].includes(row.tier) && (["I","II","III","IV"].includes(row.division) || ["MASTER","GRANDMASTER","CHALLENGER"].includes(row.tier))).slice(-300) : [];}catch{return [];}
   }
+  function seasonEloYear(time) {
+    const date = new Date(time), year = date.getFullYear();
+    // A escalada anual de 2026 começou em 8 de janeiro e termina em 6 de janeiro de 2027.
+    const januaryCutoff = {2026:7, 2027:6}[year] || 0;
+    return date.getMonth() === 0 && date.getDate() <= januaryCutoff ? year - 1 : year;
+  }
+  function seasonEloPeak(profileId, ranked, now = Date.now()) {
+    const tiers = ["IRON", "BRONZE", "SILVER", "GOLD", "PLATINUM", "EMERALD", "DIAMOND", "MASTER", "GRANDMASTER", "CHALLENGER"];
+    const divisions = ["IV", "III", "II", "I"];
+    const apex = tiers.indexOf("MASTER");
+    const season = seasonEloYear(now);
+    const inSeason = time => time !== null && time <= now && seasonEloYear(time) === season;
+    const current = ranked?.profile_id === profileId && inSeason(reliableHomeTimestamp(ranked.updated_at)) ? ranked.entries : null;
+    let best = null;
+    for (const {key, label} of Object.values(rankedQueues)) {
+      const rows = readHomeRankSnapshots(profileId, key).filter(row => inSeason(row.sourceTime));
+      if (current?.[key]) rows.unshift(current[key]);
+      for (const row of rows) {
+        const tierIndex = tiers.indexOf(row.tier);
+        const divisionIndex = tierIndex >= apex ? 0 : divisions.indexOf(row.division);
+        if (tierIndex < 0 || divisionIndex < 0 || !Number.isSafeInteger(row.lp) || row.lp < 0) continue;
+        if (!best || tierIndex > best.tierIndex || (tierIndex === best.tierIndex &&
+            (divisionIndex > best.divisionIndex || (divisionIndex === best.divisionIndex && row.lp > best.lp)))) {
+          best = {...row, tierIndex, divisionIndex, queueLabel:label};
+        }
+      }
+    }
+    return best;
+  }
+  function syncSeasonEloTheme() {
+    const profile = selectedRiotProfile(riotAccounts);
+    const ranked = profile?.id === homeRankProfile ? homeRankData : null;
+    const now = Date.now();
+    const peak = profile ? seasonEloPeak(profile.id, ranked, now) : null;
+    const owner = profile ? JSON.stringify([profile.id, profile.region, seasonEloYear(now)]) : "";
+    const root = document.documentElement;
+    let tier = peak ? peak.tier.toLowerCase() : "unranked";
+    try {
+      if (!peak && profile && (!ranked || ranked.state === "loading") && localStorage.getItem(uiEloProfileKey) === owner) {
+        tier = root.dataset.eloTier;
+      }
+      localStorage.setItem(uiEloTierKey, tier);
+      localStorage.setItem(uiEloProfileKey, owner);
+    } catch {}
+    root.dataset.eloTier = tier;
+    setText("theme-elo-description", peak ? `Seu maior elo: ${trendRankName(peak)} · ${peak.queueLabel}` :
+      "Adapta-se ao seu maior elo ranqueado.");
+  }
   function captureHomeRankSnapshots(profileId,data,now=Date.now()) {
     if(typeof profileId!=="string" || !profileId || profileId.length>256 || typeof window==="undefined" || typeof state!=="undefined" && state?.app?.mode==="demo" || data?.profile_id!==profileId || data.state!=="ready" || data.error || !data.has_cache)return;
     const sourceTime=reliableHomeTimestamp(data.updated_at);if(sourceTime===null || sourceTime>now)return;
-    for(const queue of ["RANKED_SOLO_5x5","RANKED_FLEX_SR"]){
+    for(const {key:queue} of Object.values(rankedQueues)){
       const entry=data.entries?.[queue];if(!entry)continue;
       const row={time:now,sourceTime,tier:entry.tier,division:entry.division || "",lp:entry.lp},rows=readHomeRankSnapshots(profileId,queue),last=rows.at(-1);
       if(!Number.isSafeInteger(row.lp) || row.lp<0 || !["IRON","BRONZE","SILVER","GOLD","PLATINUM","EMERALD","DIAMOND","MASTER","GRANDMASTER","CHALLENGER"].includes(row.tier) || !["MASTER","GRANDMASTER","CHALLENGER"].includes(row.tier) && !["I","II","III","IV"].includes(row.division))continue;
-      if(last && (now<=last.time || sourceTime<=last.sourceTime || row.tier===last.tier && row.division===last.division && row.lp===last.lp))continue;
+      if(last && (now<=last.time || sourceTime<=last.sourceTime ||
+        seasonEloYear(sourceTime)===seasonEloYear(last.sourceTime) && row.tier===last.tier && row.division===last.division && row.lp===last.lp))continue;
       try{window.localStorage.setItem(homeRankSnapshotKey(profileId,queue),JSON.stringify([...rows,row].slice(-300)));}catch{}
     }
   }
   function homeTrendPdlInterval(profileId,previous,next) {
-    const key=previous.queue_id===next.queue_id && ({420:"RANKED_SOLO_5x5",440:"RANKED_FLEX_SR"})[next.queue_id];
+    const key=previous.queue_id===next.queue_id && rankedQueueById.get(next.queue_id)?.key;
     const rows=key ? readHomeRankSnapshots(profileId,key).filter(row=>row.time>=Date.parse(previous.created_at) && row.time<=Date.parse(next.created_at) && row.sourceTime>=Date.parse(previous.created_at) && row.sourceTime<=Date.parse(next.created_at)) : [];
     const first=rows[0],last=rows.at(-1);
     if(rows.length<2 || first.tier!==last.tier || first.division!==last.division)return "PDL retroativo indisponível na Riot · sem snapshots locais comparáveis neste intervalo";
@@ -957,9 +1341,9 @@
     svg.replaceChildren();svg.setAttribute("viewBox",`0 0 ${width} ${height}`);svg.style.width=`${width}px`;svg.style.height=`${height}px`;
     const axis=$("home-trend-axis");axis.replaceChildren();axis.classList.toggle("is-ranked",model.ranked);
     if(points.length || !model.ranked)renderTrendAxis(axis,model,y,height);
-    for(const value of (points.length || !model.ranked ? model.ticks : []))svg.append(trendSvg("line",{x1:0,x2:width,y1:y(value),y2:y(value),stroke:value===model.reference ? "#9fbfd4" : "#234557","stroke-dasharray":"4 4"}));
+    for(const value of (points.length || !model.ranked ? model.ticks : []))svg.append(trendSvg("line",{x1:0,x2:width,y1:y(value),y2:y(value),stroke:value===model.reference ? "var(--theme-muted, #9fbfd4)" : "var(--theme-line, #234557)","stroke-dasharray":"4 4"}));
     for(const button of $("home-trend-periods").querySelectorAll("[data-trend-period]"))button.setAttribute("aria-pressed",String(button.dataset.trendPeriod===context.period));
-    const labels={all:"Geral (Rift)",solo:"Solo/Duo",flex:"Flex",normal:"Normal",aram:"ARAM",other:"Outros"};setText("home-trend-summary",`${labels[context.queue]} · ${context.year==="all" ? "Todos os anos" : context.year} · ${points.length} ${model.ranked ? "observações de elo" : "partidas datadas"}`);
+    setText("home-trend-summary",`${queueFilterLabels[context.queue]} · ${context.year==="all" ? "Todos os anos" : context.year} · ${points.length} ${model.ranked ? "observações de elo" : "partidas datadas"}`);
     setText("home-trend-description",model.ranked ? "Elo/PDL observados localmente. Partidas próximas são associações temporais, não comprovam PDL por partida." : "Taxa de vitória acumulada no período selecionado. Cada ponto representa uma partida.");
     setText("home-trend-reading",points.length ? "Passe sobre um ponto ou intervalo; use Tab para consultar pelo teclado." : model.ranked ? "Sem snapshots de elo neste recorte. Nenhum PDL passado foi reconstruído." : "Sem partidas datadas neste período.");
     if(animate)animateDashboardUpdate(svg);
@@ -967,7 +1351,7 @@
     const coordinates=points.map((point,i)=>({...point,x:points.length===1 ? width/2 : 10+i*(width-20)/(points.length-1),y:y(point.value)}));
     if(points.length>1){
       const path=trendSmoothPath(coordinates),reference=y(model.reference),defs=trendSvg("defs");svg.append(defs);
-      for(const [side,color,top,clipHeight] of (model.ranked ? [["rank","#29D3FF",0,height]] : [["positive","#53D9AC",0,reference],["negative","#FA8C96",reference,height-reference]])){
+      for(const [side,color,top,clipHeight] of (model.ranked ? [["rank","var(--theme-cyan, #29D3FF)",0,height]] : [["positive","#53D9AC",0,reference],["negative","#FA8C96",reference,height-reference]])){
         const clip=trendSvg("clipPath",{id:`trend-modal-${side}`});clip.append(trendSvg("rect",{x:0,y:top,width,height:clipHeight}));defs.append(clip);
         svg.append(trendSvg("path",{d:path,fill:"none",stroke:color,"stroke-width":2,"clip-path":`url(#trend-modal-${side})`}));
       }
@@ -985,15 +1369,16 @@
   }
   function homeQueueCategory(row) {
     const id = Number(row?.queue_id ?? row?.queueId ?? row?.queue);
-    if (id === 420) return "solo";
-    if (id === 440) return "flex";
-    if ([400,430,490].includes(id)) return "normal";
+    const ranked = rankedQueueById.get(id);
+    if (ranked) return ranked.category;
+    if (normalRiftQueueIds.includes(id)) return "normal";
     if ([450,2400].includes(id) || ["ARAM","KIWI"].includes(row?.game_mode ?? row?.gameMode ?? row?.mode)) return "aram";
     return "other";
   }
   function homeQueueMatches(row, queue) {
     const category = homeQueueCategory(row);
-    return queue === "all" ? ["solo", "flex", "normal"].includes(category) : category === queue;
+    if (queue === "ranked") return Object.hasOwn(rankedQueues,category);
+    return queue === "all" ? Object.hasOwn(rankedQueues, category) || category === "normal" : category === queue;
   }
   function homeFilteredSample(data, profileId, queue) {
     if (data.byQueue) return data.byQueue[queue] || data.byQueue.all;
@@ -1054,6 +1439,7 @@
       const previousEntries = JSON.stringify(homeRankData?.entries || {});
       if (result.profile_id!==id) { homeRankData={state:"error",error:"unavailable",has_cache:false}; }
       else {homeRankData=result;if(typeof captureHomeRankSnapshots==="function")captureHomeRankSnapshots(id,result);}
+      syncSeasonEloTheme();
       if (previousEntries !== JSON.stringify(homeRankData.entries || {})) loadHomePerformance(true);
       homeRankNextCheck=Date.now()+(result.state === "ready" ? 21600000 : Math.max(300000,(Number(result.retry_after_seconds) || 0)*1000));
       refreshHomeSituation();
@@ -1063,6 +1449,7 @@
       if (serial!==homeRankSerial || selectedRiotProfile(riotAccounts)?.id!==id) return;
       homeRankLoading=false; homeRankNextCheck=Date.now()+300000;
       homeRankData=homeRankData?.has_cache ? {...homeRankData,state:"cached",error:"offline"} : {state:"error",error:"offline",has_cache:false};
+      syncSeasonEloTheme();
       refreshHomeSituation();
     });
   }
@@ -1308,7 +1695,7 @@
   function renderHomeChampionsExplorer() {
     const context=homeChampionExplorerContext;if(!context)return;
     if(selectedRiotProfile(riotAccounts)?.id!==context.profileId){closeHomeChampionsExplorer(false);return;}
-    const labels={all:"Geral (Rift)",solo:"Solo/Duo",flex:"Flex",normal:"Normal",aram:"ARAM",other:"Outros"};
+    const labels=queueFilterLabels;
     setText("home-champions-explorer-summary",`${labels[context.queue]} · ${context.year==="all" ? "Todos os anos" : context.year} · ${context.entries.length} campeões recuperados`);
     const query=championNameKey($("home-champions-search").value.trim()),order=$("home-champions-sort").value;
     const list=$("home-champions-list"),active=document.activeElement,key=active?.dataset?.championKey,action=active?.dataset?.championAction;
@@ -1410,7 +1797,7 @@
     for (const row of dated) { run = row.result === "win" ? run+1 : 0; longest=Math.max(longest,run); }
     const lanes = Object.fromEntries(["TOP","JUNGLE","MIDDLE","BOTTOM","UTILITY"].map(role=>[role,0]));
     for (const row of period) if (row.completed === true && homeQueueMatches(row,"all") && homeQueueMatches(row,queue) && Object.hasOwn(lanes,row.role)) lanes[row.role]++;
-    const queues = {solo:0,flex:0,normal:0};
+    const queues = {solo:0,flex:0,v5:0,normal:0};
     for (const row of eligible) {
       const category = homeQueueCategory(row);
       if (Object.hasOwn(queues, category)) queues[category]++;
@@ -1455,11 +1842,10 @@
     $("home-total-caption").title = `${visual.durationCount} partidas com duração válida`;
     const volume = $("home-volume-chart"); volume.replaceChildren();
     if (queue === "all") {
-      const labels={solo:"Solo/Duo",flex:"Flex",normal:"Normal"};
-      const list=Object.keys(labels).map(key=>({key,count:general.byQueue?.[key]?.count ?? visual.queues[key]})).filter(row=>row.count>0).sort((a,b)=>b.count-a.count);
-      for(const item of list) { const percent=data.count ? item.count/data.count*100 : 0;bar(volume,labels[item.key],`${Math.round(percent)}%`,percent,"is-queue",`${item.count} de ${data.count} jogos`); }
+      const list=Object.keys(visual.queues).map(key=>({key,count:general.byQueue?.[key]?.count ?? visual.queues[key]})).filter(row=>row.count>0).sort((a,b)=>b.count-a.count);
+      for(const item of list) { const percent=data.count ? item.count/data.count*100 : 0;bar(volume,queueFilterLabels[item.key],`${Math.round(percent)}%`,percent,"is-queue",`${item.count} de ${data.count} jogos`); }
       if(!list.length)volume.append(element("small","dv-chart-empty","Sem partidas neste período"));
-      volume.title = "Summoner’s Rift · Solo/Duo, Flex e Normal";
+      volume.title = "Summoner’s Rift · Solo/Duo, Flex, V5 e Normal";
     } else {
       const riftTotal = general.byQueue?.all?.count ?? Object.values(visual.queues).reduce((sum,count)=>sum+count,0);
       const countLabel = Object.hasOwn(visual.queues,queue) && riftTotal ? `${data.count} de ${riftTotal} jogos no Rift` :
@@ -1514,19 +1900,20 @@
     const showArtwork=visible=>{image.hidden=!visible;fallback.hidden=visible;if(visible)fallback.setAttribute("hidden","");else fallback.removeAttribute("hidden");};
     const ranks = profile && typeof homeRankProfile !== "undefined" && homeRankProfile === profile.id && typeof homeRankData !== "undefined" ? homeRankData : null;
     const names = {IRON:"Ferro",BRONZE:"Bronze",SILVER:"Prata",GOLD:"Ouro",PLATINUM:"Platina",EMERALD:"Esmeralda",DIAMOND:"Diamante",MASTER:"Mestre",GRANDMASTER:"Grão-Mestre",CHALLENGER:"Desafiante"};
-    const queues = typeof homeQueueSelection !== "undefined" && homeQueueSelection === "flex" ? [["RANKED_FLEX_SR","Flex"]] : [["RANKED_SOLO_5x5","Solo/Duo"],["RANKED_FLEX_SR","Flex"]];
-    const ranked = ranks?.has_cache ? queues.find(([key]) => {
+    const currentQueue = typeof homeQueueSelection !== "undefined" ? rankedQueues[homeQueueSelection] : null;
+    const queues = currentQueue ? [currentQueue] : Object.values(rankedQueues);
+    const ranked = ranks?.has_cache ? queues.find(({key}) => {
       const row = ranks.entries?.[key];
       return row && Object.hasOwn(names,row.tier) && Number.isSafeInteger(row.lp) && row.lp >= 0 &&
         (["MASTER","GRANDMASTER","CHALLENGER"].includes(row.tier) || ["I","II","III","IV"].includes(row.division));
     }) : null;
-    const entry = ranked ? ranks.entries[ranked[0]] : null;
+    const entry = ranked ? ranks.entries[ranked.key] : null;
     badge.hidden = !profile;
     const division = entry && !["MASTER","GRANDMASTER","CHALLENGER"].includes(entry.tier) ? ` ${entry.division}` : "";
-    const unranked = ranks?.state === "ready" && ranks.has_cache && !ranks.error && ranks.entries && queues.every(([key]) => !ranks.entries[key]);
+    const unranked = ranks?.state === "ready" && ranks.has_cache && !ranks.error && ranks.entries && queues.every(({key}) => !ranks.entries[key]);
     setText("home-profile-rank-label", !profile ? "" : entry ? `${names[entry.tier]}${division} · ${entry.lp} PDL` : unranked ? "Não ranqueado" : ranks?.state === "loading" || typeof homeRankLoading !== "undefined" && homeRankLoading ? "Consultando elo…" : "Elo indisponível");
     if(entry){const label=$("home-profile-rank-label");label.replaceChildren(element("span","dv-profile-tier",`${names[entry.tier]}${division}`),element("span","dv-profile-pdl",` · ${entry.lp} PDL`));}
-    badge.title = ranked ? `${ranked[1]} · Riot oficial${ranks.state === "cached" || ranks.error ? " · cache" : ""}${ranks.updated_at ? " · " + homeMatchDate(ranks.updated_at) : ""}` : "Classificação oficial da conta selecionada";
+    badge.title = ranked ? `${ranked.fullLabel} · Riot oficial${ranks.state === "cached" || ranks.error ? " · cache" : ""}${ranks.updated_at ? " · " + homeMatchDate(ranks.updated_at) : ""}` : currentQueue?.fullLabel || "Classificação oficial da conta selecionada";
     const pdl = entry && !["MASTER","GRANDMASTER","CHALLENGER"].includes(entry.tier) ? entry.lp % 100 : 0;
     let target = !profile ? "Selecione uma conta" : entry ? "" : unranked ? "Sem classificação nesta temporada" : "Progressão indisponível";
     if (entry) {
@@ -1539,7 +1926,7 @@
       }
     }
     setText("home-rank-target-label", target);
-    setText("home-rank-progression-source", ranked ? `${ranked[1]} · Riot${ranks.state === "cached" || ranks.error ? " · cache" : ""}` : "Classificação atual");
+    setText("home-rank-progression-source", ranked ? `${ranked.label} · Riot${ranks.state === "cached" || ranks.error ? " · cache" : ""}` : currentQueue?.fullLabel || "Classificação atual");
     const src = entry ? `/assets/game/rank-emblem/${entry.tier}.png` : "";
     if (!src) {
       image.onload = image.onerror = null;
@@ -1604,8 +1991,8 @@
     renderHomeAggregates();
     setText("home-match-status", "Selecione um perfil para consultar o histórico local.");
   }
-  // Posições oficiais de Solo/Duo e Flex; três partidas mínimas, sem desempate artificial.
-  function homePrimaryRole(rows, profileId, queues = [420,440]) {
+  // Posições oficiais nas filas ranqueadas, com três partidas mínimas.
+  function homePrimaryRole(rows, profileId, queues = [...rankedQueueById.keys()]) {
     const roles = {TOP:"Topo", JUNGLE:"Selva", MIDDLE:"Meio", BOTTOM:"Atirador", UTILITY:"Suporte"};
     const counts = new Map(); let total = 0;
     for (const row of Array.isArray(rows) ? rows : []) {
@@ -1642,7 +2029,7 @@
       setText("home-role-sample", `${periodRows.filter(row => row?.completed === true).length} partidas no período`);
       return;
     }
-    const role = sameProfile && homeMatchData ? homePrimaryRole(periodRows,selected.id,[400,420,430,440,490]) : null;
+    const role = sameProfile && homeMatchData ? homePrimaryRole(periodRows,selected.id,riftQueueIds) : null;
     const available = role?.state === "ready";
     roleIcon.hidden = !available; if (fallback) fallback.hidden = available;
     if ($("home-role-label")) setText("home-role-label", "Posição / Modo");
@@ -1652,7 +2039,9 @@
     setText("home-role-sample", available ? `${role.percent}% · ${role.total} ${sampleLabel}` : role ? `${role.total} ${sampleLabel} · ${role.state === "tie" ? "empate" : "amostra insuficiente"}` : "Sem posição disponível");
   }
   function homeMatchQueue(row) {
-    const known = {400:"Normal Alternada", 420:"Solo/Duo", 430:"Normal", 440:"Ranqueada Flex", 450:"ARAM", 490:"Jogo Rápido", 1700:"Arena", 2400:"ARAM: Caos"};
+    const ranked = rankedQueueById.get(row.queue_id);
+    if (ranked) return ranked.category === "solo" ? ranked.label : ranked.fullLabel;
+    const known = {400:"Normal Alternada", 430:"Normal", 450:"ARAM", 490:"Jogo Rápido", 1700:"Arena", 2400:"ARAM: Caos"};
     return known[row.queue_id] || (Number.isInteger(row.queue_id) && row.queue_id > 0 ? `Fila ${row.queue_id}` : row.game_mode === "ARAM" ? "ARAM" : row.game_mode === "RIFT" ? "Summoner’s Rift" : "Modo não informado");
   }
   function homeFriendlyQueueLabel(label) {
@@ -1929,7 +2318,7 @@
     const queue = row.queue_id;
     const aram = [450, 2400].includes(queue) || ["ARAM", "KIWI"].includes(row.game_mode) || row.map_id === 12;
     const rift = !aram && ![1700, 1710].includes(queue) &&
-      ([400, 420, 430, 440, 490, 700].includes(queue) || row.game_mode === "RIFT" || row.map_id === 11);
+      (riftQueueIds.includes(queue) || queue === 700 || row.game_mode === "RIFT" || row.map_id === 11);
     const teams = scoreboardTeams(scoreboard);
     const teamKillsById = new Map(teams.map(team => [team.team, team.kills]));
     const complete = players.length === 10 && teams.every(team => team.players.length === 5);
@@ -2070,7 +2459,7 @@
   const profileTagTiers = {legendary: "Lendário", diamond: "Diamante", gold: "Ouro", emerald: "Esmeralda", alert: "Alerta"};
   const profileTagTierOrder = Object.keys(profileTagTiers);
   const profileTagDefinitions = {
-    "high-elo": {label: "High Elo", tier: "legendary", icon: "star", criterion: "Elo atual Mestre, Grão-Mestre ou Desafiante no Solo/Duo ou Flex."},
+    "high-elo": {label: "High Elo", tier: "legendary", icon: "star", criterion: "Elo atual Mestre, Grão-Mestre ou Desafiante em Solo/Duo, Flex ou V5."},
     undefeated: {label: "Invicto", tier: "legendary", icon: "damage", criterion: "Cinco ou mais vitórias seguidas nas partidas mais recentes."},
     carry: {label: "Carregador", tier: "diamond", icon: "star", criterion: "SOMON Score médio de pelo menos 72 ou KDA médio de pelo menos 3,8."},
     aggressive: {label: "Agressivo", tier: "diamond", icon: "hunter", criterion: "Média de pelo menos 8 abates no Rift ou 12 no ARAM. Tudo ou Nada tem prioridade sobre esta tag."},
@@ -2148,18 +2537,16 @@
       tags.push({id, label: customLabel ?? label, tier, icon, tooltip});
     };
     const eliteTiers = {CHALLENGER: "Desafiante", GRANDMASTER: "Grão-Mestre", MASTER: "Mestre"};
-    const queueNames = {solo: "Solo/Duo", flex: "Flex"};
     const rankTier = rank => (typeof rank === "string" ? rank : rank?.tier)?.toUpperCase?.();
-    const rankKeys = {solo: "RANKED_SOLO_5x5", flex: "RANKED_FLEX_SR"};
-    const ranks = Object.entries(rankKeys).map(([queue, key]) => ({
+    const ranks = Object.entries(rankedQueues).map(([queue, {key}]) => ({
       queue, tier: rankTier(profileInfo.ranks?.[queue] ?? profileInfo.ranks?.[key])
     }));
     const directRank = profileInfo.rank ?? profileInfo.ranked ?? profileInfo.elo ?? profileInfo.tier;
     ranks.push({queue: directRank?.queue ?? profileInfo.queue, tier: rankTier(directRank)});
     const elite = ranks.find(rank => rank.queue === profileInfo.queue && Object.hasOwn(eliteTiers, rank.tier)) ||
-      ranks.find(rank => Object.hasOwn(eliteTiers, rank.tier));
+      (profileInfo.queue === "v5" ? null : ranks.find(rank => Object.hasOwn(eliteTiers, rank.tier)));
     if (elite) {
-      const queue = Object.hasOwn(queueNames, elite.queue) ? ` · ${queueNames[elite.queue]}` : "";
+      const queue = Object.hasOwn(rankedQueues, elite.queue) ? ` · ${rankedQueues[elite.queue].label}` : "";
       add("high-elo", `Elo atual ${eliteTiers[elite.tier]}${queue}.`);
     }
     const lastResult = recent[0]?.result, nextResult = recent.findIndex(row => row.result !== lastResult);
@@ -2196,7 +2583,7 @@
       const queue = Number(row.queue_id ?? row.queueId ?? row.queue), map = Number(row.map_id ?? row.mapId);
       const aram = category === "aram" || map === 12;
       const rift = !aram && ![1700, 1710].includes(queue) &&
-        (["solo", "flex", "normal"].includes(category) || (row.game_mode ?? row.gameMode ?? row.mode) === "RIFT" || map === 11);
+        (Object.hasOwn(rankedQueues, category) || category === "normal" || (row.game_mode ?? row.gameMode ?? row.mode) === "RIFT" || map === 11);
       const playerRole = board?.source === "lcu" && player?.role === "BOTTOM" ? "" : readRole(player);
       const role = playerRole || readRole(row);
       const duration = row.duration ?? row.seconds ?? row.gameDuration;
@@ -2444,7 +2831,7 @@
       ? homePeriodMatches(homeMatchData.matches, id).filter(row => homeQueueMatches(row, homeQueueSelection)) : [];
     const ranks = id && homeRankProfile === id && homeRankData?.has_cache ? homeRankData.entries : null;
     renderProfileTags($("home-profile-tags"), rows, {
-      queue: homeQueueSelection, ranks: {solo: ranks?.RANKED_SOLO_5x5, flex: ranks?.RANKED_FLEX_SR},
+      queue: homeQueueSelection, ranks,
       details: homeDetails, scores: homeProfileScores
     });
   }
@@ -2812,8 +3199,14 @@
   let homeRadarKey = "";
   let coachDetails = null, coachDashboard = null, coachCenter = null, nextCoachRefresh = 0;
   const evolutionQueuePreference = "somon.evolutionQueue.v1";
-  let evolutionCenterQueue = "solo", evolutionFade = null, homeVisiblePerformance = null;
-  try { if (localStorage.getItem(evolutionQueuePreference)==="flex") evolutionCenterQueue="flex"; } catch {}
+  const evolutionQueues = ["ranked",...Object.keys(rankedQueues)];
+  let evolutionCenterQueue = "ranked", evolutionFade = null, homeVisiblePerformance = null;
+  try {
+    const savedQueue = localStorage.getItem(evolutionQueuePreference);
+    if (evolutionQueues.includes(savedQueue)) evolutionCenterQueue = savedQueue;
+  } catch {}
+  let personalInsightQueue = "ranked", personalCounterChampion = null, personalCounterMode = null;
+  let personalInsightData = null, personalInsightRead = null;
   const coachPerformances = new Map();
   const coachPreferences = new Map();
   const coachViewActive = () => currentView==="home" || currentView==="evolution";
@@ -3246,7 +3639,7 @@
       const content=$("evolution-center-content");
       content.inert=true;
       content.setAttribute("aria-busy","true");
-      setText("evolution-center-sample",`Carregando ${queue==="flex" ? "Flex" : "Solo/Duo"}…`);
+      setText("evolution-center-sample",`Carregando ${queueFilterLabels[queue]}…`);
       return;
     }
     const radar = perf?.radar_goals || null;
@@ -3498,7 +3891,7 @@
   }
   syncEvolutionCenterFilters();
   function setEvolutionCenterQueue(queue) {
-    if (!["solo","flex"].includes(queue) || queue===evolutionCenterQueue) return false;
+    if (!evolutionQueues.includes(queue) || queue===evolutionCenterQueue) return false;
     evolutionCenterQueue=queue;
     try { localStorage.setItem(evolutionQueuePreference,queue); } catch {}
     syncEvolutionCenterFilters();
@@ -3507,8 +3900,10 @@
   evolutionCenterFilters.addEventListener("click",event=>{
     const queue=event.target.closest("[data-evolution-queue]")?.dataset.evolutionQueue;
     if (!setEvolutionCenterQueue(queue)) return;
+    setPersonalInsightQueue(queue);
     loadHomePerformance();
     renderCoachEvolution();
+    loadPersonalInsights();
   });
 
   function evolutionChampionPool(model) {
@@ -3550,9 +3945,11 @@
   function renderEvolutionRank(model) {
     const holder=$("evolution-center-rank"), perf=model.perf;
     const rankEntries=homeRankProfile===model.profileId ? homeRankData?.entries || {} : {};
-    const {RANKED_SOLO_5x5:solo,RANKED_FLEX_SR:flex}=rankEntries;
-    const current=model.queue==="flex" ? flex : model.queue==="solo" ? solo : model.queue==="all" ? solo || flex : null;
-    const key=JSON.stringify([model.queue,perf,model.performancePending,current]);
+    const combined=model.queue==="ranked";
+    const rankQueue=rankedQueues[combined ? perf?.rank_reference?.queue : model.queue];
+    const current=combined ? perf?.rank_reference : rankEntries[rankQueue?.key];
+    const rankStatus=homeRankProfile===model.profileId ? homeRankData?.state : null;
+    const key=JSON.stringify([model.queue,perf,model.performancePending,current,rankStatus]);
     if (holder._key===key) return;
     holder._key=key;
     const average=element("p","evolution-rank-average");
@@ -3562,8 +3959,11 @@
       "Calculando o recorte…" : "Aguardando placares com SOMON Score";
     summary.append(element("strong","",tier));
     if (current) {
-      const rankQueue=current===flex ? "Flex" : "Solo/Duo";
-      summary.append(element("span","",`Elo atual · ${trendRankName(current)} · ${numberText(current.lp)} PDL · ${rankQueue}`));
+      summary.append(element("span","",`${combined ? "Maior elo atual" : "Elo atual"} · ${trendRankName(current)} · ${numberText(current.lp)} PDL · ${rankQueue.label}`));
+    } else if (combined || model.queue === "v5") {
+      const status = model.performancePending || rankStatus === "loading" ? "Consultando Elo" :
+        rankStatus === "ready" ? "Sem classificação" : "Elo indisponível";
+      summary.append(element("span", "", `${queueFilterLabels[model.queue]} · ${status}`));
     }
     if (perf?.estimated_rank) summary.append(element("span","",perf.estimated_rank));
     const scores=(perf?.recent_scores || []).map(match=>match.somon_score).filter(Number.isFinite);
@@ -3708,6 +4108,305 @@
     if (!pool.length) list.append(element("li","coach-goals-status","Nenhum campeão jogado neste recorte."));
   }
 
+  function openPersonalTierChampion(row) {
+    if (!connected || stopped || preparationApplying || preparationPlanning) {
+      toast("A ficha do campeão está indisponível agora.",true);
+      return;
+    }
+    const id = row.champion_id;
+    const champion = championCatalogEntry({champion_id:id}) || preparationCatalog.find(entry => entry.id === id) || {id,name:row.name};
+    setPreparationFollowing(false,{query:false});
+    if (preparationMode() !== "RIFT") setPreparationMode("RIFT",{manual:true});
+    showView("builds",{focus:true});
+    fillPreparationChampions([...preparationCatalog,champion]);
+    selectPreparationChampion(champion);
+  }
+
+  function personalWinRate(row) {
+    return `${row.win_rate.toLocaleString("pt-BR",{maximumFractionDigits:2})}%`;
+  }
+
+  function personalWinRecord(row) {
+    return `${numberText(row.wins)}V · ${numberText(row.losses)}D`;
+  }
+
+  function renderPersonalTiers(data) {
+    const labels = {S:"Power Picks", A:"Sólidos", B:"Situacionais", C:"Abaixo do rendimento"};
+    const list = $("personal-tier-list");
+    list.replaceChildren();
+    setText("personal-tier-sample",`${numberText(data.sample_games)} partidas completas · Mín. ${data.min_games} por campeão`);
+    for (const [tier,label] of Object.entries(labels)) {
+      const section = element("section","personal-tier");
+      section.dataset.tier = tier;
+      const title = element("h4","personal-tier-heading");
+      title.append(element("b","",tier),element("span","",label));
+      const chips = element("ul","personal-tier-chips");
+      for (const row of data.tiers[tier]) {
+        const card = element("li");
+        const button = quickEquipmentButton("",() => openPersonalTierChampion(row),false,"personal-tier-chip");
+        const score = row.avg_somon_score === null ? "—" : numberText(row.avg_somon_score,true);
+        button.title = `Abrir ficha de ${row.name} · Nota da tier list ${numberText(row.composite_score,true)} / 100`;
+        const stats = element("span","personal-tier-stats");
+        stats.append(element("span","",`${personalWinRate(row)} WR`),element("span","",`Score ${score}`),
+          element("span","",`${numberText(row.games)}j`));
+        const copy = element("span","personal-tier-copy");
+        copy.append(element("strong","",row.name),stats);
+        button.append(championPortrait({champion_id:row.champion_id,champion:row.name}),copy);
+        card.append(button);
+        chips.append(card);
+      }
+      if (!chips.childElementCount) chips.append(element("li","personal-insight-caption","—"));
+      section.append(title,chips);
+      list.append(section);
+    }
+  }
+
+  function refreshPersonalCounterNotes() {
+    if (currentView !== "evolution") return;
+    const noted = new Set(Array.from(matchupNotes?.values() || [],note => note.opponent_champion_id));
+    for (const row of $("personal-insight-content").querySelectorAll("[data-counter-champion]")) {
+      const saved = noted.has(Number(row.dataset.counterChampion));
+      row.querySelector(".personal-counter-noted").hidden = !saved;
+      const action = row.querySelector("button");
+      action.textContent = saved ? "Ver/Editar nota" : "Anotar dica";
+      action.setAttribute("aria-label",`${action.textContent} contra ${row.dataset.counterName}`);
+    }
+  }
+
+  function openPersonalCounterNote(row, trigger) {
+    const dialog = $("personal-counter-note-dialog"), content = $("personal-counter-note-content");
+    const status = element("p","matchup-note-status");
+    status.setAttribute("role","status");
+    const list = element("div","matchup-note-list"), formSlot = element("div");
+    setText("personal-counter-note-title",`Nota contra ${row.name}`);
+    content.replaceChildren(status,list,formSlot);
+    content._refreshMatchupNotes = () => {
+      matchupNotesLoading(status);
+      if (!matchupNotes) return;
+      const notes = [...matchupNotes.values()].filter(note => note.opponent_champion_id === row.champion_id);
+      notes.sort((a,b) => Number(b.own_champion_id === null) - Number(a.own_champion_id === null));
+      renderMatchupNoteRows(list,notes,"edit");
+      if (notes.length) formSlot.replaceChildren();
+      else if (!formSlot.firstChild) formSlot.append(matchupNoteIdentity(null,row.champion_id),
+        matchupNoteEditor({own:null,opponent:row.champion_id,cancel:() => dialog.close(),
+          saved:() => list.querySelector("button")?.focus({preventScroll:true})}));
+    };
+    content._refreshMatchupNotes();
+    dialog._opener = trigger;
+    dialog.showModal();
+    formSlot.querySelector("textarea")?.focus({preventScroll:true});
+  }
+
+  function personalCounterPerformance(row, showMissingScore = false) {
+    const stats = element("div","personal-counter-performance");
+    const kda = element("span","",`KDA ${numberText(row.avg_kda,true)}`);
+    if (Number.isFinite(row.avg_kda)) {
+      kda.title = `Médias por partida · ${numberText(row.avg_kills,true)} abates · ${numberText(row.avg_deaths,true)} mortes · ${numberText(row.avg_assists,true)} assistências`;
+    }
+    stats.append(kda);
+    if (showMissingScore || Number.isFinite(row.avg_somon_score)) {
+      stats.append(element("span","",`Score ${numberText(row.avg_somon_score,true)}`));
+    }
+    return stats;
+  }
+
+  function personalCounterRow(row) {
+    const item = element("li","personal-counter-row");
+    item.dataset.counterChampion = row.champion_id;
+    item.dataset.counterName = row.name;
+    const head = element("div","personal-counter-identity");
+    const copy = element("div","personal-counter-name");
+    copy.append(element("strong","",row.name));
+    if (row.last_played_at) {
+      const date = element("time","",`Último · ${homeMatchDate(row.last_played_at)}`);
+      date.dateTime = row.last_played_at;
+      copy.append(date);
+    }
+    head.append(championPortrait({champion_id:row.champion_id,champion:row.name}),copy);
+    const metrics = element("div","personal-counter-metrics");
+    metrics.append(element("span","",personalWinRecord(row)),element("strong","",personalWinRate(row)));
+    const bar = element("span","personal-counter-bar");
+    bar.setAttribute("aria-hidden","true");
+    const fill = element("i");
+    fill.style.width = `${row.win_rate}%`;
+    bar.append(fill);
+    item.append(head,metrics,bar,personalCounterPerformance(row));
+    const footer = element("div","personal-counter-footer");
+    if (row.played_as.length) {
+      const played = element("div","personal-counter-played","Com:");
+      for (const champion of row.played_as) {
+        const portrait = element("span");
+        portrait.title = `${champion.name} · ${numberText(champion.games)}j · ${numberText(champion.wins)}V`;
+        portrait.setAttribute("role","img");
+        portrait.setAttribute("aria-label",portrait.title);
+        portrait.append(championPortrait({champion_id:champion.champion_id,champion:champion.name}));
+        played.append(portrait);
+      }
+      footer.append(played);
+    }
+    const actions = element("div","personal-counter-actions");
+    const badge = element("span","personal-counter-noted","Nota salva");
+    badge.hidden = true;
+    const button = quickEquipmentButton("Anotar dica",() => openPersonalCounterNote(row,button),false,"text-button");
+    actions.append(badge,button);
+    footer.append(actions);
+    item.append(footer);
+    return item;
+  }
+
+  function renderPersonalCounterHighlight(id, row, empty) {
+    const body = $(id).querySelector(".personal-counter-highlight-body");
+    body.parentElement.toggleAttribute("data-empty",!row);
+    if (!row) {
+      body.replaceChildren(element("p","personal-insight-caption",empty));
+      return;
+    }
+    const copy = element("div","personal-counter-name");
+    copy.append(element("strong","",row.name),
+      element("span","",`${personalWinRate(row)} de vitória · ${personalWinRecord(row)} · ${numberText(row.games)}j`),
+      personalCounterPerformance(row,true));
+    body.replaceChildren(championPortrait({champion_id:row.champion_id,champion:row.name}),copy);
+  }
+
+  function renderPersonalCounters() {
+    if (!personalInsightData || personalInsightData.champion_id !== personalCounterChampion) return;
+    const {lane,team} = personalInsightData.counters;
+    const laneAvailable = Boolean(lane.worst.length || lane.best.length);
+    const mode = personalCounterMode ?? (laneAvailable ? "lane" : "team");
+    const recorte = mode === "lane" ? lane : team;
+    for (const button of $("personal-counter-modes").children) {
+      button.setAttribute("aria-pressed",String(button.dataset.counterMode === mode));
+    }
+    const coverage = [`${numberText(team.sample_games)} ${team.sample_games === 1 ? "partida" : "partidas"} com placar`];
+    if (mode === "lane") coverage.push(`${numberText(lane.sample_games)} com rival de rota identificado`);
+    coverage.push(`${numberText(recorte.unique_opponents)} ${recorte.unique_opponents === 1 ? "adversário distinto" : "adversários distintos"}`);
+    coverage.push(`Mín. ${recorte.min_games} jogos por adversário`);
+    if (personalCounterMode === null && !laneAvailable && (team.worst.length || team.best.length)) {
+      coverage.push("Amostra de rota insuficiente");
+    }
+    setText("personal-counter-sample",coverage.join(" · "));
+    renderPersonalCounterHighlight("personal-counter-ban",recorte.ban_suggestion,"Sem ban sugerido neste recorte.");
+    renderPersonalCounterHighlight("personal-counter-prey",recorte.top_prey,"Sem freguesia neste recorte.");
+    for (const [kind,empty] of [["worst","Nenhum adversário com menos de 50% de vitória neste recorte."],
+      ["best","Nenhum adversário com 50% ou mais de vitória neste recorte."]]) {
+      const list = $("personal-counter-" + kind), rows = recorte[kind];
+      list.replaceChildren(...(rows.length ? rows.map(personalCounterRow) : [element("li","personal-insight-caption",empty)]));
+    }
+    $("personal-counter-results").hidden = false;
+    refreshPersonalCounterNotes();
+  }
+
+  function setPersonalInsightQueue(queue) {
+    personalInsightQueue = queue;
+    personalCounterChampion = null;
+    personalCounterMode = null;
+  }
+
+  function leavePersonalInsights() {
+    personalInsightRead?.controller.abort();
+    personalInsightRead = null;
+    $("personal-insight-content").removeAttribute("aria-busy");
+    const dialog = $("personal-counter-note-dialog");
+    if (dialog.open) dialog.close();
+  }
+
+  async function loadPersonalInsights() {
+    if (currentView !== "evolution") return;
+    const profileId = selectedRiotProfile(riotAccounts)?.id, queue = personalInsightQueue, champion = personalCounterChampion;
+    const key = `${profileId}:${queue}:${champion}`;
+    for (const button of $("personal-insight-queues").children) {
+      button.setAttribute("aria-pressed",String(button.dataset.insightQueue === queue));
+    }
+    if (personalInsightRead?.key === key) return;
+    personalInsightRead?.controller.abort();
+    personalInsightRead = null;
+    const content = $("personal-insight-content");
+    const status = $("personal-insight-status"), countersStatus = $("personal-counter-sample");
+    if (personalInsightData?.profile_id !== profileId || personalInsightData?.queue !== queue) personalInsightData = null;
+    content.hidden = !personalInsightData;
+    if (!profileId) {
+      content.removeAttribute("aria-busy");
+      status.textContent = "Selecione um perfil Riot para ver sua Tier List e seus counters.";
+      return;
+    }
+    const controller = new AbortController();
+    const read = {key,controller};
+    personalInsightRead = read;
+    const valid = () => personalInsightRead === read && !controller.signal.aborted && currentView === "evolution" &&
+      personalInsightQueue === queue && personalCounterChampion === champion && selectedRiotProfile(riotAccounts)?.id === profileId;
+    const onlyCounters = Boolean(personalInsightData && personalInsightData.champion_id !== champion);
+    const message = onlyCounters ? countersStatus : status;
+    message.textContent = onlyCounters ? "Filtrando confrontos…" : personalInsightData ? "Atualizando análise pessoal…" : "Lendo o histórico local…";
+    if (onlyCounters) $("personal-counter-results").hidden = true;
+    content.setAttribute("aria-busy","true");
+    try {
+      const params = new URLSearchParams({queue});
+      if (champion !== null) params.set("champion_id",String(champion));
+      const result = await api(`/api/riot/personal-insights?${params}`,{signal:controller.signal});
+      if (!valid()) return;
+      if (result.profile_id !== profileId || result.queue !== queue || result.champion_id !== champion) {
+        throw new Error("O recorte da análise pessoal mudou.");
+      }
+      const select = $("personal-counter-champion");
+      const poolKey = JSON.stringify(result.my_champions);
+      if (select.dataset.poolKey !== poolKey) {
+        select.replaceChildren(new Option("Seu campeão: Todos",""),...result.my_champions.map(row =>
+          new Option(`${row.name} · ${numberText(row.games)}j`,String(row.champion_id))));
+        select.dataset.poolKey = poolKey;
+      }
+      select.value = champion === null ? "" : String(champion);
+      select.disabled = !result.my_champions.length;
+      if (champion !== null && !select.value) {
+        personalCounterChampion = null;
+        loadPersonalInsights();
+        return;
+      }
+      if (result.sample_games !== personalInsightData?.sample_games || result.min_games !== personalInsightData?.min_games ||
+          JSON.stringify(result.tiers) !== JSON.stringify(personalInsightData?.tiers)) renderPersonalTiers(result);
+      personalInsightData = result;
+      renderPersonalCounters();
+      status.textContent = "";
+      content.hidden = false;
+    } catch (error) {
+      if (valid()) message.replaceChildren(error.message," ",quickEquipmentButton("Tentar novamente",loadPersonalInsights,false,"text-button"));
+    } finally {
+      if (personalInsightRead === read) {
+        personalInsightRead = null;
+        content.removeAttribute("aria-busy");
+      }
+    }
+  }
+
+  $("personal-insight-queues").addEventListener("click",event => {
+    const queue = event.target.closest("[data-insight-queue]")?.dataset.insightQueue;
+    if (!queue || queue === personalInsightQueue) return;
+    setPersonalInsightQueue(queue);
+    loadPersonalInsights();
+  });
+  $("personal-counter-champion").addEventListener("change",event => {
+    personalCounterChampion = event.target.value ? Number(event.target.value) : null;
+    loadPersonalInsights();
+  });
+  $("personal-counter-modes").addEventListener("click",event => {
+    const mode = event.target.closest("[data-counter-mode]")?.dataset.counterMode;
+    if (!mode) return;
+    personalCounterMode = mode;
+    renderPersonalCounters();
+  });
+  $("personal-counter-note-close").addEventListener("click",() => $("personal-counter-note-dialog").close());
+  $("personal-counter-note-dialog").addEventListener("click",event => {
+    if (event.target !== event.currentTarget) return;
+    const {left,right,top,bottom} = event.currentTarget.getBoundingClientRect();
+    if (event.clientX < left || event.clientX > right || event.clientY < top || event.clientY > bottom) event.currentTarget.close();
+  });
+  $("personal-counter-note-dialog").addEventListener("close",event => {
+    const content = $("personal-counter-note-content");
+    delete content._refreshMatchupNotes;
+    content.replaceChildren();
+    event.currentTarget._opener?.focus({preventScroll:true});
+    event.currentTarget._opener = null;
+  });
+
   function renderEvolutionCenter(model) {
     if (currentView!=="evolution") return;
     if (model && model.queue!==evolutionCenterQueue) return;
@@ -3747,6 +4446,41 @@
     fallback.value=buildCoachEvolutionContext(guardian,goals,radar,plan);
     copyQuickBuild(fallback.value,$("evolution-copy-status"),fallback);
   });
+
+  const radarCenter = [190,140], radarRadius = 93;
+
+  function radarAxes(pillars) {
+    const [cx,cy] = radarCenter;
+    return pillars.map((pillar,index) => {
+      const angle = -Math.PI / 2 + index * 2 * Math.PI / pillars.length;
+      const dx = Math.cos(angle), dy = Math.sin(angle);
+      return {...pillar, dx, point:distance => [cx + dx * distance, cy + dy * distance]};
+    });
+  }
+
+  function radarGrid(axes) {
+    const [cx,cy] = radarCenter;
+    const spokes = axes.map(axis => {
+      const [x2,y2] = axis.point(radarRadius);
+      return trendSvg("line",{class:"somon-radar-spoke", x1:cx, y1:cy, x2, y2});
+    });
+    const rings = [25,50,75,100].map(step => {
+      const distance = radarRadius * step / 100;
+      const ring = trendSvg("g");
+      ring.append(
+        trendSvg("polygon",{class:"somon-radar-ring", points:axes.map(axis => axis.point(distance)).join(" ")}),
+        trendSvg("text",{class:"somon-radar-scale", x:cx+17, y:cy-distance-3},String(step))
+      );
+      return ring;
+    });
+    return [...spokes,...rings];
+  }
+
+  function radarLabelPosition(axis,index) {
+    const [x,y] = axis.point(111);
+    const anchor = axis.dx > .2 ? "start" : axis.dx < -.2 ? "end" : "middle";
+    return {x, y:y-(index === 0 ? 7 : 3), "text-anchor":anchor};
+  }
 
   function renderRadarChart(svg,pillars) {
     const key = JSON.stringify(pillars);
@@ -3788,52 +4522,34 @@
         }
       });
     };
-    const cx = 190, cy = 140, radius = 93;
-    const axes = pillars.map((pillar, index) => {
-      const angle = -Math.PI / 2 + index * 2 * Math.PI / pillars.length;
-      const dx = Math.cos(angle), dy = Math.sin(angle);
+    const axes = radarAxes(pillars).map(pillar => {
       const rated = Number.isFinite(pillar.score);
       const valueLabel = rated ? pillar.score.toLocaleString("pt-BR") : pillar.na ? "N/A" : "—";
       const rating = rated ? `${valueLabel}/100` : pillar.na ? "N/A" : "Sem nota";
       const tooltip = [`${pillar.label} · ${rating}`, pillar.detail].filter(Boolean).join(" — ");
-      return {...pillar, dx, point: distance => [cx + dx * distance, cy + dy * distance],
-        rated, valueLabel, tooltip};
-    });
-    const rings = [25, 50, 75, 100].map(step => {
-      const distance = radius * step / 100;
-      const ring = trendSvg("g");
-      ring.append(
-        trendSvg("polygon", {class: "somon-radar-ring", points: axes.map(axis => axis.point(distance)).join(" ")}),
-        trendSvg("text", {class: "somon-radar-scale", x: cx + 17, y: cy - distance - 3}, String(step))
-      );
-      return ring;
-    });
-    const spokes = axes.map(axis => {
-      const [x2, y2] = axis.point(radius);
-      return trendSvg("line", {class: "somon-radar-spoke", x1: cx, y1: cy, x2, y2});
+      return {...pillar,rated,valueLabel,tooltip};
     });
     const vertices = axes.filter(axis => axis.rated).map(axis => {
       const dot = trendSvg("g", {class: "somon-radar-target"});
       dot.append(trendSvg("circle", {class: "somon-radar-hit", r: 12}),
         trendSvg("circle", {class: "somon-radar-dot", r: 3}));
       bindTooltip(dot, axis.tooltip);
-      return {axis, dot, from:chart.points.get(axis.key) ?? 0, to:radius * axis.score / 100};
+      return {axis, dot, from:chart.points.get(axis.key) ?? 0, to:radarRadius * axis.score / 100};
     });
     const polygon = trendSvg("polygon", {class: "somon-radar-profile"});
     const labels = axes.map((axis, index) => {
-      const [x, y] = axis.point(111);
-      const anchor = axis.dx > .2 ? "start" : axis.dx < -.2 ? "end" : "middle";
+      const position = radarLabelPosition(axis,index);
       const group = trendSvg("g", {class: "somon-radar-target", tabindex:0});
-      const label = trendSvg("text", {class: "somon-radar-axis", x, y: y - (index === 0 ? 7 : 3), "text-anchor": anchor});
+      const label = trendSvg("text", {class: "somon-radar-axis", ...position});
       label.append(trendSvg("tspan", {}, axis.label), trendSvg("tspan", {
-        class: axis.rated ? "somon-radar-value" : "somon-radar-unavailable", x, dy: 15
+        class: axis.rated ? "somon-radar-value" : "somon-radar-unavailable", x:position.x, dy: 15
       }, axis.valueLabel));
       group.append(label);
       bindTooltip(group, axis.tooltip);
       return group;
     });
     svg.setAttribute("aria-label", `Radar de 0 a 100. ${axes.map(axis => `${axis.label} ${axis.valueLabel}`).join(", ")}.`);
-    svg.replaceChildren(...spokes, ...rings, polygon, ...vertices.map(vertex => vertex.dot), ...labels);
+    svg.replaceChildren(...radarGrid(axes), polygon, ...vertices.map(vertex => vertex.dot), ...labels);
     const draw = progress => {
       chart.points.clear();
       const points = vertices.map(({axis, dot, from, to}) => {
@@ -4004,9 +4720,14 @@
       if (homeMatchData?.sync?.running && !result.sync?.running && typeof homeFullHistory !== "undefined") {
         homeFullHistory = null; homeFullHistoryAt = 0;
       }
+      const previousHistory = homeMatchData?.stored;
       if (result.history_available === false && homeMatchData) homeMatchData = {...homeMatchData, load_error:true};
       else homeMatchData = result;
       renderHomeMatches();
+      if (currentView === "evolution" && previousHistory && result.history_available !== false &&
+          (previousHistory.stored_count !== result.stored?.stored_count || previousHistory.last_success !== result.stored?.last_success)) {
+        loadPersonalInsights();
+      }
       if (typeof homeRefreshLastSuccess !== "undefined" && !homeRefreshBusy && $("home-refresh").dataset.state!=="error") {
         const state=result.sync?.running ? "loading" : result.stored?.last_error ? "error" : result.stored?.last_success ? "success" : result.matches?.length ? "cached" : "idle";
         renderHomeRefreshStatus(state,result.stored?.last_error ? "A última sincronização não foi concluída. Confira os detalhes no Perfil." : result.sync?.running ? officialSyncMessage(result) : "Histórico local da conta consultado.",id,result.stored?.last_success);
@@ -4133,6 +4854,8 @@
       else issues.push("agregados locais indisponíveis");
       if (rank?.profile_id===id) {
         homeRankProfile=id; homeRankData=rank; homeRankNextCheck=Date.now()+(rank.state==="ready" ? 21600000 : Math.max(300000,(Number(rank.retry_after_seconds)||0)*1000));
+        captureHomeRankSnapshots(id,rank);
+        syncSeasonEloTheme();
         if (rank.error) issues.push(rank.error==="invalid_key" ? "chave Riot inválida ou expirada" : "classificação com falha");
         else if (rank.state==="loading") {
           issues.push("classificação em atualização");
@@ -4334,7 +5057,7 @@
     const data=evolutionData,current=data?.current;
     const period=data?.period ?? evolutionPeriod;
     const localRows=typeof homeMatchData!=="undefined" ? homeMatchData?.matches : null;
-    const queueLabels={all:"Geral (Rift)",solo:"Solo/Duo",flex:"Flex",normal:"Normal",aram:"ARAM",other:"Outros modos"};
+    const queueLabels=queueFilterLabels;
     setText("evolution-status",evolutionLoading ? "Carregando seu momento atual…" : data ? `Resumo das suas últimas ${evolutionPeriod} partidas · ${queueLabels[evolutionQueue] || "fila selecionada"}${current.count<evolutionPeriod ? ` · ${current.count} disponíveis` : ""}` : "Selecione uma conta para ver seu momento atual.");
     $("evolution-status").title=data?.undated_excluded ? `${data.undated_excluded} partidas sem data não entram neste resumo.` : "";
     setText("evolution-results-title",`Últimas ${period} partidas`);
@@ -5596,8 +6319,16 @@
       Boolean(before?.region && before.region !== after?.region);
   }
   function applyRiotAccounts(result, reset = false) {
+    const selectionChanged = !riotAccounts || riotAccountChanged(riotAccounts, result);
     if (reset) { cancelRiotAccountReads(); clearHomeMatches(); }
     riotAccounts = result;
+    if (selectionChanged) syncSeasonEloTheme();
+    if (selectionChanged || reset) {
+      leavePersonalInsights();
+      personalInsightData = null;
+      personalCounterChampion = personalCounterMode = null;
+      if (currentView === "evolution") loadPersonalInsights();
+    }
     if (typeof welcomeTimer !== "undefined") renderWelcome();
     dashboardAccountState = "ready";
     renderHomeDashboard();
@@ -5830,6 +6561,13 @@
       if (stopped) return;
       if (!nextState.app || !nextState.settings) throw new Error("O estado do aplicativo está incompleto. Tente novamente.");
       state = nextState;
+      if (!savingUiTheme) {
+        const theme = normalizeUiTheme(nextState.settings.ui_theme);
+        if (theme !== savedUiTheme) {
+          savedUiTheme = theme;
+          applyUiTheme(theme);
+        }
+      }
       matchPanelReceivedAt = Date.now();
       window.clearTimeout(matchPanelExpiryTimer);
       const age = Number(nextState.server_time) - Number(nextState.app.last_read_at);
@@ -5902,7 +6640,7 @@
     $("connection-pill").dataset.status = app.connection;
     setText("connection-label", clientSessionConnectionLabel() || connectionLabels[app.connection] || "Aplicativo conectado");
     publishNativeHeaderIndicators();
-    setText("app-version", `v${app.version || "1.5.1"}`);
+    setText("app-version", `v${app.version || "1.6.0"}`);
     updateSidebarNews(app.version);
     publishNativeHeaderIdentity();
     $("demo-banner").hidden = !isDemo;
@@ -6012,11 +6750,11 @@
     const phase = typeof session.phase === "string" && Object.hasOwn(phases, session.phase) ? session.phase : "";
     if (!phase) return { ...empty, heading: "Fase do cliente não informada", detail: "Aguardando uma leitura válida de fila e grupo." };
     const pregame = ["Lobby", "Matchmaking", "ReadyCheck", "ChampSelect"].includes(phase);
-    const confirmedQueue = session.ranked_confirmed === true && session.queue_id === 420 && session.queue_type === "ranked_solo_duo" ? "Ranqueada Solo/Duo"
-      : session.ranked_confirmed === true && session.queue_id === 440 && session.queue_type === "ranked_flex" ? "Ranqueada Flex"
-      : "";
+    const rankedQueue = rankedQueueById.get(session.queue_id);
+    const confirmedQueue = rankedQueue && session.ranked_confirmed === true &&
+      session.queue_type === rankedQueue.sessionType ? rankedQueue.fullLabel : "";
     if (!pregame) return { ...empty, current: true, heading: phases[phase], detail: ["GameStart", "InProgress", "Reconnect"].includes(phase) ? confirmedQueue : "" };
-    const queue = confirmedQueue || ([420, 440].includes(session.queue_id) ? "Fila não confirmada" : "Fila não informada");
+    const queue = confirmedQueue || (rankedQueue ? "Fila não confirmada" : "Fila não informada");
     const size = Number.isInteger(session.party_size) && session.party_size >= 1 && session.party_size <= 5 ? session.party_size : null;
     const party = size === 1 && session.party_status === "solo" ? "Solo"
       : size === 2 && session.party_status === "duo" ? "Em dupla"
@@ -6498,7 +7236,7 @@
     for (const match of homeMatchData.matches || []) {
       if (!match?.match_id || seen.has(match.match_id) || match.completed !== true ||
           match.profile_id && match.profile_id !== account.id || !["win","loss"].includes(match.result) ||
-          !roles.includes(match.role) || !(match.game_mode === "RIFT" || [400,420,430,440,490].includes(match.queue_id))) continue;
+          !roles.includes(match.role) || !(match.game_mode === "RIFT" || riftQueueIds.includes(match.queue_id))) continue;
       const championId = match.champion_id || championCatalogEntry({champion:match.champion})?.id;
       if (championId !== id) continue;
       seen.add(match.match_id);
@@ -6999,7 +7737,7 @@
   function scoutingRateTitle(stats) {
     if (!stats) return "Sem amostra disponível";
     const sample=stats.source === "recent" ? `Últimas ${stats.count} partidas` :
-      `${stats.count} partidas · ${{solo:"Season Solo/Duo",flex:"Season Flex",local:"partidas completas locais"}[stats.source] || "histórico com o campeão"}`;
+      `${stats.count} partidas · ${{solo:"Season Solo/Duo",flex:"Season Flex",v5:"Temporada Ranqueada V5",local:"partidas completas locais"}[stats.source] || "histórico com o campeão"}`;
     return `${stats.wins}V · ${stats.losses}D · ${sample}`;
   }
 
@@ -7017,8 +7755,8 @@
       DIAMOND:"D", MASTER:"M", GRANDMASTER:"GM", CHALLENGER:"C"}[rank.tier];
     const division = prefix && rank.division && {I:1,II:2,III:3,IV:4}[rank.division];
     if (text && prefix) text.textContent = prefix + (division || "");
-    badge.title=[label,lp,["solo","RANKED_SOLO_5x5"].includes(rank.queue) ? "Solo/Duo" :
-      ["flex","RANKED_FLEX_SR"].includes(rank.queue) ? "Flex" : null].filter(Boolean).join(" · ");
+    const queue = rankedQueues[rank.queue] || Object.values(rankedQueues).find(({key}) => key === rank.queue);
+    badge.title=[label,lp,queue?.label].filter(Boolean).join(" · ");
     return badge;
   }
 
@@ -7287,7 +8025,7 @@
       draftAdvisorAssigned = assigned;
       draftAdvisorRole = "";
     }
-    active=Boolean(active && currentView==="dashboard" && !state?.app?.paused && draft?.mode!=="ARAM" && (demo && draft?.allies?.length === 5 || [400,420,430,440,490].includes(state?.client_session?.queue_id)));
+    active=Boolean(active && currentView==="dashboard" && !state?.app?.paused && draft?.mode!=="ARAM" && (demo && draft?.allies?.length === 5 || riftQueueIds.includes(state?.client_session?.queue_id)));
     host.hidden=!active;
     if (!active) {draftAdvisorKey="";draftAdvisorData=null;draftAdvisorPreview=null;draftAdvisorSerial++;draftAdvisorLoading=false;return;}
     const lane=draftAdvisorRole || draftAdvisorAssigned || "MID";
@@ -7514,6 +8252,12 @@
     $("draft-teams").hidden = !selecting;
     renderMatchStage();
     const enemySlots = valid ? draft.enemies.slice(0, 5) : [];
+    const ownSlot = valid ? draft.allies.find(slot => slot?.self && !slot.provisional) : null;
+    const revealed = enemySlots.filter(slot => slot?.champion_id > 0 && !slot.provisional);
+    const selectedEnemy = draftProfilePick?.side === "enemies" ? enemySlots[draftProfilePick.index] : null;
+    const laneEnemy = ownSlot?.role && revealed.find(slot => slot.role === ownSlot.role);
+    showMatchupNoteReminders($("draft-matchup-notes"),ownSlot?.champion_id || null,
+      [revealed.includes(selectedEnemy) ? selectedEnemy : null,laneEnemy,...revealed].map(slot => slot?.champion_id),"edit");
     const enemyIds = new Set(!demo ? enemySlots.filter(slot => slot?.provisional !== true)
       .map(slot => slot?.champion_id).filter(id => Number.isInteger(id) && id > 0) : []);
     if (draftProfilePick && draft?.[draftProfilePick.side]?.[draftProfilePick.index]?.champion_id !== draftProfilePick.id) draftProfilePick = null;
@@ -7704,7 +8448,7 @@
         preparationClientUpdatedAt > 0 && Date.now() - preparationClientUpdatedAt <= 3000 &&
         ["RIFT", "ARAM"].includes(preparationClient.client_mode)) return preparationClient.client_mode;
     if ([450, 2400].includes(session?.queue_id)) return "ARAM";
-    return [400, 420, 430, 440, 490].includes(session?.queue_id) ? "RIFT" : null;
+    return riftQueueIds.includes(session?.queue_id) ? "RIFT" : null;
   }
 
   function quickBuildChampion(player) {
@@ -8371,7 +9115,11 @@
       shell.skillOrder.replaceChildren();
       const statsScope = subject.demo ? "demo" : "real";
       const compatibleStats = (championCard?.stats_scope || "real") === statsScope;
-      shell.matchups.replaceChildren(renderChampionCardStats(compatibleStats ? championCard?.stats?.[choices.role] : null, subject.id, statsScope));
+      shell.matchupStats.replaceChildren(renderChampionCardStats(compatibleStats ? championCard?.stats?.[choices.role] : null, subject.id, statsScope));
+      if (shell.matchupNotesChampion !== subject.id) {
+        shell.matchupNotesChampion = subject.id;
+        shell.matchupNotesSlot.replaceChildren(createChampionMatchupNotes(subject.id));
+      }
       const skillOrder=resolvePreparationSkillOrder(championCard,build,variantCard?.order,choices.role);
       if (championCard || mode === "ARAM" && skillOrder) shell.skillOrder.append(renderChampionCardSkills(championCard || {id,skills:{}},skillOrder,shell.skills,build?.skill_order));
       else shell.skillOrder.append(element("p", "d07-muted", "Ordem de evolução indisponível."));
@@ -8438,6 +9186,8 @@
     const purchaseHost = element("div", "d085-card-purchase");
     const reference = element("div", "d085-card-reference");
     const matchups = element("div", "d085-card-reference");
+    const matchupStats = element("div"), matchupNotesSlot = element("div");
+    matchups.append(matchupNotesSlot,matchupStats);
     const inventory = element("div", "d085-quick-inventory");
     const offmetaTools = element("div", "d085-offmeta-tools");
     offmetaTools.append($("offmeta-template").content.cloneNode(true));
@@ -8509,7 +9259,7 @@
     });
     show("build");
     return {heading, changes, otps, backdrop, artAction, portrait, title, heroExtras, skills, skins, controls, body, purchaseHost,
-      reference, matchups, personal, loadoutHost, skillOrder, inventory, offmetaTools, show, skinPanel, skinStage, videos, export:exportView};
+      reference, matchupStats, matchupNotesSlot, personal, loadoutHost, skillOrder, inventory, offmetaTools, show, skinPanel, skinStage, videos, export:exportView};
   }
 
   const youtubeVideoIdPattern = /^[A-Za-z0-9_-]{11}$/;
@@ -11051,7 +11801,7 @@
       badge.title = `${evidence.source.synthetic ? "Base local gerada · taxa sintética. " : ""}${own}: taxa de vitória na partida ${tone === "synergy" ? "ao lado de" : "contra"} ${name}. Não é uma taxa de duelo isolado.`;
       badge.setAttribute("aria-label", badge.title);
       heading.append(element("strong", "", name), badge);
-      const queue = context.queue === 420 ? "Ranqueada Solo" : `Fila ${context.queue ?? "não informada"}`;
+      const queue = rankedQueueById.get(context.queue)?.fullLabel || `Fila ${context.queue ?? "não informada"}`;
       const tier = context.tier === "emerald_plus" ? "Esmeralda+" : context.tier || "elo não informado";
       const sample = `${numberText(evidence.games)} partidas · ${queue} (${tier})`;
       const roles = `${d07RoleLabels[context.role] || "Função não informada"} ${tone === "synergy" ? "+" : "×"} ${d07RoleLabels[context.opponent_role] || "Função não informada"}`;
@@ -11350,7 +12100,7 @@
     const number = value => Number.isFinite(value) && value>=0 ? String(Math.round(value*100)/100) : "Indisponível";
     const signed = value => Number.isFinite(value) ? `${value>0 ? "+" : ""}${Math.round(value)} g` : "Indisponível";
     const queue = reading?.client_session?.queue_id;
-    const queueName = ({420:"Solo/Duo",440:"Ranqueada Flex",400:"Normal Alternada",430:"Normal",490:"Jogo Rápido",450:"ARAM",2400:"ARAM: Caos",1700:"Arena"})[queue];
+    const queueName = queue > 0 ? homeMatchQueue({queue_id:queue}) : null;
     const mode = snapshot.map_number === 11 ? "Summoner’s Rift" : snapshot.map_number === 12 ? "ARAM" : "Modo não informado";
     const time = snapshot.game_time;
     const game = [["Leitura",origin],["Modo / fila",`${mode} · ${queueName || (Number.isInteger(queue) && queue>0 ? `Fila ${queue}` : "fila não informada")}`],
@@ -11422,7 +12172,7 @@
     let simulated = false;
     const session = state?.client_session;
     const draftMode = [450, 2400].includes(session?.queue_id) ? "ARAM" :
-      [400, 420, 430, 440, 490].includes(session?.queue_id) ? "RIFT" : null;
+      riftQueueIds.includes(session?.queue_id) ? "RIFT" : null;
     const snapshotMode = state?.snapshot?.map_number === 11 ? "RIFT" : state?.snapshot?.map_number === 12 ? "ARAM" : null;
     if (subject.demo && state?.app?.mode === "demo" && connected && !stopped && !state?.demo_summary?.completed && subject.mode === "RIFT") {
       const scene = draftDemoScene && draftDemoSceneFor(draftDemoScene);
@@ -12128,7 +12878,7 @@
     const overall = profile.overall;
     if (Number.isFinite(overall?.rate)) {
       const stat = element("span", "tab-scout-metric", `Geral ${playerPercent(overall.rate)}`);
-      const source = {solo:"Temporada Solo/Duo",flex:"Temporada Flex",recent:"Histórico recente"}[overall.source];
+      const source = {solo:"Temporada Solo/Duo",flex:"Temporada Flex",v5:"Temporada Ranqueada V5",recent:"Histórico recente"}[overall.source];
       stat.title = `${source} · ${overall.count} partidas`;
       details.append(stat);
     }
@@ -12311,7 +13061,8 @@
     svg.setAttribute("viewBox",`0 0 ${width} ${height}`);svg.replaceChildren();
     const max=Math.ceil(Math.max(1000,...points.map(point=>Math.abs(point[1])))/1000)*1000,end=Math.max(60,points.at(-1)[0]);
     const x=time=>left+time/end*(right-left),y=value=>zero-value/max*amplitude;
-    for(const [side,top,color] of [["ally",zero-amplitude,"#29D3FF"],["enemy",zero,"#FA8C96"]]){
+    const allyColor="var(--theme-cyan, #29D3FF)";
+    for(const [side,top,color] of [["ally",zero-amplitude,allyColor],["enemy",zero,"#FA8C96"]]){
       const clip=svgNode("clipPath",{id:`equipment-time-${side}`});clip.append(svgNode("rect",{x:left-3,y:top- (side==="ally" ? 3 : 0),width:right-left+6,height:amplitude+3}));defs.append(clip);
       const gradient=svgNode("linearGradient",{id:`equipment-fill-${side}`,x1:0,y1:0,x2:0,y2:1});gradient.append(svgNode("stop",{offset:"0%","stop-color":color,"stop-opacity":.28}),svgNode("stop",{offset:"100%","stop-color":color,"stop-opacity":.04}));defs.append(gradient);
     }
@@ -12319,12 +13070,12 @@
     for(const value of [max,0,-max]){svg.append(svgNode("line",{x1:left,x2:right,y1:y(value),y2:y(value),class:value===0 ? "equipment-zero" : "equipment-grid"}),svgNode("text",{x:left-7,y:y(value)+4,"text-anchor":"end",class:"equipment-axis"},value===0 ? "0 g" : `${value>0?"+":"−"}${Math.abs(value)/1000}k`));}
     const path=trendSmoothPath(points.map(([time,value])=>({x:x(time),y:y(value)})));
     const area=`${path} L${x(points.at(-1)[0])},${zero} L${x(points[0][0])},${zero} Z`;
-    for(const [side,color] of [["ally","#29D3FF"],["enemy","#FA8C96"]]){
+    for(const [side,color] of [["ally",allyColor],["enemy","#FA8C96"]]){
       const group=svgNode("g",{"clip-path":`url(#equipment-time-${side})`});group.append(svgNode("path",{d:area,fill:`url(#equipment-fill-${side})`}),svgNode("path",{d:path,fill:"none",stroke:color,"stroke-width":2.5,"stroke-linejoin":"round","stroke-linecap":"round","vector-effect":"non-scaling-stroke"}));svg.append(group);
     }
     const tickStep=Math.max(300,Math.ceil(end/Math.max(1,Math.floor((right-left)/60))/300)*300);
     for(let time=0;time<=end;time+=tickStep)svg.append(svgNode("text",{x:x(time),y:height-2,"text-anchor":"middle",class:"equipment-axis"},`${time/60}m`));
-    for(const [time,value] of points){const point=svgNode("circle",{cx:x(time),cy:y(value),r:3,fill:value>=0?"#29D3FF":"#FA8C96"});point.append(svgNode("title",{},`${Math.floor(time/60)}m ${Math.floor(time%60)}s · ${d07Gold(value)}`));svg.append(point);}
+    for(const [time,value] of points){const point=svgNode("circle",{cx:x(time),cy:y(value),r:3,fill:value>=0?allyColor:"#FA8C96"});point.append(svgNode("title",{},`${Math.floor(time/60)}m ${Math.floor(time%60)}s · ${d07Gold(value)}`));svg.append(point);}
     };
     draw(560,110);box.append(svg);
     if(typeof ResizeObserver!=="undefined"){
@@ -12695,7 +13446,8 @@
     else {preparationAction.title="Abrir Preparação";preparationAction.removeAttribute("aria-label");}
     $("live-demo-shortcut").disabled=!connected || stopped || demo || $("mode-demo").disabled;
     const client=final ? final.client_session : state?.client_session,confirmed=Boolean((final || client?.available===true && client.fresh===true) && Number.isInteger(client?.queue_id));
-    const queue=confirmed ? [420,440].includes(client.queue_id) && !client.ranked_confirmed ? "Fila não confirmada" : typeof homeMatchQueue==="function" ? homeMatchQueue({queue_id:client.queue_id}) : `Fila ${client.queue_id}` : "Fila não informada";
+    const queue=confirmed ? rankedQueueById.has(client.queue_id) && !client.ranked_confirmed ? "Fila não confirmada" :
+      homeMatchQueue({queue_id:client.queue_id}) : "Fila não informada";
     $("live-match-queue").textContent=demo ? "Summoner’s Rift · dados simulados" : queue;
     const demoBadge=$("live-demo-badge");if(demoBadge)demoBadge.hidden=!demo;
     const guide=reading?.purchase_guide,guideCurrent=Boolean(final && guide?.available || visible && !demo && state?.app?.connection==="connected" && !state?.app?.paused && guide?.available===true);
@@ -12907,6 +13659,10 @@
     renderLiveMatchWorkspace(active,loading,reconnecting,showingDraft,build,panel);
     const instantPick=active && !showingDraft && tabPreparationPick,instantPlayer=instantPick && teams[instantPick.side]?.[instantPick.index];
     renderTabInstantBuild(instantPlayer && tabBuildChampionId(instantPlayer)===instantPick.id && !instantPlayer.self ? instantPlayer : null,quickMode,teams.enemy);
+    const matchupNote = $("tab-matchup-note");
+    const matchupEnemy = instantPick?.side === "enemy" ? instantPlayer : pair?.[1];
+    showMatchupNoteReminders(matchupNote,tabBuildChampionId(own),
+      [active && !showingDraft ? tabBuildChampionId(matchupEnemy) : null],"read");
     $("tab-intelligent").hidden = showingDraft;
     $("tab-phases").hidden = true;
     for (const [id, current] of [["tab-phase-loading", loading], ["tab-phase-match", active]]) {
@@ -13023,6 +13779,7 @@
       }
       comparison.append(versus,rows);
     } else comparison.append(element("p", "d07-muted", d07PairUnavailable(teams, d07SelectedRole, rift)));
+    comparison.append(matchupNote);
     if(restoreOverlayFocus)overlayAction.focus({preventScroll:true});
 
     const plan = $("tab-plan");
@@ -13792,7 +14549,7 @@
 
   function rankedPlayerText(ranked) {
     if (ranked?.available !== true) return "Classificação indisponível";
-    const queue = ranked.queue === "RANKED_FLEX_SR" ? "Flex" : "Solo/Duo";
+    const queue = Object.values(rankedQueues).find(({key}) => key === ranked.queue)?.label || "Ranqueada";
     const tier = typeof ranked.tier === "string" ? ranked.tier.toUpperCase() : "";
     if (!tier || ["UNRANKED", "NONE"].includes(tier)) return `${queue} · Sem classificação`;
     if (!scoutingRankNames[tier]) return `${queue} · classificação não informada`;
@@ -14756,11 +15513,9 @@
     setAnalysisBusy(true);
     try {
       const response = await api("/api/analyze", { method: "POST", body: { summary_id: summary.id, model, consent: true }, timeout: 95000, signal: requestController.signal });
-      const output = String(response.text || "O modelo não retornou uma análise.");
-      analysisCache.set(`${requestId}:${model}`, output);
+      analysisCache.set(`${requestId}:${model}`,String(response.text || ""));
       if (String(selectedSummaryId) === requestId && !requestController.signal.aborted) {
-        setText("analysis-text", output);
-        $("analysis-text").hidden = false;
+        showCachedAnalysis();
       }
     } catch (error) {
       if (error.name !== "AbortError" && !requestController.signal.aborted && String(selectedSummaryId) === requestId) {
@@ -17636,22 +18391,41 @@
     damageTaken:"Dano Sofrido"
   };
   const xrayStat = value => Number.isFinite(value) && value>=0 ? value : null;
+  const xraySupportItems = new Set([3865,3866,3867,3869,3870,3871,3876,3877]);
+
+  function xrayTeamRoles(board,players,owner,row) {
+    const lcu = board.source === "lcu";
+    const confirmed = player => lcu && player?.role === "BOTTOM" ? "" : rosterRole(player);
+    const roles = new Map(players.map(player => [player,confirmed(player) || (player === owner ? confirmed(row) : "")]));
+    if (!lcu) return roles;
+    const unresolved = players.filter(player => !roles.get(player));
+    const questSupport = unresolved.filter(player => Array.isArray(player.item_slots) &&
+      player.item_slots.some(id => xraySupportItems.has(id)));
+    if (questSupport.length === 1 && ![...roles.values()].includes("SUPPORT")) roles.set(questSupport[0],"SUPPORT");
+    const ambiguousBot = unresolved.filter(player => player.role === "BOTTOM" && !roles.get(player));
+    if (ambiguousBot.length === 1) {
+      const known = [...roles.values()];
+      if (known.includes("SUPPORT") && !known.includes("ADC")) roles.set(ambiguousBot[0],"ADC");
+      if (known.includes("ADC") && !known.includes("SUPPORT")) roles.set(ambiguousBot[0],"SUPPORT");
+    }
+    return roles;
+  }
 
   function xrayMatchup(row, board, choice) {
     if (!board) return null;
     const [allies,enemies]=scoreboardTeams(board);
     const owner=allies.players.find(player=>player.selected);
     const aram=homeQueueCategory(row)==="aram";
-    const roleOf=player=>board.source==="lcu" && player.role==="BOTTOM" ? "" : rosterRole(player);
-    const role=roleOf(owner) || rosterRole(row);
+    const roles = new Map([...xrayTeamRoles(board,allies.players,owner,row),...xrayTeamRoles(board,enemies.players,owner,row)]);
+    const role = roles.get(owner);
     let automatic=null, reason="Escolha um adversário para comparar.";
     if (aram) {
       automatic=enemies.players.filter(player=>xrayStat(player.somon_score)!==null)
         .sort((a,b)=>b.somon_score-a.somon_score || (a.rank ?? 10)-(b.rank ?? 10))[0] || null;
       if (automatic) reason="Maior SOMON Score do time inimigo no ARAM.";
     } else if ((row.game_mode==="RIFT" || homeQueueMatches(row,"all")) &&
-        role && allies.players.filter(player=>(player===owner ? role : roleOf(player))===role).length===1) {
-      const candidates=enemies.players.filter(player=>roleOf(player)===role);
+        role && allies.players.filter(player=>roles.get(player)===role).length===1) {
+      const candidates=enemies.players.filter(player=>roles.get(player)===role);
       if (candidates.length===1) {
         automatic=candidates[0];
         reason=`Confronto pela rota ${roleNames[role]}.`;
@@ -17664,7 +18438,7 @@
       const own=read(owner), enemy=read(opponent);
       return {key,own,enemy,leader:own===null || enemy===null || own===enemy ? "" : own>enemy ? "ally" : "enemy"};
     }) : [];
-    return {owner,opponent,enemies:enemies.players,reason,values};
+    return {owner,opponent,allies,enemies:enemies.players,enemyTeam:enemies,role,roles,reason,values};
   }
 
   function xrayMetricValue(key,player,row,team) {
@@ -17696,7 +18470,7 @@
     if (number.textContent!==value) number.textContent=value;
   }
 
-  function xrayDuel(container,row,matchup,region,choice,onSelect) {
+  function xrayDuel(container,row,matchup,region,choice,onSelect,showNotes) {
     if (!matchup) {
       container.append(element("p","history-kit-status","O confronto direto precisa do placar completo."));
       return;
@@ -17709,11 +18483,22 @@
     label.append(select);
     controls.append(label,reason);
     container.append(controls,teams,metrics);
+    const noteSlot = showNotes ? element("div") : null;
+    if (noteSlot) container.append(noteSlot);
 
     const bars=new Map();
+    let noteKey;
     const update=duel=>{
       reason.textContent=duel.reason;
       teams.hidden=metrics.hidden=!duel.opponent;
+      if (noteSlot) {
+        const own = tabBuildChampionId(duel.owner ?? row), opponent = tabBuildChampionId(duel.opponent);
+        const key = own && opponent ? matchupNoteKey(own,opponent) : null;
+        if (key !== noteKey) {
+          noteKey = key;
+          noteSlot.replaceChildren(...(key ? [createDuelMatchupNote(own === opponent ? null : own,opponent)] : []));
+        }
+      }
       if (!duel.opponent) return;
       teams.replaceChildren();
       for (const [side,player] of [["ally",duel.owner],["enemy",duel.opponent]]) {
@@ -17870,7 +18655,7 @@
     const select=element("select"), modelLabel=element("label","","Modelo local");
     const consent=element("input"), consentLabel=element("label","xray-consent");
     const run=element("button","button button-primary","Análise detalhada com Ollama local");
-    const copy=element("button","button button-primary","Copiar contexto para IA");
+    const copy=element("button","button button-primary","Copiar resumo para IA externa");
     const feedback=element("p","history-kit-status"), fallback=element("textarea","history-kit-copy-fallback");
     const status=element("p","history-kit-status"), output=element("div","analysis-text");
     consent.type="checkbox";run.type=copy.type="button";output.hidden=true;
@@ -17971,6 +18756,152 @@
     return panel;
   }
 
+  function xrayTimelineTime(seconds) {
+    return `${Math.floor(seconds/60)}:${String(seconds%60).padStart(2,"0")}`;
+  }
+
+  function xrayTimelineDiff(value) {
+    return Number.isFinite(value) ? `${value > 0 ? "+" : value < 0 ? "−" : ""}${historyKitNumber(Math.abs(value))}` : "—";
+  }
+
+  function xrayTimelineCard(title) {
+    const card = element("section","xray-timeline-card");
+    card.append(element("h4","",title));
+    return card;
+  }
+
+  function xrayTimelineChart(curve,rival,external) {
+    const card = xrayTimelineCard("Vantagem de ouro minuto a minuto");
+    const duel = curve.some(point => Number.isFinite(point.diff));
+    const team = curve.some(point => Number.isFinite(point.team_diff));
+    if (!duel && !team) {
+      card.append(element("p","xray-timeline-muted","A timeline não tem ouro comparável neste recorte."));
+      return card;
+    }
+    const start = 57, end = 700, zero = 108, height = 85;
+    const duration = Math.max(60,...curve.map(point => point.seconds));
+    const limit = Math.max(1,...curve.flatMap(point => [Math.abs(point.diff ?? 0),Math.abs(point.team_diff ?? 0)]));
+    const x = seconds => start + (end-start)*seconds/duration;
+    const y = value => zero-height*value/limit;
+    const wrap = element("div","xray-timeline-chart-wrap");
+    const graph = trendSvg("svg",{viewBox:"0 0 722 227",role:"group","aria-label":"Diferença de ouro ao longo da partida"});
+    const legend = element("div","xray-timeline-chart-legend");
+    const duelLabel = `${external ? "Invocador" : "Você"} × ${rival || "rival"}`;
+    for (const [field,label,style] of [["diff",duelLabel,"duel"],["team_diff",external ? "Aliados × inimigos" : "Seu time × inimigos","team"]]) {
+      if (!curve.some(point => Number.isFinite(point[field]))) continue;
+      const group = trendSvg("g",{class:`xray-timeline-trace is-${style}`});
+      const segments = [];
+      let points = [];
+      for (const point of curve) {
+        if (Number.isFinite(point[field])) points.push(`${x(point.seconds)},${y(point[field])}`);
+        else if (points.length) { segments.push(points); points = []; }
+      }
+      for (const segment of [...segments,points]) {
+        if (segment.length) group.append(trendSvg("polyline",{points:segment.join(" ")}));
+      }
+      for (const point of curve) {
+        if (!Number.isFinite(point[field])) continue;
+        const caption = `${xrayTimelineTime(point.seconds)} · ${label} · ${xrayTimelineDiff(point[field])} ouro` +
+          (field === "diff" ? ` · ${historyKitNumber(point.own_gold)} × ${historyKitNumber(point.rival_gold)}` : "");
+        const marker = trendSvg("circle",{cx:x(point.seconds),cy:y(point[field]),r:3,tabindex:0,"aria-label":caption});
+        marker.append(trendSvg("title",{},caption));
+        group.append(marker);
+      }
+      graph.append(group);
+      legend.append(element("span",`is-${style}`,label));
+    }
+    for (const value of [limit,0,-limit]) {
+      const row = y(value);
+      graph.insertBefore(trendSvg("line",{x1:start,x2:end,y1:row,y2:row,class:value === 0 ? "is-zero" : ""}),graph.firstChild);
+      graph.append(trendSvg("text",{x:start-9,y:row+4,"text-anchor":"end"},xrayTimelineDiff(value)));
+    }
+    const tickStep = Math.max(5,Math.ceil(duration/60/40)*5);
+    for (let minute = 0; minute*60 <= duration; minute += tickStep) {
+      graph.append(trendSvg("text",{x:x(minute*60),y:220,"text-anchor":"middle"},`${minute}m`));
+    }
+    wrap.append(graph);
+    card.append(legend,wrap);
+    return card;
+  }
+
+  function xrayTimelineCheckpoints(checkpoints) {
+    const card = xrayTimelineCard("Checkpoints da partida");
+    const scroll = element("div","xray-timeline-table-scroll"), table = element("table","xray-timeline-checkpoints");
+    const header = element("thead"), body = element("tbody"), titles = element("tr");
+    for (const label of ["Marco","Ouro","CS","Nível"]) {
+      const title = element("th","",label);
+      title.scope = "col";
+      titles.append(title);
+    }
+    header.append(titles);
+    for (const point of checkpoints) {
+      const line = element("tr"), time = element("th","",`${point.minute} min`);
+      time.scope = "row";
+      time.append(element("small","xray-timeline-muted",xrayTimelineTime(point.seconds)));
+      line.append(time);
+      for (const [metric,delta] of [["gold",point.gold_diff],["cs",point.cs_diff],
+        ["level",Number.isFinite(point.rival_level) && Number.isFinite(point.own_level) ? point.own_level-point.rival_level : null]]) {
+        const own = point[`own_${metric}`], rival = point[`rival_${metric}`];
+        const value = element("td","",historyKitNumber(own) + (Number.isFinite(rival) ? ` × ${historyKitNumber(rival)}` : ""));
+        if (Number.isFinite(delta)) {
+          const difference = element("small","xray-timeline-delta",xrayTimelineDiff(delta));
+          difference.dataset.tone = delta > 0 ? "good" : delta < 0 ? "bad" : "even";
+          value.append(difference);
+        }
+        line.append(value);
+      }
+      body.append(line);
+    }
+    table.append(header,body);
+    scroll.append(table);
+    card.append(scroll);
+    return card;
+  }
+
+  function xrayTimelinePurchases(timeline,row) {
+    const card = xrayTimelineCard("Ordem de compra");
+    const purchases = timeline.item_timeline;
+    if (!purchases?.length) {
+      card.append(element("p","xray-timeline-muted","Sem registro confirmado de compras para esta partida."));
+      return card;
+    }
+    const rail = element("ol","xray-timeline-purchases");
+    const patch = /^\d{1,3}\.\d{1,3}(?:\.\d{1,4})?$/.test(row.patch) ? row.patch : "current";
+    for (const item of purchases) {
+      const card = element("li"), icon = element("img");
+      icon.alt = "";
+      icon.decoding = "async";
+      bindHomeScoreboardImage(icon,`/assets/game/match-item/${patch}/${item.item_id}.png`,
+        `/assets/game/match-item/current/${item.item_id}.png`,{readOnly:true});
+      card.append(element("strong","",xrayTimelineTime(item.seconds)),icon,element("span","",item.name));
+      rail.append(card);
+    }
+    card.append(rail);
+    return card;
+  }
+
+  function renderXrayTimeline(panel,timeline,row,external) {
+    const section = element("div","xray-timeline");
+    if (!timeline?.available) {
+      panel.replaceChildren(element("p","history-kit-status","A linha do tempo oficial está indisponível para esta partida."));
+      return;
+    }
+    section.append(xrayTimelineChart(timeline.gold_curve,timeline.rival_champion,external));
+    if (timeline.checkpoints.length) section.append(xrayTimelineCheckpoints(timeline.checkpoints));
+    section.append(xrayTimelinePurchases(timeline,row));
+    if (timeline.key_events.length) {
+      const events = xrayTimelineCard("Eventos-chave"), list = element("ol","xray-timeline-events");
+      for (const event of timeline.key_events) {
+        const item = element("li");
+        item.append(element("strong","",xrayTimelineTime(event.seconds)),element("span","",event.label));
+        list.append(item);
+      }
+      events.append(list);
+      section.append(events);
+    }
+    panel.replaceChildren(section);
+  }
+
   function xraySummary(container,row,data,board,matchup,options,valid) {
     const metrics=homeRecentMetrics(row,board), own=metrics.player;
     const tags=ownMatchAchievements(row,board);
@@ -18022,8 +18953,14 @@
     const status=element("div","history-kit-status"), panels=[];
     tabs.setAttribute("role","tablist");tabs.setAttribute("aria-label","Raio-X da Partida");
     status.setAttribute("role","status");
+    const timelineTab=3;
     let selected=0, metric="damage", opponent="";
+    let timelineRead=null, timelineCache=null;
     const disposePanel=panel=>{
+      if (panel===panels[timelineTab]) {
+        timelineRead?.controller.abort();
+        timelineRead=null;
+      }
       panel.querySelector("[data-xray-analysis]")?._cancelXrayAnalysis();
       panel.replaceChildren();
     };
@@ -18031,14 +18968,57 @@
       status.classList.toggle("xray-scoreboard-loading",loading);
       if (loading) status.textContent="Carregando placar completo…";
     };
+    const showTimeline=(panel,board)=>{
+      const matchId=row.match_id;
+      if (options.demo || typeof matchId!=="string" || !/^[A-Z0-9]+_[0-9]{1,20}$/.test(matchId)) {
+        renderXrayTimeline(panel,null,row,Boolean(lookupRegion));
+        return;
+      }
+      const query=new URLSearchParams({match_id:matchId,region:matchId.split("_",1)[0]});
+      const player=board?.participants.find(member=>member.selected===true);
+      if (Number.isSafeInteger(player?.champion_id) && player.champion_id>0 && [100,200].includes(player.team)) {
+        query.set("champion_id",String(player.champion_id));
+        query.set("team",String(player.team));
+      } else if (lookupRegion || !options.profileId) {
+        renderXrayTimeline(panel,null,row,Boolean(lookupRegion));
+        return;
+      }
+      const key=query.toString();
+      if (timelineRead?.key===key) return;
+      timelineRead?.controller.abort();
+      timelineRead=null;
+      if (timelineCache?.key===key && (timelineCache.data?.available || Date.now()-timelineCache.checked<60000)) {
+        renderXrayTimeline(panel,timelineCache.data,row,Boolean(lookupRegion));
+        return;
+      }
+      const wait=element("p","history-kit-status","Carregando linha do tempo oficial…");
+      wait.setAttribute("role","status");
+      panel.replaceChildren(wait);
+      const controller=new AbortController(), request={key,controller};
+      timelineRead=request;
+      api(`/api/riot/match-timeline?${key}`,{signal:controller.signal,timeout:25000})
+        .then(result=>{
+          if (timelineRead!==request) return;
+          timelineCache={key,data:result.timeline,checked:Date.now()};
+          if (valid() && selected===timelineTab) renderXrayTimeline(panel,result.timeline,row,Boolean(lookupRegion));
+        }).catch(()=>{
+          if (timelineRead===request && valid() && selected===timelineTab) renderXrayTimeline(panel,null,row,Boolean(lookupRegion));
+        }).finally(()=>{
+          if (timelineRead===request) timelineRead=null;
+        });
+    };
     const paint=()=>{
       const current=data(), board=officialHistoryHasScoreboard(current) ? current.scoreboard : null;
-      if (!board && status.classList.contains("xray-scoreboard-loading")) return;
+      if (!board && selected!==timelineTab && status.classList.contains("xray-scoreboard-loading")) return;
       if (board) {
         status.replaceChildren();
         setLoading(false);
       }
       const panel=panels[selected];
+      if (selected===timelineTab) {
+        showTimeline(panel,board);
+        return;
+      }
       disposePanel(panel);
       if (selected===0) {
         if (board) historyKitTable(panel,row,board,{assets,lookupRegion});
@@ -18047,7 +19027,7 @@
         xrayDuel(panel,row,xrayMatchup(row,board,opponent),region,opponent,value=>{
           opponent=value;
           return xrayMatchup(row,board,opponent);
-        });
+        },container.id === "match-xray-body" && !lookupRegion);
       } else if (selected===2) {
         historyKitCharts(panel,row,board,region,metric,value=>{metric=value;});
       } else {
@@ -18066,7 +19046,7 @@
       });
       if (valid() && !panels[index].hasChildNodes()) paint();
     };
-    const labels=["Placar Geral","Confronto Direto","Gráficos","Resumo & IA"];
+    const labels=["Placar Geral","Confronto Direto","Gráficos","Timing & Compras","Resumo & IA"];
     labels.forEach((label,index)=>{
       const tab=element("button","",label),panel=element("div","history-kit-panel");
       tab.type="button";tab.id=`${id}-tab-${index}`;panel.id=`${id}-panel-${index}`;
@@ -18346,6 +19326,7 @@
     summonerScroller().scrollTop=0;
     const valid=()=>matchXray===context && currentView==="match-xray" &&
       (!context.profileId || context.profileId===selectedRiotProfile(riotAccounts)?.id);
+    context.valid = valid;
     const kit=createMatchXrayKit($("match-xray-body"),context.row,{...context,data:()=>context.detail,valid,assets:{readOnly:true}});
     context.kit=kit;
     renderMatchXrayHero(context);
@@ -18359,7 +19340,9 @@
       if (!needsScoreboard) return;
       const generation=context.loads=(context.loads || 0)+1;
       loadHomeScoreboard(context.row,{profileId:context.profileId,valid:()=>valid() && context.loads===generation,
-        cache:details,status:kit.status,hasScoreboard:officialHistoryHasScoreboard,onUpdate:()=>{},onLoadingChange:kit.setLoading,display:data=>{
+        cache:details,status:kit.status,hasScoreboard:officialHistoryHasScoreboard,onUpdate:()=>{},onLoadingChange:loading=>{
+          kit.setLoading(loading);
+        },display:data=>{
           context.detail=data;
           const history=refreshOfficialHistoryCache.cache;
           if (history?.profileId===context.profileId) {
@@ -18388,6 +19371,7 @@
     if (!origin) return;
     clearMatchXray();
     switchSummonerView(origin.view);
+    if (origin.view === "summoner-compare" && summonerComparison) resumeSummonerComparison(summonerComparison);
     summonerScroller().scrollTop=origin.scroll;
     if (origin.view==="summoner-profile" && summonerProfile) setSummonerProfileStatus(summonerProfile.message || "");
     if (origin.view==="history") {
@@ -18853,12 +19837,12 @@
   function initHomeQueueFilters() {
     const dashboardTab = $("home-tab-all");
     const historyTab = document.querySelector('[data-history-filter="official-queue"] button[value="all"]');
-    const riftQueues = "Summoner’s Rift · Solo/Duo, Flex e Normal";
+    const riftQueueNames = "Solo/Duo, Flex, V5 e Normal";
     for (const [tab, label] of [[dashboardTab,"Geral (Rift)"], [historyTab,"Todas (Rift)"]]) {
       if (!tab) continue;
       tab.textContent = label;
-      tab.title = riftQueues;
-      tab.setAttribute("aria-label", `${label} · Solo/Duo, Flex e Normal`);
+      tab.title = `Summoner’s Rift · ${riftQueueNames}`;
+      tab.setAttribute("aria-label", `${label} · ${riftQueueNames}`);
     }
     for (const [id, label] of [["official-queue","Todas (Rift)"], ["evo-queue","Geral (Rift)"]]) {
       const option = $(id)?.querySelector('option[value="all"]');
@@ -18876,7 +19860,7 @@
   initHomeQueueFilters();
 
   function activateHomeQueue(value, focus = false) {
-    if (!["solo","flex","aram","normal","all","other"].includes(value)) return;
+    if (!Object.hasOwn(queueFilterLabels, value)) return;
     const tab=$(`home-tab-${value}`);
     if (!tab || tab.hidden) return;
     homeQueueSelection=value;
@@ -20377,6 +21361,15 @@
   $("matchup-save").addEventListener("click", () => saveMatchupNote());
   $("matchup-delete").addEventListener("click", () => saveMatchupNote(true));
   $("settings-tabs").addEventListener("click",event=>{const button=event.target.closest("[data-settings-tab]");if(button)selectSettingsTab(button.dataset.settingsTab);});
+  applyUiTheme(savedUiTheme);
+  $("theme-picker-grid").addEventListener("click", event => {
+    const card = event.target.closest("[data-ui-theme]");
+    if (card) selectUiTheme(card.dataset.uiTheme);
+  });
+  $("theme-reset").addEventListener("click", () => {
+    selectUiTheme("setup-pro");
+    uiThemeCards.get("setup-pro").focus({preventScroll:true});
+  });
   $("settings-tabs").addEventListener("keydown",event=>{
     const buttons=Array.from($("settings-tabs").querySelectorAll("[role=tab]")),index=buttons.indexOf(event.target);
     if(index<0 || !["ArrowLeft","ArrowRight","Home","End"].includes(event.key))return;
@@ -21168,7 +22161,7 @@
       ["#summary-section", "Resumo da sessão", "Confira o resultado, os indicadores e as observações da partida selecionada."]
     ],
     settings: [
-      ["#settings-tabs", "Configurações e permissões", "Use as guias para ajustar conta, avisos e overlay. O modo fica em Durante a partida. Para enviar runas, abra Configurar runas na ficha ou no Draft."],
+      ["#settings-tabs", "Configurações e permissões", "Use as guias para ajustar conta, avisos e overlay. Em Aparência, escolha um tema. O modo fica em Durante a partida. Para enviar runas, abra Configurar runas na ficha ou no Draft."],
       [".riot-cloud-card", "Conta e Riot Cloud", "Teste a conexão do serviço Riot com o perfil selecionado."],
       ["#settings-panel-coach .notification-choice", "Notificações silenciosas", "Ative os avisos visuais e use o botão de teste para conferir a entrega no Windows."],
       ["#voice-options", "Voz opcional", "Abra as opções para escolher uma voz instalada no Windows, ajustar o volume e testar a narração."],
@@ -21697,7 +22690,7 @@
     $("app-update-banner").hidden = !version || appUpdateDismissed === version ||
       !(update.update_available || downloading || ready);
     setText("app-update-banner-title", version ? `Nova versão do SOMON disponível (v${version})` : "");
-    setText("app-update-current", `v${update.current_version || state?.app?.version || "1.5.1"}`);
+    setText("app-update-current", `v${update.current_version || state?.app?.version || "1.6.0"}`);
     $("app-update-last-check").hidden = !Number.isFinite(checked);
     if (Number.isFinite(checked)) setText("app-update-last-check", `Última checagem em ${appUpdateDate.format(checked)}`);
 
@@ -21939,7 +22932,7 @@
   const summonerMenu = $("summoner-quick-menu");
   const summonerContent = $("summoner-profile-content");
   const summonerBackStack = [];
-  let summonerMenuTarget, summonerProfile, summonerRequest;
+  let summonerMenuTarget, summonerProfile, summonerRequest, summonerComparison;
 
   const summonerTopbar = document.querySelector(".topbar");
   if (!nativeWebHeader && summonerTopbar) {
@@ -22040,6 +23033,11 @@
   }
 
   function switchSummonerView(view) {
+    if (currentView === "evolution" && view !== "evolution") leavePersonalInsights();
+    if (currentView === "summoner-compare" && view !== "summoner-compare" && summonerComparison) {
+      summonerComparison.draft = readComparisonInputs();
+      cancelSummonerComparison();
+    }
     $(`view-${currentView}`).hidden = true;
     currentView = view;
     $(`view-${view}`).hidden = false;
@@ -22049,6 +23047,7 @@
       if (active) button.setAttribute("aria-current", "page");
       else button.removeAttribute("aria-current");
     });
+    if (view === "evolution") loadPersonalInsights();
   }
 
   function summonerScroller() {
@@ -22076,20 +23075,13 @@
     closeSummonerMenu();
     closeGlobalSearch();
     const current = summonerProfile;
-    if (current && current.region === region && current.id.toLowerCase() === id.toLowerCase()) {
+    if (currentView === "summoner-profile" && current && current.region === region && current.id.toLowerCase() === id.toLowerCase()) {
       trigger?.focus({preventScroll: true});
       return;
     }
     cancelSummonerRequest();
+    pushSummonerOrigin(trigger,modal);
     const profileView = $("view-summoner-profile");
-    const origin = {view: currentView, scroll: summonerScroller().scrollTop, trigger, modal,
-      minBlockSize: profileView.style.minBlockSize,
-      modalScroll: modal?.scrollTop, profile: current, nodes: current ? [...summonerContent.childNodes] : null};
-    if (modal === homeScoreboard) origin.reopen = modal?._reopenForSummonerProfile;
-    summonerBackStack.push(origin);
-    if (summonerBackStack.length > 20) summonerBackStack.splice(1, 1);
-    if (origin.reopen) closeHomeScoreboard(false);
-    else if (modal?.open) modal.close();
     if (currentView !== "summoner-profile") switchSummonerView("summoner-profile");
     summonerProfile = {id, region, sampleCount:20, visibleLimit:5};
     profileView.style.removeProperty("min-block-size");
@@ -22098,25 +23090,45 @@
     loadSummonerProfile();
   }
 
-  function clearSummonerProfile() {
+  function pushSummonerOrigin(trigger,modal) {
+    if (currentView === "summoner-compare" && summonerComparison) {
+      summonerComparison.draft = readComparisonInputs();
+    }
+    const origin = {view: currentView, scroll: summonerScroller().scrollTop, trigger, modal,
+      minBlockSize: $("view-summoner-profile").style.minBlockSize, comparison: summonerComparison,
+      modalScroll: modal?.scrollTop, profile: summonerProfile, nodes: summonerProfile ? [...summonerContent.childNodes] : null};
+    if (modal === homeScoreboard) origin.reopen = modal?._reopenForSummonerProfile;
+    summonerBackStack.push(origin);
+    if (summonerBackStack.length > 20) summonerBackStack.splice(1, 1);
+    if (origin.reopen) closeHomeScoreboard(false);
+    else if (modal?.open) modal.close();
+  }
+
+  function clearSummonerViews() {
     cancelSummonerRequest();
+    cancelSummonerComparison();
     closeSummonerMenu();
     summonerBackStack.length = 0;
     summonerProfile = null;
+    summonerComparison = null;
     summonerContent.replaceChildren();
     const view = $("view-summoner-profile");
     view.style.removeProperty("min-block-size");
     view.hidden = true;
+    $("view-summoner-compare").hidden = true;
   }
 
-  function backFromSummonerProfile() {
+  function backFromSummonerView() {
     const origin = summonerBackStack.pop();
     if (!origin) return;
     cancelSummonerRequest();
+    cancelSummonerComparison();
     closeSummonerMenu();
     summonerProfile = origin.profile;
     summonerContent.replaceChildren(...(origin.nodes || []));
     if (currentView !== origin.view) switchSummonerView(origin.view);
+    summonerComparison = origin.comparison;
+    if (origin.view === "summoner-compare" && summonerComparison) resumeSummonerComparison(summonerComparison);
     if (summonerProfile && origin.view==="summoner-profile") {
       $("view-summoner-profile").style.minBlockSize = origin.minBlockSize;
       if (!summonerProfile.ready && !summonerProfile.message) loadSummonerProfile();
@@ -22136,12 +23148,16 @@
       origin.modal.scrollTop = origin.modalScroll;
     }
     if (origin.trigger?.isConnected) origin.trigger.focus({preventScroll: true});
-    else if (origin.view === "summoner-profile") $("summoner-profile-title").focus({preventScroll: true});
+    else if (["summoner-profile","summoner-compare"].includes(origin.view)) $(`${origin.view}-title`).focus({preventScroll: true});
   }
 
   $("summoner-menu-profile").addEventListener("click", () => {
     const target = summonerMenuTarget;
     if (target) openSummonerProfile(target.id, target.region, target.trigger, target.modal);
+  });
+  $("summoner-menu-compare").addEventListener("click", () => {
+    const target = summonerMenuTarget;
+    if (target) openSummonerComparison(target.id,target.region,target.trigger,target.modal);
   });
   $("summoner-menu-copy").addEventListener("click", () => {
     const target = summonerMenuTarget;
@@ -22149,11 +23165,15 @@
     closeSummonerMenu(true);
     copySummonerId(target.id, target.modal);
   });
-  $("summoner-profile-back").addEventListener("click", backFromSummonerProfile);
+  $("summoner-profile-back").addEventListener("click", backFromSummonerView);
+  $("summoner-compare-back").addEventListener("click", backFromSummonerView);
   $("summoner-profile-copy").addEventListener("click", () => {
     if (summonerProfile) copySummonerId(summonerProfile.id);
   });
   $("summoner-profile-refresh").addEventListener("click", () => loadSummonerProfile(true));
+  $("summoner-profile-compare").addEventListener("click", event => {
+    if (summonerProfile) openSummonerComparison(summonerProfile.id,summonerProfile.region,event.currentTarget);
+  });
 
   function summonerMetric(label, value, caption) {
     const tile = element("div", "summoner-profile-metric");
@@ -22279,8 +23299,8 @@
         identity.replaceChildren(summonerArtwork("summoner-profile-avatar", "people",
           data.profile_icon?.startsWith("data:image/png;base64,") ? data.profile_icon : ""), who);
         for (const card of rankCards) card.remove();
-        rankCards = [summonerRank("Solo/Duo", data.ranks?.solo, data.rank_available),
-          summonerRank("Flex", data.ranks?.flex, data.rank_available)];
+        rankCards = Object.entries(rankedQueues).map(([category, rankQueue]) =>
+          summonerRank(rankQueue.label, data.ranks?.[category], data.rank_available));
         tagArea.before(...rankCards);
         lastIdentity = identitySignature;
       }
@@ -22397,7 +23417,8 @@
       teammates:[...teammates.values()].filter(ally => ally.games >= 2).sort((a, b) => b.games - a.games).slice(0, 5),
       avg_duration_seconds:average("duration", 0, 1),
       avg_cs_per_min:average("cs_per_min", 1), avg_kp_pct:average("kp_pct", 1),
-      avg_damage:average("damage", 0), avg_somon_score:average("somon_score", 1)
+      avg_damage:average("damage", 0), avg_somon_score:average("somon_score", 1),
+      avg_cs:average("cs",1), avg_vision:average("vision",1)
     };
   }
 
@@ -22568,7 +23589,10 @@
   }
 
   window.addEventListener("pagehide", event => {
-    if (!event.persisted) cancelSummonerRequest();
+    if (!event.persisted) {
+      cancelSummonerRequest();
+      cancelSummonerComparison();
+    }
   });
 
   async function loadSummonerProfile(refresh = false, count = 20) {
@@ -22604,6 +23628,7 @@
         if (result.profile) updateSummonerProfileData(profile, result.profile);
         if (result.state === "ready") {
           request.id = null;
+          saveRecentSearches([result.profile]);
           const actual = numberText(profile.data.matches.length);
           const issue = result.profile.history_issue;
           if (count !== "all" && !issue && (!result.profile.partial || result.profile.matches.length >= count)) {
@@ -22632,6 +23657,419 @@
       cancelSummonerServerRequest(request);
       if (active()) profile.pendingCount = null;
     }
+  }
+
+  const comparisonSides = ["a","b"];
+
+  function readComparisonInputs() {
+    return comparisonSides.map(side => ({
+      id:$("summoner-compare-"+side).value,
+      region:$("summoner-compare-region-"+side).value
+    }));
+  }
+
+  function writeComparisonInputs(players) {
+    comparisonSides.forEach((side,index) => {
+      $("summoner-compare-"+side).value = players[index].id || "";
+      $("summoner-compare-region-"+side).value = players[index].region;
+    });
+  }
+
+  function compareOwnIdentity() {
+    const profile = selectedRiotProfile(riotAccounts);
+    return {id:summonerRiotId(profile?.riot_id) || "", region:summonerRegion(profile?.region)};
+  }
+
+  function comparisonIdentityKey({id,region}) {
+    return `${region}:${id.trim().toLowerCase()}`;
+  }
+
+  function comparePlayerName(player,index) {
+    return player?.data?.riot_id || player?.id || `Jogador ${comparisonSides[index].toUpperCase()}`;
+  }
+
+  function openSummonerComparison(riotId,region,trigger = document.activeElement,modal = null) {
+    const id = summonerRiotId(riotId);
+    if (!id) {
+      toast("Informe um Riot ID no formato Nome#TAG.",true);
+      return;
+    }
+    closeSummonerMenu();
+    closeGlobalSearch();
+    cancelSummonerRequest();
+    cancelSummonerComparison();
+    pushSummonerOrigin(trigger,modal);
+    const own = compareOwnIdentity();
+    const players = [own,{id,region:summonerRegion(region)}];
+    summonerComparison = {players,queue:"all",count:20};
+    if (currentView !== "summoner-compare") switchSummonerView("summoner-compare");
+    resumeSummonerComparison(summonerComparison);
+    summonerScroller().scrollTop = 0;
+    $("summoner-compare-title").focus({preventScroll:true});
+  }
+
+  function renderComparisonSuggestions() {
+    const own = compareOwnIdentity(), profile = selectedRiotProfile(riotAccounts);
+    const local = profile && homeMatchData?.profile_id === profile.id && homeMatchProfile === profile.id ? homeMatchData : null;
+    const frequent = local ? frequentTeammates(local.matches,profile.id,"all","all",homeDetails,local.cached_teammates,own.id).allies : [];
+    const options = new Map();
+    for (const row of [...frequent.map(ally => ({riot_id:ally.name, region:own.region})),...recentSearches()]) {
+      const id = summonerRiotId(row.riot_id);
+      if (!id) continue;
+      const player = {id,region:row.region}, key = comparisonIdentityKey(player);
+      if (key !== comparisonIdentityKey(own) && !options.has(key)) options.set(key,player);
+    }
+    const holder = $("summoner-compare-suggestions");
+    holder.replaceChildren();
+    holder.hidden = !options.size;
+    if (!options.size) return;
+    holder.append(element("span","summoner-compare-caption","Sugestões para B"));
+    for (const player of [...options.values()].slice(0,5)) {
+      const button = quickEquipmentButton(player.id,() => {
+        $("summoner-compare-b").value = player.id;
+        $("summoner-compare-region-b").value = player.region;
+        $("summoner-compare-b").focus({preventScroll:true});
+      },false,"summoner-compare-chip");
+      button.title = `${player.id} · ${player.region}`;
+      holder.append(button);
+    }
+  }
+
+  function syncSummonerComparisonFilters(context) {
+    for (const [group, value] of [["queues",context.queue],["samples",context.count]]) {
+      for (const button of $(`summoner-compare-${group}`).children) {
+        button.setAttribute("aria-pressed",String(button.value === String(value)));
+      }
+    }
+  }
+
+  function resumeSummonerComparison(context) {
+    writeComparisonInputs(context.draft || context.players);
+    setText("summoner-compare-status",context.players[0].id ? "" : "Preencha o Jogador A ou selecione sua conta Riot.");
+    syncSummonerComparisonFilters(context);
+    renderComparisonSuggestions();
+    paintSummonerComparison(context);
+    loadSummonerComparison(context);
+  }
+
+  function resetSummonerComparison(context,players = context.players) {
+    cancelSummonerComparison();
+    context.players = players.map(({id,region}) => ({id,region}));
+    setText("summoner-compare-status",context.players[0].id ? "" : "Preencha o Jogador A ou selecione sua conta Riot.");
+    paintSummonerComparison(context);
+    loadSummonerComparison(context);
+  }
+
+  function cancelSummonerComparison() {
+    for (const player of summonerComparison?.players || []) {
+      if (!player.request) continue;
+      player.request.controller.abort();
+      cancelSummonerServerRequest(player.request);
+      player.request = null;
+    }
+  }
+
+  function loadSummonerComparison(context) {
+    if (!context.players.every(player => player.id)) return;
+    // Both lookups use their own reader IDs and run concurrently in the profile cache.
+    for (const player of context.players) {
+      if (!player.data && !player.error && !player.request) readComparisonPlayer(context,player);
+    }
+  }
+
+  async function readComparisonPlayer(context,player) {
+    const request = {controller:new AbortController(), id:crypto.randomUUID()};
+    const {signal} = request.controller;
+    player.request = request;
+    const active = () => !signal.aborted && summonerComparison === context && currentView === "summoner-compare" &&
+      player.request === request;
+    const params = new URLSearchParams({
+      riot_id:player.id, region:player.region, count:String(context.count), radar:context.queue, request_id:request.id
+    });
+    try {
+      for (let attempt=0; attempt<95 && active(); attempt++) {
+        const result = await api(`/api/summoner-profile?${params}`,{signal,timeout:6000});
+        if (!active()) return;
+        if (result.state === "ready") {
+          request.id = null;
+          player.data = result.profile;
+          player.radar = result.radar;
+          player.matches = result.profile.matches.filter(row => homeQueueMatches(row,context.queue));
+          player.stats = summonerSampleStats(player.matches,result.profile.riot_id);
+          saveRecentSearches([result.profile]);
+          break;
+        }
+        if (result.state !== "loading") throw new Error(result.error || "Não foi possível consultar o perfil.");
+        player.loaded = result.loaded || 0;
+        paintComparisonProgress(context,player);
+        await waitSummonerProfile(750,signal);
+      }
+      if (active() && !player.data) throw new Error("A consulta demorou. Clique em Comparar para tentar de novo.");
+    } catch (error) {
+      if (active()) player.error = error.message;
+    } finally {
+      if (active()) {
+        player.request = null;
+        paintSummonerComparison(context);
+      }
+      cancelSummonerServerRequest(request);
+    }
+  }
+
+  function paintComparisonProgress(context,player) {
+    const side = comparisonSides[context.players.indexOf(player)];
+    const status = $(`summoner-compare-progress-${side}`);
+    const issue = player.data?.history_issue;
+    const progress = player.error || (!player.data ?
+      player.loaded ? `${numberText(player.loaded)} de até ${context.count} partidas carregadas…` : "Consultando perfil…" :
+      [player.matches.length ? `${numberText(player.matches.length)} partidas em ${queueFilterLabels[context.queue]}` :
+        `Nenhuma partida em ${queueFilterLabels[context.queue]} na amostra.`,
+      issue === "rate_limit" ? "Limite temporário da Riot. Tente novamente daqui a pouco." :
+        player.data.partial ? "Parte dos dados está indisponível." : ""].filter(Boolean).join(" · "));
+    if (status.textContent !== progress) status.textContent = progress;
+    status.dataset.error = String(Boolean(player.error));
+  }
+
+  function paintComparisonIdentity(context,player,index) {
+    const side = comparisonSides[index], holder = $(`summoner-compare-identity-${side}`);
+    if (holder._player === player && holder._data === player.data && holder._error === player.error) return;
+    holder._player = player;
+    holder._data = player.data;
+    holder._error = player.error;
+    const heading = element("div","summoner-compare-identity");
+    const copy = element("div");
+    const data = player.data;
+    const title = element("h2","",data ? undefined : player.id);
+    if (data) {
+      const profile = quickEquipmentButton(data.riot_id,event => {
+        openSummonerProfile(data.riot_id,data.region,event.currentTarget);
+      },false,"text-button");
+      profile.setAttribute("aria-label",`Ver perfil de ${data.riot_id}`);
+      title.append(profile);
+    }
+    const own = compareOwnIdentity();
+    const level = data?.summoner_level ? ` · Nível ${numberText(data.summoner_level)}` : "";
+    const self = comparisonIdentityKey(player) === comparisonIdentityKey(own) ? " · Você" : "";
+    copy.append(element("small","summoner-compare-caption",`Jogador ${side.toUpperCase()}${self}`),title,
+      element("p","summoner-compare-caption",`${data?.region || player.region}${level}`));
+    const avatar = summonerArtwork("summoner-profile-avatar","people",
+      data?.profile_icon?.startsWith("data:image/png;base64,") ? data.profile_icon : "");
+    heading.append(avatar,copy);
+    holder.replaceChildren(heading);
+    if (data) {
+      const ranks = element("div","summoner-compare-ranks");
+      for (const [queue,{label}] of Object.entries(rankedQueues)) {
+        ranks.append(summonerRank(label,data.ranks?.[queue],data.rank_available));
+      }
+      holder.append(ranks);
+    } else if (!player.error) {
+      const skeleton = element("div","summoner-compare-skeleton");
+      skeleton.setAttribute("aria-hidden","true");
+      skeleton.append(element("i"),element("i"),element("i"));
+      holder.append(skeleton);
+    }
+  }
+
+  function comparisonLeader(a,b) {
+    if (!Number.isFinite(a) || !Number.isFinite(b) || a === b) return null;
+    return a > b ? "a" : "b";
+  }
+
+  function renderComparisonRadar(players) {
+    const svg = $("summoner-compare-radar");
+    const maps = players.map(player => new Map((player.radar?.pillars || []).map(pillar => [pillar.key,pillar])));
+    const axes = radarAxes(players.find(player => player.radar?.pillars.length)?.radar.pillars || []);
+    const table = element("table","summoner-compare-pillar-table"), body = element("tbody");
+    const header = element("tr");
+    for (const [label,side] of [["Pilar",null],["A","a"],["B","b"]]) {
+      const cell = element("th","",label);
+      cell.scope = "col";
+      if (side) cell.dataset.side = side;
+      header.append(cell);
+    }
+    const head = element("thead");
+    head.append(header);
+    table.append(head,body);
+    const wins = {a:[],b:[]};
+    let comparable = 0;
+    for (const axis of axes) {
+      const [a,b] = maps.map(map => map.get(axis.key));
+      const leader = comparisonLeader(a?.score,b?.score);
+      const row = element("tr"), label = element("th","",axis.label);
+      label.scope = "row";
+      row.append(label);
+      if (Number.isFinite(a?.score) && Number.isFinite(b?.score)) comparable++;
+      if (leader) wins[leader].push({label:axis.label,margin:Math.abs(a.score-b.score)});
+      [a,b].forEach((pillar,index) => {
+        const side = comparisonSides[index];
+        const cell = element("td",leader === side ? "is-leading" : "",
+          Number.isFinite(pillar?.score) ? pillar.score.toLocaleString("pt-BR") : pillar?.na ? "N/A" : "—");
+        cell.dataset.side = side;
+        if (pillar?.detail) cell.title = pillar.detail;
+        row.append(cell);
+      });
+      body.append(row);
+    }
+    $("summoner-compare-pillars").replaceChildren(table);
+    const grid = radarGrid(axes);
+    const labels = axes.map((axis,index) => trendSvg("text",{class:"somon-radar-axis",...radarLabelPosition(axis,index)},axis.label));
+    const traces = [];
+    // The dashed outline keeps both series visible where their scores coincide.
+    for (const index of [0,1]) {
+      const side = comparisonSides[index], points = [];
+      for (const axis of axes) {
+        const pillar = maps[index].get(axis.key);
+        if (Number.isFinite(pillar?.score)) points.push(axis.point(radarRadius * pillar.score / 100));
+      }
+      if (points.length >= 3) traces.push(trendSvg("polygon",{class:"summoner-compare-polygon", "data-side":side, points:points.join(" ")}));
+      for (const [cx,cy] of points) traces.push(trendSvg("circle",{class:"summoner-compare-dot", "data-side":side,cx,cy,r:index ? 2 : 4}));
+    }
+    svg.setAttribute("aria-label","Radar de 0 a 100. As notas por jogador estão na tabela ao lado.");
+    svg.replaceChildren(...grid,...traces,...labels);
+
+    const legend = $("summoner-compare-legend");
+    legend.replaceChildren(...players.map((player,index) => {
+      const label = element("span","summoner-compare-series",`${comparisonSides[index].toUpperCase()} · ${comparePlayerName(player,index)}`);
+      label.dataset.side = comparisonSides[index];
+      if (player.radar) label.title = `${player.radar.sample_size} partidas com nota no Radar`;
+      return label;
+    }));
+    const lead = comparisonLeader(wins.a.length,wins.b.length);
+    let verdict = players.some(player => !player.data && !player.error) ? "Aguardando o outro perfil para comparar." :
+      "Sem pilares com nota nos dois perfis neste recorte.";
+    if (comparable && lead) {
+      const index = comparisonSides.indexOf(lead), player = players[index];
+      const self = comparisonIdentityKey(player) === comparisonIdentityKey(compareOwnIdentity());
+      const name = self ? "Você" : comparePlayerName(player,index);
+      const advantages = wins[lead].sort((a,b) => b.margin-a.margin).slice(0,2).map(item => item.label);
+      verdict = `${name} lidera em ${wins[lead].length} de ${comparable} pilares comparáveis · Vantagem em ${advantages.join(" e ")}`;
+    } else if (comparable) {
+      verdict = `Empate no placar · A ${wins.a.length} × ${wins.b.length} B · ${comparable} pilares comparáveis`;
+    }
+    setText("summoner-compare-verdict",verdict);
+  }
+
+  function renderComparisonMetrics(players) {
+    const [a,b] = players.map(player => player.stats);
+    const specs = [
+      ["SOMON Score médio", a?.avg_somon_score,b?.avg_somon_score,100],
+      ["Taxa de vitória", a?.win_rate,b?.win_rate,100],
+      ["KDA médio", a?.avg_kda?.rate,b?.avg_kda?.rate],
+      ["Dano médio", a?.avg_damage,b?.avg_damage],
+      ["Visão média", a?.avg_vision,b?.avg_vision],
+      ["CS médio", a?.avg_cs,b?.avg_cs],
+    ];
+    const rows = [];
+    for (const [label,first,second,cap] of specs) {
+      if (!cap && first == null && second == null && label !== "KDA médio") continue;
+      const row = element("section","summoner-compare-metric");
+      const scale = cap || Math.max(1,first || 0,second || 0), winner = comparisonLeader(first,second);
+      row.append(element("h3","",label));
+      [first,second].forEach((value,index) => {
+        const side = comparisonSides[index], stats = players[index].stats;
+        const cell = element("div",winner === side ? "summoner-compare-value is-leading" : "summoner-compare-value");
+        cell.dataset.side = side;
+        const winRate = label === "Taxa de vitória";
+        cell.append(element("strong","",winRate ? summonerPercent(value) : numberText(value,label !== "Dano médio")));
+        if (winRate && stats?.games) cell.append(element("small","summoner-compare-caption",`${stats.wins} V · ${stats.losses} D`));
+        const track = element("span","summoner-compare-track");
+        track.setAttribute("aria-hidden","true");
+        const fill = element("i");
+        fill.style.width = `${100 * (value || 0) / scale}%`;
+        track.append(fill);
+        cell.append(track);
+        row.append(cell);
+      });
+      rows.push(row);
+    }
+    $("summoner-compare-metrics").replaceChildren(...rows);
+  }
+
+  function renderComparisonCollections(context) {
+    const tags = $("summoner-compare-tags"), champions = $("summoner-compare-champions");
+    tags.replaceChildren();
+    champions.replaceChildren();
+    const played = context.players.map(player => new Set(player.matches?.map(row => row.champion_id) || []));
+    context.players.forEach((player,index) => {
+      const name = comparePlayerName(player,index);
+      const tagColumn = element("section","summoner-compare-column"), championColumn = element("section","summoner-compare-column");
+      tagColumn.dataset.side = championColumn.dataset.side = comparisonSides[index];
+      tagColumn.append(element("h3","",name));
+      championColumn.append(element("h3","",name));
+      const profileTags = element("ul","profile-tags"), list = element("ol","summoner-compare-champion-list");
+      if (player.data) {
+        renderProfileTags(profileTags,player.matches,{...player.data,queue:context.queue});
+      }
+      const pending = player.error ? "Perfil indisponível na comparação." : "Consultando perfil…";
+      tagColumn.append(profileTags.children.length ? profileTags : element("p","summoner-compare-caption",
+        player.data ? "Sem tags para este recorte." : pending));
+      for (const champion of player.stats?.top_champions || []) {
+        const item = element("li");
+        const copy = element("div");
+        copy.append(element("strong","",champion.name),
+          element("small","summoner-compare-caption",`${numberText(champion.games)}j · ${summonerPercent(champion.win_rate)} WR · ${numberText(champion.avg_kda?.rate,true)} KDA`));
+        item.append(championPortrait({champion_id:champion.id,champion:champion.name}),copy);
+        if (played[1-index].has(champion.id)) item.append(element("span","summoner-compare-common","Em comum"));
+        list.append(item);
+      }
+      championColumn.append(list.children.length ? list : element("p","summoner-compare-caption",
+        player.data ? "Sem campeões no recorte." : pending));
+      tags.append(tagColumn);
+      champions.append(championColumn);
+    });
+  }
+
+  function paintSummonerComparison(context) {
+    const hasPlayers = context.players.every(player => player.id);
+    $("summoner-compare-content").hidden = !hasPlayers;
+    if (!hasPlayers) return;
+    context.players.forEach((player,index) => {
+      paintComparisonIdentity(context,player,index);
+      paintComparisonProgress(context,player);
+    });
+    const ready = context.players.some(player => player.data);
+    $("summoner-compare-analysis").hidden = !ready;
+    if (!ready) return;
+    renderComparisonRadar(context.players);
+    renderComparisonMetrics(context.players);
+    renderComparisonCollections(context);
+  }
+
+  for (const side of comparisonSides) {
+    $("summoner-compare-region-"+side).append(...searchRegions.map(region => new Option(region,region)));
+  }
+  $("summoner-compare-form").addEventListener("submit",event => {
+    event.preventDefault();
+    if (!summonerComparison) return;
+    const players = readComparisonInputs().map(player => ({...player,id:summonerRiotId(player.id)}));
+    const invalid = players.findIndex(player => !player.id);
+    if (invalid >= 0) {
+      setText("summoner-compare-status",`Informe o Jogador ${comparisonSides[invalid].toUpperCase()} no formato Nome#TAG.`);
+      $("summoner-compare-"+comparisonSides[invalid]).focus();
+      return;
+    }
+    resetSummonerComparison(summonerComparison,players);
+  });
+  $("summoner-compare-swap").addEventListener("click",() => {
+    const context = summonerComparison;
+    if (!context) return;
+    const draft = readComparisonInputs();
+    writeComparisonInputs([...draft].reverse());
+    if (draft.every((player,index) => comparisonIdentityKey(player) === comparisonIdentityKey(context.players[index]))) {
+      context.players.reverse();
+      paintSummonerComparison(context);
+    } else if (draft.every(player => summonerRiotId(player.id))) {
+      $("summoner-compare-form").requestSubmit();
+    }
+  });
+  for (const [group,key] of [["queues","queue"],["samples","count"]]) {
+    $(`summoner-compare-${group}`).addEventListener("click",event => {
+      const button = event.target.closest("button"), context = summonerComparison;
+      if (!button || !context || String(context[key]) === button.value) return;
+      context[key] = key === "count" ? Number(button.value) : button.value;
+      syncSummonerComparisonFilters(context);
+      resetSummonerComparison(context);
+    });
   }
 
   let globalSuggestionsRequest, globalSuggestionsTimer;
@@ -22782,7 +24220,12 @@
       primary.type = "button";
       primary.title = label;
       primary.addEventListener("click", () => openSummonerProfile(hasTag ? query : `${query}#${region}`, region, globalInput));
-      globalActions.append(primary);
+      if (hasTag) {
+        const actions = element("div","global-search-profile-actions");
+        actions.append(primary,quickEquipmentButton("Comparar comigo",() =>
+          openSummonerComparison(query,region,globalInput),false,"global-search-option global-search-compare"));
+        globalActions.append(actions);
+      } else globalActions.append(primary);
     }
     const lobby = element("button", "global-search-option", "Abrir Multi-Search (colar lobby)");
     lobby.type = "button";
@@ -22911,7 +24354,7 @@
     multiSearchRequest?.abort();
     multiSearchRequest = null;
     $("multi-search-submit").disabled = false;
-    if (currentView !== "summoner-profile") globalInput.focus({preventScroll: true});
+    if (!["summoner-profile","summoner-compare"].includes(currentView)) globalInput.focus({preventScroll: true});
     closeGlobalSearch();
   });
 
@@ -22937,5 +24380,5 @@
   initializeWelcome();
   setLoadingSkeleton($("tab-loading"), true, 2);
   if (!token) { dashboardAccountState = "error"; renderHomeDashboard(); showConnectionError("Abra o SOMON pelo atalho ou pelo ABRIR_APP.bat para restabelecer a conexão local."); }
-  else { document.body.classList.add("welcome-checking"); loadRiotConnection(); loadNativeRiotIdentity(); pollState(); initializePatchStatus(); refreshAppUpdate(); }
+  else { document.body.classList.add("welcome-checking"); loadRiotConnection(); loadNativeRiotIdentity(); loadMatchupNotes(); pollState(); initializePatchStatus(); refreshAppUpdate(); }
 })();

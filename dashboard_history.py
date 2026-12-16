@@ -7,7 +7,12 @@ import unicodedata
 from collections import Counter
 from contextlib import closing
 from datetime import datetime
+from draft_advisor import ROLES as RIFT_ROLES, role as rift_role
+from local_history import QUEUE_FILTERS, RANKED_QUEUE_TYPES, RANKED_SESSION_QUEUES, RIFT_QUEUE_IDS
 from somon_score import match_queue as _category, performance_summary, queue_matches, score_match
+
+DASHBOARD_ANALYSIS_QUEUES = (*QUEUE_FILTERS, 'ranked')
+PERSONAL_INSIGHT_QUEUES = ('ranked', *RANKED_QUEUE_TYPES, 'all')
 
 def _key(value):
     return ''.join(c for c in unicodedata.normalize('NFKD',value.lower()) if c in 'abcdefghijklmnopqrstuvwxyz0123456789')
@@ -82,8 +87,9 @@ def _champion_profile(rows, profile_id, champion_id, names):
             'recent': [item[2] for item in recent]}
 
 def _aggregate(rows,profile_id):
-    names=('all','solo','flex','normal','aram','other')
-    groups={name:{'count':0,'wins':0,'kills':0,'deaths':0,'assists':0,'excluded':0,'champions':{},'sample':[]} for name in names}
+    groups={name:{'count':0,'wins':0,'kills':0,'deaths':0,'assists':0,'excluded':0,'champions':{},'sample':[]} for name in QUEUE_FILTERS}
+    known={400:'Normal Draft',430:'Normal',450:'ARAM',2400:'ARAM: Caos',490:'Normal Rápida',
+           **{identifier: label for identifier, (_, label) in RANKED_SESSION_QUEUES.items()}}
     queues={}; roles={}; total=0; oldest=None; latest=None
     def positive_int(x): return type(x) is int and 0<=x<=9007199254740991
     for row in rows:
@@ -95,7 +101,7 @@ def _aggregate(rows,profile_id):
             if latest is None or date > latest[0]: latest=(date,row['created_at'])
         category=_category(row.get('queue_id'),row.get('game_mode'))
         role=row.get('role')
-        if row.get('completed') is True and category in ('solo','flex') and role in ('TOP','JUNGLE','MIDDLE','BOTTOM','UTILITY'):
+        if row.get('completed') is True and category in RANKED_QUEUE_TYPES and role in ('TOP','JUNGLE','MIDDLE','BOTTOM','UTILITY'):
             roles[role]=roles.get(role,0)+1
         champ=row.get('champion'); champ=champ.strip()[:80] if isinstance(champ,str) else ''
         key=_key(champ)
@@ -117,7 +123,6 @@ def _aggregate(rows,profile_id):
         if valid and is_rift:
             q=row.get('queue_id'); mode=row.get('game_mode')
             if type(q) is not int: q=None
-            known={400:'Normal Draft',420:'Ranqueada Solo/Duo',430:'Normal',440:'Ranqueada Flex',450:'ARAM',2400:'ARAM: Caos',490:'Normal Rápida'}
             label=known.get(q) or (f'Fila {q}' if type(q) is int and q>0 else 'ARAM' if mode=='ARAM' else 'Summoner’s Rift' if mode=='RIFT' else 'Modo não informado')
             queues[label]=queues.get(label,0)+1
     for group in groups.values():
@@ -192,7 +197,7 @@ def _explore(rows,profile_id,queue,sample,start_date='',end_date=''):
             name=r.get('champion');key=_key(name.strip()[:80]) if isinstance(name,str) else ''
             if key:champions.setdefault(key,[]).append((t,mid,r))
             role=r.get('role')
-            if r.get('queue_id') in (400,420,430,440,490) and role in ('TOP','JUNGLE','MIDDLE','BOTTOM','UTILITY'):roles[role]=roles.get(role,0)+1
+            if r.get('queue_id') in RIFT_QUEUE_IDS and role in ('TOP','JUNGLE','MIDDLE','BOTTOM','UTILITY'):roles[role]=roles.get(role,0)+1
         return {'champions':sorted([{'name':items[0][2]['champion'],**summarize(items)} for items in champions.values()],key=lambda x:(-x['count'],x['name'].casefold())), 'roles':roles}
     def streak(items):
         best={'result':None,'count':0};last=None;length=0
@@ -223,9 +228,248 @@ def _explore(rows,profile_id,queue,sample,start_date='',end_date=''):
             'previous_breakdown':breakdown(previous) if previous else None,'streak':streak(current),'charts':chart[-200:],
             'charts_truncated':len(chart)>200,'undated_excluded':undated,'oldest':current[-1][2]['created_at'] if current else None,'latest':current[0][2]['created_at'] if current else None}
 
+def _insight_champion(player, names, ids_by_name):
+    champion_id = player.get('champion_id')
+    name = player.get('champion')
+    if type(champion_id) is not int or champion_id <= 0:
+        champion_id = ids_by_name.get(_key(name)) if isinstance(name, str) else None
+    if champion_id:
+        return champion_id, names.get(champion_id) or (name if isinstance(name, str) and name else f'Campeão {champion_id}')
+    return None
+
+
+def _insight_board(detail, match):
+    board = detail.get('scoreboard') if isinstance(detail, dict) else None
+    players = board.get('participants') if isinstance(board, dict) else None
+    if (not isinstance(players, list) or len(players) != 10
+            or any(not isinstance(player, dict) or player.get('team') not in (100, 200) for player in players)
+            or sum(player['team'] == 100 for player in players) != 5):
+        return None, None, []
+    selected = [player for player in players if player.get('selected') is True]
+    if len(selected) != 1:
+        return None, None, []
+    own = selected[0]
+    own_id, summary_id = own.get('champion_id'), match.get('champion_id')
+    if type(own_id) is int and own_id > 0 and type(summary_id) is int and summary_id > 0 and own_id != summary_id:
+        return None, None, []
+    if type(own.get('win')) is bool and own['win'] != (match['result'] == 'win'):
+        return None, None, []
+    return board, own, [player for player in players if player['team'] != own['team']]
+
+
+def _insight_record(groups, champion, won):
+    champion_id, name = champion
+    row = groups.setdefault(champion_id, {'champion_id': champion_id, 'name': name, 'games': 0, 'wins': 0})
+    row['games'] += 1
+    row['wins'] += won
+    return row
+
+
+def _insight_totals(row):
+    return {'champion_id': row['champion_id'], 'name': row['name'], 'games': row['games'], 'wins': row['wins'],
+            'losses': row['games'] - row['wins'], 'win_rate': round(100 * row['wins'] / row['games'], 1)}
+
+
+def _insight_tiers(champions):
+    min_games = 3 if sum(row['games'] >= 3 for row in champions.values()) >= 4 else 2
+    tiers = {tier: [] for tier in 'SABC'}
+    for row in champions.values():
+        if row['games'] < min_games:
+            continue
+        games, wins = row['games'], row['wins']
+        kda = row.get('kda_totals')
+        roles = row['roles'].most_common(1) if 'roles' in row else []
+        score_sum, scored = row.get('score_totals', (0, 0))
+        average_score = score_sum / scored if scored else None
+        # Shrink win rate and performance separately so a couple of games cannot dominate the ranking.
+        smoothed_win_rate = 100 * (wins + 6) / (games + 12)
+        smoothed_score = (score_sum + 400) / (scored + 8)
+        volume = 5 * games / (games + 8)
+        score = min(100, .78 * smoothed_win_rate + .22 * smoothed_score + volume)
+        # Keep short streaks out of S, but let sustained wins or rated impact qualify.
+        standout = 100 * wins >= 58 * games or (scored >= 5 and average_score >= 60)
+        tier = 'S' if games >= 8 and score >= 58 and standout else 'A' if score >= 57 else 'B' if score >= 50 else 'C'
+        tiers[tier].append({**_insight_totals(row), 'composite_score': round(score, 2),
+                            'avg_somon_score': round(average_score, 1) if scored else None,
+                            'kda': round((kda[0] + kda[2]) / max(1, kda[1]), 2) if kda else None,
+                            'main_role': roles[0][0] if roles else None})
+    for rows in tiers.values():
+        rows.sort(key=lambda row: (-row['composite_score'], -row['games'], row['name'].casefold()))
+    return tiers, min_games
+
+
+def _insight_match_kda(*players):
+    for player in players:
+        values = tuple(player.get(key) for key in ('kills', 'deaths', 'assists'))
+        if all(type(value) is int and 0 <= value <= 100_000_000 for value in values):
+            return values
+    return None
+
+
+def _insight_match_score(match, board, own):
+    score = own.get('somon_score')
+    if type(score) in (int, float) and 0 <= score <= 100:
+        return score
+    ratings = score_match(match, board)
+    return ratings[board['participants'].index(own)]['somon_score'] if ratings else None
+
+
+def _record_counter(groups, opponent, won, champion, kda, score, played_at):
+    row = _insight_record(groups, opponent, won)
+    if champion:
+        _insight_record(row.setdefault('played_as', {}), champion, won)
+    if kda is not None:
+        kills, deaths, assists = kda
+        totals = row.setdefault('kda_totals', [0, 0, 0, 0, 0])
+        for index, value in enumerate((kills, deaths, assists, (kills + assists) / max(1, deaths), 1)):
+            totals[index] += value
+    if score is not None:
+        total, count = row.get('score_totals', (0, 0))
+        row['score_totals'] = (total + score, count + 1)
+    timestamp, date = played_at
+    if timestamp is not None and timestamp > row.get('last_timestamp', 0):
+        row['last_timestamp'] = timestamp
+        row['last_played_at'] = date
+
+
+def _insight_counter_totals(row):
+    kills, deaths, assists, kda, kda_count = row.get('kda_totals', (0, 0, 0, 0, 0))
+    score, score_count = row.get('score_totals', (0, 0))
+    played_as = sorted(row.get('played_as', {}).values(),
+                       key=lambda item: (-item['games'], -item['wins'], item['name'].casefold(), item['champion_id']))
+    return {**_insight_totals(row), 'win_rate': 100 * row['wins'] / row['games'],
+            'avg_kills': round(kills / kda_count, 1) if kda_count else None,
+            'avg_deaths': round(deaths / kda_count, 1) if kda_count else None,
+            'avg_assists': round(assists / kda_count, 1) if kda_count else None,
+            'avg_kda': round(kda / kda_count, 2) if kda_count else None,
+            'avg_somon_score': round(score / score_count, 1) if score_count else None,
+            'played_as': played_as[:3], 'last_played_at': row.get('last_played_at')}
+
+
+def _insight_counters(opponents):
+    min_games = 3 if any(row['games'] >= 3 for row in opponents.values()) else 2
+    rows = [_insight_counter_totals(row) for row in opponents.values() if row['games'] >= min_games]
+    worst = sorted((row for row in rows if row['win_rate'] < 50 and row['losses'] > 0),
+                   key=lambda row: (row['win_rate'], -row['losses'], -row['games'], row['name'].casefold(), row['champion_id']))[:8]
+    best = sorted((row for row in rows if row['win_rate'] >= 50 and row['wins'] > 0),
+                  key=lambda row: (-row['win_rate'], -row['wins'], -row['games'], row['name'].casefold(), row['champion_id']))[:8]
+    return {'min_games': min_games, 'unique_opponents': len(opponents), 'worst': worst, 'best': best,
+            'ban_suggestion': worst[0] if worst else None, 'top_prey': best[0] if best else None}
+
+
+def _personal_insights(rows, profile_id, queue, champion_id, names, ids_by_name):
+    champions, my_champions, lane, team = {}, {}, {}, {}
+    sample_games = scoreboard_games = lane_games = 0
+    # Old clients can still request `all`; this panel's combined sample is ranked.
+    queue_filter = 'ranked' if queue == 'all' else queue
+    for summary, detail in rows:
+        try:
+            match = json.loads(summary)
+        except ValueError:
+            continue
+        if (not isinstance(match, dict) or match.get('profile_id') != profile_id or match.get('completed') is not True
+                or match.get('result') not in ('win', 'loss') or match.get('completeness') == 'partial'
+                or not queue_matches(_category(match.get('queue_id'), match.get('game_mode')), queue_filter)):
+            continue
+        sample_games += 1
+        won = int(match['result'] == 'win')
+        try:
+            detail = json.loads(detail) if detail else None
+        except ValueError:
+            detail = None
+        board, own, enemies = _insight_board(detail, match)
+        champion = _insight_champion(match, names, ids_by_name)
+        if not champion and own:
+            champion = _insight_champion(own, names, ids_by_name)
+        summary_role = rift_role(match.get('role'))
+        own_role = rift_role(own.get('role')) if own else None
+        lcu = board is not None and board.get('source') == 'lcu'
+        # Older LCU timelines use BOTTOM for the lane without distinguishing ADC from support.
+        if lcu and own.get('role') == 'BOTTOM':
+            own_role = None
+        if own_role not in RIFT_ROLES and (not lcu or match.get('source') == 'riot_api'):
+            own_role = summary_role
+        score = _insight_match_score(match, board, own) if own else None
+        if champion:
+            row = _insight_record(champions, champion, won)
+            role = summary_role if summary_role in RIFT_ROLES else own_role
+            if role in RIFT_ROLES:
+                row.setdefault('roles', Counter())[role] += 1
+            kda = _insight_match_kda(match, own or {})
+            if kda is not None:
+                totals = row.setdefault('kda_totals', [0, 0, 0])
+                for index, value in enumerate(kda):
+                    totals[index] += value
+            if score is not None:
+                total, count = row.get('score_totals', (0, 0))
+                row['score_totals'] = (total + score, count + 1)
+        if not own:
+            continue
+        if champion:
+            _insight_record(my_champions, champion, won)
+        if champion_id is not None and (not champion or champion[0] != champion_id):
+            continue
+        scoreboard_games += 1
+        kda = _insight_match_kda(own, match)
+        date = match.get('created_at')
+        played_at = (_timestamp(date), date)
+        opponents = {}
+        for enemy in enemies:
+            opponent = _insight_champion(enemy, names, ids_by_name)
+            if opponent:
+                opponents[opponent[0]] = opponent
+        for opponent in opponents.values():
+            _record_counter(team, opponent, won, champion, kda, score, played_at)
+        if own_role not in RIFT_ROLES:
+            continue
+        rivals = [enemy for enemy in enemies if rift_role(enemy.get('role')) == own_role
+                  and not (lcu and enemy.get('role') == 'BOTTOM')]
+        if len(rivals) == 1:
+            opponent = _insight_champion(rivals[0], names, ids_by_name)
+            if opponent:
+                lane_games += 1
+                _record_counter(lane, opponent, won, champion, kda, score, played_at)
+    tiers, min_games = _insight_tiers(champions)
+    played = sorted(my_champions.values(), key=lambda row: (-row['games'], row['name'].casefold(), row['champion_id']))
+    return {'queue': queue, 'champion_id': champion_id, 'sample_games': sample_games, 'min_games': min_games, 'tiers': tiers,
+            'my_champions': [{key: row[key] for key in ('champion_id', 'name', 'games')} for row in played],
+            'counters': {'lane': {**_insight_counters(lane), 'sample_games': lane_games},
+                         'team': {**_insight_counters(team), 'sample_games': scoreboard_games}}}
+
+
 class DashboardHistory:
-    def __init__(self, store):
+    def __init__(self, store, champions=()):
         self.store=store; self.lock=threading.Lock(); self.cache={}; self.evolution_cache={};self.explorer_cache={}
+        self.champion_names = {champion['id']: champion['name'] for champion in champions}
+        self.champion_ids = {_key(champion[field]): champion['id'] for champion in champions
+                             for field in ('name', 'key') if isinstance(champion.get(field), str)}
+
+    def personal_insights(self, profile_id, queue='ranked', champion_id=None, *, identity_key=None):
+        if queue not in PERSONAL_INSIGHT_QUEUES:
+            raise ValueError('Escolha Geral R, Solo/Duo, Flex ou V5.')
+        if champion_id is not None and (type(champion_id) is not int or not 1 <= champion_id <= 9_999_999):
+            raise ValueError('Escolha um campeão válido.')
+        args = (profile_id, queue, champion_id, self.champion_names, self.champion_ids)
+        if not profile_id or not self.store.path.is_file():
+            return _personal_insights((), *args)
+        # The HTTP path supplies the current identity. Profile-only callers can use unambiguous stored boards.
+        identity = ('(SELECT CASE WHEN COUNT(*) = 1 THEN MIN(c.identity_key) END FROM official_match_details c '
+                    'WHERE c.profile_id=m.profile_id AND c.match_id=m.match_id)') if identity_key is None else '?'
+        params = (profile_id,) if identity_key is None else (identity_key, profile_id)
+        with closing(self.store._connect(readonly=True)) as con:
+            try:
+                rows = con.execute(
+                    'SELECT m.payload,d.payload FROM official_matches m LEFT JOIN official_match_details d '
+                    'ON m.profile_id=d.profile_id AND m.match_id=d.match_id AND d.identity_key=' + identity +
+                    ' WHERE m.profile_id=? ORDER BY m.created_at DESC, m.match_id DESC', params)
+            except sqlite3.OperationalError as exc:
+                if 'no such table: official_matches' in str(exc).lower():
+                    return _personal_insights((), *args)
+                if 'no such table: official_match_details' not in str(exc).lower():
+                    raise
+                rows = con.execute('SELECT payload,NULL FROM official_matches WHERE profile_id=? ORDER BY created_at DESC, match_id DESC',
+                                   (profile_id,))
+            return _personal_insights(rows, *args)
 
     def scored_details(self, profile_id, details, matches):
         """Add ratings to cached placar replies, without changing stored scoreboards."""
@@ -254,7 +498,7 @@ class DashboardHistory:
         return result
 
     def performance(self, profile_id, identity_key, queue, year, rank):
-        if queue not in ('all', 'solo', 'flex', 'normal', 'aram', 'other') or not re.fullmatch(r'all|[0-9]{4}', year):
+        if queue not in DASHBOARD_ANALYSIS_QUEUES or not re.fullmatch(r'all|[0-9]{4}', year):
             raise ValueError('Filtro inválido.')
         if not identity_key or not self.store.path.is_file():
             return performance_summary((), queue_filter=queue)
@@ -291,7 +535,7 @@ class DashboardHistory:
                 return performance_summary((), queue_filter=queue)
 
     def explore(self,profile_id,queue,sample,start='',end=''):
-        if queue not in ('all','solo','flex','normal','aram','other') or sample not in ('10','20','50','100','all'):raise ValueError('Filtro inválido.')
+        if queue not in DASHBOARD_ANALYSIS_QUEUES or sample not in ('10','20','50','100','all'):raise ValueError('Filtro inválido.')
         for value in (start,end):
             if value:
                 if not re.fullmatch(r'\d{4}-\d{2}-\d{2}',value):raise ValueError('Data inválida.')
@@ -314,7 +558,7 @@ class DashboardHistory:
             self.explorer_cache[key]=(revision,result)
         return result
     def evolution(self,profile_id,queue,period):
-        if queue not in ('all','solo','flex','normal','aram','other') or period not in (10,20,50):raise ValueError('Filtro inválido.')
+        if queue not in DASHBOARD_ANALYSIS_QUEUES or period not in (10,20,50):raise ValueError('Filtro inválido.')
         with closing(self.store._connect()) as con:
             try:
                 count,maxid=con.execute('SELECT COUNT(*),MAX(rowid) FROM official_matches WHERE profile_id=?',(profile_id,)).fetchone();revision=(count,maxid)

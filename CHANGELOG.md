@@ -2,6 +2,24 @@
 
 As mudanças do Setup Coach Local são registradas aqui. Notas, colocações e recomendações locais não são avaliações oficiais da Riot.
 
+## [1.6.0] - 2026-12-16
+
+Fila Ranqueada V5, seis temas visuais (com Elo da Temporada), Notas Pessoais por Matchup, Tier List & Counters Pessoais, Comparador Você vs Amigo e Timing & Compras no Raio-X.
+
+### Novidades
+
+- Suporte completo à fila Ranqueada V5 (queueId 710 e Elo RANKED_PREMADE_5x5) com filtro dedicado V5 no Dashboard, Histórico, Perfil do Invocador e Central de Evolução, além de entrada automática no Geral.
+- Nova aba Aparência nas Configurações com 6 temas visuais — Setup Pro, OLED Preto Puro, Vazio, Dourado Challenger, Esmeralda e Elo da Temporada (que adapta cores automaticamente ao seu maior elo ranqueado) — com artes exclusivas na sidebar, Portal SOMON e selo da versão dinâmicos.
+- Notas Pessoais por Matchup: anote lembretes específicos ou gerais contra qualquer campeão na Ficha (aba Confrontos) ou no Raio-X (Confronto Direto), com dificuldade opcional e destaque automático no Draft Inteligente e Durante a Partida.
+- Tier List Pessoal (S / A / B / C) e Meus Counters Pessoais na Central de Evolução, mostrando seu Ban Pessoal nº 1, sua Maior Freguesia, filtro pelo seu campeão, KDA/SOMON Score por confronto e atalho direto para suas notas.
+- Comparador de Invocadores (Você vs Amigo) acessível pelo Perfil, menu rápido de invocadores ou Busca Global, com Radar de 8 Pilares sobreposto, placar frente a frente de métricas, Tags de Invocador e Top 5 campeões.
+- Nova aba Timing & Compras no Raio-X da Partida (via timeline oficial da Riot) com curva de vantagem de ouro minuto a minuto, checkpoints (5m, 10m, 14m, 20m e 30m), linha do tempo real de compras com minutos e eventos-chave.
+
+### Melhorias e Correções
+
+- Central de Evolução agora é 100% focada em filas ranqueadas, com o novo filtro Geral R reunindo Solo/Duo, Flex e V5 (sem misturar Normal Game nem ARAM).
+- Polimento estrutural nos temas e na janela nativa do Windows: remoção do traço entre barra superior e sidebar e alinhamento horizontal estável ao alternar entre todos os temas.
+
 ## [1.5.1] — 2026-12-14
 
 Janela que lembra posição e monitor, runas de ARAM corrigidas, barra de progresso na atualização de meta e polimento geral baseado em testes reais.

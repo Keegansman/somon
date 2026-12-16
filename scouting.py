@@ -9,7 +9,7 @@ from statistics import mean
 import threading
 import time
 
-from local_history import canonical_game_mode, parse_page
+from local_history import RANKED_QUEUE_TYPES as _PROFILE_RANKS, RIFT_QUEUE_CATEGORIES, canonical_game_mode, parse_page
 from local_scoreboard import include_damage_taken, lcu_game_details
 from match_details import DetailsExtractionError, extract_scoreboard
 from riot_api import PLATFORM_ROUTE, RiotAPIError
@@ -99,7 +99,7 @@ def summarize(ranked, recent, puuid, champion_id, profile=None, *, matches=None)
     if isinstance(ranked, dict):
         queue_map, queues = ranked.get('queueMap'), ranked.get('queues')
         unranked = False
-        for queue, source in (('RANKED_SOLO_5x5','solo'), ('RANKED_FLEX_SR','flex')):
+        for source, queue in _PROFILE_RANKS.items():
             row = queue_map.get(queue) if isinstance(queue_map,dict) else None
             if not isinstance(row,dict) and isinstance(queues,list):
                 found = [r for r in queues if isinstance(r,dict) and r.get('queueType') == queue]
@@ -190,7 +190,7 @@ def _multi_search_stats(ranked, recent, puuid, names):
     rank = stats.get('rank')
     queues = ranked.get('queueMap', {}) if isinstance(ranked, dict) else {}
     if rank and rank['queue']:
-        queue = 'RANKED_SOLO_5x5' if rank['queue'] == 'solo' else 'RANKED_FLEX_SR'
+        queue = _PROFILE_RANKS[rank['queue']]
         row = queues.get(queue) if isinstance(queues, dict) else None
         if not isinstance(row, dict) and isinstance(ranked.get('queues'), list):
             row = next((r for r in ranked['queues'] if isinstance(r, dict) and r.get('queueType') == queue), None)
@@ -235,8 +235,8 @@ def _scouting_tag(key, name, tier, tooltip, **fields):
 
 def _scouting_rank_tags(ranked):
     ranks = _profile_lcu_ranks(ranked)
-    for queue, name in (('RANKED_SOLO_5x5', 'Solo/Duo'), ('RANKED_FLEX_SR', 'Flex')):
-        tier = ranks.get(queue, {}).get('tier')
+    for category, name in (('solo', 'Solo/Duo'), ('flex', 'Flex'), ('v5', 'Ranqueada V5')):
+        tier = ranks.get(_PROFILE_RANKS[category], {}).get('tier')
         if tier in ('MASTER', 'GRANDMASTER', 'CHALLENGER'):
             return [_scouting_tag('high-elo', 'High Elo', 'legendary', f'Elo atual {TIERS[tier]} · {name}.')]
     return []
@@ -342,7 +342,6 @@ def _recent_tags(matches, names=None):
 _PROFILE_ROLES = {'TOP': 'TOP', 'JUNGLE': 'JUNGLE', 'MIDDLE': 'MID', 'MID': 'MID',
                   'BOTTOM': 'ADC', 'ADC': 'ADC', 'UTILITY': 'SUPPORT', 'SUPPORT': 'SUPPORT'}
 _PROFILE_ROLE_ORDER = ('TOP', 'JUNGLE', 'MID', 'ADC', 'SUPPORT')
-_PROFILE_RANKS = {'solo': 'RANKED_SOLO_5x5', 'flex': 'RANKED_FLEX_SR'}
 
 
 def _optional_profile_read(fetch, *args):
@@ -379,7 +378,7 @@ def _profile_lcu_ranks(ranked):
     for queue in _PROFILE_RANKS.values():
         variants = [by_queue.get(queue), mapping.get(queue) if isinstance(mapping, dict) else None]
         for row in variants:
-            rank = _profile_rank(row, local=True) if isinstance(row, dict) else None
+            rank = _profile_rank(row, local=True) if isinstance(row, dict) and row.get('queueType', queue) == queue else None
             earlier = result.get(queue, {})
             if rank and sum(rank[key] is not None for key in ('wins', 'losses')) >= sum(
                     earlier.get(key) is not None for key in ('wins', 'losses')):
@@ -616,7 +615,7 @@ def _profile_sample(result, count, window):
     profile = result['profile']
     recent = profile['matches'] if count == 'all' else profile['matches'][:count]
     by_queue = {}
-    for queue in ('all', 'solo', 'flex', 'normal', 'aram'):
+    for queue in ('all', *RIFT_QUEUE_CATEGORIES, 'aram'):
         rows = [row for row in recent if queue_matches(match_queue(row.get('queue_id'), row.get('game_mode')), queue)]
         by_queue[queue] = {**_profile_summary(rows), 'teammates': _profile_teammates(rows, profile['riot_id'])}
     mastery = window.mastery
@@ -1102,7 +1101,7 @@ def public_stats(value):
     for key in ('overall','champion'):
         row = value.get(key)
         clean = ratio(row.get('wins'),row.get('losses')) if isinstance(row,dict) else None
-        if clean and key == 'overall' and row.get('source') in ('solo','flex','recent'):
+        if clean and key == 'overall' and row.get('source') in (*_PROFILE_RANKS, 'recent'):
             clean['source'] = row['source']
         result[key] = clean
     rank = value.get('rank')
@@ -1111,7 +1110,7 @@ def public_stats(value):
         tier = rank['tier']
         division = rank.get('division') if rank.get('division') in ('I','II','III','IV') and tier not in ('MASTER','GRANDMASTER','CHALLENGER') else ''
         result['rank'] = {'tier':tier,'division':division,'label':(TIERS.get(tier,'Sem ranque')+' '+division).strip(),
-                          'queue':rank.get('queue') if rank.get('queue') in ('solo','flex') else None}
+                          'queue':rank.get('queue') if rank.get('queue') in tuple(_PROFILE_RANKS) else None}
     kda = value.get('kda')
     result['kda'] = None
     if isinstance(kda,dict) and count(kda.get('count'),20) and kda['count']>0 and all(

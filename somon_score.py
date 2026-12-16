@@ -3,6 +3,8 @@
 from datetime import datetime
 from statistics import mean, pstdev
 
+from local_history import NORMAL_RIFT_QUEUE_IDS, RANKED_QUEUE_CATEGORIES, RANKED_QUEUE_TYPES, RIFT_QUEUE_CATEGORIES
+
 
 DISCLAIMER = 'Estimativa local do SOMON baseada nas suas estatísticas reais.'
 # KDA, participação em abates, dano, ouro, farm, visão e sobrevivência.
@@ -65,19 +67,31 @@ def _is_aram(queue_id, game_mode):
 
 
 def match_queue(queue_id, game_mode=None):
-    if queue_id == 420:
-        return 'solo'
-    if queue_id == 440:
-        return 'flex'
-    if queue_id in (400, 430, 490):
+    if type(queue_id) is int and queue_id in RANKED_QUEUE_CATEGORIES:
+        return RANKED_QUEUE_CATEGORIES[queue_id]
+    if queue_id in NORMAL_RIFT_QUEUE_IDS:
         return 'normal'
     return 'aram' if _is_aram(queue_id, game_mode) else 'other'
 
 
 def queue_matches(category, queue_filter):
     if queue_filter == 'all':
-        return category in ('solo', 'flex', 'normal')
+        return category in RIFT_QUEUE_CATEGORIES
+    if queue_filter == 'ranked':
+        return category in RANKED_QUEUE_TYPES
     return category == queue_filter
+
+
+def rank_order_key(rank):
+    """Compare current ranks by tier and division, then by LP within that rank."""
+    if not isinstance(rank, dict):
+        return -1, 0
+    tier = rank.get('tier')
+    reference = (tier, '' if tier in ('MASTER', 'GRANDMASTER', 'CHALLENGER') else rank.get('division'))
+    if reference not in _RANKS:
+        return -1, 0
+    lp = rank.get('lp')
+    return _RANKS.index(reference), lp if _count(lp) else 0
 
 
 def _scoreboard_metrics(scoreboard, duration):
@@ -173,7 +187,7 @@ def _tier_label(rank):
     return ' '.join(part for part in (_TIERS[tier], division) if part)
 
 
-def _performance_sample(matches, queue_filter, presorted=False):
+def _performance_sample(matches, queue_filter, presorted=False, *, limit=20):
     if not presorted:
         matches = sorted(matches, key=_match_time, reverse=True)
     sample, seen = [], set()
@@ -203,7 +217,7 @@ def _performance_sample(matches, queue_filter, presorted=False):
                        'radar': _player_radar(index, player, aram, kda, metrics, rates)})
         if isinstance(match_id, str):
             seen.add(match_id)
-        if len(sample) == 20:
+        if len(sample) == limit:
             break
     return sample
 
@@ -308,9 +322,9 @@ def _radar_goals(pillars, recent, average):
     return goals
 
 
-def radar_and_goals(matches, queue_filter='all'):
-    """Profile up to 20 completed scoreboards and track goals across the latest five."""
-    return _radar_summary(_performance_sample(matches, queue_filter), queue_filter)
+def radar_and_goals(matches, queue_filter='all', *, limit=20):
+    """Profile completed scoreboards and track goals across the latest five."""
+    return _radar_summary(_performance_sample(matches, queue_filter, limit=limit), queue_filter)
 
 
 def performance_summary(matches, current_rank=None, *, presorted=False, queue_filter='all'):
@@ -330,13 +344,10 @@ def performance_summary(matches, current_rank=None, *, presorted=False, queue_fi
     if size >= 5:
         signal = .7 * average + .3 * win_rate
         direction = 1 if signal >= 65 else -1 if signal < 49 else 0
-        reference = None
-        if isinstance(current_rank, dict):
-            name, division = current_rank.get('tier'), current_rank.get('division')
-            reference = (name, '' if name in ('MASTER', 'GRANDMASTER', 'CHALLENGER') else division)
-        if reference in _RANKS:
+        reference, _ = rank_order_key(current_rank)
+        if reference >= 0:
             tier = {-1: 'Abaixo do esperado', 0: 'No nível do seu elo', 1: 'Acima do seu elo'}[direction]
-            target = max(0, min(len(_RANKS) - 1, _RANKS.index(reference) + direction))
+            target = max(0, min(len(_RANKS) - 1, reference + direction))
             estimated_rank = f'Ritmo de {_tier_label(_RANKS[target])}'
         else:
             tier = {-1: 'Ritmo abaixo da referência', 0: 'Ritmo estável', 1: 'Ritmo alto'}[direction]

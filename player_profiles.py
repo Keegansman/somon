@@ -18,13 +18,16 @@ import unicodedata
 import uuid
 
 from league_client import LeagueClient, _role
+from local_history import RANKED_QUEUE_CATEGORIES, RANKED_QUEUE_TYPES, RIFT_QUEUE_IDS
 from purchase_plans import champion_key
 from scouting import _profile_cs, _recent_tags, _scouting_rank_tags
 
 
-QUEUE = 'RANKED_SOLO_5x5'
-FLEX = 'RANKED_FLEX_SR'
-RIFT_QUEUES = {400, 420, 430, 440, 490, 700}
+QUEUE = RANKED_QUEUE_TYPES['solo']
+FLEX = RANKED_QUEUE_TYPES['flex']
+V5 = RANKED_QUEUE_TYPES['v5']
+RIFT_QUEUES = {*RIFT_QUEUE_IDS, 700}
+_RANKED_CATEGORY = {queue: category for category, queue in RANKED_QUEUE_TYPES.items()}
 ARAM_QUEUES = {450, 2400}
 RECENT_LIMIT = 20
 MIN_TAG_GAMES = 5
@@ -112,8 +115,8 @@ def own_display_identity(active, player):
     return candidate if candidate and candidate == _identity(active, allow_compound=True) else None
 
 
-def _ranked_unavailable(reason):
-    return dict(available=False, queue=QUEUE, tier=None, division=None, lp=None,
+def _ranked_unavailable(reason, queue=QUEUE):
+    return dict(available=False, queue=queue, tier=None, division=None, lp=None,
                 wins=None, losses=None, win_rate=None, record_complete=False, reason=reason)
 
 
@@ -126,10 +129,11 @@ def _recent_unavailable(reason):
 def parse_ranked(value, *, preferred_queue=QUEUE, own=True):
     """Prefere a fila pedida e conserva o elo quando falta o placar."""
     if not isinstance(value, dict):
-        return _ranked_unavailable('Resposta de classificação inválida.')
+        return _ranked_unavailable('Resposta de classificação inválida.', preferred_queue)
     queue_map, queues = value.get('queueMap'), value.get('queues')
     fallback = None
-    for queue in (FLEX, QUEUE) if preferred_queue == FLEX else (QUEUE, FLEX):
+    preferred_order = {V5: (V5,), FLEX: (FLEX, QUEUE), QUEUE: (QUEUE, FLEX)}
+    for queue in preferred_order.get(preferred_queue, preferred_order[QUEUE]):
         entry = queue_map.get(queue) if isinstance(queue_map, dict) else None
         if entry is None and isinstance(queues, list) and len(queues) <= 100:
             matches = [item for item in queues if isinstance(item, dict) and item.get('queueType') == queue]
@@ -152,7 +156,8 @@ def parse_ranked(value, *, preferred_queue=QUEUE, own=True):
             return result
         if fallback is None:
             fallback = result
-    return fallback or _ranked_unavailable('Cliente não informou a classificação Solo/Duo ou Flex.')
+    message = 'Cliente não informou a classificação da Ranqueada V5.' if preferred_queue == V5 else 'Cliente não informou a classificação Solo/Duo ou Flex.'
+    return fallback or _ranked_unavailable(message, preferred_queue)
 
 
 def _match_role(participant):
@@ -276,7 +281,7 @@ def _recent_summary(valid, champion_id, now, names=None):
     if total >= MIN_TAG_GAMES:
         if top and top[0][1] >= 4 and top[0][1] / total >= .6:
             tag('otp', 'good', top[0][0])
-        if sum(g['queue'] in (420, 440) for g in valid) / total <= .2:
+        if sum(g['queue'] in RANKED_QUEUE_CATEGORIES for g in valid) / total <= .2:
             tag('casual', 'caution')
         if kda >= 3:
             tag('kda', 'good')
@@ -636,7 +641,7 @@ class PlayerProfiles:
                     recent['profile_tags'] = rank_tags + recent.get('profile_tags', [])
                 if _number(ranked['win_rate']) and ranked['losses']:
                     player['overall'] = {'rate':ranked['win_rate'], 'count':ranked['wins'] + ranked['losses'],
-                                         'source':'flex' if ranked['queue'] == FLEX else 'solo'}
+                                         'source':_RANKED_CATEGORY[ranked['queue']]}
                 elif recent['available']:
                     player['overall'] = {'rate':recent['win_rate'], 'count':recent['games'], 'source':'recent'}
                 if self._roles[index] != 'AUTO':

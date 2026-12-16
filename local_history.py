@@ -2,6 +2,19 @@
 from collections import Counter
 from datetime import datetime, timezone, timedelta
 
+V5_QUEUE_ID = 710
+RANKED_QUEUE_CATEGORIES = {420: 'solo', 440: 'flex', V5_QUEUE_ID: 'v5'}
+RANKED_QUEUE_TYPES = {'solo': 'RANKED_SOLO_5x5', 'flex': 'RANKED_FLEX_SR', 'v5': 'RANKED_PREMADE_5x5'}
+RANKED_SESSION_QUEUES = {
+    420: ('ranked_solo_duo', 'Ranqueada Solo/Duo'),
+    440: ('ranked_flex', 'Ranqueada Flex'),
+    V5_QUEUE_ID: ('ranked_v5', 'Ranqueada V5'),
+}
+NORMAL_RIFT_QUEUE_IDS = (400, 430, 490)
+RIFT_QUEUE_IDS = (*RANKED_QUEUE_CATEGORIES, *NORMAL_RIFT_QUEUE_IDS)
+RIFT_QUEUE_CATEGORIES = (*RANKED_QUEUE_TYPES, 'normal')
+QUEUE_FILTERS = ('all', *RIFT_QUEUE_CATEGORIES, 'aram', 'other')
+
 # Datas oficiais de temporadas ranqueadas; os dias de transição ficam desconhecidos.
 # Fontes: 25.S1.1, 25.09, 25.16, 26.1, 26.9 e 26.14, notas da Riot.
 BR_SEASONS = (
@@ -25,7 +38,7 @@ def season_for(created_at, region):
 
 
 def canonical_game_mode(queue, mode=None):
-    if queue in (400,420,430,440,490): return 'RIFT'
+    if queue in RIFT_QUEUE_IDS: return 'RIFT'
     if queue in (450,2400) or mode in ('ARAM','KIWI'): return 'ARAM'
     return 'RIFT' if mode=='RIFT' else 'OTHER'
 

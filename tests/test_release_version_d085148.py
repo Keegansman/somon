@@ -6,7 +6,7 @@ import re
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
-VERSION = '1.5.1'
+VERSION = '1.6.0'
 
 
 class ReleaseVersionTests(unittest.TestCase):
@@ -39,11 +39,11 @@ class ReleaseVersionTests(unittest.TestCase):
     def test_release_documentation_covers_every_area(self):
         changelog = (ROOT / 'CHANGELOG.md').read_text(encoding='utf-8')
         self.assertEqual(next(line for line in changelog.splitlines() if line.startswith('## [')),
-                         f'## [{VERSION}] — 2026-12-14')
+                         f'## [{VERSION}] - 2026-12-16')
         app_changelog = json.loads((ROOT / 'somon_changelog.json').read_text(encoding='utf-8'))
         release = app_changelog['releases'][0]
         self.assertEqual(release['version'], VERSION)
-        self.assertIn(f'## [{VERSION}] — {release["date"]}', changelog)
+        self.assertIn(f'## [{VERSION}] - {release["date"]}', changelog)
         for note in release['added'] + release['changed']:
             self.assertIn(f'- {note}', changelog)
         self.assertIn('## [1.3.0]', changelog)

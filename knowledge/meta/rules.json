@@ -1,0 +1,116 @@
+{
+  "schema": 1,
+  "rules": [
+    {
+      "id": "physical",
+      "text": "Armadura mitiga dano físico (ataques, críticos e habilidades físicas). AD no atributo não garante 100% dano físico.",
+      "counter_tags": [
+        "armor"
+      ]
+    },
+    {
+      "id": "magic",
+      "text": "Resistência Mágica mitiga dano mágico. AP no atributo não garante 100% dano mágico.",
+      "counter_tags": [
+        "mr"
+      ]
+    },
+    {
+      "id": "true",
+      "text": "Armadura e RM não mitigam dano verdadeiro; responda com Vida, escudos (salvo quebra-escudo/execução), Estase e alcance.",
+      "counter_tags": []
+    },
+    {
+      "id": "damage_mix",
+      "text": "Contra ameaça só física não compre defesa só de RM (Rookern, Força da Natureza, Malmortius, Banshee); faça o inverso contra dano mágico puro (Randuin, Espinhos, Coração Congelado, Botas Galvanizadas). Em dano misto, priorize quem decide a luta.",
+      "counter_tags": [
+        "armor",
+        "mr",
+        "stasis",
+        "tenacity"
+      ]
+    },
+    {
+      "id": "anti_tank",
+      "text": "Letalidade e Penetração Mágica fixa punem alvos frágeis; contra Armadura/RM ou Vida alta use penetração percentual (Dominik, Lembrete, Cutelo, Serylda, Cajado do Vazio, Criptoflora, Maldição Sanguinária, Terminus) ou % de Vida (Liandry, Rei Destruído).",
+      "counter_tags": [
+        "anti_tank"
+      ]
+    },
+    {
+      "id": "grievous",
+      "text": "Apenas itens com CORTA-CURA aplicam Feridas Dolorosas (40%): Lembrete Mortal, Serrespada Quimiopunk, Morellonomicon e Armadura de Espinhos (só ao receber ataque básico). Compre o componente de 800g cedo se precisar e feche depois do núcleo.",
+      "counter_tags": [
+        "grievous"
+      ]
+    },
+    {
+      "id": "anti_crit",
+      "text": "Presságio de Randuin reduz diretamente dano de Acertos Críticos (-30%); Coração Congelado reduz Velocidade de Ataque em área (-20%); Armadura comum segue útil contra dano físico não crítico.",
+      "counter_tags": [
+        "anti_crit"
+      ]
+    },
+    {
+      "id": "anti_shield",
+      "text": "Corta-cura não reduz escudos. Apenas Presa da Serpente reduz escudos inimigos; use quando escudos recorrentes travam abates.",
+      "counter_tags": [
+        "anti_shield"
+      ]
+    },
+    {
+      "id": "cc_defense",
+      "text": "Tenacidade (Mercúrio, Sterak, Limite da Razão, Fome Eterna) reduz atordoamento/enraizamento/silêncio, mas não Arremesso ao Ar nem Supressão; contra Supressão só Cimitarra Mercurial (ativo) ou Escudo de Feitiço (Banshee, Limiar).",
+      "counter_tags": [
+        "tenacity",
+        "spell_shield"
+      ]
+    },
+    {
+      "id": "hybrids",
+      "text": "Dança da Morte une AD, Armadura e atraso de dano por 3s (limpa ao abater); Zhonya e Anjo Guardião dão Estase; Mercúrio une RM e Tenacidade. Passivas Salva-Vidas não acumulam.",
+      "counter_tags": [
+        "armor",
+        "mr",
+        "stasis",
+        "tenacity",
+        "spell_shield"
+      ]
+    },
+    {
+      "id": "vision",
+      "text": "No Rift, Sentinela de Controle custa 75 de ouro e trinkets controlam visão; itens de combate como Serrespada e Limite da Razão não dão visão. Em ARAM não prescreva sentinelas do Rift.",
+      "counter_tags": []
+    },
+    {
+      "id": "tempo",
+      "text": "Não atrase botas aprimoradas quando defesa ou mobilidade na rota garante farm e rotações; feche seu núcleo antes de completar situacionais usando componentes baratos quando urgente.",
+      "counter_tags": []
+    },
+    {
+      "id": "top",
+      "text": "Topo: controle ondas, trocas, risco de gank e tempo de pressão lateral.",
+      "counter_tags": []
+    },
+    {
+      "id": "jungle",
+      "text": "Selva: controle ritmo de limpeza, prioridade das rotas, participação e objetivos.",
+      "counter_tags": []
+    },
+    {
+      "id": "mid",
+      "text": "Meio: controle ondas, trocas, recursos e chegada primeiro às lutas no rio.",
+      "counter_tags": []
+    },
+    {
+      "id": "adc",
+      "text": "Atirador: priorize farm, alcance, posicionamento seguro e DPS contínuo.",
+      "counter_tags": []
+    },
+    {
+      "id": "support",
+      "text": "Suporte: foque visão, participação, iniciação, proteção e sobrevivência; não cobre dano ou CS.",
+      "counter_tags": []
+    }
+  ]
+}

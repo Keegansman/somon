@@ -7,6 +7,7 @@
   <title>SOMON</title>
   <link rel="icon" href="/favicon.ico" type="image/x-icon" sizes="16x16 24x24 32x32 48x48 64x64 256x256">
   <link rel="icon" href="/icon.svg" type="image/svg+xml" sizes="any">
+  <script src="/theme-init.js"></script>
   <link rel="stylesheet" href="/style.css">
   <script src="/app.js" defer></script>
 </head>
@@ -86,7 +87,11 @@
   </section>
   <div class="app-shell">
     <header class="topbar" aria-label="Barra superior">
-      <a class="brand" href="#" id="brand-link" aria-label="SOMON, Dashboard"><img src="/icon.svg" width="40" height="40" alt=""><span class="brand-name">SOMON</span></a>
+      <a class="brand" href="#" id="brand-link" aria-label="SOMON, Dashboard"><svg class="brand-portal" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="40" height="40" aria-hidden="true">
+        <path class="portal-arc-front" fill="#29D3FF" d="M59 5C35 6 9 23 11 36c1 4 6 7 15 8C12 47 4 42 4 34 4 20 30 2 59 5Z"/>
+        <path class="portal-arc-back" fill="#2F80ED" d="M5 59c24-1 49-17 48-30-1-5-6-8-15-8 13-4 22 1 22 9C60 45 34 63 5 59Z"/>
+        <path class="portal-star" fill="#E5F3FF" d="M33 22 36 30 43 33 36 36 33 44 30 36 23 33 30 30Z"/>
+      </svg><span class="brand-name">SOMON</span></a>
       <div class="topbar-main">
         <button type="button" class="topbar-version" id="topbar-version" title="Ver novidades e roadmap do SOMON"><span id="topbar-version-label">v—</span><span class="nav-new-dot" id="somon-topbar-dot" hidden aria-label="Novidades não lidas"></span></button>
         <div class="global-search" id="global-search">
@@ -144,7 +149,7 @@
         <button class="nav-item" data-view="settings"><svg class="icon"><use href="#i-nav-settings"/></svg><span>Configurações</span></button>
         <button type="button" class="nav-item" data-view="app-updates"><svg class="icon" aria-hidden="true"><use href="#i-nav-updates"/></svg><span>Novidades do App</span><span class="nav-new-dot" id="somon-changelog-dot" hidden aria-label="Novidades não lidas"></span><span class="nav-active-dot" aria-hidden="true"></span></button>
       </nav>
-      <div class="sidebar-footer"><span class="local-dot"></span><span>Executado neste PC</span><button type="button" class="version" id="app-version" title="Ver novidades e roadmap do SOMON">v1.5.1</button></div>
+      <div class="sidebar-footer"><span class="local-dot"></span><span>Executado neste PC</span><button type="button" class="version" id="app-version" title="Ver novidades e roadmap do SOMON">v1.6.0</button></div>
     </aside>
     <main class="workspace" id="main-content">
       <aside id="app-update-banner" class="app-update-banner" aria-labelledby="app-update-banner-title" hidden>
@@ -175,7 +180,7 @@
         <!-- DS-04B-01: identidade local real; prévia visual isolada e opcional. -->
         <header class="home-heading dv-heading"><div><h1 id="home-title">Visão geral</h1><p class="page-subtitle" id="home-subtitle">Seu desempenho no League of Legends</p></div><div class="home-sync-cluster" id="home-sync-cluster" data-state="idle"><div class="home-sync-copy" aria-live="polite"><details class="home-sync-info"><summary id="home-sync-label">● Aguardando atualização</summary><p id="home-refresh-detail" role="status" aria-live="polite">Selecione uma conta para consultar seus dados.</p></details><span class="dv-refresh-status" id="home-refresh-status">Última atualização: —</span></div><button type="button" class="dv-refresh-action" id="home-refresh" aria-describedby="home-refresh-status home-refresh-detail"><svg class="icon" aria-hidden="true"><use href="#i-reset"/></svg><span id="home-refresh-label">Atualizar agora</span></button></div></header>
         <div id="home-real" aria-busy="true">
-          <div class="home-global-filters"><div class="home-queue-selector dv-queue-tabs" id="home-queue-tabs" role="tablist" aria-label="Modo de jogo"><button type="button" role="tab" id="home-tab-all" data-home-queue="all" aria-controls="home-stats-matrix home-match-list home-queue-panel" aria-selected="true" tabindex="0">Geral (Tudo)</button><button type="button" role="tab" id="home-tab-solo" data-home-queue="solo" aria-controls="home-stats-matrix home-match-list home-queue-panel" aria-selected="false" tabindex="-1">Solo/Duo</button><button type="button" role="tab" id="home-tab-flex" data-home-queue="flex" aria-controls="home-stats-matrix home-match-list home-queue-panel" aria-selected="false" tabindex="-1">Flex</button><button type="button" role="tab" id="home-tab-normal" data-home-queue="normal" aria-controls="home-stats-matrix home-match-list home-queue-panel" aria-selected="false" tabindex="-1">Normal</button><button type="button" role="tab" id="home-tab-aram" data-home-queue="aram" aria-controls="home-stats-matrix home-match-list home-queue-panel" aria-selected="false" tabindex="-1">ARAM</button></div>
+          <div class="home-global-filters"><div class="home-queue-selector dv-queue-tabs" id="home-queue-tabs" role="tablist" aria-label="Modo de jogo"><button type="button" role="tab" id="home-tab-all" data-home-queue="all" aria-controls="home-stats-matrix home-match-list home-queue-panel" aria-selected="true" tabindex="0">Geral (Tudo)</button><button type="button" role="tab" id="home-tab-solo" data-home-queue="solo" aria-controls="home-stats-matrix home-match-list home-queue-panel" aria-selected="false" tabindex="-1">Solo/Duo</button><button type="button" role="tab" id="home-tab-flex" data-home-queue="flex" aria-controls="home-stats-matrix home-match-list home-queue-panel" aria-selected="false" tabindex="-1">Flex</button><button type="button" role="tab" id="home-tab-v5" data-home-queue="v5" aria-controls="home-stats-matrix home-match-list home-queue-panel" aria-selected="false" tabindex="-1" title="Ranqueada V5">V5</button><button type="button" role="tab" id="home-tab-normal" data-home-queue="normal" aria-controls="home-stats-matrix home-match-list home-queue-panel" aria-selected="false" tabindex="-1">Normal</button><button type="button" role="tab" id="home-tab-aram" data-home-queue="aram" aria-controls="home-stats-matrix home-match-list home-queue-panel" aria-selected="false" tabindex="-1">ARAM</button></div>
             <div class="home-filter-actions">
               <div id="home-year-tabs" class="dv-year-tabs" role="group" aria-label="Ano das partidas do histórico local"></div>
               <details id="home-block-picker" class="home-block-picker">
@@ -416,6 +421,7 @@
           <div><h3>Aliados</h3><div id="draft-allies" class="draft-slots"></div></div>
           <div><h3>Adversários</h3><div id="draft-enemies" class="draft-slots"></div></div>
         </div>
+        <section id="draft-matchup-notes" class="matchup-notes" hidden></section>
         <section id="draft-bench-section" class="aram-bench" hidden><h3>Bancada (Trocas)</h3><div id="draft-bench" class="aram-bench-list"></div><div id="draft-bench-preview"></div></section>
         <p class="draft-counter-note" id="draft-counter-note" hidden></p>
         <section id="draft-advisor" class="draft-advisor" aria-labelledby="draft-advisor-title" hidden>
@@ -469,7 +475,7 @@
 </div>
 <aside class="d07-tab-central live-action-column" aria-label="Compras e confronto"><h3 id="tab-central-title" class="live-sr-only">Central da Partida</h3>
 <section class="live-purchase-panel" id="tab-own-purchase" tabindex="-1" aria-label="Próxima compra e sua build"><header><h3>Próxima compra · Sua Build</h3><strong id="live-purchase-gold">—</strong><div id="live-variant-pills" class="live-variant-pills" role="group" aria-label="Variante da sua build" hidden></div></header><div id="live-next-content" role="status"></div><div id="purchase-options" class="purchase-options live-component-options" aria-label="Componentes do próximo item"></div><div class="live-build-consultation"><section id="tab-build" aria-label="Sua Build"></section><button type="button" id="purchase-choose-build" class="button button-outline button-small" disabled>Escolher build</button><section id="tab-instant-build" class="tab-instant-build" aria-label="Build recomendada do jogador selecionado" hidden></section></div><div class="purchase-hud-controls"><button type="button" id="purchase-overlay-toggle" class="button button-primary button-small" aria-pressed="false" disabled>Mostrar itens no jogo</button></div></section>
-<section id="tab-comparison" aria-label="Confronto selecionado"><header class="live-comparison-heading"><h4>Confronto selecionado</h4><button type="button" class="button button-outline button-small comparison-manual" id="show-comparison" title="Envio manual da comparação da sua função com os dados atuais; usa as preferências salvas da sobreposição" disabled>Mostrar no jogo</button></header></section><section id="tab-plan" aria-label="Plano de Confronto"></section>
+<section id="tab-comparison" aria-label="Confronto selecionado"><header class="live-comparison-heading"><h4>Confronto selecionado</h4><button type="button" class="button button-outline button-small comparison-manual" id="show-comparison" title="Envio manual da comparação da sua função com os dados atuais; usa as preferências salvas da sobreposição" disabled>Mostrar no jogo</button></header><section id="tab-matchup-note" class="matchup-notes" hidden></section></section><section id="tab-plan" aria-label="Plano de Confronto"></section>
 </aside></div></section></div><div id="live-reference-compat" hidden><div id="live-tab-reference-compat" hidden><section id="tab-overview"></section><div id="objective-list"></div><section id="players-panel"><span id="players-freshness"></span><p id="players-history-status"></p><p id="friends-match-status"></p><div id="friends-match-list"></div><section id="friend-match-detail" hidden><h4 id="friend-match-title"></h4></section><div id="players-teams"></div></section></div><div id="live-farm-graph" class="d07-farm-time"><small class="d07-muted">Farm/min observado nesta partida</small><div class="chart-wrap"><svg id="farm-chart" viewBox="0 0 680 170" role="img" aria-label="Gráfico de farm por minuto ao longo desta sessão"><defs><linearGradient id="chart-fill" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stop-color="#29D3FF" stop-opacity=".19"/><stop offset="100%" stop-color="#29D3FF" stop-opacity="0"/></linearGradient></defs><g class="chart-grid"><path d="M38 22H672M38 63H672M38 104H672M38 145H672"/></g><g class="chart-labels"><text id="chart-y3" x="0" y="26">9</text><text id="chart-y2" x="0" y="67">6</text><text id="chart-y1" x="0" y="108">3</text><text x="0" y="149">0</text><text id="chart-x0" x="38" y="168">0:00</text><text id="chart-x1" x="350" y="168" text-anchor="middle">—</text><text id="chart-x2" x="672" y="168" text-anchor="end">—</text></g><path id="chart-area" fill="url(#chart-fill)" d=""/><path id="chart-line" fill="none" stroke="#29D3FF" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" d=""/><circle id="chart-point" r="4" fill="#29D3FF" hidden/></svg><div class="chart-empty" id="chart-empty"><span>O ritmo aparece conforme a partida acontece.</span></div></div></div><div id="live-comparison-compat" hidden><div id="lane-reading-content" data-tone="unavailable"></div><div id="opponents-panel"><span id="opponent-freshness"></span><p id="opponent-reason"></p><div id="opponent-comparison" hidden></div><div id="opponent-differences" hidden></div><details id="enemy-roster" hidden><summary id="enemy-roster-summary"></summary><div id="enemy-roster-list"></div></details></div></div><div id="live-delivery-compat" hidden><span id="notification-status"></span><span id="voice-status"></span><p id="notification-dashboard-help"></p><button type="button" id="quick-notification" disabled aria-label="Notificações do Windows" aria-pressed="true"></button></div><details class="live-extra" id="live-purchase-components"><summary>Sobre o guia de compras</summary><section class="purchase-guide panel" id="purchase-guide" aria-labelledby="purchase-title">
               <div class="section-heading"><div><p class="eyebrow">SEU PLANO DE ITENS</p><h2 id="purchase-title">Componentes e opções do plano</h2></div><span id="purchase-gold" class="purchase-gold">Aguardando dados atuais</span></div>
               <p id="purchase-message" class="purchase-message">O Coach usa sua escolha salva; sem ela, busca a mais escolhida disponível no cache. Você pode escolher outra build em Build e runas.</p>
@@ -664,7 +670,7 @@
       <dialog id="home-match-modal" class="scoreboard-dialog home-match-modal" aria-labelledby="home-match-title"><header class="home-match-head"><div class="home-match-identity"><span id="home-match-portrait"></span><div class="home-match-heading"><div class="home-match-headline"><span id="home-match-result" class="home-match-result">RESULTADO —</span><h2 id="home-match-title">Placar da partida</h2><span id="home-match-grade"></span></div><p id="home-match-meta"></p></div></div><div class="home-match-summary"><strong id="home-match-kills">— × —</strong><small>Abates · aliado × inimigo</small></div><div class="home-match-actions"><button type="button" class="text-button" id="home-match-history">Ver no Histórico →</button><button type="button" class="button button-outline" id="home-match-close">Fechar</button></div></header><div id="home-match-body"></div></dialog>
       <dialog id="home-trend-explorer" class="hc-explorer trend-explorer" aria-labelledby="home-trend-title"><header class="hc-modal-head"><div><h2 id="home-trend-title">Explorador de escalada</h2><p id="home-trend-summary"></p></div><button type="button" class="button button-outline" id="home-trend-close">Fechar</button></header><div id="home-trend-periods" class="trend-periods" role="group" aria-label="Período da tendência"><button type="button" data-trend-period="day" aria-pressed="false">Diário</button><button type="button" data-trend-period="week" aria-pressed="false">Semanal</button><button type="button" data-trend-period="month" aria-pressed="false">Mensal</button><button type="button" data-trend-period="season" aria-pressed="true">Temporada</button></div><p class="d07-muted" id="home-trend-description">Temporada usa todo o recorte de fila/ano selecionado.</p><div class="trend-explorer-plot"><div id="home-trend-axis" class="dv-trend-axis" aria-label="Escala da tendência"></div><div class="trend-scroll" id="home-trend-scroll" tabindex="0" aria-label="Gráfico de partidas, rolável horizontalmente"><svg id="home-trend-full" role="group" aria-label="Partidas e intervalos consultáveis"></svg></div></div><p id="home-trend-reading" class="trend-reading" role="status" aria-live="polite">Passe sobre um ponto ou intervalo; use Tab para consultar pelo teclado.</p></dialog>
       <dialog id="home-champions-explorer" class="hc-explorer" aria-labelledby="home-champions-explorer-title"><header class="hc-modal-head"><div><h2 id="home-champions-explorer-title">Todos os campeões jogados</h2><p id="home-champions-explorer-summary"></p></div><button type="button" id="home-champions-explorer-close" class="button button-outline">Fechar</button></header><div class="hc-filters"><label>Buscar campeão<input id="home-champions-search" type="search" autocomplete="off"></label><label>Ordenar<select id="home-champions-sort"><option value="most">Mais jogados</option><option value="rate">Maior taxa de vitória (5+ primeiro)</option><option value="kda">Melhor KDA</option><option value="grade">Melhor nota</option><option value="name">Nome A–Z</option></select></label></div><p id="home-champions-results" role="status" aria-live="polite"></p><div id="home-champions-list" class="hc-list"></div></dialog>
-      <dialog id="evolution-explorer" class="evolution-explorer" aria-labelledby="evolution-explorer-title"><header class="evo-modal-head"><div><h2 id="evolution-explorer-title">Explorador de evolução</h2><p id="evo-modal-status" role="status">Histórico local</p></div><button id="evo-close" type="button">Fechar</button></header><div class="evo-filters"><label>Fila<select id="evo-queue"><option value="all">Geral</option><option value="solo">Solo/Duo</option><option value="flex">Flex</option><option value="normal">Normal</option><option value="aram">ARAM</option><option value="other">Outros</option></select></label><label>Amostra<select id="evo-sample"><option>10</option><option>20</option><option>50</option><option>100</option><option value="all">Todas</option></select></label><label>De<input type="date" id="evo-start"></label><label>Até<input type="date" id="evo-end"></label></div><div class="evo-tabs" role="tablist" aria-label="Análise de evolução"><button id="evo-tab-overview" data-evo-tab="overview" role="tab" aria-controls="evo-overview" aria-selected="true">Visão geral</button><button id="evo-tab-charts" data-evo-tab="charts" role="tab" aria-controls="evo-charts" aria-selected="false" tabindex="-1">Gráficos</button><button id="evo-tab-champions" data-evo-tab="champions" role="tab" aria-controls="evo-champions" aria-selected="false" tabindex="-1">Campeões e funções</button><button id="evo-tab-compare" data-evo-tab="compare" role="tab" aria-controls="evo-compare" aria-selected="false" tabindex="-1">Comparativos</button></div><section id="evo-overview" role="tabpanel" aria-labelledby="evo-tab-overview"></section><section id="evo-charts" role="tabpanel" aria-labelledby="evo-tab-charts" hidden></section><section id="evo-champions" role="tabpanel" aria-labelledby="evo-tab-champions" hidden></section><section id="evo-compare" role="tabpanel" aria-labelledby="evo-tab-compare" hidden></section></dialog>
+      <dialog id="evolution-explorer" class="evolution-explorer" aria-labelledby="evolution-explorer-title"><header class="evo-modal-head"><div><h2 id="evolution-explorer-title">Explorador de evolução</h2><p id="evo-modal-status" role="status">Histórico local</p></div><button id="evo-close" type="button">Fechar</button></header><div class="evo-filters"><label>Fila<select id="evo-queue"><option value="all">Geral</option><option value="solo">Solo/Duo</option><option value="flex">Flex</option><option value="v5">V5</option><option value="normal">Normal</option><option value="aram">ARAM</option><option value="other">Outros</option></select></label><label>Amostra<select id="evo-sample"><option>10</option><option>20</option><option>50</option><option>100</option><option value="all">Todas</option></select></label><label>De<input type="date" id="evo-start"></label><label>Até<input type="date" id="evo-end"></label></div><div class="evo-tabs" role="tablist" aria-label="Análise de evolução"><button id="evo-tab-overview" data-evo-tab="overview" role="tab" aria-controls="evo-overview" aria-selected="true">Visão geral</button><button id="evo-tab-charts" data-evo-tab="charts" role="tab" aria-controls="evo-charts" aria-selected="false" tabindex="-1">Gráficos</button><button id="evo-tab-champions" data-evo-tab="champions" role="tab" aria-controls="evo-champions" aria-selected="false" tabindex="-1">Campeões e funções</button><button id="evo-tab-compare" data-evo-tab="compare" role="tab" aria-controls="evo-compare" aria-selected="false" tabindex="-1">Comparativos</button></div><section id="evo-overview" role="tabpanel" aria-labelledby="evo-tab-overview"></section><section id="evo-charts" role="tabpanel" aria-labelledby="evo-tab-charts" hidden></section><section id="evo-champions" role="tabpanel" aria-labelledby="evo-tab-champions" hidden></section><section id="evo-compare" role="tabpanel" aria-labelledby="evo-tab-compare" hidden></section></dialog>
       <dialog id="mastery-explorer" class="mastery-explorer" aria-labelledby="mastery-explorer-title">
         <header class="mastery-explorer-header">
           <div><h2 id="mastery-explorer-title">Explorador de maestrias</h2><p id="mastery-explorer-status" role="status">Carregando…</p></div>
@@ -717,6 +723,7 @@
           <button type="button" id="settings-tab-account" role="tab" data-settings-tab="account" aria-controls="settings-panel-account" aria-selected="true" tabindex="0">Conta &amp; API</button>
           <button type="button" id="settings-tab-coach" role="tab" data-settings-tab="coach" aria-controls="settings-panel-coach" aria-selected="false" tabindex="-1">Avisos &amp; Coach</button>
           <button type="button" id="settings-tab-overlay" role="tab" data-settings-tab="overlay" aria-controls="settings-panel-overlay" aria-selected="false" tabindex="-1">Overlay no Jogo</button>
+          <button type="button" id="settings-tab-appearance" role="tab" data-settings-tab="appearance" aria-controls="settings-panel-appearance" aria-selected="false" tabindex="-1">Aparência</button>
           <button type="button" id="settings-tab-system" role="tab" data-settings-tab="system" aria-controls="settings-panel-system" aria-selected="false" tabindex="-1">Desempenho &amp; Sistema</button>
           <button type="button" id="settings-tab-about" role="tab" data-settings-tab="about" aria-controls="settings-panel-about" aria-selected="false" tabindex="-1">Sobre</button>
         </div>
@@ -915,6 +922,56 @@
           </section>
           <div class="settings-savebar" hidden><p id="save-status"><svg class="icon"><use href="#i-check"/></svg><span>Preferências salvas neste computador.</span></p><div><button type="button" class="button button-quiet" id="discard-settings" disabled>Descartar</button><button type="submit" class="button button-primary" id="save-settings" disabled><svg class="icon"><use href="#i-check"/></svg>Salvar preferências</button></div></div>
         </fieldset></form>
+        <section id="settings-panel-appearance" class="settings-tab-panel" data-settings-panel="appearance" role="tabpanel" aria-labelledby="settings-tab-appearance" hidden>
+          <section class="panel appearance-settings" aria-labelledby="appearance-title">
+            <div class="appearance-heading">
+              <div>
+                <h2 id="appearance-title">Aparência e Tema</h2>
+                <p class="section-description">Escolha um tema. A aparência muda na hora e a preferência fica salva neste computador.</p>
+              </div>
+              <button type="button" class="button button-outline button-small" id="theme-reset" hidden>Restaurar padrão (Setup Pro)</button>
+            </div>
+            <div id="theme-picker-grid" role="group" aria-label="Temas do SOMON">
+              <button type="button" class="theme-card" data-ui-theme="setup-pro" aria-pressed="true" aria-labelledby="theme-setup-pro-name" aria-describedby="theme-setup-pro-description">
+                <span class="theme-preview" data-theme-preview="setup-pro" aria-hidden="true"><span class="theme-preview-menu"></span><span class="theme-preview-panels"><i></i><i></i><i></i></span><span class="theme-preview-swatches"></span></span>
+                <span id="theme-setup-pro-name" class="theme-card-name">Setup Pro <small>(Padrão)</small></span>
+                <span id="theme-setup-pro-description" class="theme-card-description">O azul e ciano originais do SOMON.</span>
+                <span class="theme-card-active" aria-hidden="true">Ativo</span>
+              </button>
+              <button type="button" class="theme-card" data-ui-theme="oled" aria-pressed="false" aria-labelledby="theme-oled-name" aria-describedby="theme-oled-description">
+                <span class="theme-preview" data-theme-preview="oled" aria-hidden="true"><span class="theme-preview-menu"></span><span class="theme-preview-panels"><i></i><i></i><i></i></span><span class="theme-preview-swatches"></span></span>
+                <span id="theme-oled-name" class="theme-card-name">OLED Preto Puro</span>
+                <span id="theme-oled-description" class="theme-card-description">Preto puro com detalhes em azul e ciano.</span>
+                <span class="theme-card-active" aria-hidden="true">Ativo</span>
+              </button>
+              <button type="button" class="theme-card" data-ui-theme="void" aria-pressed="false" aria-labelledby="theme-void-name" aria-describedby="theme-void-description">
+                <span class="theme-preview" data-theme-preview="void" aria-hidden="true"><span class="theme-preview-menu"></span><span class="theme-preview-panels"><i></i><i></i><i></i></span><span class="theme-preview-swatches"></span></span>
+                <span id="theme-void-name" class="theme-card-name">Vazio</span>
+                <span id="theme-void-description" class="theme-card-description">Roxo profundo com toques de magenta.</span>
+                <span class="theme-card-active" aria-hidden="true">Ativo</span>
+              </button>
+              <button type="button" class="theme-card" data-ui-theme="challenger" aria-pressed="false" aria-labelledby="theme-challenger-name" aria-describedby="theme-challenger-description">
+                <span class="theme-preview" data-theme-preview="challenger" aria-hidden="true"><span class="theme-preview-menu"></span><span class="theme-preview-panels"><i></i><i></i><i></i></span><span class="theme-preview-swatches"></span></span>
+                <span id="theme-challenger-name" class="theme-card-name">Dourado Challenger</span>
+                <span id="theme-challenger-description" class="theme-card-description">Grafite quente com detalhes em âmbar.</span>
+                <span class="theme-card-active" aria-hidden="true">Ativo</span>
+              </button>
+              <button type="button" class="theme-card" data-ui-theme="emerald" aria-pressed="false" aria-labelledby="theme-emerald-name" aria-describedby="theme-emerald-description">
+                <span class="theme-preview" data-theme-preview="emerald" aria-hidden="true"><span class="theme-preview-menu"></span><span class="theme-preview-panels"><i></i><i></i><i></i></span><span class="theme-preview-swatches"></span></span>
+                <span id="theme-emerald-name" class="theme-card-name">Esmeralda</span>
+                <span id="theme-emerald-description" class="theme-card-description">Verde-petróleo com realces turquesa.</span>
+                <span class="theme-card-active" aria-hidden="true">Ativo</span>
+              </button>
+              <button type="button" class="theme-card" data-ui-theme="elo" aria-pressed="false" aria-labelledby="theme-elo-name" aria-describedby="theme-elo-description">
+                <span class="theme-preview" data-theme-preview="elo" aria-hidden="true"><span class="theme-preview-menu"></span><span class="theme-preview-panels"><i></i><i></i><i></i></span><span class="theme-preview-swatches"></span></span>
+                <span id="theme-elo-name" class="theme-card-name">Elo da Temporada</span>
+                <span id="theme-elo-description" class="theme-card-description">Adapta-se ao seu maior elo ranqueado.</span>
+                <span class="theme-card-active" aria-hidden="true">Ativo</span>
+              </button>
+            </div>
+            <p id="theme-save-status" role="status"></p>
+          </section>
+        </section>
         <section id="settings-panel-about" class="settings-tab-panel" data-settings-panel="about" role="tabpanel" aria-labelledby="settings-tab-about" hidden>
           <section class="panel settings-about-intro" aria-labelledby="settings-about-title">
             <h2 id="settings-about-title">SOMON</h2>
@@ -923,7 +980,7 @@
           <section class="panel app-update-settings" aria-labelledby="app-update-settings-title">
               <div class="app-update-copy">
                 <h2 id="app-update-settings-title">Atualizações do SOMON</h2>
-                <p class="section-description">Versão atual <strong id="app-update-current">v1.5.1</strong></p>
+                <p class="section-description">Versão atual <strong id="app-update-current">v1.6.0</strong></p>
                 <p id="app-update-settings-status" class="app-update-status" role="status">Aguardando verificação.</p>
                 <p id="app-update-last-check" class="section-description" hidden></p>
                 <p id="app-update-settings-notes" class="section-description" hidden></p>
@@ -1186,10 +1243,10 @@
               <span class="field-label" id="official-queue-label">Fila</span>
               <div class="history-pills">
                 <button type="button" value="all" aria-pressed="true">Todas</button><button type="button" value="solo" aria-pressed="false">Solo/Duo</button>
-                <button type="button" value="flex" aria-pressed="false">Flex</button><button type="button" value="normal" aria-pressed="false">Normal</button>
+                <button type="button" value="flex" aria-pressed="false">Flex</button><button type="button" value="v5" aria-pressed="false" title="Ranqueada V5">V5</button><button type="button" value="normal" aria-pressed="false">Normal</button>
                 <button type="button" value="aram" aria-pressed="false">ARAM</button><button type="button" value="other" aria-pressed="false">Outros</button>
               </div>
-              <select id="official-queue" hidden><option value="all">Todas</option><option value="solo">Solo/Duo</option><option value="flex">Flex</option><option value="normal">Normal</option><option value="aram">ARAM</option><option value="other">Outros</option></select>
+              <select id="official-queue" hidden><option value="all">Todas</option><option value="solo">Solo/Duo</option><option value="flex">Flex</option><option value="v5">V5</option><option value="normal">Normal</option><option value="aram">ARAM</option><option value="other">Outros</option></select>
             </div>
             <div class="history-filter-group" role="group" aria-labelledby="official-limit-label" data-history-filter="official-limit">
               <span class="field-label" id="official-limit-label">Partidas</span>
@@ -1240,8 +1297,10 @@
             <p class="page-subtitle" id="evolution-center-sample" role="status"></p>
           </div>
           <div id="evolution-center-filters" class="history-pills evolution-center-filters" role="group" aria-label="Fila">
-            <button type="button" data-evolution-queue="solo" aria-pressed="true">Solo/Duo</button>
+            <button type="button" data-evolution-queue="ranked" aria-pressed="true" title="Geral Ranqueadas: Solo/Duo, Flex e V5">Geral R</button>
+            <button type="button" data-evolution-queue="solo" aria-pressed="false">Solo/Duo</button>
             <button type="button" data-evolution-queue="flex" aria-pressed="false">Flex</button>
+            <button type="button" data-evolution-queue="v5" aria-pressed="false" title="Ranqueada V5">V5</button>
           </div>
         </header>
         <div id="evolution-center-content" class="evolution-center-content" hidden>
@@ -1299,6 +1358,66 @@
             </header>
             <ul id="evolution-center-pool" class="evolution-center-pool"></ul>
           </section>
+          <section id="evolution-personal-insights" aria-labelledby="personal-insights-title">
+            <header class="personal-insight-heading">
+              <h2 id="personal-insights-title">Análise pessoal</h2>
+              <div id="personal-insight-queues" class="personal-insight-pills" role="group" aria-label="Fila da análise pessoal">
+                <button type="button" data-insight-queue="ranked" aria-pressed="true" title="Geral Ranqueadas: Solo/Duo, Flex e V5">Geral R</button>
+                <button type="button" data-insight-queue="solo" aria-pressed="false">Solo/Duo</button>
+                <button type="button" data-insight-queue="flex" aria-pressed="false">Flex</button>
+                <button type="button" data-insight-queue="v5" aria-pressed="false">V5</button>
+              </div>
+            </header>
+            <p id="personal-insight-status" class="personal-insight-caption" role="status"></p>
+            <div id="personal-insight-content" hidden>
+              <section class="personal-insight-panel" aria-labelledby="personal-tier-title">
+                <header class="personal-insight-heading">
+                  <h3 id="personal-tier-title">Tier List Pessoal</h3>
+                  <p id="personal-tier-sample" class="personal-insight-caption"></p>
+                </header>
+                <div id="personal-tier-list"></div>
+              </section>
+              <section class="personal-insight-panel" aria-labelledby="personal-counters-title">
+                <header class="personal-insight-heading personal-counter-heading">
+                  <div>
+                    <h3 id="personal-counters-title">Meus Counters Pessoais</h3>
+                    <p id="personal-counter-sample" class="personal-insight-caption" role="status"></p>
+                  </div>
+                  <div class="personal-counter-filters">
+                    <select id="personal-counter-champion" aria-label="Filtrar por seu campeão">
+                      <option value="">Seu campeão: Todos</option>
+                    </select>
+                    <div id="personal-counter-modes" class="personal-insight-pills" role="group" aria-label="Tipo de confronto">
+                      <button type="button" data-counter-mode="lane" aria-pressed="true">Oponente de rota</button>
+                      <button type="button" data-counter-mode="team" aria-pressed="false">Time inimigo inteiro</button>
+                    </div>
+                  </div>
+                </header>
+                <div id="personal-counter-results" hidden>
+                  <div class="personal-counter-columns">
+                    <section id="personal-counter-ban" class="personal-counter-highlight is-ban" aria-labelledby="personal-counter-ban-title">
+                      <h4 id="personal-counter-ban-title">Seu Ban Pessoal nº 1</h4>
+                      <div class="personal-counter-highlight-body"></div>
+                    </section>
+                    <section id="personal-counter-prey" class="personal-counter-highlight is-prey" aria-labelledby="personal-counter-prey-title">
+                      <h4 id="personal-counter-prey-title">Maior Freguesia nº 1</h4>
+                      <div class="personal-counter-highlight-body"></div>
+                    </section>
+                  </div>
+                  <div class="personal-counter-columns">
+                    <section aria-labelledby="personal-carrascos-title">
+                      <h4 id="personal-carrascos-title">Meus Carrascos</h4>
+                      <ul id="personal-counter-worst"></ul>
+                    </section>
+                    <section aria-labelledby="personal-counter-best-title">
+                      <h4 id="personal-counter-best-title">Contra quem mais ganho</h4>
+                      <ul id="personal-counter-best"></ul>
+                    </section>
+                  </div>
+                </div>
+              </section>
+            </div>
+          </section>
           <footer id="evolution-ai-slot" class="panel evolution-center-panel evolution-ai-slot" aria-labelledby="evolution-ai-title">
             <h2 id="evolution-ai-title">Coach IA</h2>
             <p class="coach-goals-status">Copie sua sessão, metas, pilares e pool de campeões para pedir uma análise na IA de sua escolha.</p>
@@ -1329,6 +1448,7 @@
           <div class="summoner-profile-actions">
             <button type="button" class="button button-outline" id="summoner-profile-copy">Copiar Nome#TAG</button>
             <button type="button" class="button button-outline" id="summoner-profile-refresh">Atualizar</button>
+            <button type="button" class="button button-outline" id="summoner-profile-compare">Comparar comigo</button>
           </div>
         </header>
         <p id="summoner-profile-status" class="summoner-profile-status" role="status" hidden></p>
@@ -1339,6 +1459,7 @@
               <button type="button" value="all" aria-pressed="true">Geral (Rift)</button>
               <button type="button" value="solo" aria-pressed="false">Solo/Duo</button>
               <button type="button" value="flex" aria-pressed="false">Flex</button>
+              <button type="button" value="v5" aria-pressed="false" title="Ranqueada V5">V5</button>
               <button type="button" value="normal" aria-pressed="false">Normal</button>
               <button type="button" value="aram" aria-pressed="false">ARAM</button>
             </div>
@@ -1379,15 +1500,93 @@
           </section>
         </template>
       </section>
+      <section class="view summoner-compare-view" id="view-summoner-compare" aria-labelledby="summoner-compare-title" hidden>
+        <header class="page-heading summoner-profile-heading">
+          <div>
+            <button type="button" class="text-button summoner-profile-back" id="summoner-compare-back">← Voltar</button>
+            <h1 id="summoner-compare-title" tabindex="-1">Comparador de Invocadores</h1>
+          </div>
+        </header>
+        <section class="summoner-compare-panel" aria-label="Seleção dos jogadores">
+          <form id="summoner-compare-form" class="summoner-compare-form">
+            <div class="summoner-compare-picker" data-side="a">
+              <label>Jogador A<input id="summoner-compare-a" type="text" maxlength="65" placeholder="Nome#TAG" autocomplete="off" required></label>
+              <label>Região A<select id="summoner-compare-region-a"></select></label>
+            </div>
+            <div class="summoner-compare-picker" data-side="b">
+              <label>Jogador B<input id="summoner-compare-b" type="text" maxlength="65" placeholder="Nome#TAG" autocomplete="off" required></label>
+              <label>Região B<select id="summoner-compare-region-b"></select></label>
+            </div>
+            <div class="summoner-compare-actions">
+              <button type="submit" class="button button-primary">Comparar</button>
+              <button type="button" class="button button-outline" id="summoner-compare-swap">Inverter (A ↔ B)</button>
+            </div>
+          </form>
+          <div id="summoner-compare-suggestions" class="summoner-compare-suggestions" role="group" aria-label="Sugestões para o Jogador B" hidden></div>
+          <div class="summoner-compare-filters">
+            <div class="personal-insight-pills" id="summoner-compare-queues" role="group" aria-label="Fila da comparação">
+              <button type="button" value="all" aria-pressed="true">Geral (Rift)</button>
+              <button type="button" value="solo" aria-pressed="false">Solo/Duo</button>
+              <button type="button" value="flex" aria-pressed="false">Flex</button>
+              <button type="button" value="v5" aria-pressed="false">V5</button>
+              <button type="button" value="normal" aria-pressed="false">Normal</button>
+              <button type="button" value="aram" aria-pressed="false">ARAM</button>
+            </div>
+            <div class="personal-insight-pills" id="summoner-compare-samples" role="group" aria-label="Amostra de partidas">
+              <button type="button" value="20" aria-label="Últimas 20 partidas" aria-pressed="true">20</button>
+              <button type="button" value="40" aria-label="Últimas 40 partidas" aria-pressed="false">40</button>
+              <button type="button" value="60" aria-label="Últimas 60 partidas" aria-pressed="false">60</button>
+            </div>
+          </div>
+          <p id="summoner-compare-status" class="summoner-compare-caption" role="status"></p>
+        </section>
+        <div id="summoner-compare-content" class="summoner-compare-content" hidden>
+          <div class="summoner-compare-versus">
+            <section class="summoner-compare-panel" data-side="a" aria-label="Jogador A">
+              <div id="summoner-compare-identity-a"></div>
+              <p id="summoner-compare-progress-a" class="summoner-compare-caption" role="status"></p>
+            </section>
+            <span class="summoner-compare-vs" aria-hidden="true">VS</span>
+            <section class="summoner-compare-panel" data-side="b" aria-label="Jogador B">
+              <div id="summoner-compare-identity-b"></div>
+              <p id="summoner-compare-progress-b" class="summoner-compare-caption" role="status"></p>
+            </section>
+          </div>
+          <div id="summoner-compare-analysis" class="summoner-compare-content" hidden>
+            <section class="summoner-compare-panel" aria-labelledby="summoner-compare-radar-title">
+              <h2 id="summoner-compare-radar-title">Radar de 8 Pilares</h2>
+              <div id="summoner-compare-legend" class="summoner-compare-legend"></div>
+              <p id="summoner-compare-verdict" class="summoner-compare-verdict" role="status"></p>
+              <div class="summoner-compare-radar-layout">
+                <svg id="summoner-compare-radar" viewBox="0 0 380 280" role="img"></svg>
+                <div id="summoner-compare-pillars"></div>
+              </div>
+            </section>
+            <section class="summoner-compare-panel" aria-labelledby="summoner-compare-metrics-title">
+              <h2 id="summoner-compare-metrics-title">Desempenho no recorte</h2>
+              <div id="summoner-compare-metrics"></div>
+            </section>
+            <section class="summoner-compare-panel" aria-labelledby="summoner-compare-tags-title">
+              <h2 id="summoner-compare-tags-title">Tags de Invocador</h2>
+              <div id="summoner-compare-tags" class="summoner-compare-columns"></div>
+            </section>
+            <section class="summoner-compare-panel" aria-labelledby="summoner-compare-champions-title">
+              <h2 id="summoner-compare-champions-title">Campeões mais jogados</h2>
+              <div id="summoner-compare-champions" class="summoner-compare-columns"></div>
+            </section>
+          </div>
+        </div>
+      </section>
       <div id="summoner-quick-menu" class="summoner-quick-menu" role="group" aria-label="Ações do invocador" popover="manual" hidden>
         <button type="button" id="summoner-menu-profile">Ver perfil</button>
+        <button type="button" id="summoner-menu-compare">Comparar comigo</button>
         <button type="button" id="summoner-menu-copy">Copiar Nome#TAG</button>
       </div>
       <section class="view" id="view-app-updates" aria-labelledby="app-updates-title" hidden>
         <header class="page-heading">
           <div>
             <p class="eyebrow">SOMON</p>
-            <div class="somon-updates-heading"><h1 id="app-updates-title">Novidades do App</h1><span class="somon-changelog-badge" id="somon-changelog-version">v1.5.1</span></div>
+            <div class="somon-updates-heading"><h1 id="app-updates-title">Novidades do App</h1><span class="somon-changelog-badge" id="somon-changelog-version">v1.6.0</span></div>
             <p class="page-subtitle">Histórico de versões e próximos passos planejados para o aplicativo.</p>
           </div>
           <div class="app-updates-check">
@@ -1408,6 +1607,33 @@
   </div>
   <div class="toast-region" id="toast-region" aria-live="polite" aria-atomic="true"></div>
   <dialog id="match-ready-popup" class="match-ready-popup" aria-labelledby="match-ready-title" aria-describedby="match-ready-description match-ready-source"><div class="match-ready-emblem"><svg aria-hidden="true" viewBox="0 0 120 120" class="match-ready-ring"><defs><linearGradient id="match-ready-gradient" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#FFE27A"/><stop offset="50%" stop-color="#F5B301"/><stop offset="100%" stop-color="#29D3FF"/></linearGradient></defs><circle class="match-ready-track" cx="60" cy="60" r="52"/><circle id="match-ready-arc" cx="60" cy="60" r="52" pathLength="100" stroke-dasharray="100" stroke-dashoffset="0" transform="rotate(-90 60 60)"/></svg><div class="match-ready-numeral" role="timer" aria-live="off" aria-label="Tempo restante"><strong id="match-ready-count">12</strong><small id="match-ready-unit">segundos</small></div></div><h2 id="match-ready-title">Partida encontrada!</h2><p id="match-ready-description">Confirme no cliente do LoL para entrar na seleção.</p><strong id="match-ready-role" class="match-ready-role" hidden></strong><small id="match-ready-source">Contagem local estimada · 12 segundos</small><div class="match-ready-actions"><button type="button" id="match-ready-go" class="button button-primary" autofocus>Ir para a partida →</button><button type="button" id="match-ready-close" class="text-button">Fechar</button></div></dialog>
+  <dialog id="personal-counter-note-dialog" aria-labelledby="personal-counter-note-title">
+    <header class="personal-insight-heading">
+      <h2 id="personal-counter-note-title">Nota de matchup</h2>
+      <button type="button" class="button button-outline button-small" id="personal-counter-note-close">Fechar</button>
+    </header>
+    <section id="personal-counter-note-content" class="matchup-notes"></section>
+  </dialog>
+  <template id="matchup-note-editor-template">
+    <form class="matchup-note-editor">
+      <label class="matchup-note-opponent">Campeão adversário <input name="opponent" type="search" autocomplete="off"></label>
+      <label class="matchup-note-general"><input name="general" type="checkbox"> Nota geral (vale com qualquer campeão contra este inimigo)</label>
+      <div class="matchup-note-difficulties" role="group" aria-label="Dificuldade opcional">
+        <button type="button" data-difficulty="easy" aria-pressed="false">Tranquilo</button>
+        <button type="button" data-difficulty="even" aria-pressed="false">Equilibrado</button>
+        <button type="button" data-difficulty="hard" aria-pressed="false">Difícil</button>
+        <button type="button" data-difficulty="ban" aria-pressed="false">Banir</button>
+      </div>
+      <label class="matchup-note-text">Sua anotação
+        <textarea name="note" rows="3" maxlength="600" required placeholder="Ex.: Guardar E pro puxão, não estender troca nível 1…"></textarea>
+      </label>
+      <div class="matchup-note-actions">
+        <button class="button button-primary button-small" type="submit">Salvar nota</button>
+        <button class="text-button" type="button" data-cancel>Cancelar</button>
+      </div>
+      <p class="matchup-note-status" role="status"></p>
+    </form>
+  </template>
   <dialog id="tag-guide-dialog" aria-labelledby="tag-guide-title">
     <header class="tag-guide-heading">
       <h2 id="tag-guide-title">Guia de Tags</h2>

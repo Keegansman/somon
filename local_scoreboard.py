@@ -1,5 +1,6 @@
 """Strict post-game LCU to scoreboard adapter; no player identifiers persisted."""
 import re
+from build_sanitizer import EXCLUSIVE
 from riot_api import PLATFORM_ROUTE
 from match_details import DetailsExtractionError, extract_details, extract_scoreboard
 
@@ -11,6 +12,34 @@ def include_damage_taken(board, players):
         if type(value) is int and 0 <= value <= 100_000_000:
             player['damage_taken'] = value
     return board
+
+
+def scoreboard_roles(board, selected_role):
+    """Resolve the ambiguous LCU BOTTOM label with roster evidence where available."""
+    players = board.get('participants', [])
+    local = board.get('source') == 'lcu'
+    aliases = {'TOP': 'TOP', 'JUNGLE': 'JUNGLE', 'MIDDLE': 'MID', 'MID': 'MID',
+               'BOTTOM': 'ADC', 'ADC': 'ADC', 'UTILITY': 'SUPPORT', 'SUPPORT': 'SUPPORT'}
+
+    def confirmed(role):
+        return None if local and role == 'BOTTOM' else aliases.get(role)
+
+    roles = [confirmed(player.get('role')) or (confirmed(selected_role) if player.get('selected') is True else None)
+             for player in players]
+    if not local:
+        return roles
+    for team in (100, 200):
+        indices = [index for index, player in enumerate(players) if player.get('team') == team]
+        unknown = [index for index in indices if not roles[index]]
+        known = {roles[index] for index in indices}
+        quest = [index for index in unknown if EXCLUSIVE['support'].intersection(players[index].get('item_slots') or ())]
+        if len(quest) == 1 and 'SUPPORT' not in known:
+            roles[quest[0]] = 'SUPPORT'
+            known.add('SUPPORT')
+        bottom = [index for index in unknown if not roles[index] and players[index].get('role') == 'BOTTOM']
+        if len(bottom) == 1 and ('ADC' in known) != ('SUPPORT' in known):
+            roles[bottom[0]] = 'ADC' if 'SUPPORT' in known else 'SUPPORT'
+    return roles
 
 
 def lcu_game_details(game, local_puuid, match_id, region, catalog):
@@ -55,7 +84,11 @@ def lcu_game_details(game, local_puuid, match_id, region, catalog):
             player['perks'] = {'styles': [{'description': 'primaryStyle', 'selections': [{'perk': rune}]}]}
         timeline = participant.get('timeline')
         if isinstance(timeline, dict):
-            player['teamPosition'] = timeline.get('lane') if timeline.get('lane') in ('TOP','JUNGLE','MIDDLE','BOTTOM','UTILITY') else None
+            lane = timeline.get('position') or timeline.get('lane')
+            if lane == 'BOTTOM':
+                # Old LCU histories use BOTTOM for both players; the duo role disambiguates them.
+                lane = {'DUO_SUPPORT': 'SUPPORT', 'DUO_CARRY': 'ADC'}.get(timeline.get('role'), 'BOTTOM')
+            player['teamPosition'] = lane if lane in ('TOP', 'JUNGLE', 'MIDDLE', 'MID', 'BOTTOM', 'ADC', 'UTILITY', 'SUPPORT') else None
         players.append(player)
     if any(sum(p['teamId'] == team for p in players) != 5 for team in (100, 200)):
         raise DetailsExtractionError('team_unavailable', 'Equipes locais incompletas.')

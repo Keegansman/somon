@@ -9,6 +9,8 @@ import math
 from pathlib import Path
 import unicodedata
 
+from local_history import RIFT_QUEUE_IDS, V5_QUEUE_ID
+
 BASE = Path(__file__).resolve().parent
 ROLES = {'TOP','JUNGLE','MID','ADC','SUPPORT'}
 MIN_POWER_GAMES = 3
@@ -76,10 +78,11 @@ class DraftAdvisor:
             if (not isinstance(row,dict) or not profile_id or row.get('profile_id') != profile_id
                     or row.get('source') not in ('riot_api','lcu') or row.get('completed') is not True
                     or row.get('result') not in ('win','loss') or role(row.get('role')) != lane
-                    or row.get('queue_id') not in (400,420,430,440,490)
+                    or row.get('queue_id') not in RIFT_QUEUE_IDS
                     or row.get('completeness') not in (None,'complete') or row.get('partial') is True
                     or row.get('demo') is True or row.get('mode') == 'demo'
-                    or row.get('game_mode') not in (None,'CLASSIC','RIFT')
+                    or (row.get('game_mode') not in (None,'CLASSIC','RIFT')
+                        and (row.get('queue_id'), row.get('game_mode')) != (V5_QUEUE_ID, 'OTHER'))
                     or type(row.get('duration')) in (int,float) and row['duration']<300):
                 continue
             mid = row.get('match_id')

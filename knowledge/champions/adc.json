@@ -1,0 +1,759 @@
+[
+  {
+    "id": 523,
+    "name": "Aphelios",
+    "roles": [
+      "adc"
+    ],
+    "aliases": [],
+    "damage_type": "ad",
+    "damage_note": "DPS e burst físico de crítico nos ataques e combinações de armas (Crescendum, Infernum, Calibrum).",
+    "playstyle": "À distância. Hipercarregador imóvel que alterna controle, alcance, cura e dano em área por armas.",
+    "power_windows": {
+      "early": "Vulnerável níveis 1–2 até liberar habilidades; forte em trocas curtas com Calibrum/Severum.",
+      "mid": "Cresce muito com Yun Tal/Coletora + Gume do Infinito e ordem certa de armas (Branca+Verde/Vermelha).",
+      "late": "Um dos maiores danos em área do jogo em 3–4 itens com R de Infernum, mas sem escape próprio."
+    },
+    "threats": [
+      "burst",
+      "crit",
+      "dps"
+    ],
+    "counter_tags": [
+      "anti_crit",
+      "armor"
+    ],
+    "avoid_tags": [
+      "mr"
+    ],
+    "how_to_beat": "Explore a falta de mobilidade dele com flancos, não lute agrupado contra R de Infernum e evite duelar em Crescendum."
+  },
+  {
+    "id": 22,
+    "name": "Ashe",
+    "roles": [
+      "adc",
+      "support"
+    ],
+    "aliases": [],
+    "damage_type": "ad",
+    "damage_note": "DPS físico contínuo de ataques críticos (Foco do Guardião no Q), rajada W e flecha da R.",
+    "playstyle": "À distância. Atiradora de utilidade que aplica lentidão permanente nos ataques e inicia lutas com R.",
+    "power_windows": {
+      "early": "Pressão muito forte nível 1–5 abusando de 600 de alcance, W largo e perseguição com lentidão.",
+      "mid": "Excelente com Kraken/Yun Tal + Furacão/Fantasma criando abates pelo mapa com a Flecha R.",
+      "late": "DPS sólido com Q ativo e ótimo peel contra colossos, porém vulnerável a mergulho sem escape."
+    },
+    "threats": [
+      "cc",
+      "crit",
+      "dps"
+    ],
+    "counter_tags": [
+      "anti_crit",
+      "armor",
+      "spell_shield",
+      "tenacity"
+    ],
+    "avoid_tags": [
+      "mr"
+    ],
+    "how_to_beat": "Fique atrás de tropas contra o W, use Purificar/Mikael/Tenacidade contra a R e puna o foco sem dash."
+  },
+  {
+    "id": 51,
+    "name": "Caitlyn",
+    "roles": [
+      "adc"
+    ],
+    "aliases": [
+      "cait"
+    ],
+    "damage_type": "ad",
+    "damage_note": "Burst e DPS físico crítico nos Bem na Mira (passiva), armadilhas W, rede E e disparo da R.",
+    "playstyle": "À distância. Atiradora de maior alcance base (650) que domina cerco de torres com armadilhas.",
+    "power_windows": {
+      "early": "Dominante níveis 1–5 punindo cada last hit na torre com alcance de 650 e empurre constante.",
+      "mid": "Cai levemente no meio do jogo se não tiver vantagem até fechar Gume + Lorde Dominik.",
+      "late": "Explode alvos frágeis com um Bem na Mira crítico de armadilha ou rede em 3–4 itens."
+    },
+    "threats": [
+      "burst",
+      "crit",
+      "dps",
+      "poke"
+    ],
+    "counter_tags": [
+      "anti_crit",
+      "armor"
+    ],
+    "avoid_tags": [
+      "mr"
+    ],
+    "how_to_beat": "Não pise nas armadilhas W em cercos, desvie da rede E e force lutas all-in em vez de aceitar poke."
+  },
+  {
+    "id": 42,
+    "name": "Corki",
+    "roles": [
+      "adc",
+      "mid"
+    ],
+    "aliases": [],
+    "damage_type": "ad",
+    "damage_note": "Dano físico explosivo de ataques críticos, E (que fragmenta armadura) e R, mais Dano Verdadeiro da passiva.",
+    "playstyle": "À distância. Atirador/conjurador de rajada que troca agressivamente com E+Q+R e foge no W.",
+    "power_windows": {
+      "early": "Muito forte níveis 2–5 em all-in curto com Metralhadora E e dano verdadeiro da passiva.",
+      "mid": "Pico alto em Trindade/Colhedor + Muramana/Gume explodindo alvos em 2 segundos.",
+      "late": "Mantém ótimo DPS crítico com mísseis e dano verdadeiro, mas tem alcance curto de ataque básico."
+    },
+    "threats": [
+      "burst",
+      "crit",
+      "dps",
+      "mobility"
+    ],
+    "counter_tags": [
+      "anti_crit",
+      "armor"
+    ],
+    "avoid_tags": [
+      "mr"
+    ],
+    "how_to_beat": "Não lute dentro do cone do E (que derrete sua armadura) e avance logo após ele gastar a Valquíria W."
+  },
+  {
+    "id": 119,
+    "name": "Draven",
+    "roles": [
+      "adc"
+    ],
+    "aliases": [],
+    "damage_type": "ad",
+    "damage_note": "Dano físico altíssimo por golpe nos machados giratórios Q, críticos e execução da R.",
+    "playstyle": "À distância. Atirador de bola de neve extrema que multiplica ouro com abates na passiva.",
+    "power_windows": {
+      "early": "Um dos maiores danos nível 1–5 do jogo; força trocas diretas para descontar a passiva.",
+      "mid": "Se pegar 1 abate cedo com Sedenta/Coletora/Gume, atropela qualquer alvo em 2–3 machados.",
+      "late": "Dano contínuo enorme, porém previsível pelas marcas onde os machados caem e frágil sem frente."
+    },
+    "threats": [
+      "burst",
+      "crit",
+      "dps"
+    ],
+    "counter_tags": [
+      "anti_crit",
+      "armor"
+    ],
+    "avoid_tags": [
+      "mr"
+    ],
+    "how_to_beat": "Jogue skillshots e CC exatamente no círculo de queda do machado Q e negue o primeiro abate da passiva."
+  },
+  {
+    "id": 81,
+    "name": "Ezreal",
+    "roles": [
+      "adc",
+      "mid"
+    ],
+    "aliases": [
+      "ez"
+    ],
+    "damage_type": "ad",
+    "damage_note": "Dano físico predominante no spam de Q, ataques de Fulgor e combo com W e R.",
+    "playstyle": "À distância. Atirador conjurador super seguro com piscar no E que pune lutas de alcance médio.",
+    "power_windows": {
+      "early": "Seguro para farmar, com forte troca nível 2–4 se acertar passiva cheia + W-Q.",
+      "mid": "Pico principal ao fechar Trindade + Muramana completa, dominando escaramuças no rio.",
+      "late": "Cai em DPS puro contra tanques pesados comparado a hipercarregadores de crítico."
+    },
+    "threats": [
+      "dps",
+      "mobility",
+      "poke"
+    ],
+    "counter_tags": [
+      "armor"
+    ],
+    "avoid_tags": [
+      "mr"
+    ],
+    "how_to_beat": "Fique atrás das tropas para bloquear o Q (que reduz recarga do E) e pressione assim que ele gastar o E."
+  },
+  {
+    "id": 202,
+    "name": "Jhin",
+    "roles": [
+      "adc"
+    ],
+    "aliases": [],
+    "damage_type": "ad",
+    "damage_note": "Burst físico crítico no 4º tiro garantido, W de enraizamento longo e disparos da R.",
+    "playstyle": "À distância. Atirador de cadência fixa e pick-off que acelera a cada crítico e controla área.",
+    "power_windows": {
+      "early": "Forte trocas curtas na rota usando Q saltitante e o 4º tiro para executar e recuar.",
+      "mid": "Excelente acompanhando picks de longe com W e R após fechar Gume/Canhão Fumegante.",
+      "late": "Explode alvos frágeis com 4º tiro e velocidade extrema, mas sofre muito para matar tanques."
+    },
+    "threats": [
+      "burst",
+      "cc",
+      "crit"
+    ],
+    "counter_tags": [
+      "anti_crit",
+      "armor"
+    ],
+    "avoid_tags": [
+      "mr"
+    ],
+    "how_to_beat": "Avance no segundo em que ele gastar o 4º tiro para recarregar e use tanques na frente da R."
+  },
+  {
+    "id": 222,
+    "name": "Jinx",
+    "roles": [
+      "adc"
+    ],
+    "aliases": [],
+    "damage_type": "ad",
+    "damage_note": "DPS físico em área nos foguetes Q com crítico e velocidade altíssima após resets da passiva.",
+    "playstyle": "À distância. Hipercarregadora de equipe que vira lutas inteiras após o primeiro abate ou torre.",
+    "power_windows": {
+      "early": "Imóvel e dependente de suporte; limpa onda com foguetes Q gastando muito mana.",
+      "mid": "Forte ao fechar Yun Tal/Kraken + Furacão de Runaan + Gume para iniciar resets de equipe.",
+      "late": "Monstro absoluto em lutas 5v5 com alcance gigante nos foguetes e passiva acelerada."
+    },
+    "threats": [
+      "crit",
+      "dps",
+      "mobility"
+    ],
+    "counter_tags": [
+      "anti_crit",
+      "armor"
+    ],
+    "avoid_tags": [
+      "mr"
+    ],
+    "how_to_beat": "Puna o early imóvel com engajamento direto e não entregue abate barato que dispare a passiva dela."
+  },
+  {
+    "id": 145,
+    "name": "Kai'Sa",
+    "roles": [
+      "adc"
+    ],
+    "aliases": [
+      "Kaisa"
+    ],
+    "damage_type": "mixed",
+    "damage_note": "Dano físico do Q/ataques somado a dano mágico forte na explosão de 5 cargas da passiva e W.",
+    "playstyle": "À distância. Assassina/atiradora móvel que evolui habilidades e mergulha em alvos marcados com a R.",
+    "power_windows": {
+      "early": "Alcance curto (525); troca forte apenas quando isola o Q em um único alvo com suporte de CC.",
+      "mid": "Pico explosivo ao evoluir Q e E (Kraken/Guinsoo/Terminus ou híbrida) caçando alvos marcados.",
+      "late": "Altíssimo dano misto contra tanques pela passiva + invisibilidade no E + escudo da R."
+    },
+    "threats": [
+      "burst",
+      "dps",
+      "mobility",
+      "shield",
+      "stealth"
+    ],
+    "counter_tags": [
+      "armor",
+      "mr"
+    ],
+    "avoid_tags": [],
+    "how_to_beat": "Fique perto de tropas para dividir os mísseis do Q e guarde CC para quando ela pousar da R."
+  },
+  {
+    "id": 429,
+    "name": "Kalista",
+    "roles": [
+      "adc"
+    ],
+    "aliases": [],
+    "damage_type": "ad",
+    "damage_note": "DPS físico contínuo de ataques e execução massiva das lanças acumuladas pelo E (Rasgar).",
+    "playstyle": "À distância. Atiradora de ritmo early que salta a cada ataque básico e salva o suporte com a R.",
+    "power_windows": {
+      "early": "Dominante níveis 1–6 em trocas estendidas empilhando lanças E e vencendo o 2v2.",
+      "mid": "Forte com Rei Destruído + Guinsoo/Terminus garantindo Barões/Dragões melhor que o Golpear no E.",
+      "late": "Sofre drasticamente se afetada por lentidões (que reduzem seu DPS de pulo) e falta de alcance."
+    },
+    "threats": [
+      "cc",
+      "dps",
+      "mobility"
+    ],
+    "counter_tags": [
+      "armor"
+    ],
+    "avoid_tags": [
+      "mr"
+    ],
+    "how_to_beat": "Aplique qualquer lentidão (Rylai, Randuin, Nasus W) para travar os pulos e a velocidade de ataque dela."
+  },
+  {
+    "id": 96,
+    "name": "Kog'Maw",
+    "roles": [
+      "adc"
+    ],
+    "aliases": [
+      "KogMaw"
+    ],
+    "damage_type": "mixed",
+    "damage_note": "DPS misto de ataques físicos com alto dano mágico por % da Vida máxima no W ativo e R.",
+    "playstyle": "À distância. Hipercarregador imóvel de alcance extremo que derrete qualquer linha de frente.",
+    "power_windows": {
+      "early": "Muito vulnerável sem escape; depende da janela de 8s do W ativo para trocar.",
+      "mid": "Pico absurdo já em Guinsoo + Rei Destruído/Runaan derretendo tanques com W ligado.",
+      "late": "DPS altíssimo em lutas 5v5 se protegido por encantador, mas explode no primeiro mergulho."
+    },
+    "threats": [
+      "dps",
+      "poke"
+    ],
+    "counter_tags": [
+      "armor",
+      "mr"
+    ],
+    "avoid_tags": [],
+    "how_to_beat": "Force a luta quando o W de 8s acabar (9s de janela vulnerável) e foque mergulhos diretos nele."
+  },
+  {
+    "id": 236,
+    "name": "Lucian",
+    "roles": [
+      "adc",
+      "mid"
+    ],
+    "aliases": [],
+    "damage_type": "ad",
+    "damage_note": "Burst e DPS físico rápido nos tiros duplos da passiva entre Q-E-W e barragem da R.",
+    "playstyle": "À distância. Atirador agressivo de curto alcance que domina trocas curtas e limpa lutas na R.",
+    "power_windows": {
+      "early": "Muito forte níveis 2–6 ao lado de suportes de encantamento/engage aplicando passiva dupla.",
+      "mid": "Pico letal em Colhedor de Essência + Navori/Gume com resets contínuos do avanço E.",
+      "late": "Mantém ótimo burst na R e mobilidade, porém o alcance de 500 exige risco para bater."
+    },
+    "threats": [
+      "burst",
+      "crit",
+      "dps",
+      "mobility"
+    ],
+    "counter_tags": [
+      "anti_crit",
+      "armor"
+    ],
+    "avoid_tags": [
+      "mr"
+    ],
+    "how_to_beat": "Desvie lateralmente da linha reta do Q e R, e abuse do alcance curto dele (500) após gastar o E."
+  },
+  {
+    "id": 21,
+    "name": "Miss Fortune",
+    "roles": [
+      "adc"
+    ],
+    "aliases": [
+      "mf",
+      "MissFortune"
+    ],
+    "damage_type": "ad",
+    "damage_note": "Burst físico e crítico pesado no ricochete Q e chuvas em área de Metendo Bala (R).",
+    "playstyle": "À distância. Atiradora de rota forte que corre rápido fora de combate e decide lutas fechadas na R.",
+    "power_windows": {
+      "early": "Pressão muito alta níveis 1–5 punindo atrás de tropas baixas com o ricochete crítico do Q.",
+      "mid": "Pico fortíssimo nível 6–11 em lutas de Dragão combinando CC de aliado com a R em área.",
+      "late": "Explode equipes sem mobilidade no combo E+R, mas perde velocidade ao sofrer qualquer poke."
+    },
+    "threats": [
+      "burst",
+      "crit",
+      "dps"
+    ],
+    "counter_tags": [
+      "anti_crit",
+      "armor"
+    ],
+    "avoid_tags": [
+      "mr"
+    ],
+    "how_to_beat": "Não fique alinhado atrás de tropas com pouca vida para o Q e guarde CC para cancelar a canalização da R."
+  },
+  {
+    "id": 895,
+    "name": "Nilah",
+    "roles": [
+      "adc"
+    ],
+    "aliases": [],
+    "damage_type": "ad",
+    "damage_note": "Dano físico explosivo e contínuo em área nos cortes Q com crítico, penetração passiva e R.",
+    "playstyle": "Corpo a corpo. Atiradora melee que ganha XP extra na rota, bloqueia ataques no W e cura muito.",
+    "power_windows": {
+      "early": "Vulnerável níveis 1–2 contra poke duplo, mas vira 2v2 no nível 3 e 6 com W e R.",
+      "mid": "Pico assustador em 2–3 itens de crítico + roubo de vida mergulhando com avanço E+R.",
+      "late": "Altíssimo dano em área, penetração de armadura pelo crítico e cura; frágil contra magos e CC."
+    },
+    "threats": [
+      "burst",
+      "crit",
+      "dps",
+      "healing",
+      "mobility",
+      "shield"
+    ],
+    "counter_tags": [
+      "anti_crit",
+      "armor",
+      "grievous"
+    ],
+    "avoid_tags": [
+      "mr"
+    ],
+    "how_to_beat": "Puna o alcance corpo a corpo no nível 1–2, use corta-cura cedo e controle mágico durante o W."
+  },
+  {
+    "id": 360,
+    "name": "Samira",
+    "roles": [
+      "adc"
+    ],
+    "aliases": [],
+    "damage_type": "ad",
+    "damage_note": "Burst físico em área no combo S de E-Q-W e disparo giratório crítico da R com roubo de vida.",
+    "playstyle": "À distância. Atiradora de alcance curto que destrói projéteis na Lâmina W e reseta o E em abates.",
+    "power_windows": {
+      "early": "Frágil contra poke sem suporte de engage; ameaça virar lutas a partir do nível 6.",
+      "mid": "Pico explosivo ao fechar Coletora + Gume/Arco-escudo/Sedenta entrando com nota S.",
+      "late": "Pode limpar lutas inteiras em segundos, porém para instantaneamente se tomar CC que interrompa a R."
+    },
+    "threats": [
+      "burst",
+      "crit",
+      "healing",
+      "mobility"
+    ],
+    "counter_tags": [
+      "anti_crit",
+      "armor",
+      "grievous",
+      "tenacity"
+    ],
+    "avoid_tags": [
+      "mr"
+    ],
+    "how_to_beat": "Guarde qualquer CC de interrupção (atordoamento, arremesso, silêncio) para cancelar a R e force o W antes."
+  },
+  {
+    "id": 15,
+    "name": "Sivir",
+    "roles": [
+      "adc"
+    ],
+    "aliases": [],
+    "damage_type": "ad",
+    "damage_note": "DPS físico contínuo em área nos ricochetes do W com crítico e ida e volta do Q.",
+    "playstyle": "À distância. Atiradora de controle de onda que bloqueia habilidades no Escudo de Feitiço (E) e acelera o time.",
+    "power_windows": {
+      "early": "Limpa ondas muito rápido para evitar trocas ruins, mas tem alcance curto (500) e burst menor.",
+      "mid": "Ganha força em 2 itens (Yun Tal/Colhedor + Navori/Gume) iniciando lutas com a velocidade da R.",
+      "late": "Excelente em lutas 5v5 agrupadas ricocheteando W na linha de frente até o backline."
+    },
+    "threats": [
+      "crit",
+      "dps",
+      "mobility",
+      "shield"
+    ],
+    "counter_tags": [
+      "anti_crit",
+      "armor"
+    ],
+    "avoid_tags": [
+      "mr"
+    ],
+    "how_to_beat": "Estoure o Escudo de Feitiço E com skill descartável, não lute em linha dentro do W e abuse do alcance 500."
+  },
+  {
+    "id": 901,
+    "name": "Smolder",
+    "roles": [
+      "adc",
+      "mid"
+    ],
+    "aliases": [],
+    "damage_type": "ad",
+    "damage_note": "Dano físico contínuo de Q (Super Sopro) e R, somado a queimadura verdadeira e execução com 225 acúmulos.",
+    "playstyle": "À distância. Dragão de escala que acumula Prática Dracônica para executar abaixo de limiar de Vida.",
+    "power_windows": {
+      "early": "Muito fraco níveis 1–5; prioriza apenas acumular cargas de Q nas ondas sem morrer.",
+      "mid": "Começa a bater forte ao fechar Colhedor + Shojin/Canhão e atingir 125–225 acúmulos.",
+      "late": "Altíssimo dano em área com execução de Dano Verdadeiro após 225 cargas; frágil se pego sem o voo E."
+    },
+    "threats": [
+      "burst",
+      "dps",
+      "mobility",
+      "poke"
+    ],
+    "counter_tags": [
+      "armor"
+    ],
+    "avoid_tags": [
+      "mr"
+    ],
+    "how_to_beat": "Puna o early fraco negando farm de Q na onda e avance assim que ele gastar o voo E sobre paredes."
+  },
+  {
+    "id": 18,
+    "name": "Tristana",
+    "roles": [
+      "adc",
+      "mid"
+    ],
+    "aliases": [
+      "trist"
+    ],
+    "damage_type": "ad",
+    "damage_note": "Burst e DPS físico crítico explosivo na carga do E e ataques acelerados do Q.",
+    "playstyle": "À distância. Atiradora de all-in e demolição de torres que reseta o salto W em abates e E completo.",
+    "power_windows": {
+      "early": "All-in fortíssimo desde o nível 2–3 com W+E completo e empurre automático pela passiva do E.",
+      "mid": "Pico alto com Yun Tal/Kraken + Navori/Gume derretendo torres e carregadores isolados.",
+      "late": "Alcance crescente com níveis torna o posicionamento seguro, mas sofre contra Exaustão e anti-crítico."
+    },
+    "threats": [
+      "burst",
+      "crit",
+      "dps",
+      "mobility"
+    ],
+    "counter_tags": [
+      "anti_crit",
+      "armor"
+    ],
+    "avoid_tags": [
+      "mr"
+    ],
+    "how_to_beat": "Não deixe acumular 4 golpes na bomba E, use Exaustão/CC no salto W e respeite o reset do salto."
+  },
+  {
+    "id": 29,
+    "name": "Twitch",
+    "roles": [
+      "adc",
+      "support"
+    ],
+    "aliases": [],
+    "damage_type": "ad",
+    "damage_note": "DPS físico em área de longo alcance durante a R com acertos críticos, somado a veneno verdadeiro passivo.",
+    "playstyle": "À distância. Emboscador furtivo que abre lutas saindo da camuflagem Q com alcance estendido da R.",
+    "power_windows": {
+      "early": "Fraco na rota 2v2 sem pressão, exceto quando consegue emboscar após volta à base com Q.",
+      "mid": "Muito perigoso ao fechar Yun Tal/Rei + Furacão de Runaan caçando alvos sozinhos com Q+R.",
+      "late": "Explode equipes inteiras em 3 segundos de R se não for focado, porém é totalmente imóvel."
+    },
+    "threats": [
+      "burst",
+      "crit",
+      "dps",
+      "stealth"
+    ],
+    "counter_tags": [
+      "anti_crit",
+      "armor"
+    ],
+    "avoid_tags": [
+      "mr"
+    ],
+    "how_to_beat": "Avise quando ele sumir do mapa, use Sentinela de Controle antes de lutar e pule nele quando a R acabar."
+  },
+  {
+    "id": 110,
+    "name": "Varus",
+    "roles": [
+      "adc",
+      "top"
+    ],
+    "aliases": [],
+    "damage_type": "mixed",
+    "damage_note": "Dano físico alto de flechas Q/ataques somado a dano mágico por % da Vida máxima nas marcas do W.",
+    "playstyle": "À distância. Atirador versátil de poke (letalidade) ou on-hit que trava avanços com Corrente da Corrupção (R).",
+    "power_windows": {
+      "early": "Pressão forte na rota com alcance longo de Q e estalo das marcas W em trocas curtas.",
+      "mid": "On-hit (Rei/Guinsoo/Terminus) derrete tanques; Letalidade arranca vida de frágeis antes de objetivos.",
+      "late": "Forte contra frente com % de Vida e enraizamento da R, porém totalmente imóvel contra mergulhos."
+    },
+    "threats": [
+      "burst",
+      "cc",
+      "dps",
+      "poke"
+    ],
+    "counter_tags": [
+      "armor",
+      "mr",
+      "spell_shield",
+      "tenacity"
+    ],
+    "avoid_tags": [],
+    "how_to_beat": "Desvie da R lenta de iniciação, evite que os aliados espalhem as gavinhas e explore a falta de escape."
+  },
+  {
+    "id": 67,
+    "name": "Vayne",
+    "roles": [
+      "adc",
+      "top"
+    ],
+    "aliases": [],
+    "damage_type": "ad",
+    "damage_note": "DPS físico de ataques e Dano Verdadeiro por % da Vida máxima a cada 3º golpe do W.",
+    "playstyle": "À distância. Duelista anti-tanque que fica invisível no Q durante a R e condena alvos contra paredes.",
+    "power_windows": {
+      "early": "Fraca em controle de onda e alcance curto (550) níveis 1–5; fácil de empurrar e punir.",
+      "mid": "Cresce muito ao fechar Rei Destruído + Guinsoo/Terminus para vencer duelos 1v1 e 2v2.",
+      "late": "Derrete qualquer tanque em segundos com W verdadeiro e invisibilidade constante; cai contra AS reduzido e CC."
+    },
+    "threats": [
+      "dps",
+      "mobility",
+      "stealth"
+    ],
+    "counter_tags": [
+      "armor"
+    ],
+    "avoid_tags": [
+      "mr"
+    ],
+    "how_to_beat": "Empurre ondas cedo contra ela, não encoste em paredes contra o E, faça Coração Congelado e use Lente na R."
+  },
+  {
+    "id": 498,
+    "name": "Xayah",
+    "roles": [
+      "adc"
+    ],
+    "aliases": [],
+    "damage_type": "ad",
+    "damage_note": "DPS físico crítico nos ataques e burst pesado ao puxar penas acumuladas com o E.",
+    "playstyle": "À distância. Atiradora anti-mergulho que nega combos inteiros com a inalvejabilidade da Tempestade de Plumas (R).",
+    "power_windows": {
+      "early": "Trocas fortes desde o nível 2–3 enraizando com 3 penas do E.",
+      "mid": "Excelente em 2 itens (Colhedor/Yun Tal + Navori/Gume) punindo composições que correm para cima.",
+      "late": "Altíssimo dano contínuo e segurança contra assassinos com R+E, mas sofre contra alcance muito longo."
+    },
+    "threats": [
+      "burst",
+      "cc",
+      "crit",
+      "dps"
+    ],
+    "counter_tags": [
+      "anti_crit",
+      "armor"
+    ],
+    "avoid_tags": [
+      "mr"
+    ],
+    "how_to_beat": "Não ande na linha das penas no chão contra o E e pressione nos 100+ segundos após ela gastar a R."
+  },
+  {
+    "id": 804,
+    "name": "Yunara",
+    "roles": [
+      "adc"
+    ],
+    "aliases": [],
+    "damage_type": "mixed",
+    "damage_note": "Dano físico crítico que espalha no Q somado a dano mágico ao contato e bônus mágico nos críticos pela passiva.",
+    "playstyle": "À distância. Atiradora de ritmo que ativa o Estado Transcendente (R) para transformar W em laser e E em avanço.",
+    "power_windows": {
+      "early": "Precisa acumular cargas do Q nos ataques; menos móvel até liberar a R no nível 6.",
+      "mid": "Pico muito forte em 2 itens de crítico (Yun Tal/Runaan/Gume) limpando lutas agrupadas com Q+R.",
+      "late": "DPS misto altíssimo em área durante a R e grande mobilidade com o avanço do E transcendente."
+    },
+    "threats": [
+      "crit",
+      "dps",
+      "mobility"
+    ],
+    "counter_tags": [
+      "anti_crit",
+      "armor",
+      "mr"
+    ],
+    "avoid_tags": [],
+    "how_to_beat": "Force lutas quando o Estado Transcendente da R acabar (perde o dash do E) e não se alinhe ao laser do W."
+  },
+  {
+    "id": 221,
+    "name": "Zeri",
+    "roles": [
+      "adc"
+    ],
+    "aliases": [],
+    "damage_type": "ad",
+    "damage_note": "DPS físico contínuo das rajadas Q com crítico em área durante a Sobrecarga (R).",
+    "playstyle": "À distância. Atiradora super móvel que desliza por paredes longas com o E e caita na velocidade da R.",
+    "power_windows": {
+      "early": "Dano modesto níveis 1–5; ataques do Q bloqueáveis por tropas na frente.",
+      "mid": "Cresce forte em 2 itens (Yun Tal/Statikk + Runaan/Gume) vencendo lutas longas em objetivo.",
+      "late": "Altíssima mobilidade e dano em área na R em 3+ itens, mas sofre se perder a carga da R ou for parada."
+    },
+    "threats": [
+      "crit",
+      "dps",
+      "mobility"
+    ],
+    "counter_tags": [
+      "anti_crit",
+      "armor"
+    ],
+    "avoid_tags": [
+      "mr"
+    ],
+    "how_to_beat": "Fique atrás de tropas contra o Q no early, controle paredes contra o E e use CC/Exaustão ao ligar a R."
+  },
+  {
+    "id": 115,
+    "name": "Ziggs",
+    "roles": [
+      "adc",
+      "mid"
+    ],
+    "aliases": [],
+    "damage_type": "ap",
+    "damage_note": "Dano mágico contínuo de poke no Q, minas E e bomba global R, além de execução de torres no W.",
+    "playstyle": "À distância. Mago de cerco na rota inferior que neutraliza a rota e derruba torres cedo.",
+    "power_windows": {
+      "early": "Empurra onda seguro de muito longe anulando atiradores agressivos de curto alcance.",
+      "mid": "Arranca barricadas e torres com W em 25–35% de Vida e controla lutas de Dragão com Tocha/Liandry.",
+      "late": "Excelente controle de área e dano à distância, mas frágil se um assassino passar sem W."
+    },
+    "threats": [
+      "burst",
+      "poke"
+    ],
+    "counter_tags": [
+      "mr"
+    ],
+    "avoid_tags": [
+      "anti_crit",
+      "armor"
+    ],
+    "how_to_beat": "Fique fora da onda de tropas para evitar respingos do Q e avance assim que ele gastar a Carga Concentrada W."
+  }
+]

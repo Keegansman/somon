@@ -22,6 +22,7 @@ import zlib
 from urllib.parse import quote
 
 from scouting import summarize as scout_summary, label as scout_label
+from local_history import RANKED_SESSION_QUEUES as _RANKED_QUEUES
 
 
 BASE = Path(__file__).resolve().parent
@@ -60,8 +61,6 @@ _QUEUE_PHASES = {'None', 'Lobby', 'Matchmaking', 'ReadyCheck', 'ChampSelect', 'G
                  'InProgress', 'Reconnect', 'WaitingForStats', 'PreEndOfGame', 'EndOfGame',
                  'TerminatedInError', 'CheckedIntoTournament'}
 _PARTY_PHASES = {'Lobby', 'Matchmaking', 'ReadyCheck', 'ChampSelect'}
-_RANKED_QUEUES = {420: ('ranked_solo_duo', 'Ranqueada Solo/Duo'),
-                  440: ('ranked_flex', 'Ranqueada Flex')}
 
 
 def _queue_id(value):
@@ -582,7 +581,7 @@ class LeagueClient:
             return result
         identifier = next(iter(identifiers), None)
         # Blind/simultaneous modes may conceal locked picks; don't infer visibility.
-        if phase == 'ChampSelect' and isinstance(draft, dict) and identifier not in {400, 420, 440}:
+        if phase == 'ChampSelect' and isinstance(draft, dict) and identifier != 400 and identifier not in _RANKED_QUEUES:
             draft['enemies'] = [{'champion_id': 0, 'self': False} for _ in range(5)]
         if phase == 'ChampSelect':
             if isinstance(draft, dict) and isinstance(queue, dict) and queue.get('mapId') == 12 and queue.get('gameMode') in ('ARAM', 'KIWI'):
