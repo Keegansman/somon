@@ -110,6 +110,34 @@ def _description(raw):
     return stats, intro, effects
 
 
+def ai_item_metadata(raw):
+    """Project live Data Dragon values and effect text for the tactical index."""
+    stat_fields = {'ad': 'ad', 'ap': 'ap', 'armor': 'armor', 'mr': 'mr', 'health': 'health', 'haste': 'haste',
+                   'lethality': 'lethality', 'armor_pen': 'armor_penetration_pct', 'tenacity': 'tenacity_pct',
+                   'lifesteal': 'lifesteal_pct', 'omnivamp': 'omnivamp_pct'}
+    result = {}
+    for identifier, row in raw.items():
+        gold = row.get('gold', {})
+        if gold.get('purchasable') is not True or not isinstance(row.get('description'), str):
+            continue
+        lines, intro, effects = _description(row['description'])
+        attributes = {stat['key']: (stat['value'], stat['unit']) for stat in lines if stat.get('key')}
+        structured = row.get('stats')
+        structured = structured if isinstance(structured, dict) else {}
+        for field, (key, _, unit) in STRUCTURED_STATS.items():
+            value = structured.get(field)
+            if key not in attributes and type(value) in (float, int) and math.isfinite(value) and value > 0:
+                attributes[key] = (value * (100 if unit else 1), unit)
+        stats = {stat_fields[key]: value for key, (value, _) in attributes.items() if key in stat_fields}
+        if 'magic_pen' in attributes:
+            value, unit = attributes['magic_pen']
+            stats['magic_penetration_pct' if unit else 'magic_penetration'] = value
+        summary = ' '.join([intro, *(f"{effect['name']}: {effect['text']}" for effect in effects if effect['text'])]).strip()
+        result[identifier] = {'name': row['name'], 'cost': gold.get('total'), 'summary': summary[:240], 'stats': stats,
+                              'mana': attributes.get('mana', (0, ''))[0] > 0}
+    return result
+
+
 def _ids(row, field):
     values = row.get(field)
     return [int(value) for value in values if isinstance(value, str) and re.fullmatch(r'[1-9]\d{0,6}', value)] if isinstance(values, list) else []

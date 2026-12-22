@@ -1,6 +1,23 @@
 {
   "releases": [
     {
+      "version": "1.7.0",
+      "date": "2026-12-22",
+      "highlight": "Coach IA na Nuvem (0% GPU) integrado ao Raio-X da Partida, à Central de Evolução, à Ficha do Campeão e ao Durante a Partida, alimentado pelo Códice Tático do SOMON e protegido por cotas diárias e níveis de acesso.",
+      "added": [
+        "SOMON AI Cloud (0% GPU) em Configurações → Coach IA: serviço dedicado em PT-BR, sem GPU local para inferência, sem configurar chaves de IA e sem enviar nomes de invocador ou dados pessoais. Acompanhe o status, a cota diária e o horário de renovação, os níveis Normal, VIP e Admin, os códigos de acesso, a sincronização do Códice Tático e a Memória do Coach por conta Riot.",
+        "Códice Tático do SOMON (revisão 2): base curada com 173 campeões, 306 itens, 62 runas e 17 regras táticas, com filtros de candidatos para orientar confrontos e builds coerentes.",
+        "Raio-X → Visão Coach IA: cinco abas, incluindo chat. Placar & Times traz diagnóstico coletivo e inspeção dos 10 jogadores, com dicas de sinergia com aliados e de como punir inimigos. Timing & Fases apresenta curva de ouro e timeline em MM:SS. Matchup & Power Spikes inclui Radar sobreposto e separação entre teoria e prática. Build & Ordem de Compra oferece itens clicáveis na gaveta oficial e o chat contextual permite até quatro trocas.",
+        "Central de Evolução com Coach IA: diagnóstico visual 2×2 cruzando Elo, Guardião de Sessão, Pool para Subir, piores pilares, estratégia de ban e metas da próxima sessão, com chat contextual dedicado.",
+        "Ficha do Campeão → Plano de Build com Coach IA: painel recolhível com campo único para montar um plano ou conversar (até quatro trocas), guia detalhado das variantes da rota com mini-trilha de itens, mini-guia de runas e aplicação em um clique, ajustes situacionais quando necessários e plano condicional com mini-ordens clicáveis (Na frente · Equilibrado · Atrás).",
+        "Coach IA Durante a Partida (VIP / Admin): dicas curtas e específicas via /v1/ingame-tip, com respostas em torno de 1 segundo conforme a conexão e o serviço, no topo da aba Durante a partida, no Overlay (Avisos do Coach) e nas notificações silenciosas do Windows, identificadas pelo selo IA. Modo manual testável na Demonstração ou automático nos momentos-chave do Jogo real, com intervalo mínimo e teto por partida."
+      ],
+      "changed": [
+        "Segurança do gateway na nuvem: rotas fechadas, bloqueio prévio de tentativas de injeção de prompt e de pedidos fora de League of Legends identificados, sem consumir cota, cotas atômicas por instalação/IP/código e limite diário global.",
+        "Coach IA na Nuvem disponível mesmo durante partidas reais, com Ollama local opcional reservado para análises pós-partida."
+      ]
+    },
+    {
       "version": "1.6.0",
       "date": "2026-12-16",
       "highlight": "Fila Ranqueada V5, seis temas visuais (com Elo da Temporada), Notas Pessoais por Matchup, Tier List & Counters Pessoais, Comparador Você vs Amigo e Timing & Compras no Raio-X.",
@@ -147,13 +164,23 @@
   ],
   "roadmap": [
     {
-      "title": "Ciclo v1.7.0 — Coach IA na Nuvem",
+      "title": "Ciclo v1.8.0 — Polimento Visual, Código & Desempenho",
       "status": "Próximo passo",
       "items": [
         {
-          "title": "Coach IA do SOMON na Nuvem",
-          "area": "Coach & IA",
-          "description": "IA tática dedicada em PT-BR rodando na nuvem — sem pesar na GPU, sem baixar gigabytes e sem configurar chaves — alimentada pelo Códice Tático do SOMON para análises de partidas, Central de Evolução, builds situacionais e dicas durante a partida."
+          "title": "Polimento Visual & Consistência nos 6 Temas",
+          "area": "Interface",
+          "description": "Refinar a hierarquia visual, os espaçamentos, a tipografia e a consistência das telas nos seis temas do SOMON."
+        },
+        {
+          "title": "Otimização de Desempenho, CPU/RAM & WebView2",
+          "area": "Desempenho",
+          "description": "Reduzir o consumo de CPU e memória e aprimorar a fluidez do WebView2, especialmente durante partidas."
+        },
+        {
+          "title": "Revisão Interna de Código & Segurança",
+          "area": "Sistema",
+          "description": "Revisar o código, simplificar trechos repetidos e reforçar a segurança do aplicativo, dos dados e das integrações."
         }
       ]
     },

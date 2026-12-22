@@ -18,7 +18,7 @@ if ($BuildType -eq 'ThirdPartyRelease') {
     Write-Warning 'Build pessoal de validação: não redistribuir a terceiros; o gate de release permanece ativo.'
 }
 $rcVersion = '0.22.0 RC1'
-$stableVersion = '1.6.0'
+$stableVersion = '1.7.0'
 $isRcBuild = $BuildType -eq 'LocalPersonal'
 $version = if ($isRcBuild) { $rcVersion } else { $stableVersion }
 $versionSlug = if ($isRcBuild) { '0.22.0-RC1' } else { $stableVersion }

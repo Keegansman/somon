@@ -230,9 +230,12 @@ def _timeline_events(events, roster, owner, rival, item_names):
                 side = 300 - event['teamId']
             if side not in (100, 200) and type(killer) is int and killer in roster:
                 side = roster[killer]['team']
-            if category not in ('kill', 'death') and side in (100, 200):
-                label += ' · seu time' if side == team else ' · time inimigo'
-            notable.append({'minute': seconds // 60, 'seconds': seconds, 'kind': category, 'label': label})
+            row = {'minute': seconds // 60, 'seconds': seconds, 'kind': category, 'label': label}
+            if side in (100, 200):
+                row['side'] = 'ally' if side == team else 'enemy'
+                if category not in ('kill', 'death'):
+                    row['label'] += ' · seu time' if side == team else ' · time inimigo'
+            notable.append(row)
 
     items = [{'minute': seconds // 60, 'seconds': seconds, 'item_id': item,
               'name': item_names.get(str(item)) or f'Item {item}'} for seconds, item in purchases]
@@ -296,7 +299,8 @@ def summarize_timeline(timeline, match, perspective, puuid, item_names):
     items, notable = _timeline_events(events, roster, owner, rival, item_names)
     return {'available': True, 'gold_curve': list(points.values()), 'checkpoints': checkpoints,
             'item_timeline': items, 'key_events': notable,
-            'rival_champion': roster[rival]['champion'] if rival is not None else None}
+            'rival_champion': roster[rival]['champion'] if rival is not None else None,
+            'rival_champion_id': roster[rival]['champion_id'] if rival is not None else None}
 
 
 def _compact_timeline(timeline):
@@ -335,6 +339,12 @@ class MatchDetails:
         cache.move_to_end(key)
         if len(cache) > limit:
             cache.popitem(last=False)
+
+    def remember_timeline_roster(self, match_id, raw_match):
+        roster = _timeline_roster(raw_match)
+        if roster:
+            with self.timeline_lock:
+                self._remember(self.timeline_rosters, match_id, roster, 32)
 
     def timeline(self, match_id, region, names, *, perspective=None, puuid=None):
         if (not isinstance(match_id, str) or not _MATCH.fullmatch(match_id) or region not in PLATFORM_ROUTE

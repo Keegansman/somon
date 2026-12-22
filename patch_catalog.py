@@ -12,6 +12,7 @@ import threading
 from champion_assets import ChampionAssets, ChampionAssetsError, _catalog, _rows
 from build_sanitizer import bundled_rules, catalog_rules
 from item_assets import ItemAssets
+from items_hub import ai_item_metadata
 
 VERSION = re.compile(r'[1-9][0-9]{0,3}\.[0-9]{1,3}\.[0-9]{1,3}\Z')
 
@@ -162,6 +163,7 @@ class PatchCatalog:
                 self._latest = latest
                 self._checked = datetime.now(timezone.utc).isoformat()
             if (self.auto_update or force_update) and (not self._data or not self._data.get('build_rules')
+                                                     or 'champion_resources' not in self._data or 'ai_items' not in self._data
                                                      or version_key(latest) > version_key(self._local)):
                 if version_key(latest) >= version_key(self._local):
                     self._update(latest)
@@ -205,6 +207,9 @@ class PatchCatalog:
                 'changed_to': version if changed else self._to,
                 'champions': champions, 'items': items, 'spells': spells, 'runes': runes}
         data['build_rules'] = catalog_rules(version, raw['item']['data'], raw['runesReforged'])
+        data['champion_resources'] = {row['key']: row['partype'] for row in raw['champion']['data'].values()
+                                      if isinstance(row.get('partype'), str)}
+        data['ai_items'] = ai_item_metadata(raw['item']['data'])
         self._validate(data)
         # One replacement activates every category together; no partial catalog is exposed.
         self.path.parent.mkdir(parents=True, exist_ok=True)

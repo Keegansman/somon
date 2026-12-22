@@ -20,7 +20,7 @@ from urllib.parse import urlsplit
 import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
-MODULES = '''app_updater aram_balance aram_build_cache aram_build_source aram_builds_catalog aram_fun_builds
+MODULES = '''ai_knowledge ai_match_review ai_memory app_updater aram_balance aram_build_cache aram_build_source aram_builds_catalog aram_fun_builds
 aram_hub build_cache build_evidence build_packages build_sanitizer build_source champion_assets coach
 dashboard_history demo desktop_launcher draft_advisor draft_plans engine
 friend_highlights game_assets history_backfill history_store item_assets items_hub
@@ -29,19 +29,24 @@ mastery_cache match_details matchup_notes matchup_stats matchups notifications o
 offline_builds offmeta_builds ollama_client opgg_build_parser otp_builds overlay overlay_layouts
 overlay_worker patch_catalog patch_notes personal_configurations player_profiles
 preparation profile_icons purchase_guide purchase_plans queue_status ranked_cache
-ranked_emblems riot_api rune_recommendations scouting server situational_guidance somon_score speech'''.split()
+ranked_emblems riot_api rune_recommendations scouting server situational_guidance somon_ai_client somon_score speech'''.split()
 WEB = ['app.js', 'champion-profiles.json', 'icon.ico', 'icon.svg', 'index.html',
        'style.css', 'theme-init.js', 'assets/dashboard-sidebar.jpg', 'assets/sidebar-oled.jpg',
        'assets/sidebar-void.jpg', 'assets/sidebar-challenger.jpg', 'assets/sidebar-emerald.jpg']
 DESKTOP = ['SetupCoach.exe', 'Microsoft.Web.WebView2.Core.dll',
            'Microsoft.Web.WebView2.WinForms.dll', 'WebView2Loader.dll']
+KNOWLEDGE = {'knowledge/manifest.json', 'knowledge/README.md', 'knowledge/meta/rules.json',
+             'knowledge/items/items.json', 'knowledge/runes/runes.json',
+             *(f'knowledge/champions/{role}.json' for role in ('top', 'jungle', 'mid', 'adc', 'support'))}
 REQUIRED = {'server.py', 'patch_catalog.py', 'lcu_history_sync.py', 'matchup_notes.py', 'INICIAR.bat',
+            'somon_ai_client.py', 'ai_knowledge.py', 'ai_match_review.py', 'ai_memory.py', *KNOWLEDGE,
             'NOTICE.txt', 'README.md', 'CHANGELOG.md', 'certs/riotgames.pem', 'runtime/python.exe', 'runtime/pythonw.exe',
             'runtime/python314._pth', 'runtime/python314.zip', 'runtime/LICENSE.txt',
             *('web/' + name for name in WEB), *('desktop/' + name for name in DESKTOP)}
-FORBIDDEN = {'.backups', '.dev-data', '.git', 'dist', 'tests', 'knowledge', 'planejamento', '__pycache__',
+FORBIDDEN = {'.backups', '.dev-data', '.git', 'dist', 'tests', 'cloud', 'planejamento', '__pycache__',
              'qa', 'window-profile', 'webview-profile', 'settings.json', 'history.json',
-             'history.sqlite3', 'active-session.json', 'riot-profiles.json', 'running.lock', 'matchup_notes.json', 'ai_memory.json'}
+             'history.sqlite3', 'active-session.json', 'riot-profiles.json', 'running.lock', 'matchup_notes.json',
+             'ai_client.json', 'ai_memory.json'}
 SECRET_PATTERNS = [re.compile(b'RGAPI-', re.I),
                    re.compile(rb'#token=[A-Za-z0-9_-]{20,}'),
                    re.compile(rb'["\']token["\']\s*:\s*["\'][A-Za-z0-9_-]{43}["\']')]
@@ -61,7 +66,7 @@ def safe_path(path):
 
 
 def production_files(root=ROOT):
-    files = {name + '.py' for name in MODULES}
+    files = {name + '.py' for name in MODULES} | KNOWLEDGE
     for name in MODULES:
         tree = ast.parse((root / (name + '.py')).read_text(encoding='utf-8-sig'))
         for node in ast.walk(tree):
@@ -107,6 +112,7 @@ def inspect_file(relative, raw):
     path = PurePosixPath(relative)
     if (path.is_absolute() or '..' in path.parts or '\\' in relative or ':' in relative
             or any(part.lower() in FORBIDDEN for part in path.parts)
+            or (path.parts and path.parts[0].lower() == 'knowledge' and relative not in KNOWLEDGE)
             or path.suffix.lower() in {'.pyc', '.log', '.sqlite', '.sqlite3', '.tmp', '.bak'}
             or path.name.lower().endswith(('.sqlite3-wal', '.sqlite3-shm'))):
         raise ValueError('Forbidden package path: ' + relative)
@@ -190,7 +196,7 @@ def build(root=ROOT):
     # No personal-channel marker: the portable launcher uses the normal first-access flow.
     expected = set(files) | {'desktop/SetupCoach.exe', 'PRIMEIRO_ACESSO.txt'}
     (destination / 'PRIMEIRO_ACESSO.txt').write_text(
-        'SOMON 1.6.0 - Windows 10/11 x64\n\n'
+        'SOMON 1.7.0 - Windows 10/11 x64\n\n'
         'Extraia todo o ZIP antes de abrir INICIAR.bat. Requer WebView2 Evergreen e .NET Framework 4.6.2+.\n'
         'Primeiro acesso: abra o LoL e faca login. A tela de boas-vindas detecta a conta pelo cliente.\n'
         'Tambem e possivel informar Riot ID manualmente ou explorar a Demonstracao.\n'

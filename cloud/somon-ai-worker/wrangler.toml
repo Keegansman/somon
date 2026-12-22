@@ -1,0 +1,32 @@
+name = "somon-ai-proxy"
+main = "src/cloudflare.js"
+compatibility_date = "2026-12-16"
+compatibility_flags = ["fetch_redirect_error"]
+workers_dev = true
+preview_urls = false
+
+[vars]
+AI_ENABLED = "true"
+AI_PROVIDER = "gemini"
+GEMINI_MODEL = "gemini-3.5-flash-lite"
+GLOBAL_DAILY_LIMIT = "400"
+NORMAL_DAILY_LIMIT = "3"
+NORMAL_COOLDOWN_SECONDS = "15"
+VIP_DAILY_LIMIT = "20"
+VIP_COOLDOWN_SECONDS = "10"
+VIP_INGAME_COOLDOWN_SECONDS = "90"
+ADMIN_DAILY_LIMIT = "150"
+ADMIN_COOLDOWN_SECONDS = "3"
+ADMIN_INGAME_COOLDOWN_SECONDS = "15"
+
+[[kv_namespaces]]
+binding = "QUOTA_KV"
+id = "312a6928118e4f4fbea4d279914f4aa3"
+
+[[durable_objects.bindings]]
+name = "QUOTA_COORDINATOR"
+class_name = "QuotaCoordinator"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["QuotaCoordinator"]

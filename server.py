@@ -35,9 +35,13 @@ from urllib.request import Request, urlopen
 import webbrowser
 import desktop_launcher
 from app_updater import AppUpdater
+from ai_knowledge import KnowledgeIndex, compact_text as compact_knowledge_text
+from ai_match_review import compact_timeline as compact_ai_timeline, fit_payload as fit_ai_payload, match_context as ai_match_context
+from ai_memory import CoachMemory, coach_chat_text
 from history_store import HistoryStore
+from somon_ai_client import SomonAIClient, SomonAIError
 
-from coach import farm_pace, objective_timers
+from coach import farm_pace, objective_timers, key as coach_champion_key
 from engine import DEFAULT_SETTINGS as COACH_DEFAULT_SETTINGS, Engine, comparison_brief
 from build_cache import ROLES as RIFT_META_ROLES
 from build_source import BuildSourceError
@@ -57,7 +61,7 @@ from preparation import Preparation, PreparationError, PREVIEW_SECONDS
 from purchase_guide import PurchaseGuide, PurchaseGuideError, purchase_mode
 from player_profiles import QUEUE, PlayerProfiles, _identity, own_display_identity
 from profile_icons import ProfileIconCache
-from match_details import MatchDetails, identity_key, DetailsExtractionError, has_scoreboard
+from match_details import MatchDetails, identity_key, DetailsExtractionError, extract_scoreboard, has_scoreboard
 from history_backfill import HistoryBackfill
 from dashboard_history import DASHBOARD_ANALYSIS_QUEUES, DashboardHistory, PERSONAL_INSIGHT_QUEUES
 from somon_score import radar_and_goals, rank_order_key, score_match
@@ -92,11 +96,11 @@ from situational_guidance import (
 from lcu_history_sync import LcuHistorySync
 from local_history import (RANKED_QUEUE_CATEGORIES, RANKED_QUEUE_TYPES, RIFT_QUEUE_CATEGORIES,
                            RIFT_QUEUE_IDS, V5_QUEUE_ID, canonical_game_mode, season_for)
-from local_scoreboard import lcu_game_details
+from local_scoreboard import lcu_game_details, scoreboard_roles
 from riot_api import PLATFORM_ROUTE, RiotAPI, RiotAPIError, load_saved_key, save_key
 from legacy_import import LegacyImport
 
-VERSION = '1.6.0'
+VERSION = '1.7.0'
 OVERLAY_MODULE_FLAGS = {
     'alerts': 'overlay_enabled', 'next_purchase': 'purchase_overlay_enabled',
     'farm': 'farm_overlay_enabled', 'objectives': 'objective_overlay_enabled',
@@ -113,7 +117,10 @@ OVERLAY_SETTINGS_LAYOUTS = {
 UI_THEMES = frozenset({'setup-pro', 'oled', 'void', 'challenger', 'emerald', 'elo'})
 DEFAULT_SETTINGS = {**COACH_DEFAULT_SETTINGS, 'ui_theme': 'setup-pro',
                     'overlay_master_enabled': True, 'overlay_preset': 'complete',
-                    'overlay_layouts': OVERLAY_SETTINGS_LAYOUTS, 'overlay_custom_layouts': OVERLAY_SETTINGS_LAYOUTS}
+                    'overlay_layouts': OVERLAY_SETTINGS_LAYOUTS, 'overlay_custom_layouts': OVERLAY_SETTINGS_LAYOUTS,
+                    'ai_ingame_enabled': False, 'ai_ingame_mode': 'manual',
+                    'ai_ingame_interval_seconds': 180, 'ai_ingame_max_per_match': 5,
+                    'ai_ingame_overlay': True, 'ai_ingame_notifications': True}
 SOMON_CHANGELOG_URL = 'https://raw.githubusercontent.com/Keegansman/somon/main/somon_changelog.json'
 SOMON_CHANGELOG_TTL = 3 * 3600
 SOMON_CHANGELOG_MAX_BYTES = 512 * 1024
@@ -126,8 +133,16 @@ RANGES = {'volume': (0, 100), 'rate': (-5, 5), 'gold_threshold': (500, 5000),
           'health_threshold': (10, 60), 'reminder_minutes': (1, 10), 'speech_gap': (10, 120),
           'overlay_duration': (2, 8), 'lane_cs_threshold': (5, 100),
           'overlay_transparency': (0, 80), 'purchase_overlay_transparency': (0, 80),
-          'lane_level_threshold': (1, 3), 'lane_alert_cooldown': (30, 600)}
+          'lane_level_threshold': (1, 3), 'lane_alert_cooldown': (30, 600),
+          'ai_ingame_interval_seconds': (90, 600), 'ai_ingame_max_per_match': (1, 15)}
 ROLES = {'AUTO', 'TOP', 'JUNGLE', 'MID', 'ADC', 'SUPPORT'}
+AI_INGAME_TIERS = {'vip': 90, 'admin': 15}
+AI_INGAME_FIELDS = frozenset(key for key in DEFAULT_SETTINGS if key.startswith('ai_ingame_'))
+AI_INGAME_TRIGGERS = {
+    'objective_soon': 'Objetivo próximo', 'item_affordable': 'Compra pronta', 'low_health': 'Vida baixa',
+    'power_spike': 'Pico de poder', 'recall_window': 'Janela de retorno',
+    'lane_pressure': 'Ritmo de rota', 'level_up': 'Evolução de nível',
+}
 
 
 def utc_now():
@@ -293,19 +308,23 @@ def validate_settings(previous, patch, *, load_overlay_preferences=False):
         if key in {'paused', 'voice_enabled', 'notification_enabled', 'overlay_master_enabled',
                    'overlay_enabled', 'purchase_overlay_enabled',
                    'objective_overlay_enabled', 'farm_overlay_enabled',
-                   'opponent_comparison_enabled', 'lane_deficit_enabled', 'onboarding_dismissed', 'performance_auto'}:
+                   'opponent_comparison_enabled', 'lane_deficit_enabled', 'onboarding_dismissed', 'performance_auto',
+                   'ai_ingame_enabled', 'ai_ingame_overlay', 'ai_ingame_notifications'}:
             if type(value) is not bool:
                 raise ValueError('Valor inválido para ' + key)
         elif key in RANGES:
             lo, hi = RANGES[key]
             if key in {'lane_cs_threshold', 'lane_level_threshold', 'lane_alert_cooldown',
-                       'overlay_transparency', 'purchase_overlay_transparency'} and type(value) is not int:
+                       'overlay_transparency', 'purchase_overlay_transparency',
+                       'ai_ingame_interval_seconds', 'ai_ingame_max_per_match'} and type(value) is not int:
                 raise ValueError(key + ' deve ser um número inteiro.')
             if type(value) not in (int, float) or not lo <= value <= hi or not math.isfinite(value):
                 raise ValueError(f'{key} deve estar entre {lo} e {hi}.')
             value = int(value)
         elif key == 'mode' and value not in {'demo', 'live'}:
             raise ValueError('Modo inválido.')
+        elif key == 'ai_ingame_mode' and value not in ('manual', 'auto'):
+            raise ValueError('Escolha o modo manual ou automático do Coach IA.')
         elif key == 'performance_mode' and value not in {'complete', 'normal', 'game'}:
             raise ValueError('Modo de desempenho inválido.')
         elif key == 'ui_theme':
@@ -561,6 +580,16 @@ class CoachApp:
         self.analysis_lock = threading.Lock()
         self.store = LocalStore(directory or data_directory())
         self.matchup_notes = MatchupNotes(self.store)
+        self.ai_client = SomonAIClient(self.store, VERSION)
+        self._ai_ingame_lock = threading.Lock()
+        self._ai_ingame_busy = False
+        self._ai_ingame_started_at = None
+        self._ai_ingame_cooldown_until = 0
+        self._ai_ingame_status_cache = {}
+        self._ai_ingame_status_at = -float('inf')
+        self._ai_ingame_status_pending = False
+        self.ai_memory = CoachMemory(self.store)
+        self._coach_match_cache = {}
         self.performance_metrics = ProcessMetrics()
         self.riot_api = RiotAPI()
         if not self.riot_api.has_local_key():
@@ -604,6 +633,7 @@ class CoachApp:
         self.patch_catalog = PatchCatalog(self.store.directory,
             editorial_patch=(self.complete_builds or {}).get('patch'),
             editorial_reference_patch=(self.champion_cards or {}).get('asset_version'))
+        self.ai_knowledge = KnowledgeIndex(self.store.directory, catalog=self.patch_catalog.catalog)
         self.preparation.rules_provider = self.patch_catalog.build_rules
         self.preparation.recommendations.rules_provider = self.patch_catalog.build_rules
         for cache in (self.preparation.source, self.preparation.aram_source):
@@ -613,7 +643,7 @@ class CoachApp:
         self.items_hub = ItemsHub(self.store)
         self.personal_configurations = PersonalConfigurations(self.store, self.preparation)
         self.champion_assets = ChampionAssets(self.store.directory)
-        self.patch_catalog.on_updated = self.champion_assets.refresh_catalog
+        self.patch_catalog.on_updated = self._refresh_patch_assets
         self.champion_assets.configure_card_cache(self.champion_cards, self.complete_builds,
                                                    self.preparation.assets.card_rune_fallback)
         if self.patch_catalog.status()['catalog_ready']:
@@ -673,6 +703,7 @@ class CoachApp:
         if self.history_store.warning:
             self.store.warning = self.history_store.warning
         self.engine = Engine(self.settings, coach_context_provider=self._coach_context)
+        self._reset_ingame_ai()
         self.demo = DemoSource()
         self.live = LiveData()
         self.speech = WindowsSpeech(enabled=not no_voice)
@@ -850,6 +881,7 @@ class CoachApp:
             isinstance(event, dict) and event.get('EventName') == 'GameEnd' for event in events)
 
     def _meta_priorities(self):
+        self.ai_knowledge.schedule_sync(self._ai_sync_blocked)
         with self.lock:
             favorites = self.settings['meta_sync_favorites']
             profile = self._details_profile()
@@ -1715,10 +1747,13 @@ class CoachApp:
             self.alerts = []
             self.snapshot = None
             self.current_complete = False
+            self._reset_ingame_ai()
         current = result.get('snapshot')
         if current is None:
             self._disconnected('Aguardando a identificação do jogador na partida.', now)
             return
+        if self.snapshot is None and not result.get('reset'):
+            self._reset_ingame_ai()
         self.snapshot = current
         if self.overlay is not None:
             self.overlay.set_layout_mode(current.get('game_mode'))
@@ -1770,6 +1805,10 @@ class CoachApp:
         self._restore_purchase_plan()
         self._sync_unified_overlay(now)
         self.match_panel = None if self.current_complete else self._build_match_panel(raw)
+        if self.settings['ai_ingame_enabled'] and self._ingame_ai_active():
+            self._maybe_refresh_ingame_ai_status(now)
+            if mode == 'live' and self.settings['ai_ingame_mode'] == 'auto':
+                self._maybe_schedule_ingame_ai_tip(now)
 
     def _save_overlay_moves(self, moves, mode):
         if not moves:
@@ -1938,7 +1977,7 @@ class CoachApp:
     def configure(self, patch):
         with self.lock:
             next_settings = validate_settings(self.settings, patch)
-            if patch and patch.keys() <= {'ui_theme'}:
+            if patch and patch.keys() <= ({'ui_theme'} | AI_INGAME_FIELDS):
                 if not self.store.write('settings.json', next_settings):
                     raise OSError('Não foi possível salvar a preferência no computador.')
                 self.settings = next_settings
@@ -1954,6 +1993,7 @@ class CoachApp:
                 self._archive_partial()
                 self._cancel_outputs()
                 self.engine.reset()
+                self._reset_ingame_ai()
                 self.demo.reset()
                 self.purchase_guide.clear_build()
                 self.purchase_overlay_plan = None
@@ -2059,6 +2099,7 @@ class CoachApp:
                         'session_complete': self.current_complete, 'last_read_at': self.last_read_at,
                         'match_session': self.engine.session_id if match_current else None},
                 'settings': self.settings, 'snapshot': self.snapshot, 'alerts': self.alerts,
+                'ai_ingame': self._ingame_ai_state(),
                 'match_panel': self.match_panel if (not self.stop_event.is_set() and not self.current_complete
                     and self.connection in {'connected', 'demo'} and self.last_good_at is not None
                     and 0 <= time.monotonic() - self.last_good_at <= 5) else None,
@@ -2453,15 +2494,17 @@ class CoachApp:
                 profile = self._details_profile()
             puuid = (profile or {}).get('puuid')
 
-        rules = self._build_rules()
-        public = self.patch_catalog.catalog().get('items', {})
-        names = {**{str(identifier): name for identifier, name in ARAM_ITEM_NAMES.items()},
-                 **(self.complete_builds or {}).get('item_names', {}),
-                 **{identifier: item['name'] for identifier, item in rules['items'].items()},
-                 **{str(identifier): name for identifier, name in public.get('names', {}).items()}}
-        timeline = self.match_details.timeline(match_id, region, names,
+        timeline = self.match_details.timeline(match_id, region, self._timeline_item_names(),
                                                perspective=perspective, puuid=puuid)
         return {'ok': True, 'match_id': match_id, 'timeline': timeline}
+
+    def _timeline_item_names(self):
+        rules = self._build_rules()
+        public = self.patch_catalog.catalog().get('items', {})
+        return {**{str(identifier): name for identifier, name in ARAM_ITEM_NAMES.items()},
+                **(self.complete_builds or {}).get('item_names', {}),
+                **{identifier: item['name'] for identifier, item in rules['items'].items()},
+                **{str(identifier): name for identifier, name in public.get('names', {}).items()}}
 
     def draft_advisor_status(self, lane):
         """Somente leitura local. Recomendações não passam pelo canal de escrita LCU."""
@@ -3069,6 +3112,7 @@ class CoachApp:
                     raise ValueError('Mude para demonstração antes de reiniciar os dados fictícios.')
                 self.demo.reset()
                 self.engine.reset()
+                self._reset_ingame_ai()
                 self.snapshot = None
                 self.alerts = []
                 self.demo_summary = None
@@ -3097,6 +3141,812 @@ class CoachApp:
             return copy.deepcopy({'app': 'Setup Coach', 'version': VERSION, 'exported_at': utc_now(),
                                   'history': self.history, 'latest_summary': self.latest_summary,
                                   'demo_summary': self.demo_summary})
+
+    def _ai_sync_blocked(self):
+        return self.stop_event.is_set() or self._meta_in_real_match()
+
+    def _refresh_patch_assets(self):
+        self.champion_assets.refresh_catalog()
+        self.ai_knowledge.schedule_sync(self._ai_sync_blocked)
+
+    def _reset_ingame_ai(self):
+        self._ai_ingame_session_id = self.engine.session_id
+        self._ai_ingame_auto_count = 0
+        self._ai_ingame_last_auto_at = time.monotonic()
+        self._ai_ingame_auto_seen = set()
+        self._ai_ingame_last_error = ''
+        self._ai_ingame_last_elapsed = None
+
+    def _ingame_ai_active(self):
+        return (not self.stop_event.is_set() and not self.settings['paused'] and not self.current_complete
+                and self.snapshot is not None and self.connection in ('connected', 'demo')
+                and self.last_good_at is not None and 0 <= time.monotonic() - self.last_good_at <= 5)
+
+    def _remember_ingame_ai_status(self, snapshot):
+        # Only cache data already fetched outside the game-state lock.
+        with self.lock:
+            self._ai_ingame_status_cache = {key: copy.deepcopy(snapshot.get(key)) for key in
+                                           ('online', 'enabled', 'available', 'quota', 'model', 'provider')}
+            self._ai_ingame_status_at = time.monotonic()
+
+    def _remember_ingame_ai_quota(self, quota, unavailable=False):
+        if not isinstance(quota, dict) or quota.get('tier') not in ('normal', 'vip', 'admin'):
+            return
+        with self.lock:
+            self._ai_ingame_status_cache['quota'] = copy.deepcopy(quota)
+            if unavailable or quota.get('remaining_today') == 0:
+                self._ai_ingame_status_cache['available'] = False
+
+    def _ingame_ai_state(self):
+        quota = self._ai_ingame_status_cache.get('quota') or {}
+        tier = quota.get('tier')
+        remaining = max(0, self._ai_ingame_cooldown_until - time.monotonic())
+        return {key.removeprefix('ai_ingame_'): self.settings[key] for key in AI_INGAME_FIELDS} | {
+            'tier': tier, 'eligible': tier in AI_INGAME_TIERS,
+            'available': self._ai_ingame_status_cache.get('available') is True,
+            'cloud_online': self._ai_ingame_status_cache.get('online'), 'cloud_enabled': self._ai_ingame_status_cache.get('enabled'),
+            'model': self._ai_ingame_status_cache.get('model'), 'provider': self._ai_ingame_status_cache.get('provider'),
+            'active': self._ingame_ai_active(), 'busy': self._ai_ingame_busy,
+            'session_id': self._ai_ingame_session_id,
+            'started_at': self._ai_ingame_started_at, 'cooldown_until': time.time() + remaining if remaining else 0,
+            'auto_count': self._ai_ingame_auto_count, 'last_error': self._ai_ingame_last_error,
+            'last_elapsed_seconds': self._ai_ingame_last_elapsed, 'quota': quota or None,
+        }
+
+    def _maybe_refresh_ingame_ai_status(self, now):
+        if (not self.settings['ai_ingame_enabled'] or self._ai_ingame_busy or self._ai_ingame_status_pending
+                or self.analysis_lock.locked() or now - self._ai_ingame_status_at < 45):
+            return
+        self._ai_ingame_status_pending = True
+
+        def refresh():
+            try:
+                try:
+                    snapshot = self.ai_client.status()
+                except SomonAIError as exc:
+                    snapshot = {'online': False, 'enabled': None, 'available': False, 'quota': exc.quota}
+                except Exception:
+                    snapshot = {'online': False, 'enabled': None, 'available': False, 'quota': None}
+                self._remember_ingame_ai_status(snapshot)
+            finally:
+                with self.lock:
+                    self._ai_ingame_status_pending = False
+
+        try:
+            threading.Thread(target=refresh, daemon=True, name='somon-ingame-ai-status').start()
+        except RuntimeError:
+            self._ai_ingame_status_pending = False
+            self._ai_ingame_status_at = time.monotonic()
+
+    def _ingame_ai_payload(self, snapshot, *, automatic=False):
+        mode = purchase_mode(snapshot)
+        if mode is None:
+            raise ValueError('As dicas da IA estão disponíveis no Rift e no ARAM.')
+        player = snapshot['player']
+
+        def count(value, low, high):
+            if type(value) not in (int, float) or not math.isfinite(value) or not low <= value <= high:
+                raise ValueError('Aguardando números completos da partida para pedir a dica.')
+            return int(value)
+
+        game_time = count(snapshot.get('game_time'), 0, 14_400)
+        gold = count(player.get('gold_exact', player.get('gold')), 0, 1_000_000)
+        level = count(player.get('level'), 1, 30)
+        kda = {key: count(player.get(key), 0, 1000) for key in ('kills', 'deaths', 'assists')}
+        cs = count(player.get('cs'), 0, 1_000_000)
+        guide = self.purchase_guide.status(snapshot, mode=self.settings['mode'])
+        target = guide.get('target') or {}
+        timers = (snapshot.get('overlay_hud') or {}).get('objectives') or []
+        objectives = [{'type': row['id'], 'state': 'spawning' if row['remaining'] > 0 else 'unknown',
+                       'seconds_until': int(row['remaining'])} for row in timers
+                      if row.get('id') in {'dragon', 'baron', 'herald', 'grubs', 'tower'}
+                      and type(row.get('remaining')) is int and 0 <= row['remaining'] <= 14_400][:8]
+        # Spawn times are the existing estimated timers, never claims about visible enemies.
+        near = sorted((row for row in timers if type(row.get('remaining')) is int
+                       and 0 < row['remaining'] <= (45 if automatic else 60)), key=lambda row: row['remaining'])
+        candidates = [('objective_soon', ('objective', row['id'], row.get('spawn_at'))) for row in near]
+        if target.get('affordable') or (not automatic and guide.get('affordable')):
+            candidates.append(('item_affordable', ('item', target.get('id'))))
+        health = player.get('health_pct')
+        if (not automatic and player.get('is_dead') is False and type(health) in (int, float)
+                and 0 < health < 35):
+            candidates.append(('low_health', ('health',)))
+        if level in (6, 11, 16):
+            candidates.append(('power_spike', ('level', level)))
+        if gold >= (1600 if automatic else 1300):
+            candidates.append(('recall_window', ('recall',)))
+        if automatic:
+            choice = next(((trigger, marker) for trigger, marker in candidates
+                           if marker not in self._ai_ingame_auto_seen), None)
+            if choice is None:
+                return None
+        else:
+            choice = candidates[0] if candidates else (
+                'lane_pressure' if mode == 'RIFT' and game_time >= 60 and player.get('role') != 'SUPPORT' else 'level_up', None)
+        trigger, marker = choice
+
+        catalog = self.patch_catalog.catalog()
+        champions = [*({'name': name} for name in ARAM_CHAMPIONS.values()),
+                     *(self.offline_builds or {}).get('champions', []), *catalog.get('champions', [])]
+        champion_names = {coach_champion_key(alias): row['name'] for row in champions
+                          for alias in (row.get('name'), row.get('key')) if alias and row.get('name')}
+        champion = champion_names.get(coach_champion_key(player.get('champion')))
+        if not champion:
+            raise ValueError('Campeão da leitura ainda indisponível no catálogo local.')
+        enemies = [name for row in snapshot.get('enemies', [])[:5]
+                   if (name := champion_names.get(coach_champion_key(row.get('champion'))))]
+        role = {'TOP': 'top', 'JUNGLE': 'jungle', 'MID': 'mid', 'MIDDLE': 'mid', 'ADC': 'adc',
+                'BOTTOM': 'adc', 'SUPPORT': 'support', 'UTILITY': 'support'}.get(player.get('role'), 'unknown')
+        slots = [row for row in player.get('items', []) if type(row.get('id')) is int and 1 <= row['id'] <= 1_000_000]
+        items = [row['id'] for row in slots[:7]]
+        names = self._timeline_item_names()
+        item_names = [name for item in items if (name := compact_knowledge_text(names.get(str(item)), 64))]
+        next_item = compact_knowledge_text(names.get(str(target.get('id'))) or target.get('name'), 64) or None
+        return {'champion': champion, 'role': 'aram' if mode == 'ARAM' else role, 'mode': mode.lower(),
+                'game_time_seconds': game_time, 'gold': gold, 'level': level, 'kda': kda, 'cs': cs,
+                'items': items, 'item_names': item_names, 'next_item': next_item,
+                'enemies': enemies, 'objectives': objectives, 'event_trigger': trigger}, marker
+
+    def _reserve_ingame_ai(self):
+        if self._ai_ingame_busy or not self._ai_ingame_lock.acquire(blocking=False):
+            raise SomonAIError(429, 'Já existe uma dica da IA em andamento.', retry_after_seconds=2)
+        if not self.analysis_lock.acquire(blocking=False):
+            self._ai_ingame_lock.release()
+            raise SomonAIError(429, 'Já existe outra consulta do Coach IA em andamento.', retry_after_seconds=5)
+        self._ai_ingame_busy = True
+        self._ai_ingame_started_at = time.time()
+        self._ai_ingame_last_error = ''
+
+    def _finish_ingame_ai(self):
+        self._ai_ingame_busy = False
+        self._ai_ingame_started_at = None
+        self.analysis_lock.release()
+        self._ai_ingame_lock.release()
+
+    def _maybe_schedule_ingame_ai_tip(self, now):
+        settings = self.settings
+        if (settings['mode'] != 'live' or not settings['ai_ingame_enabled']
+                or settings['ai_ingame_mode'] != 'auto' or not self._ingame_ai_active()):
+            return
+        gold = self.snapshot.get('player', {}).get('gold')
+        if type(gold) in (int, float) and gold < 1600:
+            self._ai_ingame_auto_seen.discard(('recall',))
+        quota = self._ai_ingame_status_cache.get('quota') or {}
+        if (quota.get('tier') not in AI_INGAME_TIERS or not self._ai_ingame_status_cache.get('available')
+                or (quota.get('remaining_today') or 0) <= 0 or self._ai_ingame_busy or self.analysis_lock.locked()
+                or now < self._ai_ingame_cooldown_until or now - self._ai_ingame_status_at >= 45
+                or self._ai_ingame_auto_count >= settings['ai_ingame_max_per_match']
+                or now - self._ai_ingame_last_auto_at < settings['ai_ingame_interval_seconds']):
+            return
+        try:
+            prepared = self._ingame_ai_payload(self.snapshot, automatic=True)
+            if prepared is None:
+                return
+            payload, marker = prepared
+            self._reserve_ingame_ai()
+        except (ValueError, SomonAIError):
+            return
+        session_id = self.engine.session_id
+
+        def generate():
+            try:
+                self._run_ingame_ai_tip(session_id, payload, marker=marker)
+            except SomonAIError:
+                pass  # The same error is already exposed in /api/state.
+
+        try:
+            threading.Thread(target=generate, daemon=True, name='somon-ingame-ai-tip').start()
+        except RuntimeError:
+            self._ai_ingame_last_auto_at = time.monotonic()
+            self._ai_ingame_last_error = 'Não foi possível iniciar a dica automática.'
+            self._finish_ingame_ai()
+
+    def coach_ingame_tip(self, data):
+        if data:
+            raise ValueError('Envie um objeto vazio. A dica usa somente a leitura atual da partida.')
+        with self.lock:
+            if not self.settings['ai_ingame_enabled']:
+                raise SomonAIError(403, 'Ative o Coach IA durante a partida nas Configurações.')
+            if not self._ingame_ai_active():
+                raise SomonAIError(400, 'Aguardando uma partida ativa e uma leitura atual.')
+            remaining = math.ceil(self._ai_ingame_cooldown_until - time.monotonic())
+            if remaining > 0:
+                raise SomonAIError(429, 'Aguarde antes de pedir outra dica.', retry_after_seconds=remaining)
+            payload, _ = self._ingame_ai_payload(self.snapshot)
+            session_id = self.engine.session_id
+            self._reserve_ingame_ai()
+        return self._run_ingame_ai_tip(session_id, payload)
+
+    def _run_ingame_ai_tip(self, session_id, payload, *, marker=None):
+        started = time.perf_counter()
+        automatic = marker is not None
+        submitted = False
+        tier = None
+        try:
+            status = self.ai_client.status()
+            self._remember_ingame_ai_status(status)
+            quota = status.get('quota') or {}
+            tier = quota.get('tier')
+            if tier not in AI_INGAME_TIERS:
+                raise SomonAIError(403, 'Dicas durante a partida são exclusivas VIP / Admin.', quota=quota)
+            if quota.get('remaining_today') == 0:
+                raise SomonAIError(429, 'Cota diária do Coach IA atingida.', quota=quota)
+            if not status.get('available'):
+                raise SomonAIError(503, 'O Coach IA está pausado ou indisponível.', quota=quota)
+            with self.lock:
+                if (session_id != self.engine.session_id or not self._ingame_ai_active()
+                        or not self.settings['ai_ingame_enabled']
+                        or automatic and (self.settings['mode'] != 'live' or self.settings['ai_ingame_mode'] != 'auto'
+                                          or self._ai_ingame_auto_count >= self.settings['ai_ingame_max_per_match'])):
+                    raise SomonAIError(400, 'A partida ou as preferências mudaram antes da consulta.')
+                if automatic:
+                    self._ai_ingame_auto_count += 1
+                    self._ai_ingame_last_auto_at = time.monotonic()
+                    self._ai_ingame_auto_seen.add(marker)
+            submitted = True
+            result = self.ai_client.call('ingame-tip', payload)
+            tip = (result.get('data') or {}).get('tip')
+            if not isinstance(tip, str) or not tip.strip():
+                raise SomonAIError(502, 'O Coach IA não devolveu uma dica utilizável.', quota=result.get('quota'))
+            elapsed = result.get('elapsed_seconds', round(time.perf_counter() - started, 3))
+            with self.lock:
+                self._remember_ingame_ai_quota(result.get('quota'))
+                cooldown = (result.get('quota') or {}).get('cooldown_seconds')
+                self._ai_ingame_cooldown_until = time.monotonic() + (cooldown if type(cooldown) is int else AI_INGAME_TIERS[tier])
+                published = (session_id == self.engine.session_id and self._ingame_ai_active()
+                             and self.settings['ai_ingame_enabled'])
+                if published:
+                    label = AI_INGAME_TRIGGERS[payload['event_trigger']]
+                    title = 'Coach IA · ' + label
+                    alert = {'id': session_id + ':ai:' + secrets.token_hex(8), 'kind': 'ai', 'source': 'ai',
+                             'trigger': payload['event_trigger'], 'trigger_label': label, 'title': title,
+                             'text': tip.strip(), 'game_time': payload['game_time_seconds'], 'elapsed_seconds': elapsed}
+                    self.alerts.insert(0, alert)
+                    self.alerts = self.alerts[:50]
+                    self._ai_ingame_last_elapsed = elapsed
+                    notice_title = ('Demonstração · ' if self.settings['mode'] == 'demo' else '') + title
+                    if (self.settings['ai_ingame_overlay'] and self.settings['overlay_master_enabled']
+                            and self.settings['overlay_enabled']):
+                        self._ensure_overlay().notify(notice_title, alert['text'], kind='info')
+                    if self.settings['ai_ingame_notifications'] and self.settings['notification_enabled']:
+                        self.notifications.notify(notice_title, alert['text'], kind='info')
+            return {**result, 'published': published, 'elapsed_seconds': elapsed}
+        except SomonAIError as exc:
+            with self.lock:
+                self._remember_ingame_ai_quota(exc.quota, unavailable=exc.status in (401, 503))
+                if exc.status in (401, 503):
+                    self._ai_ingame_status_cache['available'] = False
+                    if exc.status == 401:
+                        self._ai_ingame_status_cache['quota'] = None
+                if submitted:
+                    cooldown = exc.retry_after_seconds or AI_INGAME_TIERS.get(tier, 0)
+                    self._ai_ingame_cooldown_until = max(self._ai_ingame_cooldown_until, time.monotonic() + cooldown)
+                if session_id == self.engine.session_id:
+                    self._ai_ingame_last_error = str(exc)
+            raise
+        except Exception as exc:
+            with self.lock:
+                if submitted:
+                    self._ai_ingame_cooldown_until = time.monotonic() + AI_INGAME_TIERS.get(tier, 0)
+                if session_id == self.engine.session_id:
+                    self._ai_ingame_last_error = 'Não foi possível concluir a dica do Coach IA.'
+            raise SomonAIError(502, 'Não foi possível concluir a dica do Coach IA.') from exc
+        finally:
+            with self.lock:
+                self._finish_ingame_ai()
+
+    def _ai_status_payload(self, snapshot):
+        self._remember_ingame_ai_status(snapshot)
+        profile_id = self.player_profiles.accounts()['selected_id']
+        return {'ok': True, **snapshot, **self.ai_client.access_status(),
+                'knowledge': self.ai_knowledge.status(), 'memory_counts': self.ai_memory.counts(profile_id)}
+
+    def ai_status(self, force=False):
+        try:
+            snapshot = self.ai_client.status(force=force)
+        except SomonAIError as exc:
+            snapshot = {'online': False, 'enabled': None, 'available': False, 'provider': None, 'model': None,
+                        'quota': exc.quota, 'elapsed_seconds': exc.elapsed_seconds, 'connection_error': str(exc)}
+        return self._ai_status_payload(snapshot)
+
+    def ai_access_code(self, data):
+        if set(data) != {'code'}:
+            raise ValueError('Informe o código de acesso ou envie um código vazio para remover.')
+        try:
+            snapshot = self.ai_client.set_access_code(data['code'])
+        except SomonAIError as exc:
+            if exc.status == 500 or data['code'] != '' or self.ai_client.access_status()['has_access_code']:
+                raise
+            snapshot = {'online': False, 'enabled': None, 'available': False, 'provider': None, 'model': None,
+                        'quota': exc.quota, 'elapsed_seconds': exc.elapsed_seconds, 'connection_error': str(exc)}
+        return self._ai_status_payload(snapshot)
+
+    def coach_memory(self, data=None, *, delete=False):
+        profile_id = self.player_profiles.accounts()['selected_id']
+        if data is None:
+            rows = self.ai_memory.list(profile_id)
+        elif delete and set(data) in ({'id'}, {'scope'}):
+            rows = self.ai_memory.delete(profile_id, entry_id=data.get('id'), scope=data.get('scope'))
+        elif not delete and set(data) == {'text'}:
+            rows = self.ai_memory.add_preference(profile_id, data['text'])
+        else:
+            raise ValueError('Informe a preferência ou a entrada da memória desejada.')
+        return {'ok': True, 'profile_id': profile_id, **rows}
+
+    @staticmethod
+    def _coach_chat_inputs(data):
+        history = data.get('history')
+        if not isinstance(history, list) or len(history) > 4:
+            raise ValueError('Use o chat do Coach com até quatro trocas.')
+        if any(not isinstance(row, dict) or set(row) != {'question', 'reply'} for row in history):
+            raise ValueError('Histórico do chat inválido.')
+        return coach_chat_text(data.get('question'), 240), [
+            {'question': coach_chat_text(row['question'], 240), 'reply': coach_chat_text(row['reply'], 1200)}
+            for row in history]
+
+    @staticmethod
+    def _coach_evolution_missions(rows):
+        metrics = {'survival', 'farm', 'vision', 'kda', 'kp', 'score', 'objectives', 'damage', 'assists'}
+        roles = {'top', 'jungle', 'mid', 'adc', 'support'}
+        variants = {'safe_farm', 'jungle_farm', 'dragons', 'barons', 'consistency'}
+        if not isinstance(rows, list) or len(rows) > 6:
+            raise ValueError('Missões do Coach inválidas.')
+        result = []
+        for row in rows:
+            required = {'metric', 'target', 'progress'}
+            optional = {'role', 'goal_games', 'period', 'variant', 'max_deaths'}
+            if not isinstance(row, dict) or not required <= row.keys() or row.keys() - required - optional:
+                raise ValueError('Missão do Coach inválida.')
+            target = row['target']
+            if (row['metric'] not in metrics or type(target) not in (int, float)
+                    or not 0 <= target <= 1_000_000
+                    or any(type(row[key]) is not int or not 0 <= row[key] <= 1000
+                           for key in ('progress', 'goal_games', 'max_deaths') if key in row)
+                    or ('role' in row and row['role'] not in roles)
+                    or ('period' in row and row['period'] not in ('daily', 'weekly'))
+                    or ('variant' in row and row['variant'] not in variants)):
+                raise ValueError('Dados da missão do Coach inválidos.')
+            result.append(dict(row))
+        return result
+
+    @staticmethod
+    def _coach_evolution_session(row):
+        if row is None:
+            return None
+        required = {'tone', 'games_today', 'session_size', 'streak'}
+        optional = {'streak_result', 'avg_score', 'reference_score'}
+        if (not isinstance(row, dict) or not required <= row.keys() or row.keys() - required - optional
+                or row['tone'] not in ('calm', 'hot', 'warn', 'alert')
+                or any(type(row[key]) is not int or not 0 <= row[key] <= 1000
+                       for key in ('games_today', 'session_size', 'streak'))
+                or ('streak_result' in row and row['streak_result'] not in ('win', 'loss'))
+                or any(type(row[key]) not in (int, float) or not 0 <= row[key] <= 100
+                       for key in ('avg_score', 'reference_score') if key in row)
+                or not row['streak'] <= row['session_size'] <= row['games_today']):
+            raise ValueError('Estado da sessão do Coach inválido.')
+        return dict(row)
+
+    def _coach_evolution_context(self, data):
+        queue = data.get('queue')
+        if queue not in ('ranked', 'solo', 'flex', 'v5'):
+            raise ValueError('Escolha Geral R, Solo/Duo, Flex ou V5.')
+        profile = self._details_profile()
+        if not profile or ('profile_id' in data and data['profile_id'] != profile['id']):
+            raise ValueError('Selecione a conta Riot da Central de Evolução.')
+        profile_id, key = profile['id'], identity_key(profile)
+        missions = self._coach_evolution_missions(data.get('missions', []))
+        session = self._coach_evolution_session(data.get('session'))
+        perf = self.dashboard_performance_status(queue, 'all')
+        insights = self.personal_insights_status(queue)
+        evolution = self.dashboard_evolution_status(queue, 20)
+        if any(row.get('profile_id') != profile_id for row in (perf, insights, evolution)) or not self._details_current(profile):
+            raise ValueError('A conta selecionada mudou. Abra a Central de Evolução novamente.')
+        ranks = (self.ranked_cache.read(key) or {}).get('entries', {})
+        rank = perf.get('rank_reference') if queue == 'ranked' else ranks.get(RANKED_QUEUE_TYPES[queue])
+        elo = {field: rank[field] for field in ('tier', 'division', 'lp') if field in rank} if rank else None
+        if elo is not None and perf.get('avg_score') is not None:
+            elo['performance_score'] = perf['avg_score']
+        names = {'combate': 'combat', 'dano': 'damage', 'farm': 'farm', 'visao': 'vision',
+                 'sobrevivencia': 'survival', 'agressividade': 'aggression',
+                 'consistencia': 'consistency', 'impacto': 'impact'}
+        pillars = [pillar for pillar in perf.get('radar_goals', {}).get('pillars', [])
+                   if pillar.get('key') in names and pillar.get('score') is not None and not pillar.get('na')]
+        weakest = sorted(pillars, key=lambda pillar: pillar['score'])[:2]
+        targets = {names[pillar['key']]: min(100, round(pillar['score'] + 5, 1)) for pillar in weakest}
+        tier_groups = insights.get('tiers', {})
+        tier_limits = {'S': 8, 'A': 8, 'B': 4, 'C': 4}
+        tier_list = [{'tier': tier, **row} for tier, limit in tier_limits.items()
+                     for row in tier_groups.get(tier, [])[:limit]]
+        for tier, limit in tier_limits.items():
+            tier_list.extend({'tier': tier, **row} for row in tier_groups.get(tier, [])[limit:limit + 24 - len(tier_list)])
+        counter_groups = insights['counters']
+        scope = 'lane' if counter_groups['lane']['worst'] or (
+            not counter_groups['team']['worst'] and counter_groups['lane']['best']) else 'team'
+        counters = counter_groups[scope]
+
+        def champion_stats(row):
+            identifier = row['champion_id']
+            entry = {'champion': ARAM_CHAMPIONS.get(identifier, identifier),
+                     **{field: row[field] for field in ('games', 'win_rate')}}
+            for field in ('wins', 'losses'):
+                if field in row:
+                    entry[field] = row[field]
+            if row.get('avg_somon_score') is not None:
+                entry['somon_score'] = row['avg_somon_score']
+            kda = row.get('avg_kda', row.get('kda'))
+            if kda is not None and 0 <= kda <= 1000:
+                entry['kda'] = kda
+            return entry
+
+        current = evolution['current']
+        recent = {'games': current['count'], 'wins': current['wins'], 'losses': current['losses'],
+                  'scored_games': perf['sample_size'], 'top3': perf['top3_count']}
+        for field, value in (('win_rate', current['win_rate']), ('somon_score', perf['avg_score']),
+                             ('performance_tier', perf.get('performance_tier')), ('estimated_rank', perf.get('estimated_rank'))):
+            if value is not None:
+                recent[field] = value
+        streak = evolution.get('streak', {})
+        if streak.get('result') in ('win', 'loss'):
+            recent.update(streak=min(1000, streak['count']), streak_result=streak['result'])
+        payload = {'queue': queue, 'elo': elo, 'pillars': {names[p['key']]: p['score'] for p in pillars},
+                   'pillar_targets': targets, 'recent': recent,
+                   'tier_list': [{k: v for k, v in {**champion_stats(row), 'tier': row['tier']}.items()
+                                  if k in ('tier', 'champion', 'games', 'win_rate', 'somon_score')} for row in tier_list],
+                   'counters': {'scope': scope, 'ban': champion_stats(counters['ban_suggestion']) if counters['ban_suggestion'] else None,
+                                **{field: [champion_stats(row) for row in counters[field]] for field in ('worst', 'best')}},
+                   'missions': missions, 'memory_slice': self.ai_memory.memory_slice(profile_id)}
+        if session is not None:
+            payload['session'] = session
+        snapshot = {'recent': recent, 'pillars': [{**p, 'target': targets[names[p['key']]]} for p in weakest],
+                    'pool': tier_list, 'counters': {'scope': scope, 'worst': counters['worst'][:2]}}
+        return payload, snapshot, profile
+
+    def coach_evolution(self, data, *, chat=False):
+        allowed = {'queue', 'profile_id', 'missions', 'session'}
+        if chat:
+            allowed.update(('scope', 'history', 'question'))
+        if set(data) - allowed or (chat and data.get('scope') != 'evolution'):
+            raise ValueError('Informe a fila e o contexto da evolução.')
+        if chat:
+            question, history = self._coach_chat_inputs(data)
+        if not self.analysis_lock.acquire(blocking=False):
+            raise SomonAIError(429, 'Já existe uma análise em andamento. Aguarde alguns segundos.', retry_after_seconds=5)
+        try:
+            payload, snapshot, profile = self._coach_evolution_context(data)
+            if self.stop_event.is_set() or not self._details_current(profile):
+                raise ValueError('A conta selecionada mudou ou o SOMON está encerrando.')
+            if chat:
+                return self.ai_client.call('coach-chat', {'scope': 'evolution', 'context': payload,
+                                                         'question': question, 'history': history})
+            result = self.ai_client.call('evolution-plan', payload)
+            return {**result, 'snapshot': snapshot}
+        finally:
+            self.analysis_lock.release()
+
+    def _coach_chat(self, data):
+        if data.get('scope') == 'evolution':
+            return self.coach_evolution(data, chat=True)
+        if data.get('scope') == 'build':
+            return self.coach_situational_build(data, chat=True)
+        return self.coach_match(data, chat=True)
+
+    def _coach_build_variants(self, rows, champion_id, mode, role, policy, editorial):
+        if not isinstance(rows, list) or len(rows) > 8:
+            raise ValueError('Envie até oito variantes da ficha.')
+        if not rows:
+            return []
+        local = {}
+        for row in editorial:
+            if (row['champion_id'], row['mode'], row['role']) == (champion_id, mode, role):
+                clean = row if mode == 'ARAM' else clean_complete(row, policy.catalog)
+                if clean:
+                    local[clean['id']] = (clean['name'], clean['items'])
+        for row in self.offmeta_builds():
+            if (row['champion_id'], row['mode'], row['role']) == (champion_id, mode, role):
+                local[row['id']] = (row['name'], {key.removesuffix('_ids'): items for key, items in row['build'].items()})
+
+        variants, seen = [], set()
+        for row in rows:
+            if not isinstance(row, dict) or set(row) != {'id', 'name', 'style', 'items'}:
+                raise ValueError('Variante de build inválida.')
+            identifier, items = row['id'], row['items']
+            if (not isinstance(identifier, str) or not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}', identifier)
+                    or identifier == 'current_build' or identifier in seen or identifier not in local
+                    or not isinstance(items, list) or not 1 <= len(items) <= 6
+                    or any(type(item) is not int or not 1 <= item <= 1_000_000 for item in items)
+                    or not policy.valid_final(items, inventory=True)):
+                raise ValueError('Uma variante não corresponde à ficha ou ao patch atual. Atualize a ficha.')
+            name, groups = local[identifier]
+            expected = list(dict.fromkeys([*groups.get('boots', [])[:1], *groups.get('core', []),
+                                           *groups.get('complement', [])]))[:6]
+            if set(items) != set(expected):
+                raise ValueError('Os itens de uma variante mudaram. Atualize a ficha.')
+            if not isinstance(row['name'], str) or not isinstance(row['style'], str):
+                raise ValueError('Nome ou estilo da variante inválido.')
+            try:
+                public_name = coach_chat_text(compact_knowledge_text(name, 100), 100)
+            except ValueError:
+                public_name = 'Build autoral'
+            style = coach_chat_text(row['style'], 180)
+            variants.append({'id': identifier, 'name': public_name, 'style': style, 'items': items})
+            seen.add(identifier)
+        return variants
+
+    def coach_situational_build(self, data, chat=False):
+        required = {'champion_id', 'role', 'mode', 'current_build', 'scenarios'}
+        optional = {'note', 'profile_id', 'variants'}
+        if chat:
+            required.update(('scope', 'question', 'history'))
+        if not required <= data.keys() or data.keys() - required - optional or (chat and data['scope'] != 'build'):
+            raise ValueError('Informe campeão, função, modo, build e cenários.')
+        champion_id, mode, role = data['champion_id'], data['mode'], data['role']
+        if isinstance(role, str):
+            role = {'MIDDLE': 'MID', 'BOTTOM': 'ADC', 'UTILITY': 'SUPPORT'}.get(role.upper(), role.upper())
+        if (type(champion_id) is not int or not 1 <= champion_id <= 10_000 or mode not in ('RIFT', 'ARAM')
+                or (mode == 'ARAM' and role != 'ARAM') or (mode == 'RIFT' and role not in ('TOP', 'JUNGLE', 'MID', 'ADC', 'SUPPORT'))):
+            raise ValueError('Campeão, função ou modo inválido.')
+        inventory, scenarios, note = data['current_build'], data['scenarios'], data.get('note', '')
+        allowed_scenarios = {'heavy_ad', 'heavy_ap', 'heavy_tanks', 'heavy_healing', 'behind', 'snowball'}
+        if (not isinstance(inventory, list) or len(inventory) > 6
+                or any(type(item) is not int or not 1 <= item <= 1_000_000 for item in inventory)
+                or not isinstance(scenarios, list) or len(scenarios) > 6
+                or any(not isinstance(value, str) or value not in allowed_scenarios for value in scenarios)
+                or not isinstance(note, str) or len(note.encode('utf-16-le', errors='surrogatepass')) > 480):
+            raise ValueError('Revise a build, os cenários e o texto de até 240 caracteres.')
+        note = coach_chat_text(note, 240) if note.strip() else ''
+        question, history = self._coach_chat_inputs(data) if chat else ('', [])
+        if not chat and not scenarios and not note:
+            raise ValueError('Escolha pelo menos um cenário ou informe os oponentes.')
+        profile_id = self.player_profiles.accounts()['selected_id']
+        if 'profile_id' in data and data['profile_id'] != profile_id:
+            raise ValueError('A conta selecionada mudou. Abra a ficha novamente.')
+        if not self.analysis_lock.acquire(blocking=False):
+            raise SomonAIError(429, 'Já existe uma análise em andamento. Aguarde alguns segundos.', retry_after_seconds=5)
+        try:
+            catalog = self.patch_catalog.catalog()
+            champion = next((row for row in catalog.get('champions', ()) if row.get('id') == champion_id), {})
+            profile = self.ai_knowledge.enemy_profile([champion_id])[0]
+            if not profile.get('champion'):
+                raise ValueError('Campeão indisponível no Códice.')
+            policy = BuildRules(mode, champion_id, champion.get('key'), self._build_rules())
+            if not policy.valid_final(inventory, inventory=True):
+                raise ValueError('A variante contém itens incompatíveis com o patch ou o modo.')
+            matchup_text = f'{note} {question}'.strip()
+            detected = self.ai_knowledge.lookup_champions_in_text(matchup_text)
+            enemies = [row['id'] for row in detected if row['id'] != champion_id]
+            editorial = aram_main_editorial(policy.catalog, champion_id) if mode == 'ARAM' else (self.complete_builds or {}).get('builds', ())
+            variants = self._coach_build_variants(data.get('variants', []), champion_id, mode, role, policy, editorial)
+            preferred = [item for build in editorial
+                         if build['champion_id'] == champion_id and build['mode'] == mode and build['role'] == role
+                         for field in ('core', 'complement', 'situational', 'boots') for item in build['items'].get(field, ())]
+            preferred.extend(item for variant in variants for item in variant['items'])
+            knowledge = self.ai_knowledge.build_knowledge_slice(champion_id, enemies, inventory, text=matchup_text,
+                scenarios=scenarios, mode=mode.lower(), preferred_ids=preferred, candidate_limit=16,
+                variant_inventories=[variant['items'] for variant in variants])
+            payload = {'champion': champion_id, 'role': role.lower(), 'mode': mode.lower(), 'current_build': inventory,
+                       'scenarios': list(dict.fromkeys(scenarios)), 'note': note, 'knowledge_slice': knowledge,
+                       'memory_slice': self.ai_memory.memory_slice(profile_id, self.matchup_notes, champion_id, enemies)}
+            if variants:
+                payload['variants'] = variants
+            document = {'scope': 'build', 'context': payload, 'history': history, 'question': question} if chat else payload
+            while len(json.dumps(document, ensure_ascii=False, separators=(',', ':')).encode('utf-8')) >= 22 * 1024:
+                memory = next((payload['memory_slice'].get(key) for key in ('learned', 'preferences', 'matchup_notes')
+                               if payload['memory_slice'].get(key)), None)
+                if memory is not None:
+                    memory.pop()
+                elif history:
+                    history.pop(0)
+                else:
+                    raise ValueError('O plano de build excede o limite da consulta do Coach.')
+            if self.stop_event.is_set() or self.player_profiles.accounts()['selected_id'] != profile_id:
+                raise ValueError('A conta selecionada mudou ou o SOMON está encerrando.')
+            if chat:
+                return self.ai_client.call('coach-chat', document)
+            result = self.ai_client.call('situational-build', payload)
+            advice = result.get('data')
+            if isinstance(advice, dict) and isinstance(advice.get('swaps'), list):
+                items = self._timeline_item_names()
+                allowed = set(knowledge.get('candidate_item_ids', []))
+                recommended = next((variant for variant in variants if variant['id'] == advice.get('recommended_variant_id')), None)
+                selected = list(recommended['items'] if recommended else inventory)
+                swaps = []
+                for swap in advice['swaps']:
+                    old, new = swap.get('replace_item_id'), swap.get('add_item_id')
+                    if new not in allowed or new in selected or old is not None and old not in selected:
+                        continue
+                    if old is not None and bool(policy.item(old).get('boots')) != bool(policy.item(new).get('boots')):
+                        continue
+                    updated = [item for item in selected if item != old] + [new]
+                    if len(updated) > 6 or not policy.valid_final(updated, inventory=True):
+                        continue
+                    selected = updated
+                    swaps.append({**swap, 'replace_item_name': items.get(str(old)) if old else None,
+                                  'add_item_name': items.get(str(new), f'Item {new}')})
+                result['discarded_swaps'] = len(advice['swaps']) - len(swaps)
+                advice['swaps'] = swaps
+                known = {entry['id'] for entry in knowledge.get('items', [])}
+                known.update(item for variant in variants for item in variant['items'])
+                variant_ids = {variant['id'] for variant in variants}
+                seen_variants = set()
+                guide = []
+                for entry in advice.get('variant_guide') or []:
+                    identifier = entry.get('variant_id') if isinstance(entry, dict) else None
+                    if isinstance(identifier, str) and identifier in variant_ids and identifier not in seen_variants:
+                        guide.append(entry)
+                        seen_variants.add(identifier)
+                advice['variant_guide'] = guide
+                for path in advice.get('game_plan', {}).values():
+                    identifier = path.get('item_id')
+                    ids = list(dict.fromkeys(item for item in (path.get('item_ids') or [])
+                                             if type(item) is int and item in known))[:3]
+                    if type(identifier) is int and identifier in known:
+                        if identifier not in ids:
+                            ids = [identifier, *ids][:3]
+                    else:
+                        identifier = ids[0] if ids else None
+                    path['item_id'] = identifier
+                    path['item_ids'] = ids
+                    path['items'] = [{'id': item, 'name': items.get(str(item), f'Item {item}')} for item in ids]
+                    if identifier is not None:
+                        path['item_name'] = items.get(str(identifier), f'Item {identifier}')
+                    else:
+                        path.pop('item_name', None)
+            return {**result, 'detected_champions': self.ai_knowledge.enemy_profile([row['id'] for row in detected])}
+        finally:
+            self.analysis_lock.release()
+
+    def _coach_match_source(self, match_id, region, perspective):
+        profile = None if perspective else self._details_profile()
+        if not perspective and not profile:
+            raise ValueError('Selecione a conta Riot da partida no SOMON.')
+        puuid = (profile or {}).get('puuid')
+        profile_id = profile['id'] if profile else None
+        cache_key = (match_id, perspective, identity_key(profile), profile_id)
+        if cache_key in self._coach_match_cache:
+            row, board = self._coach_match_cache[cache_key]
+            return row, board, profile_id
+        row = self.history_store.official_match(profile_id, match_id) if profile_id else None
+        details = self.history_store.official_details(profile_id, identity_key(profile), [match_id]) if row else {}
+        detail = details.get(match_id)
+        board = detail['scoreboard'] if has_scoreboard(detail) else None
+        if not board or len(board['participants']) != 10:
+            try:
+                raw = self.riot_api.match(match_id, region, self.stop_event)
+            except RiotAPIError as exc:
+                raise SomonAIError(429 if exc.category == 'rate_limit' else 503, self._official_error_message(exc),
+                                   retry_after_seconds=exc.retry_after) from None
+            if perspective:
+                participants = raw['info'].get('participants')
+                owners = [member for member in participants if isinstance(member, dict) and
+                          (member.get('teamId'), member.get('championId')) == perspective] if isinstance(participants, list) else []
+                puuid = owners[0].get('puuid') if len(owners) == 1 else None
+            if not puuid:
+                raise ValueError('O jogador selecionado não foi encontrado no placar oficial.')
+            row = self._official_summary(raw, puuid, profile_id or 'coach-view')
+            board = extract_scoreboard(raw, puuid, match_id)
+            self.match_details.remember_timeline_roster(match_id, raw)
+        self._coach_match_cache[cache_key] = (row, board)
+        if len(self._coach_match_cache) > 12:
+            self._coach_match_cache.pop(next(iter(self._coach_match_cache)))
+        return row, board, profile_id
+
+    def _coach_match_context(self, match_id, region, perspective, *, match_review=False):
+        row, board, profile_id = self._coach_match_source(match_id, region, perspective)
+        payload, matchup = ai_match_context(row, board)
+        own = next(member for member in board['participants'] if member.get('selected') is True)
+        names = self._timeline_item_names()
+        timeline = self.match_details.timeline(match_id, region, names, perspective=(own['team'], payload['champion']))
+        rival_id = payload['rival']['champion'] if payload['rival'] else None
+        mode = 'aram' if payload['queue'].startswith('aram') else 'rift'
+        role = payload['role'].upper()
+        variants = (self.complete_builds or {}).get('builds', ())
+        candidates = [item for build in variants if build['champion_id'] == payload['champion']
+                      and build['mode'] == mode.upper() and build['role'] == role
+                      for field in ('core', 'complement', 'situational', 'boots') for item in build['items'].get(field, ())]
+        if candidates and mode == 'rift':
+            candidates.extend((3047, 3157))
+        payload['knowledge_slice'] = self.ai_knowledge.build_knowledge_slice(
+            payload['champion'], payload['enemies'], payload['items'], candidate_ids=candidates or None,
+            candidate_limit=12, rune_ids=(own.get('rune'),), mode=mode, match_review=match_review, rival_id=rival_id)
+        payload['timeline'] = compact_ai_timeline(timeline, rival_id is not None and timeline.get('rival_champion_id') == rival_id)
+        if match_review:
+            for purchase in timeline['item_timeline']:
+                purchase['completed_item'] = self.ai_knowledge.is_completed_item(purchase['item_id'])
+        payload['memory_slice'] = self.ai_memory.memory_slice(profile_id, self.matchup_notes,
+                                                             payload['champion'], payload['enemies'])
+        roster = matchup.pop('roster')
+        ally_profile = self.ai_knowledge.enemy_profile([member['champion_id'] for member in roster['allies']])
+        enemy_profile = self.ai_knowledge.enemy_profile(payload['enemies'])
+        for field, profiles in (('allies', ally_profile), ('enemies', enemy_profile)):
+            for member, profile in zip(roster[field], profiles):
+                member['champion'] = profile['champion'] or ARAM_CHAMPIONS.get(member['champion_id'], member['champion_id'])
+            payload[field] = roster[field]
+        if match_review:
+            roles = scoreboard_roles(board, row.get('role')) if mode == 'rift' else [None] * len(board['participants'])
+            players = {(member['team'], member['champion_id']): (member, lane)
+                       for member, lane in zip(board['participants'], roles)}
+            for team, profiles in ((own['team'], ally_profile), (300 - own['team'], enemy_profile)):
+                for profile in profiles:
+                    knowledge = next((entry for entry in self.ai_knowledge.lookup_champions_in_text(profile['champion'])
+                                      if entry['id'] == profile['champion_id']), {})
+                    profile['how_to_beat'] = compact_knowledge_text(knowledge.get('how_to_beat'), 480)
+                    profile['damage_note'] = compact_knowledge_text(knowledge.get('damage_note'), 240)
+                    if team == own['team']:
+                        profile['playstyle'] = compact_knowledge_text(knowledge.get('playstyle'), 240)
+                        windows = knowledge.get('power_windows')
+                        if isinstance(windows, dict):
+                            profile['power_windows'] = {
+                                phase: compact_knowledge_text(windows.get(phase), 240)
+                                for phase in ('early', 'mid', 'late')
+                            }
+                    # Keep the detailed inspection and inventories local to the Raio-X response.
+                    player, lane = players[(team, profile['champion_id'])]
+                    profile.update({field: player.get(field) for field in ('kills', 'deaths', 'assists', 'gold', 'damage', 'trinket')})
+                    profile['role'] = lane
+                    profile['item_slots'] = (player.get('item_slots') or [])[:6]
+        for member in [matchup['player'], matchup['rival'], *enemy_profile, *ally_profile]:
+            if member and not member.get('champion'):
+                member['champion'] = ARAM_CHAMPIONS.get(member['champion_id'], 'Campeão')
+        return payload, timeline, enemy_profile, ally_profile, matchup, names, profile_id
+
+    def coach_match(self, data, *, chat=False):
+        fields = set(data)
+        match_fields = {'match_id', 'region'}
+        context_fields = {'team', 'champion_id'}
+        if chat:
+            match_fields.update(('scope', 'history', 'question'))
+        if fields not in (match_fields, match_fields | context_fields):
+            raise ValueError('Informe o identificador e a região da partida.')
+        match_id, region = data['match_id'], data['region']
+        if (not isinstance(match_id, str) or not isinstance(region, str) or region not in PLATFORM_ROUTE
+                or not re.fullmatch(r'[A-Z0-9]+_[0-9]{1,20}', match_id) or match_id.split('_', 1)[0] != region):
+            raise ValueError('Partida ou região inválida.')
+        perspective = None
+        if context_fields <= fields:
+            team, champion = data['team'], data['champion_id']
+            if type(team) is not int or team not in (100, 200) or type(champion) is not int or not 1 <= champion <= 10_000:
+                raise ValueError('Jogador inválido para esta partida.')
+            perspective = (team, champion)
+        if chat:
+            if data['scope'] != 'match':
+                raise ValueError('Escolha o contexto da partida.')
+            question, history = self._coach_chat_inputs(data)
+        if not self.analysis_lock.acquire(blocking=False):
+            raise SomonAIError(429, 'Já existe uma análise em andamento. Aguarde alguns segundos.', retry_after_seconds=5)
+        try:
+            if self.stop_event.is_set():
+                raise SomonAIError(503, 'O SOMON está encerrando.')
+            payload, timeline, enemies, allies, matchup, names, profile_id = self._coach_match_context(
+                match_id, region, perspective, match_review=not chat)
+            if self.stop_event.is_set():
+                raise SomonAIError(503, 'O SOMON está encerrando.')
+            if profile_id and self.player_profiles.accounts()['selected_id'] != profile_id:
+                raise ValueError('A conta selecionada mudou. Abra a partida novamente para analisá-la.')
+            if chat:
+                document = {'scope': 'match', 'context': payload, 'history': history, 'question': question}
+                return self.ai_client.call('coach-chat', fit_ai_payload(document, payload))
+            result = self.ai_client.call('match-review', fit_ai_payload(payload, payload))
+            review = result.get('data')
+            if not isinstance(review, dict):
+                raise SomonAIError(502, quota=result.get('quota'))
+            note = review.get('memory_note')
+            updated = False
+            if profile_id and isinstance(note, str) and note.strip():
+                try:
+                    updated = self.ai_memory.learn(profile_id, 'Histórico · ' + matchup['player']['champion'], note, 'match-review')
+                except OSError:
+                    pass
+            swap = review.get('suggested_swap') or {}
+            visible_items = [*payload['items'], matchup['player'].get('trinket'), swap.get('add_item_id')]
+            for player in (*enemies, *allies):
+                visible_items.extend([*player['item_slots'], player.get('trinket')])
+            scoreboard = matchup.pop('scoreboard')
+            return {**result, 'timeline': timeline, 'enemy_profile': enemies, 'matchup': matchup,
+                    'ally_profile': allies, 'scoreboard': scoreboard,
+                    'item_names': {str(item): names.get(str(item), f'Item {item}') for item in visible_items if item},
+                    'memory_updated': updated}
+        finally:
+            self.analysis_lock.release()
 
     def check_ollama(self):
         state = ollama_client.local_models()
@@ -3707,6 +4557,13 @@ class Handler(BaseHTTPRequestHandler):
                 self._write(200, {'ok': True, 'notes': self.server.app.matchup_notes.list()})
             except OSError:
                 self._write(503, {'ok': False, 'error': 'Não foi possível carregar as notas de matchup locais.'})
+        elif path == '/api/ai/status':
+            if target.query not in ('', 'refresh=1'):
+                self._write(400, {'ok': False, 'error': 'Consulta de status inválida.'})
+            else:
+                self._write(200, self.server.app.ai_status(force=bool(target.query)))
+        elif path == '/api/ai/memory':
+            self._write(200, self.server.app.coach_memory())
         elif path == '/api/matchups/catalog':
             self._write(200, self.server.app.matchups.catalog())
         elif path == '/api/matchups':
@@ -3915,6 +4772,7 @@ class Handler(BaseHTTPRequestHandler):
                 if data:
                     raise ValueError('Envie um objeto vazio para atualizar o meta.')
                 result = {'ok': True, **self.server.app.rift_meta.request_meta_sync()}
+                self.server.app.ai_knowledge.schedule_sync(self.server.app._ai_sync_blocked)
             elif path in ('/api/app-update/check', '/api/app-update/download', '/api/app-update/apply'):
                 if data:
                     raise ValueError('Envie um objeto vazio para atualizar o SOMON.')
@@ -3937,6 +4795,26 @@ class Handler(BaseHTTPRequestHandler):
                 result = {'ok': True, 'note': note, 'notes': notes}
             elif path == '/api/matchup-notes/delete':
                 result = {'ok': True, 'notes': self.server.app.matchup_notes.delete(data.get('id'))}
+            elif path == '/api/ai/access-code':
+                result = self.server.app.ai_access_code(data)
+            elif path == '/api/ai/knowledge-sync':
+                if data:
+                    raise ValueError('Envie um objeto vazio para sincronizar o Códice.')
+                app = self.server.app
+                outcome = app.ai_knowledge.sync(blocked=app._ai_sync_blocked)
+                result = {'ok': True, 'outcome': outcome, 'knowledge': app.ai_knowledge.status()}
+            elif path in ('/api/ai/memory', '/api/ai/memory/delete'):
+                result = self.server.app.coach_memory(data, delete=path.endswith('/delete'))
+            elif path == '/api/ai/match-review':
+                result = self.server.app.coach_match(data)
+            elif path == '/api/ai/coach-chat':
+                result = self.server.app._coach_chat(data)
+            elif path == '/api/ai/evolution-plan':
+                result = self.server.app.coach_evolution(data)
+            elif path == '/api/ai/situational-build':
+                result = self.server.app.coach_situational_build(data)
+            elif path == '/api/ai/ingame-tip':
+                result = self.server.app.coach_ingame_tip(data)
             elif path == '/api/matchups/note':
                 result = self.server.app.matchups.change_note(data)
             elif path == '/api/riot-profiles/detect':
@@ -3954,6 +4832,7 @@ class Handler(BaseHTTPRequestHandler):
                 if data:
                     raise ValueError('Envie um objeto vazio para verificar o patch.')
                 result = {'ok': True, **self.server.app.patch_catalog.request(path.rsplit('/', 1)[1])}
+                self.server.app.ai_knowledge.schedule_sync(self.server.app._ai_sync_blocked)
             elif path == '/api/riot/match-details':
                 result = self.server.app.start_details(data)
             elif path == '/api/riot/key':
@@ -4019,7 +4898,14 @@ class Handler(BaseHTTPRequestHandler):
             else:
                 self._write(404, {'ok': False, 'error': 'Endereço não encontrado.'})
                 return
+            if path in ('/api/ai/match-review', '/api/ai/coach-chat', '/api/ai/evolution-plan', '/api/ai/situational-build'):
+                self.server.app._remember_ingame_ai_quota(result.get('quota'))
             self._write(200, result)
+        except SomonAIError as exc:
+            if path in ('/api/ai/match-review', '/api/ai/coach-chat', '/api/ai/evolution-plan', '/api/ai/situational-build'):
+                self.server.app._remember_ingame_ai_quota(exc.quota, unavailable=exc.status == 503)
+            self._write(exc.status, {'ok': False, 'error': str(exc), 'retry_after_seconds': exc.retry_after_seconds,
+                                     'quota': exc.quota})
         except (ValueError, TypeError, ollama_client.OllamaError) as exc:
             self._write(400, {'ok': False, 'error': str(exc)[:400]})
         except OSError:

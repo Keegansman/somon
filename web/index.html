@@ -149,7 +149,7 @@
         <button class="nav-item" data-view="settings"><svg class="icon"><use href="#i-nav-settings"/></svg><span>Configurações</span></button>
         <button type="button" class="nav-item" data-view="app-updates"><svg class="icon" aria-hidden="true"><use href="#i-nav-updates"/></svg><span>Novidades do App</span><span class="nav-new-dot" id="somon-changelog-dot" hidden aria-label="Novidades não lidas"></span><span class="nav-active-dot" aria-hidden="true"></span></button>
       </nav>
-      <div class="sidebar-footer"><span class="local-dot"></span><span>Executado neste PC</span><button type="button" class="version" id="app-version" title="Ver novidades e roadmap do SOMON">v1.6.0</button></div>
+      <div class="sidebar-footer"><span class="local-dot"></span><span>Executado neste PC</span><button type="button" class="version" id="app-version" title="Ver novidades e roadmap do SOMON">v1.7.0</button></div>
     </aside>
     <main class="workspace" id="main-content">
       <aside id="app-update-banner" class="app-update-banner" aria-labelledby="app-update-banner-title" hidden>
@@ -466,12 +466,20 @@
             <div><h3>Carregando a partida</h3><p>Aguardando a primeira leitura atual do jogo.</p></div>
           </div>
 <div class="d07-tab-layout" id="tab-layout"><section id="tab-equipment" class="d07-tab-equipment" aria-label="Balança de equipamentos"></section>
-<div class="live-left-column"><div id="tab-rosters" class="d07-tab-rosters" aria-label="Equipes da partida"></div>
-<div id="match-scouting-live"></div>
+<div class="live-left-column">
 <details class="coach-panel panel" open aria-labelledby="coach-title"><summary class="match-coach-summary" id="coach-title">Avisos do Coach</summary><span class="live-sr-only" id="coach-indicator">LOCAL</span>
+            <div class="ingame-ai-live" id="ingame-ai-live">
+              <div class="ingame-ai-live-heading"><span class="coach-ai-badge ingame-ai-badge">IA</span><strong>Coach IA ao vivo</strong><span id="ingame-ai-live-quota" class="coach-ai-badge" hidden></span></div>
+              <div class="ingame-ai-live-actions"><button type="button" id="ingame-ai-ask" class="button button-outline button-small" hidden>Pedir dica da IA</button><button type="button" id="ingame-ai-configure" class="button button-quiet button-small">Configurar Coach IA</button></div>
+              <div class="ingame-ai-live-info"><span id="ingame-ai-live-auto" class="ingame-ai-live-meta ingame-ai-live-mode" hidden></span><span id="ingame-ai-live-status" class="ingame-ai-live-meta">Verificando disponibilidade…</span></div>
+              <p id="ingame-ai-live-error" class="coach-ai-feedback" role="status" data-tone="error" hidden></p>
+            </div>
             <div class="alert-feed" id="alert-feed" aria-live="off"><div class="feed-empty"><h3>Espaço para prestar atenção.</h3><p>Os avisos aparecerão aqui quando houver algo relevante na partida.</p></div></div>
             <div class="coach-panel-footer"><button class="text-button" data-go="settings" data-settings-tab="coach">Ajustar avisos<svg class="icon"><use href="#i-arrow"/></svg></button></div>
-          </details><div class="session-bottom"><p><svg class="icon"><use href="#i-monitor"/></svg><span id="session-message">O painel se conecta ao aplicativo local.</span></p><button class="text-button" id="finish-session" disabled><span>Salvar resumo parcial</span><svg class="icon"><use href="#i-arrow"/></svg></button></div>
+          </details>
+<div id="tab-rosters" class="d07-tab-rosters" aria-label="Equipes da partida"></div>
+<div id="match-scouting-live"></div>
+<div class="session-bottom"><p><svg class="icon"><use href="#i-monitor"/></svg><span id="session-message">O painel se conecta ao aplicativo local.</span></p><button class="text-button" id="finish-session" disabled><span>Salvar resumo parcial</span><svg class="icon"><use href="#i-arrow"/></svg></button></div>
 </div>
 <aside class="d07-tab-central live-action-column" aria-label="Compras e confronto"><h3 id="tab-central-title" class="live-sr-only">Central da Partida</h3>
 <section class="live-purchase-panel" id="tab-own-purchase" tabindex="-1" aria-label="Próxima compra e sua build"><header><h3>Próxima compra · Sua Build</h3><strong id="live-purchase-gold">—</strong><div id="live-variant-pills" class="live-variant-pills" role="group" aria-label="Variante da sua build" hidden></div></header><div id="live-next-content" role="status"></div><div id="purchase-options" class="purchase-options live-component-options" aria-label="Componentes do próximo item"></div><div class="live-build-consultation"><section id="tab-build" aria-label="Sua Build"></section><button type="button" id="purchase-choose-build" class="button button-outline button-small" disabled>Escolher build</button><section id="tab-instant-build" class="tab-instant-build" aria-label="Build recomendada do jogador selecionado" hidden></section></div><div class="purchase-hud-controls"><button type="button" id="purchase-overlay-toggle" class="button button-primary button-small" aria-pressed="false" disabled>Mostrar itens no jogo</button></div></section>
@@ -724,6 +732,7 @@
           <button type="button" id="settings-tab-coach" role="tab" data-settings-tab="coach" aria-controls="settings-panel-coach" aria-selected="false" tabindex="-1">Avisos &amp; Coach</button>
           <button type="button" id="settings-tab-overlay" role="tab" data-settings-tab="overlay" aria-controls="settings-panel-overlay" aria-selected="false" tabindex="-1">Overlay no Jogo</button>
           <button type="button" id="settings-tab-appearance" role="tab" data-settings-tab="appearance" aria-controls="settings-panel-appearance" aria-selected="false" tabindex="-1">Aparência</button>
+          <button type="button" id="settings-tab-ai" role="tab" data-settings-tab="ai" aria-controls="settings-panel-ai" aria-selected="false" tabindex="-1">Coach IA</button>
           <button type="button" id="settings-tab-system" role="tab" data-settings-tab="system" aria-controls="settings-panel-system" aria-selected="false" tabindex="-1">Desempenho &amp; Sistema</button>
           <button type="button" id="settings-tab-about" role="tab" data-settings-tab="about" aria-controls="settings-panel-about" aria-selected="false" tabindex="-1">Sobre</button>
         </div>
@@ -972,6 +981,80 @@
             <p id="theme-save-status" role="status"></p>
           </section>
         </section>
+        <section id="settings-panel-ai" class="settings-tab-panel coach-ai-settings" data-settings-panel="ai" role="tabpanel" aria-labelledby="settings-tab-ai" hidden>
+          <section class="coach-ai-card" aria-labelledby="coach-ai-cloud-title">
+            <header class="coach-ai-card-header">
+              <h2 id="coach-ai-cloud-title">SOMON AI Cloud</h2>
+              <span id="coach-ai-cloud-badge" class="coach-ai-badge" role="status">Verificando…</span>
+            </header>
+            <div class="coach-ai-service-meta"><strong id="coach-ai-model">—</strong><span id="coach-ai-tier" class="coach-ai-badge" hidden></span></div>
+            <p class="coach-ai-muted">0% GPU · roda na nuvem sem dados pessoais</p>
+            <div class="coach-ai-quota">
+              <p id="coach-ai-quota-text">Cota diária indisponível.</p>
+              <progress id="coach-ai-quota-bar" aria-label="Consultas restantes hoje" value="0" max="1" hidden></progress>
+              <p id="coach-ai-quota-detail" class="coach-ai-muted"></p>
+            </div>
+            <div class="coach-ai-actions"><button type="button" id="coach-ai-check" class="button button-outline">Verificar conexão</button>
+              <p id="coach-ai-latency" role="status" class="coach-ai-muted"></p></div>
+            <p id="coach-ai-connection-error" role="status" class="coach-ai-feedback" data-tone="error" hidden></p>
+          </section>
+          <section class="coach-ai-card" aria-labelledby="coach-ai-access-title">
+            <h2 id="coach-ai-access-title">Código de Acesso (VIP / Admin)</h2>
+            <p id="coach-ai-code-state" class="coach-ai-muted">Verificando o nível de acesso…</p>
+            <form id="coach-ai-code-form" class="coach-ai-form">
+              <label for="coach-ai-code">Código de acesso</label>
+              <div class="coach-ai-actions">
+                <input id="coach-ai-code" type="password" maxlength="256" autocomplete="off" spellcheck="false" required>
+                <button type="submit" id="coach-ai-code-save" class="button button-primary">Ativar código</button>
+              </div>
+            </form>
+            <button type="button" id="coach-ai-code-remove" class="button button-quiet" hidden>Remover código</button>
+            <p id="coach-ai-code-feedback" role="status" class="coach-ai-feedback" hidden></p>
+          </section>
+          <section class="coach-ai-card coach-ai-wide" aria-labelledby="coach-ai-knowledge-title">
+            <header class="coach-ai-card-header">
+              <div><h2 id="coach-ai-knowledge-title">Base Tática do Coach (Códice)</h2><p id="coach-ai-knowledge-meta" class="coach-ai-muted">Carregando a base local…</p></div>
+              <button type="button" id="coach-ai-knowledge-sync" class="button button-outline">Sincronizar Base Tática</button>
+            </header>
+            <p id="coach-ai-knowledge-feedback" role="status" class="coach-ai-feedback" hidden></p>
+          </section>
+          <section class="coach-ai-card coach-ai-wide" aria-labelledby="ingame-ai-title">
+            <header class="coach-ai-card-header"><h2 id="ingame-ai-title">Coach IA Durante a Partida (VIP / Admin)</h2><span id="ingame-ai-eligibility" class="coach-ai-badge">Verificando…</span></header>
+            <p id="ingame-ai-eligibility-help" class="coach-ai-muted"></p>
+            <div class="ingame-ai-setting-switch"><label for="ai-ingame-enabled">Ativar Coach IA durante a partida</label><label class="switch"><input type="checkbox" id="ai-ingame-enabled" role="switch" disabled aria-describedby="ingame-ai-eligibility-help"><span></span></label></div>
+            <div class="ingame-ai-setting-grid">
+              <label for="ai-ingame-mode">Modo<select id="ai-ingame-mode" disabled><option value="manual">Manual (sob demanda)</option><option value="auto">Automático nos momentos-chave (somente Jogo real)</option></select></label>
+              <label for="ai-ingame-interval-seconds">Intervalo mínimo<select id="ai-ingame-interval-seconds" disabled><option value="120">2 min</option><option value="180" selected>3 min</option><option value="300">5 min</option><option value="480">8 min</option></select></label>
+              <label for="ai-ingame-max-per-match">Teto por partida<select id="ai-ingame-max-per-match" disabled><option value="3">3 dicas</option><option value="5" selected>5 dicas</option><option value="8">8 dicas</option><option value="10">10 dicas</option></select></label>
+            </div>
+            <div class="ingame-ai-channels"><label><input type="checkbox" id="ai-ingame-overlay" checked disabled> Mostrar no Overlay no jogo (Avisos do Coach)</label><label><input type="checkbox" id="ai-ingame-notifications" checked disabled> Enviar notificação silenciosa do Windows</label></div>
+            <p class="coach-ai-muted">0% GPU · baseado apenas nos dados oficiais da partida (sem minimapa ou posição oculta). No Modo Demonstração funciona apenas no botão manual para proteger sua cota.</p>
+            <p id="ingame-ai-settings-feedback" class="coach-ai-feedback" role="status" hidden></p>
+          </section>
+          <section class="coach-ai-card coach-ai-wide" aria-labelledby="coach-ai-memory-title">
+            <h2 id="coach-ai-memory-title">Memória do Coach IA</h2>
+            <p id="coach-ai-memory-profile" class="coach-ai-muted">A memória acompanha a conta Riot selecionada.</p>
+            <div class="coach-ai-memory-grid">
+              <section aria-labelledby="coach-ai-preferences-title">
+                <h3 id="coach-ai-preferences-title">Suas preferências fixas</h3>
+                <form id="coach-ai-memory-form" class="coach-ai-form">
+                  <label for="coach-ai-preference">Preferência de jogo</label>
+                  <div class="coach-ai-actions">
+                    <input id="coach-ai-preference" type="text" maxlength="240" placeholder="Prefiro rotas com campeões de controle" autocomplete="off" disabled required>
+                    <button type="submit" id="coach-ai-memory-save" class="button button-primary" disabled>Salvar preferência</button>
+                  </div>
+                </form>
+                <ul id="coach-ai-preferences" class="coach-ai-memory-list"></ul>
+              </section>
+              <section aria-labelledby="coach-ai-learned-title">
+                <header class="coach-ai-card-header"><h3 id="coach-ai-learned-title">Aprendizados do Coach</h3>
+                  <button type="button" id="coach-ai-clear-learned" class="button button-quiet button-small" disabled>Limpar aprendizados</button></header>
+                <ul id="coach-ai-learned" class="coach-ai-memory-list"></ul>
+              </section>
+            </div>
+            <p id="coach-ai-memory-feedback" role="status" class="coach-ai-feedback" hidden></p>
+          </section>
+        </section>
         <section id="settings-panel-about" class="settings-tab-panel" data-settings-panel="about" role="tabpanel" aria-labelledby="settings-tab-about" hidden>
           <section class="panel settings-about-intro" aria-labelledby="settings-about-title">
             <h2 id="settings-about-title">SOMON</h2>
@@ -980,7 +1063,7 @@
           <section class="panel app-update-settings" aria-labelledby="app-update-settings-title">
               <div class="app-update-copy">
                 <h2 id="app-update-settings-title">Atualizações do SOMON</h2>
-                <p class="section-description">Versão atual <strong id="app-update-current">v1.6.0</strong></p>
+                <p class="section-description">Versão atual <strong id="app-update-current">v1.7.0</strong></p>
                 <p id="app-update-settings-status" class="app-update-status" role="status">Aguardando verificação.</p>
                 <p id="app-update-last-check" class="section-description" hidden></p>
                 <p id="app-update-settings-notes" class="section-description" hidden></p>
@@ -1419,13 +1502,15 @@
             </div>
           </section>
           <footer id="evolution-ai-slot" class="panel evolution-center-panel evolution-ai-slot" aria-labelledby="evolution-ai-title">
-            <h2 id="evolution-ai-title">Coach IA</h2>
-            <p class="coach-goals-status">Copie sua sessão, metas, pilares e pool de campeões para pedir uma análise na IA de sua escolha.</p>
-            <div class="coach-ai-slot">
-              <button type="button" id="evolution-copy-plan" class="button button-outline">Copiar plano de evolução para IA</button>
-              <span id="evolution-copy-status" role="status"></span>
-              <textarea id="evolution-copy-fallback" readonly aria-label="Plano de evolução" hidden></textarea>
+            <div class="coach-cloud-heading">
+              <h2 id="evolution-ai-title">Coach IA da sua conta</h2>
+              <div class="coach-ai-slot">
+                <button type="button" id="evolution-copy-plan" class="button button-outline button-small">Copiar plano de evolução para IA</button>
+                <span id="evolution-copy-status" role="status"></span>
+                <textarea id="evolution-copy-fallback" readonly aria-label="Plano de evolução" hidden></textarea>
+              </div>
             </div>
+            <div id="evolution-ai-content" class="coach-cloud-feature"></div>
           </footer>
         </div>
       </section>
@@ -1436,8 +1521,14 @@
             <h1 id="match-xray-title" tabindex="-1">Raio-X da Partida</h1>
           </div>
         </header>
+        <div class="xray-coach-switch" id="match-xray-switch" role="tablist" aria-label="Visão do Raio-X">
+          <button type="button" role="tab" id="match-xray-standard-tab" aria-controls="match-xray-body" aria-selected="true">Visão Padrão</button>
+          <button type="button" role="tab" id="match-xray-coach-tab" aria-controls="match-xray-coach" aria-selected="false" tabindex="-1">Visão Coach IA</button>
+          <span id="match-xray-coach-quota" class="coach-ai-badge" hidden></span>
+        </div>
         <div id="match-xray-hero" class="match-xray-hero"></div>
-        <div id="match-xray-body" class="panel match-xray-body"></div>
+        <div id="match-xray-body" class="panel match-xray-body" role="tabpanel" aria-labelledby="match-xray-standard-tab"></div>
+        <div id="match-xray-coach" class="xray-coach" role="tabpanel" aria-labelledby="match-xray-coach-tab" hidden></div>
       </section>
       <section class="view summoner-profile-view" id="view-summoner-profile" aria-labelledby="summoner-profile-title" hidden>
         <header class="page-heading summoner-profile-heading">
@@ -1586,7 +1677,7 @@
         <header class="page-heading">
           <div>
             <p class="eyebrow">SOMON</p>
-            <div class="somon-updates-heading"><h1 id="app-updates-title">Novidades do App</h1><span class="somon-changelog-badge" id="somon-changelog-version">v1.6.0</span></div>
+            <div class="somon-updates-heading"><h1 id="app-updates-title">Novidades do App</h1><span class="somon-changelog-badge" id="somon-changelog-version">v1.7.0</span></div>
             <p class="page-subtitle">Histórico de versões e próximos passos planejados para o aplicativo.</p>
           </div>
           <div class="app-updates-check">

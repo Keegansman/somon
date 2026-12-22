@@ -42,6 +42,18 @@
   let savedUiTheme = normalizeUiTheme(document.documentElement.dataset.theme);
   let pendingUiTheme = null;
   let savingUiTheme = false;
+  const coachAiUi = {cloudBusy: false, status: null, knowledge: null, memory: null, memoryRead: 0, memoryBusy: false};
+  const ingameAiUi = {pendingSetting:null, requestStarted:0, sessionId:null, error:"", cooldownUntil:0};
+  const ingameAiSettings = {
+    "ai-ingame-enabled":"ai_ingame_enabled", "ai-ingame-mode":"ai_ingame_mode",
+    "ai-ingame-interval-seconds":"ai_ingame_interval_seconds", "ai-ingame-max-per-match":"ai_ingame_max_per_match",
+    "ai-ingame-overlay":"ai_ingame_overlay", "ai-ingame-notifications":"ai_ingame_notifications"
+  };
+  const evolutionCoachSessions = new Map(), situationalCoachSessions = new Map();
+  let activeEvolutionCoach = null, activeSituationalCoach = null, featureCoachStatusRead = null;
+  const coachAiTiers = {normal: "Normal", vip: "VIP", admin: "Admin"};
+  const coachAiSources = {"match-review": "Raio-X", "evolution-plan": "Evolução", "situational-build": "Build",
+    "coach-chat": "Coach", "ingame-tip": "Durante a Partida"};
   let overlayMasterBusy = false;
   let overlayPreviewBusy = false;
   let overlayLayoutDraft = null;
@@ -310,7 +322,12 @@
       let data;
       try { data = await response.json(); }
       catch { throw new Error("O aplicativo respondeu em um formato inesperado. Tente novamente."); }
-      if (!response.ok || data.ok === false) throw new Error(data.error || data.message || `Não foi possível concluir a ação (${response.status}).`);
+      if (!response.ok || data.ok === false) {
+        const error = new Error(data.error || data.message || `Não foi possível concluir a ação (${response.status}).`);
+        error.httpStatus = response.status;
+        error.responseData = data;
+        throw error;
+      }
       return data;
     } catch (error) {
       if (error.name === "AbortError" && timedOut) throw new Error("O aplicativo demorou para responder. Verifique se ele continua aberto e tente novamente.");
@@ -340,6 +357,7 @@
       clearMatchupStatistics();
     }
     if (currentView === "builds" && view !== "builds") {
+      if (itemsHubDrawer.open && itemsHubXrayOrigin) closeItemsHubItem(false);
       const shell = quickBuildViews.get($("preparation-quick-build"))?.shell;
       cancelChampionOtpRequest(shell?.otps);
       shell?.show("build");
@@ -410,12 +428,301 @@
         button.tabIndex = active ? 0 : -1;
       }
       for (const panel of view.querySelectorAll("[data-settings-panel]")) panel.hidden = panel.dataset.settingsPanel !== key;
-      view.querySelector(".settings-savebar").hidden = ["account", "appearance", "about"].includes(key);
+      view.querySelector(".settings-savebar").hidden = ["account", "appearance", "ai", "about"].includes(key);
     });
     if (focus) selected.focus({preventScroll:true});
     if(key==="overlay" && typeof renderOverlayStudio==="function")renderOverlayStudio();
+    if (key === "ai") { readCoachAi(); readCoachAiMemory(); }
+    else $("coach-ai-code").value = "";
     if(key==="system")refreshMetaSync();
     if(key==="about")refreshAppUpdate();
+  }
+
+  function coachAiFeedback(id, text = "", error = false) {
+    const node = $(id);
+    node.hidden = !text;
+    node.dataset.tone = error ? "error" : "";
+    setText(id, text);
+  }
+
+  function renderCoachAiKnowledge(knowledge) {
+    if (!knowledge || (coachAiUi.knowledge?.revision ?? 0) > (knowledge.revision ?? 0)) return;
+    coachAiUi.knowledge = knowledge;
+    setText("coach-ai-knowledge-meta", knowledge.revision ?
+      `Revisão ${knowledge.revision} · ${numberText(knowledge.champions)} campeões · ${numberText(knowledge.items)} itens · ${numberText(knowledge.runes)} runas · Origem ${knowledge.source === "github" ? "GitHub" : "Local"}` :
+      "Base tática indisponível.");
+  }
+
+  function renderCoachAiStatus(status) {
+    coachAiUi.status = status;
+    coachAiUi.statusCheckedAt = Date.now();
+    const quota = status.quota;
+    const tier = coachAiTiers[quota?.tier] || (status.has_access_code === false ? "Normal" : "");
+    const remaining = numeric(quota?.remaining_today);
+    const label = !status.online ? "Offline" : status.enabled === false ? "Pausado" :
+      remaining === 0 ? "Cota atingida" : status.available ? "Online" : "Pausado";
+    $("coach-ai-cloud-badge").dataset.state = label === "Online" ? "online" : label === "Offline" ? "offline" : "paused";
+    setText("coach-ai-cloud-badge", label);
+    setText("coach-ai-model", status.model || "—");
+    setText("coach-ai-tier", tier);
+    $("coach-ai-tier").hidden = !tier;
+    const limit = numeric(quota?.daily_limit), progress = $("coach-ai-quota-bar");
+    progress.hidden = remaining === null || !limit;
+    if (!progress.hidden) {
+      progress.max = limit;
+      progress.value = remaining;
+    }
+    setText("coach-ai-quota-text", progress.hidden ? "Cota diária indisponível." :
+      `Restam ${remaining} de ${limit} ${limit === 1 ? "consulta" : "consultas"} hoje`);
+    const reset = new Date(quota?.reset_utc || "");
+    const cooldown = numeric(quota?.cooldown_seconds);
+    const info = [];
+    if (Number.isFinite(reset.getTime())) info.push(`Renova ${createdDate(quota.reset_utc)} (horário local)`);
+    if (cooldown !== null) info.push(`Intervalo de ${cooldown} s`);
+    setText("coach-ai-quota-detail", info.join(" · "));
+    const elapsed = numeric(status.elapsed_seconds);
+    setText("coach-ai-latency", elapsed === null ? "" : elapsed < 1 ? `${Math.round(elapsed * 1000)} ms` : `${numberText(elapsed, true)} s`);
+    coachAiFeedback("coach-ai-connection-error", status.connection_error, true);
+    setText("coach-ai-code-state", status.has_access_code ? [tier, status.access_code_hint].filter(Boolean).join(" · ") :
+      tier ? `${tier} · sem código salvo` : "Nível indisponível");
+    $("coach-ai-code-remove").hidden = !status.has_access_code;
+    renderCoachAiKnowledge(status.knowledge);
+    if (state?.ai_ingame) {
+      const tier = quota?.tier || (status.has_access_code===false ? "normal" : null);
+      Object.assign(state.ai_ingame,{tier,eligible:["vip","admin"].includes(tier),available:Boolean(status.available),quota,
+        cloud_online:status.online,cloud_enabled:status.enabled,model:status.model,provider:status.provider});
+      renderIngameAiSettings();
+      renderIngameAiLive();
+    }
+    for (const session of [activeEvolutionCoach,activeSituationalCoach]) {
+      if (session?.host?.isConnected) session.updateControls?.();
+    }
+  }
+
+  async function coachAiCloudAction(path, {body, feedback, success} = {}) {
+    if (coachAiUi.cloudBusy) return;
+    coachAiUi.cloudBusy = true;
+    const controls = ["coach-ai-check", "coach-ai-code", "coach-ai-code-save", "coach-ai-code-remove"];
+    controls.forEach(id => { $(id).disabled = true; });
+    if (feedback) coachAiFeedback(feedback);
+    else setText("coach-ai-latency", "Verificando…");
+    try {
+      const status = await api(path, body === undefined ? {} : {method: "POST", body});
+      renderCoachAiStatus(status);
+      if (feedback) coachAiFeedback(feedback, success);
+    } catch (error) {
+      if (feedback) coachAiFeedback(feedback, error.message, true);
+      else renderCoachAiStatus({has_access_code: coachAiUi.status?.has_access_code, access_code_hint: coachAiUi.status?.access_code_hint,
+        connection_error: error.message});
+    } finally {
+      controls.forEach(id => { $(id).disabled = false; });
+      coachAiUi.cloudBusy = false;
+    }
+  }
+
+  function readCoachAi(force = false) {
+    return coachAiCloudAction(`/api/ai/status${force ? "?refresh=1" : ""}`);
+  }
+
+  function renderIngameAiSettings() {
+    if (!state?.settings) return;
+    const preferences = {...state.settings,...ingameAiUi.pendingSetting};
+    const live = state.ai_ingame || {};
+    const tier = live.tier, eligible = live.eligible === true;
+    const badge = $("ingame-ai-eligibility");
+    setText(badge.id,eligible ? "Disponível · "+coachAiTiers[tier] : tier==="normal" ? "Exclusivo VIP / Admin" : "Nível indisponível");
+    badge.dataset.state = eligible ? "online" : "paused";
+    setText("ingame-ai-eligibility-help",eligible ? "Escolha como receber as dicas e controle o uso de sua cota."
+      : tier==="normal" ? "Ative seu código VIP ou Admin no cartão de acesso acima."
+      : "Verifique a conexão do SOMON AI Cloud para confirmar o nível de acesso.");
+    for (const [id,key] of Object.entries(ingameAiSettings)) {
+      const control = $(id), value = preferences[key];
+      if (control.type==="checkbox") control.checked = value === true;
+      else {
+        if (![...control.options].some(option=>option.value===String(value)) && value!==undefined) {
+          control.querySelector("[data-current-option]")?.remove();
+          const option = element("option","",key==="ai_ingame_interval_seconds" ? numberText(value/60,true)+" min" : value+" dicas");
+          option.value=String(value);
+          option.dataset.currentOption="";
+          control.append(option);
+        }
+        setValue(id,value);
+      }
+      const automaticControl = key==="ai_ingame_interval_seconds" || key==="ai_ingame_max_per_match";
+      control.disabled = Boolean(ingameAiUi.pendingSetting || !eligible ||
+        (key!=="ai_ingame_enabled" && !preferences.ai_ingame_enabled) ||
+        (automaticControl && preferences.ai_ingame_mode!=="auto"));
+    }
+  }
+
+  async function saveIngameAiSetting(event) {
+    const control = event.currentTarget, key = ingameAiSettings[control.id];
+    if (!key || ingameAiUi.pendingSetting || !state?.ai_ingame?.eligible) return;
+    const value = control.type==="checkbox" ? control.checked :
+      key==="ai_ingame_mode" ? control.value : Number(control.value);
+    const patch = {[key]:value};
+    ingameAiUi.pendingSetting = patch;
+    coachAiFeedback("ingame-ai-settings-feedback","Salvando…");
+    renderIngameAiSettings();
+    const saved = await updateSettings(patch);
+    ingameAiUi.pendingSetting = null;
+    coachAiFeedback("ingame-ai-settings-feedback",saved ? "Preferência salva." : "Não foi possível salvar a preferência.",!saved);
+    renderIngameAiSettings();
+    renderIngameAiLive();
+  }
+
+  function renderIngameAiLive() {
+    if (!state?.app) return;
+    const live = state.ai_ingame || {}, enabled = state.settings.ai_ingame_enabled === true;
+    if (ingameAiUi.sessionId !== live.session_id) {
+      ingameAiUi.sessionId = live.session_id;
+      ingameAiUi.error = "";
+    }
+    const eligible = live.eligible === true, ready = enabled && eligible, quota = live.quota;
+    const busy = Boolean(live.busy || ingameAiUi.requestStarted);
+    const remaining = Math.max(0,Math.ceil((Math.max((live.cooldown_until || 0)*1000,ingameAiUi.cooldownUntil)-Date.now())/1000));
+    const ask = $("ingame-ai-ask"), configure = $("ingame-ai-configure");
+    ask.hidden = !ready;
+    configure.hidden = ready && live.available === true;
+    ask.disabled = !ready || busy || remaining>0 || !live.active || !live.available || !quota?.remaining_today;
+    setText(ask.id,busy ? "Gerando dica…" : remaining>0 ? "Aguarde "+remaining+"s" : "Pedir dica da IA");
+    const quotaNode = $("ingame-ai-live-quota");
+    quotaNode.hidden = !ready || !Number.isInteger(quota?.remaining_today) || !Number.isInteger(quota?.daily_limit);
+    if (!quotaNode.hidden) setText(quotaNode.id,quota.remaining_today+"/"+quota.daily_limit+" hoje");
+    const auto = $("ingame-ai-live-auto");
+    auto.hidden = !ready;
+    if (!auto.hidden) setText(auto.id,state.settings.ai_ingame_mode!=="auto" ? "Disparo manual" :
+      state.app.mode==="demo" ? "Auto só no Jogo real · teste manual aqui" :
+      "Automático ativo · "+(live.auto_count || 0)+"/"+state.settings.ai_ingame_max_per_match+" nesta partida");
+    const started = ingameAiUi.requestStarted || (live.started_at || 0)*1000;
+    if (live.busy && !ingameAiUi.requestStarted) ingameAiUi.error = "";
+    const status = live.tier==="normal" ? "Exclusivo VIP / Admin" : !enabled ? "Desativado" : !eligible ? "Verifique o acesso" :
+      busy ? "Coach respondendo… "+numberText(Math.max(0,(Date.now()-started)/1000),true)+"s" :
+      quota?.remaining_today===0 ? "Cota diária atingida" : !live.available ? "Serviço indisponível" :
+      !live.active ? (state.app.paused ? "Acompanhamento pausado" : "Aguardando partida ativa") :
+      remaining>0 ? "Intervalo entre dicas" : "Pronto para uma dica";
+    setText("ingame-ai-live-status",status);
+    coachAiFeedback("ingame-ai-live-error",enabled ? ingameAiUi.error || live.last_error || "" : "",true);
+  }
+
+  function syncIngameAiQuota() {
+    const live = state?.ai_ingame, status = coachAiUi.status;
+    if (status && live?.quota && (live.quota.tier!==status.quota?.tier ||
+        live.quota.remaining_today!==status.quota?.remaining_today || live.quota.daily_limit!==status.quota?.daily_limit ||
+        live.available!==status.available || (live.cloud_online!==null && live.cloud_online!==status.online) ||
+        (live.cloud_enabled!==null && live.cloud_enabled!==status.enabled))) {
+      renderCoachAiStatus({...status,quota:{...live.quota,cooldown_seconds:status.quota?.cooldown_seconds ?? live.quota.cooldown_seconds},
+        online:live.cloud_online ?? status.online,enabled:live.cloud_enabled ?? status.enabled,
+        provider:live.provider || status.provider,model:live.model || status.model,available:live.available});
+      paintXrayCoachQuota();
+    }
+    renderIngameAiSettings();
+    renderIngameAiLive();
+  }
+
+  async function askIngameAiTip() {
+    if ($("ingame-ai-ask").disabled || ingameAiUi.requestStarted) return;
+    const sessionId = state.ai_ingame?.session_id;
+    ingameAiUi.requestStarted = Date.now();
+    ingameAiUi.error = "";
+    renderIngameAiLive();
+    try {
+      const result = await api("/api/ai/ingame-tip",{method:"POST",body:{},timeout:85000});
+      if (result.quota) {
+        if (coachAiUi.status) updateCoachCloudQuota(result.quota);
+        ingameAiUi.cooldownUntil=Date.now()+(result.quota.cooldown_seconds || 0)*1000;
+      }
+    } catch (error) {
+      const quota = error.responseData?.quota, retry = error.responseData?.retry_after_seconds;
+      if (coachAiUi.status) updateCoachCloudQuota(quota,error.httpStatus===503);
+      if (Number.isInteger(retry) && retry>0) ingameAiUi.cooldownUntil=Date.now()+retry*1000;
+      if (sessionId===state?.ai_ingame?.session_id) ingameAiUi.error=xrayCoachError(error);
+    } finally {
+      ingameAiUi.requestStarted = 0;
+      await refreshState();
+      renderIngameAiLive();
+    }
+  }
+
+  async function syncCoachAiKnowledge() {
+    const button = $("coach-ai-knowledge-sync"), feedback = "coach-ai-knowledge-feedback";
+    button.disabled = true;
+    coachAiFeedback(feedback, "Sincronizando…");
+    try {
+      const result = await api("/api/ai/knowledge-sync", {method: "POST", body: {}, timeout: 55000});
+      renderCoachAiKnowledge(result.knowledge);
+      const messages = {updated: "Base tática atualizada.", current: "A base tática já está atualizada.",
+        busy: "Já existe uma sincronização em andamento.", paused: "A sincronização fica disponível após a partida real.",
+        unavailable: "GitHub indisponível ou revisão inválida. A base disponível foi preservada."};
+      coachAiFeedback(feedback, messages[result.outcome], result.outcome === "unavailable");
+    } catch (error) {
+      coachAiFeedback(feedback, error.message, true);
+    } finally {
+      button.disabled = false;
+    }
+  }
+
+  function renderCoachAiMemory(memory) {
+    coachAiUi.memory = memory;
+    const selected = Boolean(memory?.profile_id);
+    setText("coach-ai-memory-profile", selected ? "Preferências e aprendizados da conta Riot selecionada." :
+      "Selecione uma conta Riot para editar a memória do Coach IA.");
+    const editable = selected && !coachAiUi.memoryBusy;
+    $("coach-ai-preference").disabled = $("coach-ai-memory-save").disabled = !editable;
+    $("coach-ai-clear-learned").disabled = !editable || !memory.learned.length;
+    for (const [key, id, empty] of [["preferences", "coach-ai-preferences", "Nenhuma preferência salva."],
+      ["learned", "coach-ai-learned", "Nenhum aprendizado salvo."]]) {
+      const items = (memory?.[key] || []).map(row => {
+        const line = element("li", ""), description = element("div", "");
+        if (key === "learned") {
+          description.append(element("strong", "", row.topic), element("p", "", row.summary),
+            element("small", "coach-ai-muted", `${coachAiSources[row.source] || "Coach"} · ${createdDate(row.updated_at)}`));
+        } else description.textContent = row.text;
+        const remove = element("button", "button button-quiet button-small", "×");
+        remove.type = "button";
+        remove.disabled = !editable;
+        remove.setAttribute("aria-label", key === "learned" ? "Remover aprendizado" : "Remover preferência");
+        remove.addEventListener("click", () => editCoachAiMemory("/delete", {id: row.id}, "Entrada removida."));
+        line.append(description, remove);
+        return line;
+      });
+      $(id).replaceChildren(...(items.length ? items : [element("li", "coach-ai-muted", empty)]));
+    }
+  }
+
+  async function readCoachAiMemory() {
+    const serial = ++coachAiUi.memoryRead;
+    if (riotAccounts && coachAiUi.memory?.profile_id !== riotAccounts.selected_id) {
+      coachAiFeedback("coach-ai-memory-feedback");
+      renderCoachAiMemory(null);
+    }
+    try {
+      const memory = await api("/api/ai/memory");
+      if (serial === coachAiUi.memoryRead) renderCoachAiMemory(memory);
+    } catch (error) {
+      if (serial === coachAiUi.memoryRead) coachAiFeedback("coach-ai-memory-feedback", error.message, true);
+    }
+  }
+
+  async function editCoachAiMemory(suffix, body, message) {
+    const profile = coachAiUi.memory?.profile_id;
+    if (!profile || coachAiUi.memoryBusy || (riotAccounts && profile !== riotAccounts.selected_id)) return;
+    const serial = ++coachAiUi.memoryRead;
+    coachAiUi.memoryBusy = true;
+    renderCoachAiMemory(coachAiUi.memory);
+    coachAiFeedback("coach-ai-memory-feedback");
+    try {
+      const result = await api(`/api/ai/memory${suffix}`, {method: "POST", body});
+      if (serial !== coachAiUi.memoryRead || profile !== result.profile_id) return;
+      renderCoachAiMemory(result);
+      if (!suffix) $("coach-ai-preference").value = "";
+      coachAiFeedback("coach-ai-memory-feedback", message);
+    } catch (error) {
+      if (serial === coachAiUi.memoryRead) coachAiFeedback("coach-ai-memory-feedback", error.message, true);
+    } finally {
+      coachAiUi.memoryBusy = false;
+      renderCoachAiMemory(coachAiUi.memory);
+    }
   }
 
   function normalizeUiTheme(theme) {
@@ -4422,6 +4729,7 @@
       setText("evolution-center-goals-status","");
       setText("evolution-center-sample",homeMatchLoading ? "Carregando histórico local…" : selectedRiotProfile(riotAccounts) ?
         "Histórico local indisponível." : "Selecione um perfil Riot para ver sua evolução.");
+      syncEvolutionCoach(null);
       return;
     }
     const sample=model.perf?.sample_size || 0;
@@ -4438,6 +4746,209 @@
     renderEvolutionPillars(pillars);
     renderEvolutionPool(pool);
     model.plan={queue,year:model.year,tally:model.tally,pillars,pool};
+    syncEvolutionCoach(model);
+  }
+
+  function evolutionCoachBody(model) {
+    const metrics = {deaths:"survival",steady:"score",safeFarm:"farm",jungleFarm:"farm",
+      dragons:"objectives",barons:"objectives"};
+    const variants = {steady:"consistency",safeFarm:"safe_farm",jungleFarm:"jungle_farm",dragons:"dragons",barons:"barons"};
+    const missions = model.goals.map(goal => ({metric:metrics[goal.metric] || goal.metric,target:goal.threshold,
+      progress:Math.min(1000,goal.current),goal_games:goal.target,period:goal.id === "daily" ? "daily" : "weekly",
+      ...(goal.role ? {role:goal.role.toLowerCase()} : {}), ...(variants[goal.metric] ? {variant:variants[goal.metric]} : {}),
+      ...(Number.isInteger(goal.cap) ? {max_deaths:goal.cap} : {})}));
+    const guardian = model.guardian;
+    const session = Object.fromEntries(Object.entries({
+      tone:guardian.tone,games_today:guardian.games_today,session_size:guardian.session_size,streak:guardian.streak,
+      streak_result:guardian.streak_result,avg_score:guardian.avg_score,reference_score:guardian.reference_score
+    }).filter(([,value]) => value != null));
+    return {queue:model.queue,profile_id:model.profileId,missions,session};
+  }
+
+  function syncEvolutionCoach(model) {
+    const host = $("evolution-ai-content");
+    if (!model) {
+      activeEvolutionCoach = null;
+      host.replaceChildren(element("p","xray-coach-muted","Selecione uma conta com histórico local para consultar o Coach."));
+      return;
+    }
+    const key = JSON.stringify([model.profileId,model.queue]);
+    let session = evolutionCoachSessions.get(key);
+    if (!session) {
+      session = {result:null,history:[],draft:"",error:"",job:null};
+      evolutionCoachSessions.set(key,session);
+      if (evolutionCoachSessions.size>32) evolutionCoachSessions.delete(evolutionCoachSessions.keys().next().value);
+    }
+    session.model = model;
+    session.host = host;
+    if (activeEvolutionCoach !== session || !host.firstElementChild) {
+      activeEvolutionCoach = session;
+      renderEvolutionCoach(session);
+    } else session.updateControls?.();
+    ensureFeatureCoachStatus();
+  }
+
+  function coachFeatureNumberedText(host,text) {
+    const source = String(text || "").trim(), matches = [...source.matchAll(/(?:^|\s)([1-9])[.)]\s+/g)];
+    if (matches.length<2 || matches[0][1]!=="1") {
+      host.append(element("p","xray-coach-prose",source));
+      return;
+    }
+    const intro = source.slice(0,matches[0].index).trim();
+    if (intro) host.append(element("p","xray-coach-prose",intro));
+    const list = element("ol","coach-feature-numbered");
+    for (const [index,match] of matches.entries()) {
+      const body = source.slice(match.index+match[0].length,matches[index+1]?.index ?? source.length).trim();
+      if (body) list.append(element("li","",body));
+    }
+    host.append(list);
+  }
+
+  function evolutionCoachChampion(row, caption) {
+    const button = element("button","coach-evolution-pick");
+    button.type = "button";
+    button.title = "Abrir ficha de " + row.name;
+    button.addEventListener("click",() => openPersonalTierChampion(row));
+    const copy = element("span");
+    copy.append(element("strong","",row.name),
+      element("small","",caption || row.tier + " · " + personalWinRate(row)));
+    button.append(championPortrait({champion_id:row.champion_id,champion:row.name}),copy);
+    return button;
+  }
+
+  function paintEvolutionCoachResult(host,result) {
+    const {data,snapshot} = result, grid = element("div","coach-evolution-grid");
+    const recent = snapshot.recent, moment = xrayTimelineCard("Momento Atual");
+    const kpis = element("div","coach-evolution-kpis");
+    for (const [label,value] of [["Winrate",recent.win_rate==null ? "—" : numberText(recent.win_rate,true)+"%"],
+      ["SOMON Score",historyKitNumber(recent.somon_score)],["Top 3",recent.scored_games ? recent.top3+"/"+recent.scored_games : "—"]]) {
+      const cell = element("div");
+      cell.append(element("small","",label),element("strong","",value));
+      kpis.append(cell);
+    }
+    moment.append(kpis,element("strong","coach-evolution-headline",data.headline),element("p","xray-coach-prose",data.moment_read));
+    const pool = xrayTimelineCard("Pool para Subir");
+    for (const [label,rows] of [["Picks S/A",snapshot.pool.filter(row=>row.tier==="S" || row.tier==="A").slice(0,6)],
+      ["A pausar · C",snapshot.pool.filter(row=>row.tier==="C").slice(0,4)]]) {
+      const section = element("div","coach-evolution-pool"), picks = element("div","coach-evolution-picks");
+      section.append(element("h5","",label));
+      for (const row of rows) {
+        picks.append(evolutionCoachChampion(row,row.tier+" · "+personalWinRate(row)+" WR · Score "+historyKitNumber(row.avg_somon_score)+" · "+row.games+"j"));
+      }
+      section.append(rows.length ? picks : element("p","xray-coach-muted","Sem campeões com amostra neste grupo."));
+      pool.append(section);
+    }
+    pool.append(element("p","xray-coach-prose",data.climb_pool));
+    const training = xrayTimelineCard("Treino do Pior Pilar"), pillars = element("div","coach-evolution-training");
+    for (const pillar of snapshot.pillars) {
+      const line = element("div","coach-evolution-training-line"), label = element("div","coach-evolution-training-label");
+      label.append(element("strong","",pillar.label),element("span","",historyKitNumber(pillar.score)+" → "+historyKitNumber(pillar.target)));
+      const track = element("div","coach-evolution-training-track"), target = element("i","coach-evolution-target"), fill = element("i","coach-evolution-current");
+      target.style.width = pillar.target+"%";
+      fill.style.width = pillar.score+"%";
+      track.append(target,fill);
+      line.append(label,track);
+      pillars.append(line);
+    }
+    if (pillars.childElementCount) training.append(pillars,element("small","xray-coach-muted","Alvo inicial de +5 pontos, limitado a 100."));
+    else training.append(element("p","xray-coach-muted","Pilares com amostra insuficiente."));
+    coachFeatureNumberedText(training,data.pillar_training);
+    const ban = xrayTimelineCard("Estratégia de Ban"), carrascos = element("div","coach-evolution-picks");
+    for (const [index,row] of snapshot.counters.worst.entries()) {
+      carrascos.append(evolutionCoachChampion(row,"Ban nº "+(index+1)+" · "+personalWinRecord(row)+" · "+personalWinRate(row)+" WR"));
+    }
+    ban.append(carrascos.childElementCount ? carrascos : element("p","xray-coach-muted","Sem carrascos com amostra suficiente."),
+      element("small","xray-coach-muted",snapshot.counters.scope === "lane" ? "Recorte de oponentes de rota" : "Recorte do time inimigo"),
+      element("p","xray-coach-prose",data.ban_strategy));
+    grid.append(moment,pool,training,ban);
+    const goals = xrayTimelineCard("Metas da próxima sessão"), list = element("ol","coach-feature-numbered");
+    for (const goal of data.next_session_goals || []) list.append(element("li","",goal));
+    goals.append(list);
+    host.append(grid,goals);
+  }
+
+  function renderEvolutionCoach(session) {
+    if (activeEvolutionCoach !== session || currentView !== "evolution") return;
+    const host = session.host, result = session.result;
+    host.replaceChildren();
+    const header = element("div","coach-feature-header"), badge = element("span","coach-ai-badge",
+      queueFilterLabels[session.model.queue] || session.model.queue);
+    const controls = coachFeatureControls(session,{label:result ? "Gerar novamente" : "Gerar diagnóstico do Coach IA",action:() =>
+      runCoachFeature(session,"evolution-plan",evolutionCoachBody(session.model),() => renderEvolutionCoach(session),response => {
+        if (!response.data || !response.snapshot) throw new Error("Diagnóstico indisponível.");
+        session.result = response;
+      })});
+    header.append(badge,controls.root);
+    host.append(header);
+    session.updateControls = controls.paint;
+    if (!result) return;
+    paintEvolutionCoachResult(host,result);
+    const chat = xrayTimelineCard("Perguntar ao Coach da conta");
+    const prompts = element("div","coach-feature-chips"), form = element("form","xray-coach-question"), input = element("textarea");
+    input.rows = 2;
+    input.maxLength = 240;
+    input.value = session.draft;
+    input.placeholder = "Sua pergunta sobre a evolução";
+    input.setAttribute("aria-label","Pergunta ao Coach da conta");
+    const actions = element("div","coach-feature-chat-actions"), count = element("span","xray-coach-muted");
+    const timer = element("span","coach-feature-timer");
+    timer.dataset.coachTimer = "";
+    timer.hidden = session.job?.route !== "coach-chat";
+    const send = element("button","button button-primary","Perguntar");
+    send.type = "submit";
+    const quick = [];
+    const update = () => {
+      const disabled = Boolean(session.job || coachCloudBlock() || session.history.length>=4);
+      input.disabled = disabled;
+      send.disabled = disabled || !input.value.trim();
+      quick.forEach(button => { button.disabled = disabled; });
+      count.textContent = input.value.length+"/240 · "+session.history.length+"/4 trocas";
+    };
+    for (const question of ["Qual trio de campeões devo focar para subir?","Como melhorar meu pior pilar nos próximos 3 jogos?",
+      "Por que estou perdendo contra meu maior carrasco?","Qual ajuste traz mais impacto imediato no meu elo?"]) {
+      const chip = element("button","button button-outline button-small",question);
+      chip.type = "button";
+      chip.addEventListener("click",() => {input.value=question;session.draft=question;update();input.focus();});
+      quick.push(chip);
+      prompts.append(chip);
+    }
+    if (session.history.length) {
+      const dialogue = element("ol","xray-coach-dialogue");
+      for (const turn of session.history) {
+        const entry = element("li");
+        entry.append(element("strong","",turn.question),element("p","xray-coach-prose",turn.reply),
+          coachFeatureReceipt(turn.result));
+        dialogue.append(entry);
+      }
+      chat.append(dialogue);
+    }
+    actions.append(count,timer,send);
+    if (session.history.length>=4) {
+      const reset = element("button","button button-outline","Nova conversa");
+      reset.type = "button";
+      reset.disabled = Boolean(session.job);
+      reset.addEventListener("click",() => {session.history=[];session.draft="";session.error="";renderEvolutionCoach(session);});
+      actions.append(reset);
+    }
+    input.addEventListener("input",() => {session.draft=input.value;update();});
+    form.addEventListener("submit",event => {
+      event.preventDefault();
+      const question = input.value.trim();
+      if (!question || send.disabled) return;
+      const body = {...evolutionCoachBody(session.model),scope:"evolution",question,
+        history:session.history.map(turn=>({question:turn.question,reply:turn.reply.replace(/\s+/g," ").slice(0,480)}))};
+      runCoachFeature(session,"coach-chat",body,() => renderEvolutionCoach(session),response => {
+        if (typeof response.reply !== "string") throw new Error("O Coach não devolveu uma resposta.");
+        session.history.push({question,reply:response.reply,result:response});
+        session.draft="";
+      });
+    });
+    form.append(input,actions);
+    chat.append(prompts,form);
+    if (session.error && session.lastRoute==="coach-chat") chat.append(element("p","xray-coach-error",session.error));
+    host.append(chat);
+    session.updateControls = () => {controls.paint();update();};
+    update();
   }
 
   $("evolution-copy-plan").addEventListener("click",()=>{
@@ -6322,6 +6833,7 @@
     const selectionChanged = !riotAccounts || riotAccountChanged(riotAccounts, result);
     if (reset) { cancelRiotAccountReads(); clearHomeMatches(); }
     riotAccounts = result;
+    if (selectionChanged && currentView === "settings" && $("settings-tabs").dataset.selection === "ai") readCoachAiMemory();
     if (selectionChanged) syncSeasonEloTheme();
     if (selectionChanged || reset) {
       leavePersonalInsights();
@@ -6640,7 +7152,7 @@
     $("connection-pill").dataset.status = app.connection;
     setText("connection-label", clientSessionConnectionLabel() || connectionLabels[app.connection] || "Aplicativo conectado");
     publishNativeHeaderIndicators();
-    setText("app-version", `v${app.version || "1.6.0"}`);
+    setText("app-version", `v${app.version || "1.7.0"}`);
     updateSidebarNews(app.version);
     publishNativeHeaderIdentity();
     $("demo-banner").hidden = !isDemo;
@@ -6684,6 +7196,7 @@
     renderPlayers();
     renderPurchaseGuide();
     renderAlerts();
+    syncIngameAiQuota();
     renderObjectives();
     renderHistory();
     renderOllama();
@@ -9127,6 +9640,11 @@
     if (stable) {
       view.shell.videos.setContext(subject, build?.role || choices.role || role);
       refreshPreparationPersonal(panel);
+      if (build) syncSituationalCoach(panel,view,choices);
+      else {
+        view.shell.coachBuildHost.hidden = true;
+        if (currentView === "builds" && panel.id === "preparation-quick-build") activeSituationalCoach = null;
+      }
     }
     if (subject.preparation) paintChampionLoadoutActions(view);
     if (view.editor && view.editor.record !== (record || null)) paintQuickEquipmentEditor(panel, view, choices, model);
@@ -9198,7 +9716,10 @@
     menu.setAttribute("aria-label", "Seções da ficha");
     main.append(menu);
     const buildPanel = element("div", "d085-card-build-panel");
-    buildPanel.append(personal.links, controls, personal.section, body, otpSlot);
+    const coachBuildHost = element("section","coach-cloud-feature coach-build-plan");
+    coachBuildHost.id = "preparation-coach-build-plan";
+    coachBuildHost.hidden = true;
+    buildPanel.append(personal.links, controls, coachBuildHost, personal.section, body, otpSlot);
     surface.append(backdrop, changes, heading, buildPanel, skinPanel, videos.root);
     panel.replaceChildren(surface, purchaseHost, reference, inventory, matchups);
     const exportView = quickBuildExport(panel, true);
@@ -9259,7 +9780,7 @@
     });
     show("build");
     return {heading, changes, otps, backdrop, artAction, portrait, title, heroExtras, skills, skins, controls, body, purchaseHost,
-      reference, matchupStats, matchupNotesSlot, personal, loadoutHost, skillOrder, inventory, offmetaTools, show, skinPanel, skinStage, videos, export:exportView};
+      reference, matchupStats, matchupNotesSlot, personal, loadoutHost, skillOrder, inventory, offmetaTools, coachBuildHost, show, skinPanel, skinStage, videos, export:exportView};
   }
 
   const youtubeVideoIdPattern = /^[A-Za-z0-9_-]{11}$/;
@@ -10904,6 +11425,383 @@
     const result = ordered.filter(id => id !== boot);
     result.splice(Math.min(1, result.length), 0, boot);
     return result;
+  }
+
+  const coachBuildScenarios = {heavy_ad:"Muito AD",heavy_ap:"Muito AP",heavy_tanks:"2+ Tanques",
+    heavy_healing:"Muita Cura",behind:"Jogando atrás",snowball:"Snowball"};
+
+  function syncSituationalCoach(panel,view,choices) {
+    const host = view.shell?.coachBuildHost, {build,styleOptions,context} = choices;
+    if (!host?.isConnected || !build || currentView !== "builds") return;
+    const profileId = selectedRiotProfile(riotAccounts)?.id || null;
+    const variants = (styleOptions || []).filter(entry => entry.build.role===build.role && entry.build.mode===build.mode)
+      .map(({build:variant,style}) => {
+        const label = championBuildStyles[style].label;
+        const slots = finalBuildEntries(variant.items).map(item=>item?.id).filter(Boolean);
+        const items = championPurchaseDisplayIds(variant,{slots});
+        const runes = Array.isArray(variant.runes) ? variant.runes.filter(id=>Number.isSafeInteger(id) && id>0).slice(0,9) : [];
+        const description = [label,runes[0] ? quickRuneName(runes[0]) : "",
+          !variant.offmeta_id ? variant.style : ""].filter(Boolean).join(" · ").replace(/\s+/g," ").slice(0,180);
+        return {id:variant.id,name:variant.name,style:description,styleLabel:label,items,runes};
+      }).filter(variant=>variant.items.length);
+    host.hidden = !variants.length;
+    if (!variants.length) return;
+    const current = variants.find(variant=>variant.id===build.id);
+    const items = championPurchaseDisplayIds(build,view.aiPreparation || {slots:current?.items || []})
+      .filter(id=>Number.isSafeInteger(id) && id>0).slice(0,6);
+    const key = JSON.stringify([profileId,build.champion_id,build.role,build.mode,quickBuildCatalog?.patch]);
+    const signature = JSON.stringify(variants);
+    let session = situationalCoachSessions.get(key);
+    if (!session) {
+      session = {scenarios:[],note:"",expanded:false,result:null,error:"",job:null};
+      situationalCoachSessions.set(key,session);
+      if (situationalCoachSessions.size>64) situationalCoachSessions.delete(situationalCoachSessions.keys().next().value);
+    }
+    if (activeSituationalCoach !== session || !session.chat) {
+      session.chat = {history:[]};
+      session.lastReceipt = session.result;
+      if (session.lastRoute === "coach-chat") session.error = "";
+    }
+    const needsRender = activeSituationalCoach !== session || session.host !== host || !host.firstElementChild ||
+      session.signature !== signature || session.source?.currentVariantId !== build.id;
+    session.host = host;
+    session.signature = signature;
+    session.variants = variants;
+    session.source = {panel,view,context,currentVariantId:build.id,
+      version:build.mode==="ARAM" ? "" : view.subject.assetVersion || view.championCard?.asset_version || ""};
+    session.target = {champion_id:build.champion_id,role:build.role,mode:build.mode,current_build:items,profile_id:profileId};
+    activeSituationalCoach = session;
+    if (needsRender) renderSituationalCoach(session);
+    else session.updateControls?.();
+    if (session.expanded) ensureFeatureCoachStatus();
+  }
+
+  function situationalCoachBody(session,note=session.note.trim()) {
+    const variants = session.variants.slice(0,8), currentId = session.source.currentVariantId;
+    if (!variants.some(row=>row.id===currentId)) {
+      const current = session.variants.find(row=>row.id===currentId);
+      if (current) variants[variants.length-1] = current;
+    }
+    return {...session.target,variants:variants.map(({id,name,style,items})=>({id,name:name.slice(0,100),style,items})),
+      scenarios:[...session.scenarios],note};
+  }
+
+  function situationalCoachItem(session,id,name,compact=false) {
+    const button = element("button","coach-situational-item" + (compact ? " is-icon" : ""));
+    button.type = "button";
+    button.title = name;
+    button.setAttribute("aria-label","Ver ficha de "+name);
+    button.setAttribute("aria-haspopup","dialog");
+    const version = session.source.version;
+    button.append(gameIcon(version ? cardAssetPath("item/"+id,version) : "/assets/game/item/"+id+".png",name));
+    if (!compact) button.append(element("span","",name));
+    const context = {valid:() => currentView==="builds" && activeSituationalCoach===session && session.host?.isConnected,
+      focusTarget:() => session.host?.querySelector(".coach-feature-actions .button-primary")};
+    button.addEventListener("click",event => {
+      event.stopPropagation();
+      openXrayCoachItem(id,name,session.target.mode,button,context);
+    });
+    return button;
+  }
+
+  function situationalCoachTrail(session,items) {
+    const trail = element("div","coach-build-mini-trail");
+    trail.setAttribute("aria-label","Ordem de compra");
+    for (const [index,item] of items.entries()) {
+      if (index) trail.append(element("span","coach-situational-arrow","→"));
+      trail.append(situationalCoachItem(session,item.id,item.name || quickItemName(item.id),true));
+    }
+    return trail;
+  }
+
+  function situationalCoachRunes(runes) {
+    const rail = element("div","coach-build-runes");
+    rail.setAttribute("role","group");
+    rail.setAttribute("aria-label","Runas da variante");
+    for (const [label,ids,kind] of [["Primárias",runes.slice(0,4),"primary"],
+      ["Secundárias",runes.slice(4,6),"secondary"],["Fragmentos",runes.slice(6,9),"shard"]]) {
+      if (!ids.length) continue;
+      const group = element("div","coach-build-rune-group");
+      group.setAttribute("aria-label",label);
+      group.setAttribute("role","group");
+      for (const [index,id] of ids.entries()) {
+        const name = quickRuneName(id), description = quickBuildCatalog?.rune_descriptions?.[id];
+        const detail = typeof description==="string" ? description.replace(/<[^>]*>/g," ").replace(/\s+/g," ").trim() : "";
+        const rune = gameIcon(`/assets/game/perk/${id}.png`,name,
+          "coach-build-rune"+(kind==="primary" && index===0 ? " is-keystone" : kind==="shard" ? " is-shard" : ""));
+        rune.title = detail ? name+" · "+(detail.length>240 ? detail.slice(0,237).trimEnd()+"…" : detail) : name;
+        group.append(rune);
+      }
+      rail.append(group);
+    }
+    return rail;
+  }
+
+  function situationalCoachVariantAction(session,variant,compact=false) {
+    const selected = variant.id===session.source.currentVariantId;
+    const button = element("button","button button-primary button-small",selected ? (compact ? "Selecionada" : "Variante selecionada")
+      : (compact ? "Usar esta variante" : "Aplicar esta variante na ficha"));
+    button.type = "button";
+    button.disabled = selected || Boolean(session.job);
+    button.addEventListener("click",() => {
+      if (activeSituationalCoach!==session || currentView!=="builds" || session.job) return;
+      const {panel,view,context} = session.source;
+      selectPreparationBuildVariant(panel,view.shell.body,view,context,variant.id,false);
+    });
+    return button;
+  }
+
+  function paintSituationalVariantGuide(host,session,guides,recommendedId) {
+    const section = element("section","coach-build-variant-guide"), grid = element("div","coach-build-variant-grid");
+    const byId = new Map(guides.map(guide=>[guide.variant_id,guide]));
+    for (const variant of session.variants) {
+      const guide = byId.get(variant.id);
+      if (!guide) continue;
+      const recommended = variant.id===recommendedId;
+      const card = element("article","coach-build-variant-card" + (recommended ? " is-recommended" : ""));
+      const heading = element("div","coach-build-plan-variant-heading");
+      heading.append(element("strong","",variant.name),element("span","coach-ai-badge",guide.verdict));
+      if (recommended) heading.append(element("span","coach-ai-badge coach-guide-recommended","Recomendada"));
+      heading.append(situationalCoachVariantAction(session,variant,true));
+      const facts = element("dl","coach-build-guide-facts");
+      for (const [label,value] of [["Quando usar / Contra quem",guide.best_against],["Estilo de jogo",guide.playstyle],
+        ["Ponto forte",guide.strength],["Quando evitar",guide.avoid_when]]) {
+        const row = element("div");
+        row.append(element("dt","",label),element("dd","xray-coach-prose",value));
+        facts.append(row);
+      }
+      const loadout = element("div","coach-build-variant-loadout");
+      loadout.append(situationalCoachTrail(session,variant.items.map(id=>({id,name:quickItemName(id)}))));
+      if (variant.runes.length) loadout.append(situationalCoachRunes(variant.runes));
+      card.append(heading,loadout,facts);
+      grid.append(card);
+    }
+    if (!grid.childElementCount) return;
+    section.append(element("h5","","Guia Completo das Variantes da Ficha"),grid);
+    if (grid.childElementCount<Math.min(8,session.variants.length)) {
+      section.append(element("small","xray-coach-muted","O Coach não retornou uma leitura para todas as variantes desta consulta."));
+    }
+    host.append(section);
+  }
+
+  function paintSituationalCoachResult(host,session) {
+    host.replaceChildren();
+    const result = session.result;
+    if (!result) return;
+    const data = result.data, detected = element("div","xray-coach-badges");
+    for (const champion of result.detected_champions || []) {
+      const type = {ad:"AD Físico",ap:"AP Mágico",mixed:"Misto"}[champion.damage_type];
+      const threat = (champion.threats || []).map(tag=>xrayCoachThreats[tag]).find(Boolean);
+      if (champion.champion) detected.append(element("span","coach-ai-badge",[champion.champion,type,threat].filter(Boolean).join(" · ")));
+    }
+    if (detected.childElementCount) host.append(detected);
+    const recommendation = element("section","coach-situational-recommendation"), heading = element("div","coach-build-plan-variant-heading");
+    const variantId = data.recommended_variant_id==="current_build" ? session.resultCurrentVariantId : data.recommended_variant_id;
+    const variant = session.variants.find(row=>row.id===variantId);
+    recommendation.append(element("h5","","Resposta do Coach & Variante Recomendada"));
+    if (data.direct_answer) recommendation.append(element("p","xray-coach-prose coach-build-direct-answer",data.direct_answer));
+    if (variant) {
+      heading.append(element("strong","",variant.name),element("span","coach-ai-badge",variant.styleLabel));
+      heading.append(situationalCoachVariantAction(session,variant));
+    } else heading.append(element("strong","","Build atual"));
+    recommendation.append(heading);
+    if (variant?.runes.length) recommendation.append(situationalCoachRunes(variant.runes));
+    recommendation.append(element("p","xray-coach-prose",data.recommended_variant_reason || data.summary));
+    if (data.summary && data.summary!==data.recommended_variant_reason && data.summary!==data.direct_answer) {
+      recommendation.append(element("p","xray-coach-prose",data.summary));
+    }
+    host.append(recommendation);
+    if (Array.isArray(data.variant_guide) && data.variant_guide.length) {
+      paintSituationalVariantGuide(host,session,data.variant_guide,variantId);
+    }
+    host.append(element("h5","","Ajuste Fino na Variante"));
+    if (!data.swaps?.length) {
+      host.append(element("div",result.discarded_swaps ? "coach-situational-no-swap" : "xray-coach-approval",
+        result.discarded_swaps ? "As trocas propostas foram descartadas por incompatibilidade com a build."
+          : "Build aprovada · Nenhuma troca necessária"));
+    } else {
+      const swaps = element("div","coach-situational-swaps");
+      for (const swap of data.swaps) {
+        const card = element("section","coach-situational-swap");
+        const rail = element("div","coach-situational-swap-rail");
+        const name = swap.add_item_name || quickItemName(swap.add_item_id);
+        if (swap.replace_item_id !== null) {
+          rail.append(situationalCoachItem(session,swap.replace_item_id,swap.replace_item_name || quickItemName(swap.replace_item_id)),
+            element("span","coach-situational-arrow","→"));
+        } else rail.append(element("span","xray-coach-muted","Adicionar · "+swap.timing));
+        rail.append(situationalCoachItem(session,swap.add_item_id,name),element("span","coach-ai-badge",swap.timing));
+        card.append(rail,element("p","xray-coach-prose",swap.reason));
+        swaps.append(card);
+      }
+      host.append(swaps);
+      if (result.discarded_swaps) host.append(element("small","xray-coach-muted","Uma ou mais trocas incompatíveis foram descartadas."));
+    }
+    const condition = element("section","coach-build-plan-conditional"), paths = element("div","coach-build-plan-paths");
+    condition.append(element("h5","","Plano Condicional de Partida"));
+    for (const [key,label] of [["ahead","Se começar na frente"],["even","Se ficar equilibrado / um pouco atrás"],["behind","Se começar perdendo muito"]]) {
+      const step = data.game_plan?.[key];
+      if (!step) continue;
+      const card = element("article","coach-build-plan-path");
+      card.dataset.path = key;
+      card.append(element("h6","",label),element("strong","",step.title));
+      const items = Array.isArray(step.items) && step.items.length ? step.items
+        : Number.isSafeInteger(step.item_id) && step.item_id>0 ? [{id:step.item_id,name:step.item_name}] : [];
+      if (items.length) card.append(situationalCoachTrail(session,items));
+      card.append(element("p","xray-coach-prose",step.advice));
+      paths.append(card);
+    }
+    if (paths.childElementCount) {condition.append(paths);host.append(condition);}
+    const tip = element("div","coach-situational-gameplay");
+    tip.append(element("strong","","Dica de Gameplay"),element("p","xray-coach-prose",data.gameplay_tip));
+    host.append(tip);
+  }
+
+  function situationalCoachChat(session) {
+    const conversation = session.chat;
+    if (!conversation.history.length) return null;
+    const chat = xrayTimelineCard("Conversa com o Coach");
+    chat.classList.add("coach-build-plan-chat");
+    const dialogue = element("ol","xray-coach-dialogue");
+    for (const turn of conversation.history) {
+      const entry = element("li");
+      entry.append(element("strong","",turn.question),element("p","xray-coach-prose",turn.reply),coachFeatureReceipt(turn.result));
+      dialogue.append(entry);
+    }
+    chat.append(dialogue);
+    return chat;
+  }
+
+  function renderSituationalCoach(session) {
+    if (activeSituationalCoach !== session || currentView !== "builds" || !session.host?.isConnected) return;
+    const host = session.host, chips = element("div","coach-feature-chips"), input = element("textarea");
+    const prompts = element("div","coach-feature-chips coach-build-quick-questions");
+    const count = element("small","xray-coach-muted coach-build-input-count"), output = element("div","coach-situational-result");
+    const conversation = session.chat;
+    input.maxLength = 240;
+    input.rows = 2;
+    input.placeholder = "Ex.: contra qual campeão vale usar Ímpeto ou Aery? / contra Ivern mid / Nasus vs Darius...";
+    input.setAttribute("aria-label","Oponentes, situação ou pergunta ao Coach");
+    input.value = session.note;
+    const buttons = new Map();
+    const controls = coachFeatureControls(session,{label:"Montar plano completo",result:session.lastReceipt || session.result,
+      valid:() => !offmetaLoading && Boolean(session.scenarios.length || session.note.trim()),
+      action:() => {
+        const currentId = session.source.currentVariantId, body = situationalCoachBody(session);
+        runCoachFeature(session,"situational-build",body,
+          () => renderSituationalCoach(session),response => {
+            if (!response.data || !Array.isArray(response.data.swaps)) throw new Error("Sugestão indisponível.");
+            session.result=response;
+            session.lastReceipt=response;
+            session.planNote=body.note;
+            session.resultCurrentVariantId=currentId;
+          });
+      }});
+    const actions = controls.root.querySelector(".coach-feature-actions");
+    const send = element("button","button button-outline","Perguntar no chat");
+    send.type = "button";
+    send.addEventListener("click",()=>{
+      const question = session.note.trim();
+      if (!question || send.disabled) return;
+      const body = {...situationalCoachBody(session,session.planNote || ""),scope:"build",question,
+        history:conversation.history.map(turn=>({question:turn.question,reply:turn.reply.replace(/\s+/g," ").slice(0,1200)}))};
+      const encoder = new TextEncoder();
+      while (body.history.length && encoder.encode(JSON.stringify(body)).length>16384) body.history.shift();
+      runCoachFeature(session,"coach-chat",body,()=>{
+        if (session.chat!==conversation && session.lastRoute==="coach-chat") session.error="";
+        renderSituationalCoach(session);
+      },response=>{
+        if (typeof response.reply !== "string") throw new Error("O Coach não devolveu uma resposta.");
+        if (session.chat!==conversation) return;
+        conversation.history.push({question,reply:response.reply,result:response});
+        session.lastReceipt=response;
+        session.note="";
+      });
+    });
+    actions.prepend(count);
+    actions.querySelector(".button-primary").after(send);
+    const reset = element("button","button button-outline button-small","Nova conversa");
+    reset.type = "button";
+    reset.hidden = !conversation.history.length;
+    reset.addEventListener("click",()=>{
+      session.chat={history:[]};
+      session.lastReceipt=session.result;
+      if (session.lastRoute==="coach-chat") session.error="";
+      renderSituationalCoach(session);
+    });
+    send.after(reset);
+    const quick = [];
+    const changed = () => {session.error="";update();};
+    for (const question of ["Por que escolher outra variante?","Qual opção ajuda mais a fugir de ganks?",
+      "Quando fechar item defensivo primeiro?","Qual bota priorizar nesta rota?"]) {
+      const chip = element("button","button button-outline button-small",question);
+      chip.type = "button";
+      chip.addEventListener("click",()=>{input.value=question;session.note=question;changed();input.focus();});
+      quick.push(chip);
+      prompts.append(chip);
+    }
+    const update = () => {
+      for (const [key,button] of buttons) {
+        button.setAttribute("aria-pressed",String(session.scenarios.includes(key)));
+        button.disabled = Boolean(session.job);
+      }
+      input.disabled = Boolean(session.job);
+      quick.forEach(button=>{button.disabled=Boolean(session.job);});
+      send.disabled = Boolean(session.job || coachCloudBlock() || offmetaLoading || !session.note.trim() || conversation.history.length>=4);
+      reset.disabled = Boolean(session.job);
+      count.textContent = session.note.length+"/240 · "+conversation.history.length+"/4 trocas";
+      coverage.textContent = offmetaLoading ? "Carregando variantes Off-Meta…" :
+        coverageText + (offmetaError ? " · Off-Meta indisponível" : "");
+      controls.paint();
+    };
+    for (const [key,label] of Object.entries(coachBuildScenarios)) {
+      const chip = element("button","coach-feature-scenario",label);
+      chip.type = "button";
+      chip.addEventListener("click",() => {
+        session.scenarios = session.scenarios.includes(key) ? session.scenarios.filter(value=>value!==key) : [...session.scenarios,key];
+        changed();
+      });
+      buttons.set(key,chip);
+      chips.append(chip);
+    }
+    input.addEventListener("input",() => {session.note=input.value;changed();});
+    const field = element("div","coach-feature-field");
+    field.append(input);
+    const toggle = element("button","button button-outline coach-build-plan-toggle");
+    toggle.type = "button";
+    toggle.append(icon("spark"),element("span","","Plano de Build com Coach IA"),element("span","coach-build-plan-chevron","▾"));
+    const fold = element("div","coach-build-plan-fold"), inner = element("div","coach-build-plan-inner");
+    const content = element("div","coach-build-plan-content");
+    fold.id = "preparation-coach-build-plan-content";
+    toggle.setAttribute("aria-controls",fold.id);
+    const close = element("button","button button-outline button-small","Recolher");
+    close.type = "button";
+    const top = element("div","coach-build-plan-top");
+    const coverage = element("small","xray-coach-muted");
+    const coverageText = session.variants.length>8 ? "8 de "+session.variants.length+" variantes · limite da consulta"
+      : session.variants.length+" "+(session.variants.length===1 ? "variante disponível" : "variantes disponíveis");
+    top.append(coverage,close);
+    content.append(top,field,chips,prompts,controls.root,output);
+    const chat = situationalCoachChat(session);
+    if (chat) content.append(chat);
+    inner.append(content);
+    fold.append(inner);
+    const paintFold = (focus = false) => {
+      host.classList.toggle("is-open",session.expanded);
+      toggle.setAttribute("aria-expanded",String(session.expanded));
+      fold.inert = !session.expanded;
+      fold.setAttribute("aria-hidden",String(!session.expanded));
+      if (session.expanded) {
+        ensureFeatureCoachStatus();
+        if (focus) input.focus({preventScroll:true});
+      } else if (focus) toggle.focus({preventScroll:true});
+    };
+    toggle.addEventListener("click",() => {session.expanded=!session.expanded;paintFold(true);});
+    close.addEventListener("click",() => {session.expanded=false;paintFold(true);});
+    host.replaceChildren(toggle,fold);
+    session.updateControls=update;
+    update();
+    paintSituationalCoachResult(output,session);
+    paintFold();
   }
 
   function renderChampionEquipment(view, build, model, variant, version) {
@@ -14832,13 +15730,24 @@
     const fragment = document.createDocumentFragment();
     for (const alert of alerts) {
       const item = element("article", "alert-item");
-      item.dataset.kind = alertKinds.includes(alert.kind) ? alert.kind : "milestones";
+      const fromAi = alert.kind==="ai" || alert.source==="ai";
+      item.dataset.kind = fromAi ? "ai" : alertKinds.includes(alert.kind) ? alert.kind : "milestones";
+      if (fromAi) item.classList.add("is-ai-alert");
       if (knownAlertIds.size && !knownAlertIds.has(String(alert.id))) item.classList.add("new-alert");
       knownAlertIds.add(String(alert.id));
       const heading = element("div", "alert-item-header");
       const kind = element("span", "alert-kind");
-      kind.append(icon(kindIcons[alert.kind] || "info"), element("span", "", alert.title || "Aviso do Coach"));
-      heading.append(kind, element("time", "", clock(alert.game_time)));
+      if (fromAi) {
+        kind.append(element("span","coach-ai-badge ingame-ai-badge","IA"),
+          element("span","",alert.trigger_label || alert.title || "Coach IA"));
+        const timing = element("div","ingame-ai-alert-timing");
+        if (numeric(alert.elapsed_seconds)!==null) timing.append(element("span","coach-ai-badge",numberText(alert.elapsed_seconds,true)+"s"));
+        timing.append(element("time","",clock(alert.game_time)));
+        heading.append(kind,timing);
+      } else {
+        kind.append(icon(kindIcons[alert.kind] || "info"), element("span", "", alert.title || "Aviso do Coach"));
+        heading.append(kind, element("time", "", clock(alert.game_time)));
+      }
       item.append(heading, element("p", "", alert.text || ""));
       fragment.append(item);
     }
@@ -15986,6 +16895,17 @@
     return button;
   }
 
+  function selectPreparationBuildVariant(panel,card,view,context,id,focus = true) {
+    preparationBuildVariants.set(context,id);
+    renderQuickBuild(panel,view.subject,view.actions);
+    panel.querySelector(".d085-build-content")?.classList.add("champion-build-style-enter");
+    view.purchase?.classList.add("champion-build-style-enter");
+    if (focus) {
+      const freshStrip = card.querySelector(".preparation-variant-options");
+      Array.from(freshStrip?.children || []).find(node=>node.dataset.buildId===id)?.focus({preventScroll:true});
+    }
+  }
+
   function renderPreparationBuildChoices(panel, card, view, {build, options, styleOptions, context}) {
     const chooser = element("section", "d085-build-choices");
     chooser.setAttribute("aria-label", "Estilos de build");
@@ -16017,12 +16937,7 @@
       const {id}=entry.build;
       variants.append(championStyleButton(entry,build,()=>{
         if (id === build?.id) return;
-        preparationBuildVariants.set(context,id);
-        renderQuickBuild(panel,view.subject,view.actions);
-        panel.querySelector(".d085-build-content")?.classList.add("champion-build-style-enter");
-        view.purchase?.classList.add("champion-build-style-enter");
-        const freshStrip = card.querySelector(".preparation-variant-options");
-        Array.from(freshStrip?.children || []).find(node=>node.dataset.buildId===id)?.focus({preventScroll:true});
+        selectPreparationBuildVariant(panel,card,view,context,id);
       }));
     }
     if (styleOptions.length) {
@@ -18756,8 +19671,10 @@
     return panel;
   }
 
+  let xrayTimelineGradientId = 0;
+
   function xrayTimelineTime(seconds) {
-    return `${Math.floor(seconds/60)}:${String(seconds%60).padStart(2,"0")}`;
+    return `${String(Math.floor(seconds/60)).padStart(2,"0")}:${String(seconds%60).padStart(2,"0")}`;
   }
 
   function xrayTimelineDiff(value) {
@@ -18770,7 +19687,7 @@
     return card;
   }
 
-  function xrayTimelineChart(curve,rival,external) {
+  function xrayTimelineChart(curve,rival,external,coach=false) {
     const card = xrayTimelineCard("Vantagem de ouro minuto a minuto");
     const duel = curve.some(point => Number.isFinite(point.diff));
     const team = curve.some(point => Number.isFinite(point.team_diff));
@@ -18778,13 +19695,32 @@
       card.append(element("p","xray-timeline-muted","A timeline não tem ouro comparável neste recorte."));
       return card;
     }
-    const start = 57, end = 700, zero = 108, height = 85;
+    if (coach) card.append(element("p","xray-timeline-muted",
+      "Acima de 0 = você/seu time na frente · Abaixo de 0 = inimigo na frente · Passe o mouse nos pontos para ver o minuto exato."));
+    const start = coach ? 76 : 57, end = coach ? 586 : 700;
+    const top = 23, bottom = coach ? 235 : 193;
     const duration = Math.max(60,...curve.map(point => point.seconds));
-    const limit = Math.max(1,...curve.flatMap(point => [Math.abs(point.diff ?? 0),Math.abs(point.team_diff ?? 0)]));
+    const values = curve.flatMap(point => [point.diff,point.team_diff]).filter(Number.isFinite);
+    const limit = Math.max(1,...values.map(Math.abs));
+    const margin = Math.max(1,Math.ceil(limit*.10));
+    const upper = coach ? Math.max(margin,...values) : limit;
+    const lower = coach ? Math.min(-margin,...values) : -limit;
     const x = seconds => start + (end-start)*seconds/duration;
-    const y = value => zero-height*value/limit;
-    const wrap = element("div","xray-timeline-chart-wrap");
-    const graph = trendSvg("svg",{viewBox:"0 0 722 227",role:"group","aria-label":"Diferença de ouro ao longo da partida"});
+    const y = value => top + (bottom-top)*(upper-value)/(upper-lower);
+    const zero = y(0);
+    const wrap = element("div",`xray-timeline-chart-wrap${coach ? " xray-coach-gold-chart" : ""}`);
+    const graph = trendSvg("svg",{viewBox:coach ? "0 0 600 264" : "0 0 722 227",
+      role:"group","aria-label":"Diferença de ouro ao longo da partida"});
+    let gradientId;
+    if (coach && duel) {
+      gradientId = `xray-gold-area-${++xrayTimelineGradientId}`;
+      const defs = trendSvg("defs"), gradient = trendSvg("linearGradient",{id:gradientId,x1:"0%",y1:"0%",x2:"0%",y2:"100%"});
+      for (const [offset,opacity] of [["0%",".25"],["50%",".045"],["100%",".25"]]) {
+        gradient.append(trendSvg("stop",{offset,"stop-color":"var(--cyan)","stop-opacity":opacity}));
+      }
+      defs.append(gradient);
+      graph.append(defs);
+    }
     const legend = element("div","xray-timeline-chart-legend");
     const duelLabel = `${external ? "Invocador" : "Você"} × ${rival || "rival"}`;
     for (const [field,label,style] of [["diff",duelLabel,"duel"],["team_diff",external ? "Aliados × inimigos" : "Seu time × inimigos","team"]]) {
@@ -18793,11 +19729,17 @@
       const segments = [];
       let points = [];
       for (const point of curve) {
-        if (Number.isFinite(point[field])) points.push(`${x(point.seconds)},${y(point[field])}`);
+        if (Number.isFinite(point[field])) points.push([x(point.seconds),y(point[field])]);
         else if (points.length) { segments.push(points); points = []; }
       }
       for (const segment of [...segments,points]) {
-        if (segment.length) group.append(trendSvg("polyline",{points:segment.join(" ")}));
+        if (!segment.length) continue;
+        const coords = segment.map(pair => pair.join(",")).join(" ");
+        if (field === "diff" && gradientId && segment.length > 1) {
+          group.append(trendSvg("polygon",{class:"xray-timeline-area",fill:`url(#${gradientId})`,
+            points:`${segment[0][0]},${zero} ${coords} ${segment.at(-1)[0]},${zero}`}));
+        }
+        group.append(trendSvg("polyline",{points:coords}));
       }
       for (const point of curve) {
         if (!Number.isFinite(point[field])) continue;
@@ -18810,27 +19752,51 @@
       graph.append(group);
       legend.append(element("span",`is-${style}`,label));
     }
-    for (const value of [limit,0,-limit]) {
+    for (const value of [upper,0,lower]) {
       const row = y(value);
       graph.insertBefore(trendSvg("line",{x1:start,x2:end,y1:row,y2:row,class:value === 0 ? "is-zero" : ""}),graph.firstChild);
-      graph.append(trendSvg("text",{x:start-9,y:row+4,"text-anchor":"end"},xrayTimelineDiff(value)));
+      const label = coach ? (value === 0 ? "0 (empate)" : `${xrayTimelineDiff(value)}g`) : xrayTimelineDiff(value);
+      graph.append(trendSvg("text",{x:start-9,y:row+4,"text-anchor":"end"},label));
     }
     const tickStep = Math.max(5,Math.ceil(duration/60/40)*5);
     for (let minute = 0; minute*60 <= duration; minute += tickStep) {
-      graph.append(trendSvg("text",{x:x(minute*60),y:220,"text-anchor":"middle"},`${minute}m`));
+      graph.append(trendSvg("text",{x:x(minute*60),y:coach ? 257 : 220,"text-anchor":"middle"},`${minute}m`));
     }
     wrap.append(graph);
     card.append(legend,wrap);
     return card;
   }
 
-  function xrayTimelineCheckpoints(checkpoints) {
+  function xrayCheckpointIcon(metric) {
+    const svg = trendSvg("svg",{class:"xray-checkpoint-icon",viewBox:"0 0 24 24",width:15,height:15,
+      "aria-hidden":"true","data-metric":metric});
+    const paths = {
+      time:["M6 3h12M6 21h12M7 3v3c0 3 5 5 5 6s-5 3-5 6v3M17 3v3c0 3-5 5-5 6s5 3 5 6v3"],
+      gold:["M4 6v4c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 10v4c0 1.7 3.6 3 8 3s8-1.3 8-3v-4M4 14v4c0 1.7 3.6 3 8 3s8-1.3 8-3v-4"],
+      cs:["M12 3c4.5 0 7 3 7 7v5l-3 2-2 4h-4l-2-4-3-2v-5c0-4 2.5-7 7-7Z","M8 11h2m4 0h2M12 4v4M9 16h6"],
+      level:["m5 13 7-7 7 7M5 20l7-7 7 7"]
+    };
+    if (metric === "gold") svg.append(trendSvg("ellipse",{cx:12,cy:6,rx:8,ry:3}));
+    for (const d of paths[metric]) svg.append(trendSvg("path",{d}));
+    return svg;
+  }
+
+  function xrayTimelineCheckpoints(checkpoints,coach=false) {
     const card = xrayTimelineCard("Checkpoints da partida");
+    if (coach) {
+      card.classList.add("xray-coach-checkpoints");
+      card.append(element("p","xray-timeline-muted","Você × Rival · Diferença a partir do seu lado"));
+    }
     const scroll = element("div","xray-timeline-table-scroll"), table = element("table","xray-timeline-checkpoints");
     const header = element("thead"), body = element("tbody"), titles = element("tr");
-    for (const label of ["Marco","Ouro","CS","Nível"]) {
-      const title = element("th","",label);
+    for (const [label,symbol] of [["Marco","time"],["Ouro","gold"],["CS","cs"],["Nível","level"]]) {
+      const title = element("th");
       title.scope = "col";
+      if (coach) {
+        const heading = element("span","xray-checkpoint-heading");
+        heading.append(xrayCheckpointIcon(symbol),element("span","",label));
+        title.append(heading);
+      } else title.textContent = label;
       titles.append(title);
     }
     header.append(titles);
@@ -18842,9 +19808,15 @@
       for (const [metric,delta] of [["gold",point.gold_diff],["cs",point.cs_diff],
         ["level",Number.isFinite(point.rival_level) && Number.isFinite(point.own_level) ? point.own_level-point.rival_level : null]]) {
         const own = point[`own_${metric}`], rival = point[`rival_${metric}`];
-        const value = element("td","",historyKitNumber(own) + (Number.isFinite(rival) ? ` × ${historyKitNumber(rival)}` : ""));
+        const value = element("td");
+        if (coach) {
+          const values = element("span","xray-timeline-checkpoint-values");
+          values.append(element("strong","",historyKitNumber(own)));
+          if (Number.isFinite(rival)) values.append(element("span","",`× ${historyKitNumber(rival)}`));
+          value.append(values);
+        } else value.textContent = historyKitNumber(own) + (Number.isFinite(rival) ? ` × ${historyKitNumber(rival)}` : "");
         if (Number.isFinite(delta)) {
-          const difference = element("small","xray-timeline-delta",xrayTimelineDiff(delta));
+          const difference = element("small",`xray-timeline-delta${coach ? " is-pill" : ""}`,xrayTimelineDiff(delta));
           difference.dataset.tone = delta > 0 ? "good" : delta < 0 ? "bad" : "even";
           value.append(difference);
         }
@@ -18880,6 +19852,51 @@
     return card;
   }
 
+  function xrayCoachTimelineEntry(start, end=start) {
+    const entry = element("li","xray-coach-timeline-entry");
+    const schedule = element("span","xray-coach-timeline-time");
+    const stamp = value => {
+      const time = element("time","",xrayTimelineTime(value));
+      time.dateTime = `PT${value}S`;
+      return time;
+    };
+    schedule.append(stamp(start));
+    if (end !== start) schedule.append("–",stamp(end));
+    const dot = element("span","xray-coach-timeline-dot");
+    dot.setAttribute("aria-hidden","true");
+    const content = element("div","xray-coach-timeline-entry-content");
+    entry.append(schedule,dot,content);
+    return {entry,content};
+  }
+
+  function xrayTimelineEvents(timeline,coach=false) {
+    if (!timeline?.key_events?.length) return null;
+    const events = xrayTimelineCard("Eventos-chave");
+    const list = element("ol",coach ? "xray-coach-timeline xray-coach-event-timeline" : "xray-timeline-events");
+    const rows = coach ? [...timeline.key_events].sort((a,b) => a.seconds-b.seconds) : timeline.key_events;
+    for (const event of rows) {
+      if (!coach) {
+        const item = element("li");
+        item.append(element("strong","",xrayTimelineTime(event.seconds)),element("span","",event.label));
+        list.append(item);
+        continue;
+      }
+      const {entry,content} = xrayCoachTimelineEntry(event.seconds);
+      const side = event.side || (event.label.endsWith(" · seu time") ? "ally" :
+        event.label.endsWith(" · time inimigo") ? "enemy" : "");
+      const building = ["tower","plate"].includes(event.kind);
+      entry.dataset.tone = building ? "gold" : event.kind === "death" || side === "enemy" ? "bad" :
+        event.kind === "kill" || side === "ally" ? "good" : "neutral";
+      const category = {kill:"Abate ou assistência",death:"Morte",tower:"Torre",plate:"Placa"}[event.kind] ||
+        (side ? (side === "ally" ? "Objetivo aliado" : "Objetivo inimigo") : "Objetivo");
+      content.classList.add("xray-coach-timeline-event");
+      content.append(element("span","xray-coach-timeline-tag",category),element("span","",event.label));
+      list.append(entry);
+    }
+    events.append(list);
+    return events;
+  }
+
   function renderXrayTimeline(panel,timeline,row,external) {
     const section = element("div","xray-timeline");
     if (!timeline?.available) {
@@ -18889,16 +19906,8 @@
     section.append(xrayTimelineChart(timeline.gold_curve,timeline.rival_champion,external));
     if (timeline.checkpoints.length) section.append(xrayTimelineCheckpoints(timeline.checkpoints));
     section.append(xrayTimelinePurchases(timeline,row));
-    if (timeline.key_events.length) {
-      const events = xrayTimelineCard("Eventos-chave"), list = element("ol","xray-timeline-events");
-      for (const event of timeline.key_events) {
-        const item = element("li");
-        item.append(element("strong","",xrayTimelineTime(event.seconds)),element("span","",event.label));
-        list.append(item);
-      }
-      events.append(list);
-      section.append(events);
-    }
+    const events = xrayTimelineEvents(timeline);
+    if (events) section.append(events);
     panel.replaceChildren(section);
   }
 
@@ -19239,6 +20248,990 @@
     return {entry,update};
   }
 
+  const xrayCoachCache = new Map();
+  const xrayCoachSections = ["Placar & Times", "Timing & Fases", "Matchup & Power Spikes", "Build & Ordem de Compra", "Perguntar ao Coach (Chat)"];
+  const xrayCoachMetrics = {gold: "Ouro", cs: "CS", damage: "Dano", vision: "Visão", deaths: "Mortes",
+    somon_score: "SOMON Score", assists: "Assistências", kp_pct: "KP"};
+  const xrayCoachThreats = {crit: "Crítico", burst: "Explosão", healing: "Cura", tank: "Linha de frente",
+    cc: "Controle de grupo", poke: "Poke", shield: "Escudos", dps: "Dano contínuo", stealth: "Furtividade", mobility: "Mobilidade"};
+
+  function xrayCoachTarget(context) {
+    const matchId = context.row.match_id;
+    if (context.demo || typeof matchId !== "string" || !/^[A-Z0-9]+_[0-9]{1,20}$/.test(matchId)) return null;
+    const target = {match_id: matchId, region: matchId.split("_", 1)[0]};
+    if (!context.lookupRegion) return context.profileId ? target : null;
+    const owner = context.detail?.scoreboard?.participants?.find(player => player.selected === true);
+    if (!Number.isSafeInteger(owner?.champion_id) || ![100, 200].includes(owner.team)) return null;
+    return {...target, team: owner.team, champion_id: owner.champion_id};
+  }
+
+  function xrayCoachSession(context, target) {
+    if (!target) return null;
+    const key = JSON.stringify([target.match_id, context.profileId || "", target.team || 0, target.champion_id || 0]);
+    let session = xrayCoachCache.get(key);
+    if (!session) {
+      session = {target, result: null, history: [], draft: "", tab: 0, enemyChampionId: null, scorePlayerKey: null, job: null, error: "", chatError: ""};
+      xrayCoachCache.set(key, session);
+      if (xrayCoachCache.size > 24) xrayCoachCache.delete(xrayCoachCache.keys().next().value);
+    }
+    return session;
+  }
+
+  function xrayCoachQuotaText(quota) {
+    if (!Number.isInteger(quota?.remaining_today) || !Number.isInteger(quota?.daily_limit)) return "Cota indisponível";
+    return `Restam ${quota.remaining_today}/${quota.daily_limit} hoje`;
+  }
+
+  function xrayCoachReceipt(result) {
+    const time = numeric(result.elapsed_seconds);
+    return [time === null ? "" : `Gerado em ${numberText(time, true)}s`, result.model, xrayCoachQuotaText(result.quota)].filter(Boolean).join(" · ");
+  }
+
+  function xrayCoachQuotaPillText(quota) {
+    return xrayCoachQuotaText(quota).replace(/^Restam /,"");
+  }
+
+  function paintXrayCoachQuota() {
+    const label = $("match-xray-coach-quota"), quota = coachAiUi.status?.quota;
+    label.hidden = !quota?.tier;
+    if (!label.hidden) setText(label.id, `${coachAiTiers[quota.tier] || "Coach IA"} · ${xrayCoachQuotaText(quota)}`);
+    const pill = $("xray-coach-quota-pill");
+    if (pill) setText(pill.id,xrayCoachQuotaPillText(quota || matchXray?.aiSession?.result?.quota));
+  }
+
+  function setMatchXrayView(context, view) {
+    if (!context?.valid()) return;
+    const coach = view === "coach";
+    context.aiView = coach ? "coach" : "standard";
+    for (const [id, active] of [["match-xray-standard-tab", !coach], ["match-xray-coach-tab", coach]]) {
+      $(id).setAttribute("aria-selected", String(active));
+      $(id).tabIndex = active ? 0 : -1;
+    }
+    $("match-xray-hero").hidden = coach;
+    $("match-xray-body").hidden = coach;
+    $("match-xray-coach").hidden = !coach;
+    if (coach) {
+      context.aiSession = xrayCoachSession(context, xrayCoachTarget(context));
+      renderXrayCoach(context);
+    }
+    paintXrayCoachQuota();
+  }
+
+  async function refreshXrayCoachStatus(context, force = false) {
+    if (!context.valid() || context.aiStatusRead) return;
+    context.aiStatusRead = true;
+    try {
+      const status = await api(`/api/ai/status${force ? "?refresh=1" : ""}`);
+      renderCoachAiStatus(status);
+    } catch (error) {
+      renderCoachAiStatus({...coachAiUi.status, online: false, available: false, connection_error: error.message});
+    } finally {
+      context.aiStatusRead = false;
+      paintXrayCoachQuota();
+      if (context.valid() && context.aiView === "coach") renderXrayCoach(context);
+    }
+  }
+
+  function xrayCoachBlock(session) {
+    if (!session) return "Abra um Raio-X de partida real com placar completo para usar o Coach.";
+    return coachCloudBlock();
+  }
+
+  function coachCloudBlock() {
+    const status = coachAiUi.status;
+    if (!status) return "Verificando conexão com o Coach IA…";
+    if (!status.online) return status.connection_error || "Coach IA offline.";
+    if (status.enabled === false) return "O Coach IA está pausado.";
+    if (status.quota?.remaining_today === 0) return "Cota diária atingida. Consulte o horário de renovação em Configurações.";
+    return status.available ? "" : "Novas consultas do Coach IA estão indisponíveis no momento.";
+  }
+
+  function updateCoachCloudQuota(quota, paused = false) {
+    if (!quota?.tier || !Number.isInteger(quota.used_today)) return;
+    const status = coachAiUi.status || {};
+    renderCoachAiStatus({...status, quota:{...quota,cooldown_seconds:status.quota?.cooldown_seconds ?? quota.cooldown_seconds},
+      available:!paused && status.enabled === true && quota.remaining_today > 0});
+    paintXrayCoachQuota();
+  }
+
+  function ensureFeatureCoachStatus(force = false) {
+    if (featureCoachStatusRead || !force && coachAiUi.status && Date.now()-(coachAiUi.statusCheckedAt || 0)<45000) return;
+    featureCoachStatusRead = api("/api/ai/status" + (force ? "?refresh=1" : "")).then(renderCoachAiStatus).catch(error => {
+      renderCoachAiStatus({...coachAiUi.status,online:false,available:false,connection_error:error.message});
+    }).finally(() => { featureCoachStatusRead = null; });
+  }
+
+  function coachFeatureReceipt(result, liveQuota = false) {
+    const pills = element("div","xray-coach-receipts coach-feature-receipts");
+    const time = numeric(result?.elapsed_seconds);
+    if (time !== null) {
+      const pill = element("span","xray-coach-receipt-pill");
+      pill.dataset.coachElapsed = "";
+      pill.append(icon("tag-clock"),element("span","",numberText(time,true)+"s"));
+      pill.title = "Modelo: " + (result.model || coachAiUi.status?.model || "—") + " · 0% GPU";
+      pills.append(pill);
+    }
+    const quota = element("span","xray-coach-receipt-pill",
+      xrayCoachQuotaPillText(liveQuota ? coachAiUi.status?.quota || result?.quota : result?.quota));
+    if (liveQuota) quota.dataset.coachLiveQuota = "";
+    pills.append(quota);
+    return pills;
+  }
+
+  function coachFeatureControls(session, {label, action, valid = () => true, result = session.result} = {}) {
+    const controls = element("div","coach-feature-controls"), generate = element("button","button button-primary",label);
+    generate.type = "button";
+    generate.addEventListener("click",action);
+    const feedback = element("p","xray-coach-muted coach-feature-feedback"), timer = element("span","coach-feature-timer");
+    timer.dataset.coachTimer = "";
+    timer.setAttribute("aria-live","off");
+    const settings = element("button","button button-outline button-small","Configurações → Coach IA");
+    settings.type = "button";
+    settings.addEventListener("click",() => showView("settings",{settingsTab:"ai",focus:true}));
+    const retry = element("button","button button-outline button-small","Verificar conexão");
+    retry.type = "button";
+    retry.addEventListener("click",() => ensureFeatureCoachStatus(true));
+    const actions = element("div","coach-feature-actions");
+    actions.append(coachFeatureReceipt(result,true),generate,settings,retry,timer);
+    controls.append(actions,feedback);
+    const paint = () => {
+      const blocked = coachCloudBlock();
+      generate.disabled = Boolean(session.job || blocked || !valid());
+      timer.hidden = !session.job;
+      feedback.textContent = session.error || blocked || "";
+      feedback.hidden = !feedback.textContent;
+      feedback.classList.toggle("xray-coach-error",Boolean(session.error));
+      settings.hidden = !blocked || !coachAiUi.status;
+      retry.hidden = !coachAiUi.status || !blocked || coachAiUi.status.quota?.remaining_today === 0;
+      const quota = controls.querySelector("[data-coach-live-quota]");
+      if (quota) quota.textContent = xrayCoachQuotaPillText(coachAiUi.status?.quota || result?.quota);
+    };
+    paint();
+    return {root:controls,paint};
+  }
+
+  async function runCoachFeature(session, route, body, paint, accept) {
+    if (session.job || coachCloudBlock()) return;
+    session.error = "";
+    session.lastRoute = route;
+    session.job = {route,start:performance.now()};
+    paint();
+    const tick = () => {
+      if (!session.job || !session.host?.isConnected || (activeEvolutionCoach !== session && activeSituationalCoach !== session)) return;
+      const elapsed = numberText((performance.now()-session.job.start)/1000,true);
+      session.host.querySelectorAll("[data-coach-timer]").forEach(node => {
+        node.textContent = (route === "coach-chat" ? "Coach respondendo… " : "Analisando… ") + elapsed + "s";
+      });
+    };
+    tick();
+    const interval = setInterval(tick,150);
+    try {
+      const result = await api("/api/ai/" + route,{method:"POST",body,timeout:85000});
+      updateCoachCloudQuota(result.quota);
+      if (result.data?.refusal) session.error = result.data.refusal;
+      else accept(result);
+    } catch (error) {
+      updateCoachCloudQuota(error.responseData?.quota,error.httpStatus === 503);
+      session.error = xrayCoachError(error);
+    } finally {
+      clearInterval(interval);
+      session.job = null;
+      paint();
+    }
+  }
+
+  function paintXrayCoachTimer(session) {
+    const timer = $("xray-coach-timer");
+    if (!timer || matchXray?.aiView !== "coach" || matchXray.aiSession !== session || !session.job) return;
+    const label = session.job.route === "match-review" ? "Analisando partida, timeline e Códice…" : "Coach respondendo…";
+    setText(timer.id, `${label} ${numberText((performance.now() - session.job.start) / 1000, true)}s`);
+  }
+
+  function xrayCoachError(error) {
+    const retry = error.responseData?.retry_after_seconds;
+    if (error.responseData?.quota?.remaining_today === 0) return "Cota diária atingida. Confira o horário de renovação em Configurações → Coach IA.";
+    return Number.isInteger(retry) && error.httpStatus === 429 ? `${error.message} Tente novamente em ${retry}s.` : error.message;
+  }
+
+  async function runXrayCoach(context, route, question = "") {
+    const session = context.aiSession;
+    const chat = route === "coach-chat";
+    if (!context.valid() || !session || session.job || xrayCoachBlock(session) || (chat && (!question || session.history.length >= 4))) return;
+    const field = chat ? "chatError" : "error";
+    session[field] = "";
+    session.job = {route, start: performance.now()};
+    renderXrayCoach(context);
+    const timer = setInterval(() => paintXrayCoachTimer(session), 150);
+    const body = chat ? {...session.target, scope: "match", question, history: session.history.map(turn => ({
+      question: turn.question, reply: turn.reply.replace(/\s+/g, " ").slice(0, 480)
+    }))} : session.target;
+    try {
+      const response = await api(`/api/ai/${route}`, {method: "POST", body, timeout: 85000});
+      updateCoachCloudQuota(response.quota);
+      if (chat) {
+        if (typeof response.reply !== "string") throw new Error("O Coach não devolveu uma resposta à pergunta.");
+        session.history.push({question, reply: response.reply, receipt: xrayCoachReceipt(response)});
+        session.draft = "";
+      } else if (response.data?.refusal) session.error = response.data.refusal;
+      else if (response.data) session.result = response;
+      else session.error = "Não foi possível receber a análise desta partida.";
+      if (response.memory_updated && currentView === "settings" && $("settings-tabs").dataset.selection === "ai") readCoachAiMemory();
+    } catch (error) {
+      updateCoachCloudQuota(error.responseData?.quota, error.httpStatus === 503);
+      session[field] = xrayCoachError(error);
+    } finally {
+      clearInterval(timer);
+      session.job = null;
+      if (matchXray?.aiSession === session && matchXray.aiView === "coach") renderXrayCoach(matchXray);
+      if (!context.valid() && currentView === "settings" && $("settings-tabs").dataset.selection === "ai") readCoachAi(true);
+    }
+  }
+
+  function xrayCoachTextCard(title, text) {
+    const card = xrayTimelineCard(title);
+    card.append(element("p", "xray-coach-prose", text));
+    return card;
+  }
+
+  function xrayCoachTeamScoreboard(container, result, context, session) {
+    const {row} = context, board = result.scoreboard || context.detail?.scoreboard;
+    const teams = scoreboardTeams(board);
+    if (teams.some(team => team.players.length !== 5)) {
+      container.append(xrayCoachTextCard("Placar & Times", "O placar completo ainda não está disponível."));
+      return;
+    }
+    const reading = result.data.teams_read, summary = element("section","xray-timeline-card xray-coach-team-summary");
+    summary.setAttribute("aria-label","Seu Time × Time Inimigo");
+    const stadium = element("div","xray-coach-stadium"), totals = element("div","xray-coach-team-totals");
+    const left = element("div","xray-coach-stadium-side is-ally"), right = element("div","xray-coach-stadium-side is-enemy");
+    left.append(element("h4","","Seu Time"),element("strong","",historyKitNumber(teams[0].kills)));
+    right.append(element("strong","",historyKitNumber(teams[1].kills)),element("h4","","Time Inimigo"));
+    stadium.append(left,element("span","xray-coach-stadium-versus","×"),right);
+    for (const [label,key] of [["Abates","kills"],["Ouro total","gold"],["Dano total","damage"]]) {
+      const values = teams.map(team => key === "kills" ? team.kills : team.players.every(player => xrayStat(player[key]) !== null)
+        ? team.players.reduce((sum,player) => sum+player[key],0) : null);
+      const metric = element("div","xray-coach-team-metric"), labels = element("div","xray-coach-team-metric-labels");
+      labels.append(element("strong","is-ally",historyKitNumber(values[0])),element("span","",label),
+        element("strong","is-enemy",historyKitNumber(values[1])));
+      const track = element("div","xray-coach-team-track");
+      track.setAttribute("aria-hidden","true");
+      if (values.every(value => xrayStat(value) !== null) && values[0]+values[1]>0) {
+        const total = values[0]+values[1];
+        for (const [index,value] of values.entries()) {
+          const fill = element("span",index === 0 ? "is-ally" : "is-enemy");
+          fill.style.width = (100*value/total) + "%";
+          track.append(fill);
+        }
+      }
+      metric.append(labels,track);
+      totals.append(metric);
+    }
+    summary.append(stadium,totals,element("p","xray-coach-prose",reading?.summary || "A leitura coletiva ainda não está disponível."));
+    container.append(summary);
+
+    const highlights = scoreboardAchievements(board,row), maxDamage = Math.max(1,...board.participants.map(player => xrayStat(player.damage) || 0));
+    const normalize = value => String(value ?? "").normalize("NFKD").replace(/\p{M}/gu,"").toLowerCase().replace(/[^a-z0-9]/g,"");
+    const entries = [];
+    const paintSelection = () => {
+      for (const entry of entries) {
+        const open = session.scorePlayerKey === entry.key;
+        entry.details.hidden = !open;
+        entry.line.classList.toggle("is-open",open);
+        entry.button.setAttribute("aria-expanded",String(open));
+      }
+    };
+    for (const [index,team] of teams.entries()) {
+      const side = index === 0 ? "ally" : "enemy";
+      const profiles = index === 0 ? result.ally_profile : result.enemy_profile;
+      const card = xrayTimelineCard(index === 0 ? "Seu Time" : "Time Inimigo");
+      card.classList.add("xray-coach-scoreboard");
+      card.dataset.side = side;
+      const wrap = element("div","xray-coach-scoreboard-wrap"), table = element("table","xray-coach-scoreboard-table");
+      table.setAttribute("aria-label",index === 0 ? "Placar do seu time" : "Placar do time inimigo");
+      const columns = element("colgroup");
+      for (const column of ["player","kda","cs","damage","vision","items","score","expand"]) {
+        columns.append(element("col","xray-coach-score-col-" + column));
+      }
+      table.append(columns);
+      const header = element("thead"), headings = element("tr");
+      for (const label of ["Campeão","KDA","CS","Dano","Visão","Itens finais","SOMON Score",""]) {
+        const th = element("th","",label);
+        th.scope = "col";
+        if (!label) th.setAttribute("aria-label","Expandir jogador");
+        headings.append(th);
+      }
+      header.append(headings);
+      const body = element("tbody");
+      for (const [slot,player] of team.players.entries()) {
+        const profile = profiles?.find(entry => entry.champion_id === player.champion_id) || {};
+        const name = profile.champion || player.champion || "Campeão";
+        const annotation = reading?.players?.find(entry => entry.team === side &&
+          [name,player.champion,player.champion_id].some(value => normalize(value) === normalize(entry.champion)));
+        const role = result.matchup.role === "aram" ? "ARAM" : roleNames[profile.role || player.role] || "Rota —";
+        const key = side + ":" + slot;
+        const line = element("tr","xray-coach-score-row" + (player.selected ? " is-self" : ""));
+        const identity = element("td","xray-coach-score-identity"), identityWrap = element("div","xray-coach-score-player");
+        const button = element("button","xray-coach-score-toggle","▾");
+        button.type = "button";
+        const detailId = "xray-coach-player-" + side + "-" + slot;
+        button.setAttribute("aria-controls",detailId);
+        button.setAttribute("aria-label","Inspecionar " + name);
+        const copy = element("span","xray-coach-score-player-copy"), title = element("span","xray-coach-score-player-title");
+        const championName = element("strong","",name);
+        championName.title = name;
+        title.append(championName);
+        if (player.selected) title.append(element("span","xray-coach-score-self","Você"));
+        if (annotation?.tag) {
+          const tag = element("span","xray-coach-score-tag",annotation.tag);
+          tag.title = annotation.tag;
+          title.append(tag);
+        }
+        const metadata = [role,player.name && player.name !== name ? player.name : ""].filter(Boolean).join(" · ");
+        const summoner = element("small","xray-coach-score-summoner",metadata);
+        summoner.title = metadata;
+        copy.append(title,summoner);
+        const badges = scoreboardHighlightBadges(highlights[board.participants.indexOf(player)],3);
+        if (badges) copy.append(badges);
+        identityWrap.append(championPortrait({champion_id:player.champion_id,champion:name}),copy);
+        identity.append(identityWrap);
+        const kda = element("td","xray-coach-score-number");
+        kda.append(element("strong","",[player.kills,player.deaths,player.assists].map(historyKitNumber).join("/")),
+          element("small","",homeMatchKda(player)));
+        const cs = xrayMetricValue("cs",player,row,team);
+        const damage = element("td","xray-coach-score-number"), track = element("div","xray-coach-score-damage"), fill = element("i");
+        fill.style.width = (100*(xrayStat(player.damage) || 0)/maxDamage) + "%";
+        track.append(fill);
+        damage.append(element("strong","",historyKitNumber(player.damage)),track);
+        const items = element("td"), rail = element("div","xray-coach-items xray-coach-score-items");
+        if (Array.isArray(player.item_slots)) {
+          for (let i=0;i<6;i++) rail.append(xrayCoachItem(player.item_slots[i],result,row));
+          if (player.trinket) rail.append(xrayCoachItem(player.trinket,result,row,{trinket:true}));
+        } else rail.append(element("span","xray-coach-muted","—"));
+        items.append(rail);
+        const score = element("td","xray-coach-score-rating");
+        score.append(scoreboardRating(player,row));
+        const expand = element("td","xray-coach-score-expand");
+        expand.append(button);
+        line.append(identity,kda,element("td","",historyKitNumber(cs)),damage,
+          element("td","",historyKitNumber(player.vision)),items,score,expand);
+
+        const details = element("tr","xray-coach-score-detail");
+        const cell = element("td");
+        cell.colSpan = 8;
+        const panel = element("section","xray-coach-score-inspection");
+        panel.id = detailId;
+        const analysis = element("section","xray-coach-score-analysis");
+        const heading = player.selected ? "Seu impacto" : side === "ally" ? "Como trabalhar junto" : "Como atacar e lidar";
+        analysis.append(element("h4","",heading + " · " + name),element("p","xray-coach-prose",
+          annotation?.note || "O Coach não retornou uma leitura individual para este jogador."));
+        const metrics = element("div","xray-coach-inspection-metrics");
+        const taken = xrayMetricValue("damageTaken",player,row,team), kp = xrayMetricValue("kp",player,row,team);
+        const perMinute = value => row.duration>0 && xrayStat(value)!==null ? value*60/row.duration : null;
+        const damageRate = perMinute(player.damage);
+        const lastMetric = taken !== null ? ["Dano sofrido",historyKitNumber(taken)]
+          : damageRate !== null ? ["Dano/min",historyKitNumber(damageRate)] : ["Ouro/min",historyKitNumber(perMinute(player.gold))];
+        const detailed = [["Ouro",historyKitNumber(player.gold)],["CS/min",historyKitNumber(perMinute(cs))],
+          ["Dano causado",historyKitNumber(player.damage)],["Visão",historyKitNumber(player.vision)],["KP",kp===null ? "—" : historyKitNumber(kp)+"%"]];
+        detailed.push(lastMetric);
+        for (const [label,value] of detailed) {
+          const metric = element("div");
+          metric.append(element("small","",label),element("strong","",value));
+          metrics.append(metric);
+        }
+        const stats = xrayTimelineCard("Estatísticas detalhadas");
+        stats.classList.add("xray-coach-score-stats");
+        stats.append(metrics);
+        const ask = element("button","button button-outline button-small","Perguntar ao Coach sobre " + name + " →");
+        ask.type = "button";
+        ask.addEventListener("click",() => {
+          session.tab = xrayCoachSections.length-1;
+          session.draft = player.selected ? "Qual foi meu principal ajuste de jogo com " + name + " nessa partida?"
+            : side === "ally" ? "Como eu poderia jogar melhor junto com " + name + " nas lutas e objetivos dessa partida?"
+            : "Como eu deveria atacar ou neutralizar " + name + " nessa partida?";
+          renderXrayCoach(context);
+          const field = $("xray-coach-question");
+          (field?.disabled ? $("xray-coach-section-" + session.tab) : field)?.focus();
+        });
+        const footer = element("div","xray-coach-score-inspection-footer");
+        footer.append(ask);
+        analysis.append(xrayCoachCodexTip(profile,side),footer);
+        panel.append(analysis,stats);
+        cell.append(panel);
+        details.append(cell);
+        const toggle = () => {
+          session.scorePlayerKey = session.scorePlayerKey === key ? null : key;
+          paintSelection();
+        };
+        button.addEventListener("click",event => {event.stopPropagation();toggle();});
+        line.addEventListener("click",event => {if (!event.target.closest("button,a")) toggle();});
+        entries.push({key,line,button,details});
+        body.append(line,details);
+      }
+      table.append(header,body);
+      wrap.append(table);
+      card.append(wrap);
+      container.append(card);
+    }
+    paintSelection();
+  }
+
+  function xrayCoachTiming(container, result, context) {
+    const timeline = result.timeline;
+    if (timeline?.available) {
+      const chart = xrayTimelineChart(timeline.gold_curve, timeline.rival_champion, Boolean(context.lookupRegion), true);
+      if (timeline.checkpoints.length) {
+        const grid = element("div","xray-coach-timing-grid");
+        grid.append(chart,xrayTimelineCheckpoints(timeline.checkpoints, true));
+        container.append(grid);
+      } else container.append(chart);
+    } else container.append(element("p", "history-kit-status", "Timeline oficial indisponível. A análise usa os dados do placar."));
+    const phases = element("div", "xray-coach-three");
+    for (const [key, label] of [["early", "Early · 0–14 min"], ["mid", "Mid · 14–25 min"], ["late", "Late · 25 min+"]]) {
+      phases.append(xrayCoachTextCard(label, result.data.phases[key]));
+    }
+    container.append(phases);
+    const events = xrayTimelineEvents(timeline, true);
+    if (events) container.append(events);
+  }
+
+  function xrayCoachDuelValue(key,value) {
+    return `${historyKitNumber(value)}${key === "kp_pct" && Number.isFinite(value) ? "%" : ""}`;
+  }
+
+  function xrayCoachDuelRadar(keys,comparison) {
+    const layout = element("div","xray-coach-duel-comparison"), graph = element("div","xray-coach-radar");
+    const metrics = keys.map(key => ({key,label:key === "deaths" ? "Sobrevivência" : xrayCoachMetrics[key],metric:comparison[key]}));
+    const available = metrics.filter(({metric}) => Number.isFinite(metric?.player) && Number.isFinite(metric?.rival));
+    if (available.length >= 3) {
+      const svg = trendSvg("svg",{class:"xray-coach-radar-svg",viewBox:"0 0 380 280",role:"img",
+        "aria-label":"Radar comparativo de Você e Rival. Valores exatos na tabela ao lado."});
+      const axes = radarAxes(available);
+      svg.append(...radarGrid(axes));
+      for (const [side,label] of [["player","Você"],["rival","Rival"]]) {
+        const vertices = axes.map(axis => {
+          const {metric,key} = axis, value = metric[side];
+          let fraction;
+          if (key === "deaths") fraction = (Math.min(metric.player,metric.rival)+1)/(value+1);
+          else if (["kp_pct","somon_score"].includes(key)) fraction = value/100;
+          else fraction = value/Math.max(1,metric.player,metric.rival);
+          return {axis,value,point:axis.point(radarRadius*Math.min(1,Math.max(0,fraction)))};
+        });
+        svg.append(trendSvg("polygon",{class:"xray-coach-radar-polygon","data-side":side,points:vertices.map(v => v.point).join(" ")}));
+        for (const {axis,value,point:[cx,cy]} of vertices) {
+          const marker = trendSvg("circle",{class:"xray-coach-radar-dot","data-side":side,cx,cy,r:side === "player" ? 4 : 2.5});
+          marker.append(trendSvg("title",{},`${label} · ${axis.key === "deaths" ? "Mortes" : axis.label}: ${xrayCoachDuelValue(axis.key,value)}`));
+          svg.append(marker);
+        }
+      }
+      axes.forEach((axis,index) => svg.append(trendSvg("text",{class:"somon-radar-axis",...radarLabelPosition(axis,index)},axis.label)));
+      const legend = element("div","xray-coach-radar-legend");
+      for (const [side,label] of [["player","Você"],["rival","Rival"]]) {
+        const series = element("span","",label);
+        series.dataset.side = side;
+        legend.append(series);
+      }
+      graph.append(legend,svg,element("p","xray-timeline-muted",
+        "Escala relativa ao duelo. KP e Score vão de 0 a 100. Menos mortes aumenta a nota de Sobrevivência."));
+    } else graph.append(element("p","xray-timeline-muted","Dados comparáveis insuficientes para desenhar o Radar."));
+
+    const table = element("table","xray-coach-duel-table"), header = element("thead"), body = element("tbody"), titles = element("tr");
+    for (const [label,side] of [["Métrica",""],["Você","player"],["Rival","rival"],["Diferença",""]]) {
+      const th = element("th","",label);
+      th.scope = "col";
+      if (side) th.dataset.side = side;
+      titles.append(th);
+    }
+    header.append(titles);
+    for (const {key,label,metric} of metrics) {
+      const row = element("tr"), th = element("th","",key === "deaths" ? "Mortes" : label);
+      th.scope = "row";
+      row.append(th);
+      for (const side of ["player","rival"]) {
+        const cell = element("td",metric?.winner === side ? "is-leading" : "",xrayCoachDuelValue(key,metric?.[side]));
+        cell.dataset.side = side;
+        row.append(cell);
+      }
+      const cell = element("td");
+      if (Number.isFinite(metric?.player) && Number.isFinite(metric?.rival)) {
+        const difference = Number.isFinite(metric.delta) ? metric.delta : metric.player-metric.rival;
+        const suffix = key === "gold" ? "g" : key === "kp_pct" ? " p.p." : "";
+        const delta = element("span","xray-coach-duel-delta",`${xrayTimelineDiff(difference)}${suffix}`);
+        delta.dataset.tone = metric.winner === "player" ? "good" : metric.winner === "rival" ? "bad" : "even";
+        delta.title = key === "deaths" ? "Diferença: você menos rival · Menos mortes vence" : "Diferença: você menos rival";
+        cell.append(delta);
+      } else cell.textContent = "—";
+      row.append(cell);
+      body.append(row);
+    }
+    const wrap = element("div","xray-coach-duel-table-wrap");
+    table.append(header,body);
+    wrap.append(table);
+    layout.append(graph,wrap);
+    return layout;
+  }
+
+  function xrayCoachDuel(container, result) {
+    const {player, rival, role, comparison} = result.matchup;
+    const rivals = xrayTimelineCard("Confronto Direto");
+    if (rival) {
+      const portraits = element("div", "xray-duel-players xray-coach-duel-players");
+      for (const [side, member, label] of [["ally", player, "Você"], ["enemy", rival, "Rival"]]) {
+        const card = element("div", `xray-duel-player is-${side}`), copy = element("div");
+        copy.append(element("strong", "xray-duel-name", member.champion),
+          element("small", "xray-coach-muted", `${label} · ${[member.stats.kills, member.stats.deaths, member.stats.assists].map(historyKitNumber).join(" / ")}`));
+        card.append(championPortrait(member), copy);
+        portraits.append(card);
+      }
+      rivals.append(portraits);
+      const keys = ["support", "utility"].includes(role) ? ["assists", "kp_pct", "vision", "deaths", "somon_score"] :
+        role === "aram" ? ["damage", "gold", "kp_pct", "deaths", "somon_score"] : ["gold", "cs", "damage", "vision", "deaths", "somon_score"];
+      rivals.append(xrayCoachDuelRadar(keys,comparison));
+    } else rivals.append(element("p", "xray-coach-muted", "O placar não confirmou um rival direto para comparar."));
+    container.append(rivals);
+    const windows = element("div", "xray-coach-three");
+    for (const [key, name] of [["early_window", "Níveis 1–5"], ["mid_window", "Níveis 6–11 / 1–2 itens"], ["late_window", "3+ itens / Late"]]) {
+      const reading = result.data.matchup_windows[key], card = xrayCoachTextCard(name, reading.explanation);
+      const badge = element("span", "coach-ai-badge", reading.winner);
+      badge.dataset.state = reading.winner === "Você" ? "online" : reading.winner === "Rival" ? "offline" : "";
+      card.insertBefore(badge, card.lastElementChild);
+      windows.append(card);
+    }
+    const reading = element("div","xray-coach-reading-grid");
+    reading.append(xrayCoachTextCard("Condição de Vitória",result.data.matchup_windows.key_condition),
+      xrayCoachTextCard("Na prática · O que aconteceu nesta partida",result.data.lane_analysis));
+    container.append(element("h3","xray-coach-window-title","Na teoria · Quando um campeão ganha do outro"),windows,reading);
+  }
+
+  function bindXrayCoachItem(button,id,name,result,row) {
+    const mode = result.matchup.queue?.startsWith("aram") || homeQueueCategory(row) === "aram" ? "ARAM" : "RIFT";
+    button.type = "button";
+    button.setAttribute("aria-label",`Ver ficha de ${name}`);
+    button.setAttribute("aria-haspopup","dialog");
+    button.title = name;
+    button.addEventListener("click",event => {
+      event.stopPropagation();
+      openXrayCoachItem(id,name,mode,button);
+    });
+  }
+
+  function xrayCoachItem(id, result, row, {trinket=false, name="", interactive=true}={}) {
+    const valid = Number.isSafeInteger(id) && id > 0;
+    const slot = element(valid && interactive ? "button" : "span",
+      `xray-coach-item${trinket ? " is-trinket" : ""}${valid ? "" : " item-slot-empty"}`);
+    if (!valid) { slot.setAttribute("aria-hidden","true"); return slot; }
+    name ||= result.item_names?.[id] || homeItemName(id);
+    const patch = /^\d{1,3}\.\d{1,3}(?:\.\d{1,4})?$/.test(row.patch) ? row.patch : "current";
+    const image = element("img");
+    image.alt = "";
+    image.decoding = "async";
+    if (interactive) bindXrayCoachItem(slot,id,name,result,row);
+    else slot.setAttribute("aria-hidden","true");
+    bindHomeScoreboardImage(image, `/assets/game/match-item/${patch}/${id}.png`, `/assets/game/match-item/current/${id}.png`, {readOnly: true});
+    slot.append(image);
+    return slot;
+  }
+
+  function xrayCoachPurchases(timeline, result, row) {
+    const card = xrayTimelineCard("Ordem de compra");
+    if (!timeline?.item_timeline?.length) {
+      card.append(element("p","xray-timeline-muted","Sem registro confirmado de compras para esta partida."));
+      return card;
+    }
+    const purchases = [...timeline.item_timeline].sort((a,b) => a.seconds-b.seconds);
+    const groups = [];
+    for (const item of purchases) {
+      const group = groups.at(-1);
+      const previous = group?.at(-1).seconds;
+      if (group && (Math.floor(item.seconds/60) === Math.floor(previous/60) || item.seconds-previous <= 20)) group.push(item);
+      else groups.push([item]);
+    }
+    const list = element("ol","xray-coach-timeline");
+    for (const group of groups) {
+      const {entry,content} = xrayCoachTimelineEntry(group[0].seconds,group.at(-1).seconds);
+      entry.dataset.tone = group.some(item => item.completed_item) ? "gold" : "neutral";
+      content.classList.add("xray-coach-buy-group");
+      for (const item of group) {
+        const buy = element("button","xray-coach-buy"), name = element("span","xray-coach-buy-name",item.name);
+        const icon = xrayCoachItem(item.item_id,result,row,{name:item.name,interactive:false}), copy = element("span","xray-coach-buy-copy");
+        bindXrayCoachItem(buy,item.item_id,item.name,result,row);
+        copy.append(name);
+        if (item.completed_item) {
+          buy.classList.add("is-completed");
+          copy.append(element("small","","Item fechado"));
+        }
+        buy.append(icon,copy);
+        content.append(buy);
+      }
+      list.append(entry);
+    }
+    card.append(element("p","xray-timeline-muted","Compras agrupadas por proximidade de horário."),list);
+    return card;
+  }
+
+  function xrayCoachEnemyCard(enemy, player, role) {
+    const name = player?.champion || enemy.champion;
+    const card = element("button","xray-coach-enemy-card"), portrait = championPortrait({...enemy,champion:name});
+    card.type = "button";
+    card.setAttribute("aria-controls","xray-coach-enemy-inspection");
+    const info = element("span","xray-coach-enemy-info");
+    const stats = element("span","xray-coach-enemy-kda",
+      [player?.kills,player?.deaths,player?.assists].map(historyKitNumber).join("/"));
+    stats.title = "Abates / Mortes / Assistências";
+    const damage = element("span","xray-coach-enemy-damage",
+      {ad:"AD",ap:"AP",mixed:"Misto"}[enemy.damage_type] || "Dano —");
+    damage.dataset.type = enemy.damage_type || "";
+    damage.title = "Perfil principal de dano do campeão no Códice";
+    portrait.title = name;
+    info.append(element("strong","xray-coach-enemy-name",name),element("span","xray-coach-enemy-role",role),stats);
+    card.append(portrait,info,damage);
+    return card;
+  }
+
+  function xrayCoachEnemyInspection(holder,profile,player,role,result,row) {
+    const name = player.champion || profile.champion;
+    const identity = element("div","xray-coach-inspection-identity"), copy = element("div");
+    copy.append(element("h5","",name),element("p","xray-timeline-muted",role));
+    identity.append(championPortrait({...profile,champion:name}),copy);
+    const metrics = element("div","xray-coach-inspection-metrics");
+    for (const [label,value] of [["KDA",[player.kills,player.deaths,player.assists].map(historyKitNumber).join("/")],
+      ["Ouro",historyKitNumber(player.gold)],["Dano a campeões",historyKitNumber(player.damage)]]) {
+      const metric = element("div");
+      metric.append(element("small","",label),element("strong","",value));
+      metrics.append(metric);
+    }
+    holder.replaceChildren(identity,metrics,element("h5","","Build final"));
+    if (Array.isArray(player.item_slots)) {
+      const rail = element("div","xray-coach-items xray-coach-enemy-items");
+      rail.append(...Array.from({length:6},(_,index) => xrayCoachItem(player.item_slots[index],result,row)));
+      if (player.trinket) {
+        const trinketGroup = element("span","xray-coach-trinket-group");
+        trinketGroup.append(element("span","xray-coach-item-divider"),xrayCoachItem(player.trinket,result,row,{trinket:true}));
+        rail.append(trinketGroup);
+      }
+      holder.append(rail);
+    } else holder.append(element("p","xray-timeline-muted","Inventário indisponível no placar."));
+    holder.append(xrayCoachCodexTip(profile));
+  }
+
+  function xrayCoachCodexTip(profile, side = null) {
+    const tactics = element("div","xray-coach-inspection-tactics"), tags = element("div","xray-coach-badges");
+    const damage = {ad:"AD · Dano físico",ap:"AP · Dano mágico",mixed:"Dano misto"}[profile.damage_type];
+    if (damage) tags.append(element("span","coach-ai-badge",damage));
+    for (const threat of profile.threats || []) {
+      if (xrayCoachThreats[threat]) tags.append(element("span","coach-ai-badge",xrayCoachThreats[threat]));
+    }
+    tactics.append(element("h5","",side === "enemy" ? "Como punir (Códice)" : side === "ally" ? "Códice do Campeão" : "Dica tática do Códice"));
+    if (tags.children.length) tactics.append(tags);
+    if (side === "ally") {
+      tactics.append(element("h6","xray-coach-codex-label","Perfil e janelas do campeão"));
+      if (profile.playstyle) tactics.append(element("p","xray-coach-prose",profile.playstyle));
+      if (profile.damage_note) tactics.append(element("p","xray-coach-prose",profile.damage_note));
+      const windows = element("ul","xray-coach-codex-windows");
+      for (const [phase,label] of [["early","Início"],["mid","Meio"],["late","Final"]]) {
+        const text = profile.power_windows?.[phase];
+        if (!text) continue;
+        const entry = element("li");
+        entry.append(element("strong","",label),element("span","",text));
+        windows.append(entry);
+      }
+      if (windows.children.length) tactics.append(windows);
+      else if (!profile.playstyle && !profile.damage_note) tactics.append(element("p","xray-coach-prose","Perfil indisponível no Códice."));
+    } else {
+      if (profile.damage_note) tactics.append(element("p","xray-timeline-muted",profile.damage_note));
+      tactics.append(element("p","xray-coach-prose",profile.how_to_beat || "Dica tática indisponível no Códice."));
+    }
+    return tactics;
+  }
+
+  function xrayCoachBuild(container, result, context) {
+    const {row} = context;
+    const layout = element("div","xray-coach-build-grid");
+    const analysis = element("div","xray-coach-build-analysis");
+    layout.append(xrayCoachPurchases(result.timeline,result,row),analysis);
+    const review = xrayTimelineCard("Revisão da Build & Composição Inimiga");
+    const items = element("section", "xray-coach-build-column"), rail = element("div", "xray-coach-items");
+    const {item_slots: slots, trinket} = result.matchup.player;
+    const trinketGroup = element("span", "xray-coach-trinket-group");
+    trinketGroup.append(element("span", "xray-coach-item-divider"), xrayCoachItem(trinket, result, row, {trinket:true}));
+    rail.append(...Array.from({length: 6}, (_, index) => xrayCoachItem(slots[index], result, row)),trinketGroup);
+    items.append(element("h5","","Seus itens finais"),
+      element("p","xray-timeline-muted",`${slots.slice(0,6).filter(Boolean).length} de 6 espaços de combate ocupados`),rail);
+    const composition = element("section", "xray-coach-build-column"), cards = element("div", "xray-coach-enemies");
+    const board = context.detail?.scoreboard;
+    const [allies,enemyTeam] = scoreboardTeams(board);
+    const owner = allies.players.find(member => member.selected === true && member.champion_id === result.matchup.player.champion_id);
+    const enemyPlayers = owner ? enemyTeam.players : [];
+    const roles = owner ? xrayTeamRoles(board,enemyPlayers,owner,row) : new Map();
+    const aram = result.matchup.role === "aram";
+    const inspection = element("section","xray-coach-enemy-inspection"), entries = [];
+    const session = context.aiSession;
+    inspection.id = "xray-coach-enemy-inspection";
+    const paintSelection = () => {
+      const selected = entries.find(entry => entry.profile.champion_id === session.enemyChampionId);
+      for (const entry of entries) {
+        const active = entry === selected;
+        entry.button.setAttribute("aria-pressed",String(active));
+        entry.button.setAttribute("aria-expanded",String(active));
+      }
+      inspection.hidden = !selected;
+      if (selected) xrayCoachEnemyInspection(inspection,selected.profile,selected.player,selected.role,result,row);
+      else inspection.replaceChildren();
+    };
+    const threats = new Map(), damage = new Map();
+    for (const enemy of result.enemy_profile) {
+      const recorded = enemyPlayers.find(member => member.champion_id === enemy.champion_id);
+      const directRival = result.matchup.rival?.champion_id === enemy.champion_id ? result.matchup.rival : null;
+      const confirmedRole = roles.get(recorded) || enemy.role || (directRival ? result.matchup.role.toUpperCase() : "");
+      const role = aram ? "ARAM" : roleNames[confirmedRole] || "Rota não confirmada";
+      const player = {...directRival?.stats,...enemy,...recorded};
+      const button = xrayCoachEnemyCard(enemy,player,role);
+      entries.push({profile:enemy,player,role,button});
+      button.addEventListener("click",() => {
+        session.enemyChampionId = session.enemyChampionId === enemy.champion_id ? null : enemy.champion_id;
+        paintSelection();
+      });
+      cards.append(button);
+      if (enemy.damage_type) damage.set(enemy.damage_type, (damage.get(enemy.damage_type) || 0) + 1);
+      for (const threat of enemy.threats || []) threats.set(threat, (threats.get(threat) || 0) + 1);
+    }
+    const tags = element("div", "xray-coach-badges");
+    const damageParts = [["ad", "AD"], ["ap", "AP"], ["mixed", "misto"]].filter(([key]) => damage.has(key))
+      .map(([key, label]) => `${damage.get(key)} ${label}`);
+    if (damageParts.length) tags.append(element("span", "coach-ai-badge", damageParts.join(" · ")));
+    for (const [tag,count] of [...threats].filter(([key]) => xrayCoachThreats[key]).sort((a,b) => b[1]-a[1]).slice(0,4)) {
+      const badge = element("span","coach-ai-badge",xrayCoachThreats[tag]);
+      badge.title = `${count} de ${result.enemy_profile.length} campeões inimigos`;
+      tags.append(badge);
+    }
+    composition.append(element("h5","","Contra esta composição"));
+    if (tags.children.length) composition.append(tags);
+    composition.append(cards,inspection);
+    paintSelection();
+    const build = element("section","xray-coach-build-reading"), swap = result.data.suggested_swap;
+    build.append(element("h5","","Leitura da build"),element("p","xray-coach-prose",result.data.build_analysis));
+    if (!swap) build.append(element("strong", "xray-coach-approval", "Build aprovada · Nenhuma troca necessária"));
+    else {
+      const recommended = element("div", "xray-coach-swap"), images = element("div", "xray-coach-items"), reason = element("div");
+      if (swap.replace_item_id) images.append(xrayCoachItem(swap.replace_item_id, result, row), element("span", "", "→"));
+      images.append(xrayCoachItem(swap.add_item_id, result, row));
+      const add = result.item_names?.[swap.add_item_id] || homeItemName(swap.add_item_id);
+      const remove = result.item_names?.[swap.replace_item_id] || (swap.replace_item_id && homeItemName(swap.replace_item_id));
+      reason.append(element("strong", "", remove ? `${remove} → ${add}` : `Próximo item sugerido · ${add}`),
+        element("p", "xray-coach-prose", swap.reason));
+      recommended.append(images, reason); build.append(recommended);
+    }
+    const plan = xrayTimelineCard("Plano Prático do Coach"), actions = element("ol", "xray-coach-plan");
+    actions.append(...result.data.action_plan.map(action => element("li", "", action)));
+    plan.append(actions);
+    review.append(items,composition,build);
+    analysis.append(review,plan);
+    container.append(layout);
+  }
+
+  function xrayCoachChat(container, context, session, blocked) {
+    const chat = xrayTimelineCard("Perguntar ao Coach"), result = session.result;
+    const chips = element("div", "xray-coach-badges"), form = element("form", "xray-coach-question"), label = element("label", "", "Pergunta sobre a partida");
+    const input = element("textarea");
+    input.id = "xray-coach-question";
+    input.maxLength = 240;
+    input.rows = 2;
+    input.value = session.draft;
+    label.htmlFor = input.id;
+    const section = element("div", "xray-coach-footer"), count = element("span", "xray-coach-muted"), send = element("button", "button button-primary", "Perguntar");
+    send.type = "submit";
+    const disabled = Boolean(blocked || session.job || session.history.length >= 4);
+    const update = () => {
+      session.draft = input.value;
+      count.textContent = `${input.value.length}/240 · ${session.history.length}/4 trocas`;
+      send.disabled = disabled || !input.value.trim();
+    };
+    input.disabled = disabled;
+    input.addEventListener("input", update);
+    update();
+    const opponent = result.matchup.rival?.champion;
+    const role = result.matchup.role;
+    const questions = [opponent ? `Em que janela posso trocar melhor contra ${opponent}?` : "Que janela de luta eu poderia aproveitar melhor?",
+      "O que a ordem das minhas compras mudou nesta partida?",
+      role === "support" ? "Como posso melhorar minha visão e proteção ao time nesta rota?" :
+        role === "aram" ? "Como posso aproveitar melhor minhas janelas nas lutas do ARAM?" : "O que explica meu ritmo de ouro e farm nesta partida?",
+      `Qual decisão devo repetir jogando de ${result.matchup.player.champion}?`];
+    for (const question of questions) {
+      const chip = element("button", "button button-outline button-small", question);
+      chip.type = "button";
+      chip.disabled = disabled;
+      chip.addEventListener("click", () => {
+        input.value = question;
+        update();
+        input.focus();
+      });
+      chips.append(chip);
+    }
+    if (session.history.length) {
+      const conversation = element("ol", "xray-coach-dialogue");
+      for (const turn of session.history) {
+        const item = element("li");
+        item.append(element("strong", "", turn.question), element("p", "xray-coach-prose", turn.reply),
+          element("small", "xray-coach-muted", turn.receipt));
+        conversation.append(item);
+      }
+      chat.append(conversation);
+    }
+    section.append(count, send);
+    if (session.history.length >= 4) {
+      const reset = element("button", "button button-outline", "Nova conversa");
+      reset.type = "button";
+      reset.disabled = Boolean(session.job);
+      reset.addEventListener("click", () => {
+        session.history = [];
+        session.draft = "";
+        session.chatError = "";
+        renderXrayCoach(context);
+      });
+      section.append(reset);
+    }
+    form.append(label, input, section);
+    form.addEventListener("submit", event => { event.preventDefault(); runXrayCoach(context, "coach-chat", input.value.trim()); });
+    chat.append(chips, form);
+    if (session.chatError) chat.append(element("p", "xray-coach-error", session.chatError));
+    container.append(chat);
+  }
+
+  function xrayCoachHeroSummary(context,result) {
+    const {row,detail} = context, board = detail?.scoreboard;
+    const metrics = homeRecentMetrics(row,board), player = metrics.player;
+    const own = result?.matchup?.player, stats = own?.stats || {};
+    const champion = own?.champion || player?.champion || row.champion || "Campeão";
+    const championId = own?.champion_id ?? player?.champion_id ?? row.champion_id;
+    const outcome = row.result === "remake" ? "remake" : typeof player?.win === "boolean" ? (player.win ? "win" : "loss") : row.result;
+    const resultLabel = {win:"Vitória",loss:"Derrota",remake:"Remake"}[outcome] || "Resultado —";
+    const summary = element("section","xray-coach-hero-summary");
+    summary.setAttribute("aria-label","Resumo da partida");
+    const identity = element("div","xray-coach-summary-identity"), copy = element("div");
+    const meta = element("div","xray-coach-summary-meta"), badge = element("span","xray-coach-summary-result",resultLabel);
+    badge.dataset.outcome = outcome || "";
+    const duration = Number.isSafeInteger(row.duration) && row.duration > 0 ? xrayTimelineTime(row.duration) : "—";
+    meta.append(badge,element("span","xray-coach-summary-duration",duration));
+    copy.append(element("strong","",champion),meta);
+    identity.append(championPortrait({champion_id:championId,champion}),copy);
+    const grid = element("div","xray-coach-summary-grid");
+    const kda = ["kills","deaths","assists"].map(key => historyKitNumber(stats[key] ?? player?.[key] ?? row[key])).join("/");
+    const cs = xrayStat(stats.cs ?? metrics.cs), rate = xrayStat(stats.cs_per_min ?? metrics.csPerMin);
+    const exactCs = [stats.cs,player?.cs,row.cs].some(value => Number.isFinite(value) && value >= 0) ||
+      Number.isFinite(player?.lane_cs) && Number.isFinite(player?.jungle_cs);
+    const csText = [cs === null ? "" : `${exactCs ? "" : "≈"}${historyKitNumber(cs)}`,rate === null ? "" : `${numberText(rate,true)}/m`].filter(Boolean).join(" · ") || "—";
+    const gold = xrayStat(stats.gold ?? player?.gold ?? detail?.gold ?? row.gold);
+    const goldText = gold === null ? "—" : gold >= 1000 ? `${numberText(gold/1000,true)}k` : numberText(gold);
+    const score = historyKitNumber(stats.somon_score ?? player?.somon_score ?? row.somon_score);
+    for (const [label,value] of [["KDA",kda],["CS",csText],["Ouro",goldText],["SOMON Score",score]]) {
+      const metric = element("div","xray-coach-summary-metric");
+      const number = element("strong","",value);
+      if (label === "Ouro" && gold !== null) number.title = `${numberText(gold)} g`;
+      metric.append(element("small","",label),number);
+      grid.append(metric);
+    }
+    summary.append(identity,grid);
+    return summary;
+  }
+
+  function xrayCoachHeroReceipts(result,status) {
+    const pills = element("div","xray-coach-receipts");
+    const model = result?.model || status?.model || "indisponível";
+    const time = numeric(result?.elapsed_seconds);
+    if (time !== null) {
+      const timer = element("span","xray-coach-receipt-pill");
+      timer.append(icon("tag-clock"),element("span","",`${numberText(time,true)}s`));
+      timer.title = `Modelo: ${model} · 0% GPU para gerar a análise`;
+      pills.append(timer);
+    }
+    const quota = element("span","xray-coach-receipt-pill",xrayCoachQuotaPillText(status?.quota || result?.quota));
+    quota.id = "xray-coach-quota-pill";
+    quota.title = `Consultas restantes de hoje · Modelo: ${model}`;
+    pills.append(quota);
+    if (result?.memory_updated) pills.append(element("span","xray-coach-receipt-pill is-memory","Memória atualizada"));
+    return pills;
+  }
+
+  function renderXrayCoach(context) {
+    const holder = $("match-xray-coach"), session = context.aiSession;
+    const result = session?.result, status = coachAiUi.status, blocked = xrayCoachBlock(session);
+    const hero = element("section", "xray-coach-hero"), primary = element("div","xray-coach-primary"), controls = element("div", "xray-coach-controls");
+    if (result) {
+      const role = roleNames[result.matchup.role.toUpperCase()] || "Rota não confirmada";
+      const badges = element("div", "xray-coach-badges");
+      badges.append(element("span", "coach-ai-badge", `${role} · ${result.matchup.player.champion}`),
+        element("span", "coach-ai-badge", result.data.verdict_tag));
+      primary.append(badges, element("h2", "", result.data.headline), element("p", "xray-coach-prose", result.data.overview));
+    } else {
+      primary.append(element("h2", "", "Coach IA da partida"), element("p", "xray-coach-muted",
+        "A análise usa o Códice, as estatísticas da partida e suas preferências de jogo no Gemini."));
+    }
+    controls.append(xrayCoachHeroReceipts(result,status));
+    const generate = element("button", "button button-primary", result ? "Gerar novamente" : "Gerar Visão Coach IA");
+    generate.type = "button";
+    generate.disabled = Boolean(blocked || session?.job);
+    generate.addEventListener("click", () => runXrayCoach(context, "match-review"));
+    controls.append(generate);
+    if (blocked) {
+      controls.append(element("p", "xray-coach-muted", blocked));
+      if (session && status) {
+        const settings = element("button", "button button-outline button-small", "Configurações → Coach IA");
+        settings.type = "button";
+        settings.addEventListener("click", () => showView("settings", {settingsTab: "ai", focus: true}));
+        controls.append(settings);
+      }
+    }
+    if (session?.job) {
+      const timer = element("p", "xray-coach-muted");
+      timer.id = "xray-coach-timer";
+      timer.setAttribute("aria-live", "off");
+      controls.append(timer);
+    }
+    if (session?.error) {
+      const error = element("p", "xray-coach-error", session.error);
+      error.setAttribute("role", "status");
+      controls.append(error);
+    }
+    hero.append(primary,xrayCoachHeroSummary(context,result),controls);
+    holder.replaceChildren(hero);
+    if (session?.job) paintXrayCoachTimer(session);
+    if (!result) return;
+    const tabs = element("div", "xray-coach-switch"), panel = element("section", "xray-coach-content");
+    tabs.setAttribute("role", "tablist");
+    tabs.setAttribute("aria-label", "Seções da análise do Coach IA");
+    panel.id = "xray-coach-content";
+    panel.setAttribute("role", "tabpanel");
+    panel.setAttribute("aria-labelledby", `xray-coach-section-${session.tab}`);
+    const select = (index, focus = false) => {
+      session.tab = index;
+      renderXrayCoach(context);
+      if (focus) $(`xray-coach-section-${index}`).focus();
+    };
+    xrayCoachSections.forEach((name, index) => {
+      const button = element("button", "", name);
+      button.type = "button";
+      button.id = `xray-coach-section-${index}`;
+      button.setAttribute("role", "tab");
+      button.setAttribute("aria-controls", panel.id);
+      button.setAttribute("aria-selected", String(session.tab === index));
+      button.tabIndex = session.tab === index ? 0 : -1;
+      button.addEventListener("click", () => select(index, true));
+      tabs.append(button);
+    });
+    tabs.addEventListener("keydown", event => {
+      if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
+      event.preventDefault();
+      const last = xrayCoachSections.length - 1;
+      select(event.key === "Home" ? 0 : event.key === "End" ? last :
+        (session.tab + (event.key === "ArrowLeft" ? last : 1)) % xrayCoachSections.length, true);
+    });
+    if (session.tab === 0) xrayCoachTeamScoreboard(panel, result, context, session);
+    else if (session.tab === 1) xrayCoachTiming(panel, result, context);
+    else if (session.tab === 2) xrayCoachDuel(panel, result);
+    else if (session.tab === 3) xrayCoachBuild(panel, result, context);
+    else xrayCoachChat(panel, context, session, blocked);
+    holder.append(tabs, panel);
+  }
+
   function renderMatchXrayHero(context) {
     const {row,detail,lookupRegion,demo}=context;
     const holder=$("match-xray-hero"), board=detail?.scoreboard, metrics=homeRecentMetrics(row,board);
@@ -19327,6 +21320,7 @@
     const valid=()=>matchXray===context && currentView==="match-xray" &&
       (!context.profileId || context.profileId===selectedRiotProfile(riotAccounts)?.id);
     context.valid = valid;
+    setMatchXrayView(context,"standard");
     const kit=createMatchXrayKit($("match-xray-body"),context.row,{...context,data:()=>context.detail,valid,assets:{readOnly:true}});
     context.kit=kit;
     renderMatchXrayHero(context);
@@ -19350,6 +21344,7 @@
             history.checked.set(context.row.match_id,Date.now());
           }
           renderMatchXrayHero(context);kit.paint();
+          if (context.aiView === "coach") setMatchXrayView(context,"coach");
         }});
     };
     context.load();
@@ -19358,12 +21353,14 @@
 
   function clearMatchXray() {
     if (!matchXray) return;
+    if (itemsHubDrawer.open && itemsHubXrayOrigin) closeItemsHubItem(false);
     matchXray.coachRequest?.abort();
     matchXray.kit?.close();
     matchXray=null;
     $("view-match-xray").hidden=true;
     $("match-xray-body").replaceChildren();
     $("match-xray-hero").replaceChildren();
+    $("match-xray-coach").replaceChildren();
   }
 
   function backFromMatchXray() {
@@ -19508,6 +21505,20 @@
   }
 
   $("match-xray-back").addEventListener("click",backFromMatchXray);
+  for (const [id, view] of [["match-xray-standard-tab", "standard"], ["match-xray-coach-tab", "coach"]]) {
+    $(id).addEventListener("click", () => {
+      const context = matchXray;
+      setMatchXrayView(context, view);
+      if (view === "coach" && context?.valid()) refreshXrayCoachStatus(context);
+    });
+  }
+  $("match-xray-switch").addEventListener("keydown", event => {
+    if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key) || !matchXray) return;
+    event.preventDefault();
+    const standard = event.key === "Home" || (event.key !== "End" && matchXray.aiView === "coach");
+    const tab = $(standard ? "match-xray-standard-tab" : "match-xray-coach-tab");
+    tab.click(); tab.focus();
+  });
   $("reopen-match-xray").addEventListener("click",event=>{
     if (lastPostgameXray) openMatchXray(lastPostgameXray,event.currentTarget);
   });
@@ -20564,22 +22575,20 @@
     crit:"critical", crit_damage:"critical", forca_adaptativa:"utility", ouro_a_cada_10s:"gold"
   };
   const itemsHubFormat = new Intl.NumberFormat("pt-BR", {maximumFractionDigits:2});
-  let itemsHubItems = new Map(), itemsHubVersions = new Map(), itemsHubLoading = false, itemsHubPatch = "",
+  let itemsHubItems = new Map(), itemsHubVersions = new Map(), itemsHubLoading = null, itemsHubPatch = "",
     itemsHubProfile = null, itemsHubReferences = {};
-  let itemsHubSelected = null, itemsHubMode = "", itemsHubOpener = null,
+  let itemsHubSelected = null, itemsHubMode = "", itemsHubOpener = null, itemsHubXrayOrigin = null,
     itemsHubCompareA = null, itemsHubCompareB = null;
 
-  async function loadItemsHub() {
-    if (itemsHubLoading) return;
-    itemsHubLoading = true;
+  function loadItemsHub() {
+    if (itemsHubLoading) return itemsHubLoading;
     $("items-retry").hidden = true;
     const view = $("view-items");
     if (!itemsHubItems.size) {
       setText("items-status", "Carregando o catálogo do Data Dragon…");
       setLoadingSkeleton(view, true);
     }
-    try {
-      const data = await api("/api/items-hub");
+    itemsHubLoading = api("/api/items-hub").then(data => {
       itemsHubPatch = data.patch;
       itemsHubProfile = data.profile_id;
       itemsHubReferences = data.references;
@@ -20596,15 +22605,18 @@
       setText("items-status", "");
       $("items-content").hidden = false;
       renderItemsHubList();
-      renderItemsHubDetail();
-      renderItemsHubComparison();
-    } catch (error) {
+      if (itemsHubSelected !== null) renderItemsHubDetail();
+      if (itemsHubSelected !== null || !itemsHubXrayOrigin) renderItemsHubComparison();
+      return true;
+    }).catch(error => {
       setText("items-status", error.message);
       $("items-retry").hidden = false;
-    } finally {
+      return false;
+    }).finally(() => {
       setLoadingSkeleton(view, false);
-      itemsHubLoading = false;
-    }
+      itemsHubLoading = null;
+    });
+    return itemsHubLoading;
   }
 
   function itemHubSearchText(item) {
@@ -20694,22 +22706,71 @@
     setText("items-count",matches.length ? `${matches.length} ${matches.length === 1 ? "item" : "itens"}` : "Nenhum item com esses filtros.");
   }
 
-  function openItemsHubItem(id, mode) {
+  function showItemsHubDrawer() {
+    if (!itemsHubDrawer.open) itemsHubDrawer.showModal();
+    itemsHubDrawer.scrollTop = 0;
+    $("items-detail-title")?.focus({preventScroll:true});
+  }
+
+  function openItemsHubItem(id, mode, origin=null) {
     const item = itemsHubItems.get(id);
     if (!item) return;
-    if (!itemsHubDrawer.open) itemsHubOpener = item.nameKey;
+    if (!itemsHubDrawer.open) {
+      itemsHubOpener = item.nameKey;
+      itemsHubXrayOrigin = origin;
+    }
     itemsHubSelected = id;
     itemsHubMode = item.maps.includes(mode) ? mode : item.maps[0];
     for (const card of $("items-grid").querySelectorAll("[data-item-id]")) {
       card.setAttribute("aria-pressed",String(itemsHubItems.get(Number(card.dataset.itemId))?.nameKey === item.nameKey));
     }
     renderItemsHubDetail();
-    if (!itemsHubDrawer.open) {
-      itemsHubWorkspace.classList.add("has-item");
-      itemsHubDrawer.showModal();
+    renderItemsHubComparison();
+    showItemsHubDrawer();
+  }
+
+  function renderItemsHubNotice(name,message,retry=null) {
+    const title = element("h2","",name);
+    title.id = "items-detail-title";
+    title.tabIndex = -1;
+    const actions = element("div","items-detail-actions");
+    actions.append(quickEquipmentButton("× Fechar",() => closeItemsHubItem(),false,"button button-outline"));
+    const status = element("p","items-muted",message);
+    status.setAttribute("role","status");
+    $("items-detail").replaceChildren(actions,title,status);
+    if (retry) $("items-detail").append(quickEquipmentButton("Tentar novamente",retry,false,"button button-outline"));
+    $("items-comparator").hidden = true;
+    showItemsHubDrawer();
+  }
+
+  async function openXrayCoachItem(id,name,mode,trigger,context = matchXray) {
+    if (!context?.valid()) return;
+    const origin = itemsHubXrayOrigin?.trigger === trigger ? itemsHubXrayOrigin :
+      {trigger,context,scroll:summonerScroller().scrollTop};
+    const lookup = () => itemsHubItems.get(id) || itemsHubItems.get(itemsHubVersions.get(aramNormalize(name).trim())?.get(mode));
+    let item = lookup();
+    if (item) {
+      openItemsHubItem(item.id,mode,origin);
+      return;
     }
-    itemsHubDrawer.scrollTop = 0;
-    $("items-detail-title").focus({preventScroll:true});
+    itemsHubOpener = null;
+    itemsHubXrayOrigin = origin;
+    itemsHubSelected = null;
+    if (!itemsHubItems.size) {
+      renderItemsHubNotice(name,"Carregando a ficha do item…");
+      const loaded = await loadItemsHub();
+      if (!itemsHubDrawer.open || itemsHubXrayOrigin !== origin || !context.valid()) return;
+      if (!loaded) {
+        renderItemsHubNotice(name,"Não foi possível carregar o catálogo de itens.",() => openXrayCoachItem(id,name,mode,trigger,context));
+        return;
+      }
+      item = lookup();
+      if (item) {
+        openItemsHubItem(item.id,mode,origin);
+        return;
+      }
+    }
+    renderItemsHubNotice(name,"A ficha deste item não está disponível no catálogo carregado.");
   }
 
   function itemHubStatText(stat) {
@@ -20946,21 +23007,27 @@
 
   function closeItemsHubItem(restoreFocus = true) {
     if (!itemsHubDrawer.open) return;
+    const origin = itemsHubXrayOrigin;
     itemsHubDrawer.close();
-    itemsHubWorkspace.classList.remove("has-item");
     itemsHubSelected = null;
     const cards = [...$("items-grid").querySelectorAll("[data-item-id]")];
     const opener = cards.find(card => itemsHubItems.get(Number(card.dataset.itemId))?.nameKey === itemsHubOpener);
     itemsHubOpener = null;
+    itemsHubXrayOrigin = null;
     for (const card of $("items-grid").querySelectorAll('[aria-pressed="true"]')) card.setAttribute("aria-pressed","false");
-    if (restoreFocus) (opener || $("items-search")).focus({preventScroll:true});
+    if (!restoreFocus) return;
+    if (origin?.context.valid()) {
+      const target = origin.trigger.isConnected ? origin.trigger :
+        origin.context.focusTarget?.() || $("xray-coach-section-" + (origin.context.aiSession?.tab ?? 0));
+      target?.focus({preventScroll:true});
+      summonerScroller().scrollTop = origin.scroll;
+    } else if (!origin) (opener || $("items-search")).focus({preventScroll:true});
   }
 
-  const itemsHubWorkspace = $("items-detail").parentElement;
   const itemsHubDrawer = element("dialog","items-drawer");
   itemsHubDrawer.setAttribute("aria-labelledby","items-detail-title");
   itemsHubDrawer.append($("items-detail"),$("items-comparator"));
-  itemsHubWorkspace.append(itemsHubDrawer);
+  document.body.append(itemsHubDrawer);
   $("items-more").remove();
   itemsHubDrawer.addEventListener("cancel",event => {
     event.preventDefault();
@@ -21361,6 +23428,31 @@
   $("matchup-save").addEventListener("click", () => saveMatchupNote());
   $("matchup-delete").addEventListener("click", () => saveMatchupNote(true));
   $("settings-tabs").addEventListener("click",event=>{const button=event.target.closest("[data-settings-tab]");if(button)selectSettingsTab(button.dataset.settingsTab);});
+  $("coach-ai-check").addEventListener("click", () => readCoachAi(true));
+  $("coach-ai-code-form").addEventListener("submit", event => {
+    event.preventDefault();
+    const input = $("coach-ai-code"), code = input.value;
+    input.value = "";
+    coachAiCloudAction("/api/ai/access-code", {body: {code}, feedback: "coach-ai-code-feedback", success: "Código ativado."});
+  });
+  $("coach-ai-code-remove").addEventListener("click", () => coachAiCloudAction("/api/ai/access-code",
+    {body: {code: ""}, feedback: "coach-ai-code-feedback", success: "Código removido."}));
+  for (const id of Object.keys(ingameAiSettings)) $(id).addEventListener("change",saveIngameAiSetting);
+  $("ingame-ai-configure").addEventListener("click",()=>showView("settings",{settingsTab:"ai",focus:true}));
+  $("ingame-ai-ask").addEventListener("click",askIngameAiTip);
+  window.setInterval(()=>{
+    if (currentView==="dashboard" && (ingameAiUi.requestStarted || state?.ai_ingame?.busy ||
+        Math.max((state?.ai_ingame?.cooldown_until || 0)*1000,ingameAiUi.cooldownUntil)>Date.now()-1000)) renderIngameAiLive();
+  },250);
+  $("coach-ai-knowledge-sync").addEventListener("click", syncCoachAiKnowledge);
+  $("coach-ai-memory-form").addEventListener("submit", event => {
+    event.preventDefault();
+    editCoachAiMemory("", {text: $("coach-ai-preference").value}, "Preferência salva.");
+  });
+  $("coach-ai-clear-learned").addEventListener("click", () => {
+    if (window.confirm("Limpar os aprendizados do Coach da conta selecionada?"))
+      editCoachAiMemory("/delete", {scope: "learned"}, "Aprendizados removidos.");
+  });
   applyUiTheme(savedUiTheme);
   $("theme-picker-grid").addEventListener("click", event => {
     const card = event.target.closest("[data-ui-theme]");
@@ -22161,7 +24253,7 @@
       ["#summary-section", "Resumo da sessão", "Confira o resultado, os indicadores e as observações da partida selecionada."]
     ],
     settings: [
-      ["#settings-tabs", "Configurações e permissões", "Use as guias para ajustar conta, avisos e overlay. Em Aparência, escolha um tema. O modo fica em Durante a partida. Para enviar runas, abra Configurar runas na ficha ou no Draft."],
+      ["#settings-tabs", "Configurações e permissões", "Use as guias para ajustar conta, avisos e overlay. Em Aparência, escolha um tema. Em Coach IA, consulte a conexão, a cota e a memória. O modo fica em Durante a partida. Para enviar runas, abra Configurar runas na ficha ou no Draft."],
       [".riot-cloud-card", "Conta e Riot Cloud", "Teste a conexão do serviço Riot com o perfil selecionado."],
       ["#settings-panel-coach .notification-choice", "Notificações silenciosas", "Ative os avisos visuais e use o botão de teste para conferir a entrega no Windows."],
       ["#voice-options", "Voz opcional", "Abra as opções para escolher uma voz instalada no Windows, ajustar o volume e testar a narração."],
@@ -22690,7 +24782,7 @@
     $("app-update-banner").hidden = !version || appUpdateDismissed === version ||
       !(update.update_available || downloading || ready);
     setText("app-update-banner-title", version ? `Nova versão do SOMON disponível (v${version})` : "");
-    setText("app-update-current", `v${update.current_version || state?.app?.version || "1.6.0"}`);
+    setText("app-update-current", `v${update.current_version || state?.app?.version || "1.7.0"}`);
     $("app-update-last-check").hidden = !Number.isFinite(checked);
     if (Number.isFinite(checked)) setText("app-update-last-check", `Última checagem em ${appUpdateDate.format(checked)}`);
 
@@ -23033,6 +25125,7 @@
   }
 
   function switchSummonerView(view) {
+    if (currentView === "items" && view !== "items") closeItemsHubItem(false);
     if (currentView === "evolution" && view !== "evolution") leavePersonalInsights();
     if (currentView === "summoner-compare" && view !== "summoner-compare" && summonerComparison) {
       summonerComparison.draft = readComparisonInputs();

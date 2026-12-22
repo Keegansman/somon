@@ -134,6 +134,11 @@ class HistoryStore:
         with closing(self._connect()) as con:
             return con.execute('SELECT 1 FROM official_matches WHERE profile_id=? AND match_id=?', (profile_id, match_id)).fetchone() is not None
 
+    def official_match(self, profile_id, match_id):
+        with closing(self._connect(readonly=True)) as con:
+            row = con.execute('SELECT payload FROM official_matches WHERE profile_id=? AND match_id=?', (profile_id, match_id)).fetchone()
+        return json.loads(row[0]) if row else None
+
     def _initialize_official(self):
         with closing(self._connect()) as con:
             con.execute('CREATE TABLE IF NOT EXISTS official_matches (profile_id TEXT NOT NULL, match_id TEXT NOT NULL, game_mode TEXT, created_at TEXT, payload TEXT NOT NULL, PRIMARY KEY(profile_id, match_id))')
